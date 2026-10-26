@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
-import { Box, Chip, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import GroupsRounded from "@mui/icons-material/GroupsRounded";
 import ListPager from "../StoreSetup/ListPager";
 import type { TeamManagementProps } from "./profileTeamProps";
@@ -37,7 +37,7 @@ export default function TeamMembersList({
             display: "flex",
             alignItems: "center",
             gap: 1.2,
-            mb: 2,
+            mb: 1.5,
           }}
         >
           <Typography
@@ -51,15 +51,6 @@ export default function TeamMembersList({
           >
             {t("profile.team.members")}
           </Typography>
-          <Chip
-            label={teamMembers.length}
-            size="small"
-            sx={{
-              fontWeight: 700,
-              background: "rgba(17,17,17,0.06)",
-              color: "rgba(17,17,17,0.75)",
-            }}
-          />
         </Box>
 
         {teamMembers.length === 0 ? (

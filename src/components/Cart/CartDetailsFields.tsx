@@ -159,7 +159,23 @@ export function DeliveryFields({
         }
         disabled={loading}
       />
+      <DeliveryAddressPrompt customer={customer} />
     </div>
+  );
+}
+
+// Details stay optional, so this only informs: a delivery needs somewhere to
+// go, and the seller can only reach the buyer if they left a way to.
+function DeliveryAddressPrompt({ customer }: { customer: CartCustomer }) {
+  const { t } = useTranslation();
+  if (customer.address.trim()) return null;
+  const noContact = !customer.phone.trim() && !customer.email.trim();
+  return (
+    <p className="deliveryFormGrid__wide deliveryAddressPrompt" role="note">
+      {t(
+        noContact ? "cart.details.noContactNote" : "cart.details.noAddressNote",
+      )}
+    </p>
   );
 }
 

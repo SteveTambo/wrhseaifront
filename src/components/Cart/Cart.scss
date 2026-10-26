@@ -1851,6 +1851,18 @@
   line-height: 1.5;
 }
 
+// Under the address of a delivery order that has none: a plain heads-up, not
+// an error, since no detail is mandatory.
+.deliveryAddressPrompt {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--color-surface-soft);
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
 .deliveryConsent {
   align-items: flex-start;
   margin: 10px 0 2px;

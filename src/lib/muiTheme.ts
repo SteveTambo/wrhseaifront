@@ -1,5 +1,26 @@
 import { createTheme } from "@mui/material/styles";
 
+// A button or link inside an alert reads as part of the message: the alert's
+// own text colour, bold and underlined. Left alone, MUI drew it in its default
+// blue capitals, unreadable on the purple notification surface.
+const alertInlineAction = {
+  color: "inherit",
+  font: "inherit",
+  fontWeight: 700,
+  textTransform: "none",
+  letterSpacing: 0,
+  textDecoration: "underline",
+  textUnderlineOffset: "3px",
+  minWidth: 0,
+  padding: "0 4px",
+  verticalAlign: "baseline",
+  "&:hover, &.Mui-focusVisible": {
+    backgroundColor: "transparent",
+    textDecoration: "underline",
+    opacity: 0.85,
+  },
+};
+
 const notificationAlertVariant = {
   color: "var(--color-notification-on)",
   backgroundColor: "var(--color-notification)",
@@ -16,6 +37,12 @@ const notificationAlertVariant = {
 // 13px, body text 16px to 15px), and spacing in rem so it follows the
 // desktop scale set on <html> in app.scss.
 export const muiTheme = createTheme({
+  // MUI's default blue never matched the storefront: anything left on the
+  // default colour (spinners, checkboxes, focus rings, plain buttons) uses the
+  // site's ink instead.
+  palette: {
+    primary: { main: "#111111", contrastText: "#ffffff" },
+  },
   typography: {
     fontFamily: "inherit",
     fontSize: 13,
@@ -40,6 +67,22 @@ export const muiTheme = createTheme({
             color: "var(--color-notification-on)",
             backgroundColor: "var(--color-notification-icon-surface)",
           },
+          "& .MuiAlert-message .MuiButton-root, & .MuiAlert-action .MuiButton-root, & .MuiAlert-message a":
+            alertInlineAction,
+          // A bare <button> (store setup's Retry links) had the browser's
+          // grey box and system font. One with its own class keeps its look.
+          "& .MuiAlert-message button:not([class])": {
+            ...alertInlineAction,
+            border: 0,
+            background: "none",
+            cursor: "pointer",
+            "&:disabled": { cursor: "default", opacity: 0.6 },
+          },
+        },
+        action: {
+          alignItems: "center",
+          paddingTop: 0,
+          color: "inherit",
         },
         icon: {
           alignItems: "center",
@@ -67,6 +110,40 @@ export const muiTheme = createTheme({
         filledError: notificationAlertVariant,
         filledWarning: notificationAlertVariant,
         filledInfo: notificationAlertVariant,
+      },
+    },
+    // Buttons without a class of their own (dialog Close and Retry, for one)
+    // follow the storefront: sentence case, bold, ink, rounded.
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          fontFamily: "inherit",
+          fontWeight: 700,
+          textTransform: "none",
+          letterSpacing: 0,
+          borderRadius: "10px",
+        },
+        textPrimary: {
+          color: "var(--color-ink)",
+          "&:hover": { backgroundColor: "var(--color-nav-hover)" },
+        },
+        outlinedPrimary: {
+          color: "var(--color-ink)",
+          borderColor: "var(--color-ink)",
+          "&:hover": {
+            borderColor: "var(--color-ink)",
+            backgroundColor: "var(--color-nav-hover)",
+          },
+        },
+        containedPrimary: {
+          color: "var(--color-paper)",
+          backgroundColor: "var(--color-ink)",
+          boxShadow: "none",
+          "&:hover": {
+            backgroundColor: "var(--color-ink-light)",
+            boxShadow: "none",
+          },
+        },
       },
     },
     MuiMenu: {

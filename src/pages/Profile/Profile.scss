@@ -57,8 +57,106 @@
 }
 
 .teamRemoveButtonWrap {
-  width: 100%;
-  max-width: 160px;
+  flex: 0 0 auto;
+}
+
+// A member row: initials, name and email on the left, a compact Remove on the
+// right. It stays one row on a phone; a long email wraps beside the button.
+.teamMemberRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 16px;
+  background: var(--color-paper);
+}
+
+.teamMemberIdentity {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.teamMemberAvatar {
+  display: grid;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.teamMemberText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.teamMemberName {
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.teamMemberEmail {
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+// Quiet until hovered: red marks the destructive action only when it is about
+// to be used.
+.teamPanel .teamMemberRemove {
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 14px;
+  border-color: var(--color-border);
+  border-radius: 999px;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: none;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      border-color: var(--color-error);
+      background: var(--color-primary-hover);
+      color: var(--color-error);
+    }
+  }
+}
+
+// On a phone Remove is just the bin icon in a circle (it keeps its accessible
+// name), so a full email fits on one line beside it.
+@media (max-width: 480px) {
+  .profilePage .teamPanel .MuiButton-root.teamMemberRemove {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+
+    .MuiButton-startIcon {
+      margin: 0;
+    }
+  }
+
+  .teamMemberRemoveLabel {
+    display: none;
+  }
 }
 
 .profilePageLoading {
@@ -237,15 +335,10 @@
     justify-content: space-between;
     gap: 12px;
     min-height: 42px;
-    margin-top: 8px;
-    padding: 8px 12px;
-    border-top: 1px solid var(--color-profile-line-soft);
-    border-radius: 0 0 10px 10px;
-    background: linear-gradient(
-      180deg,
-      var(--color-profile-shadow-faint),
-      var(--color-profile-shadow-soft)
-    );
+    margin-top: 10px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: var(--color-surface-neutral);
 
     .storeSetupListSummary {
       display: inline-flex;

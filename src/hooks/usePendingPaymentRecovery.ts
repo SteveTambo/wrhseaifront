@@ -57,9 +57,9 @@ export default function usePendingPaymentRecovery(
     ): boolean | "pending" => {
       const { completedMessage, onCompleted, onDiscard } = optionsRef.current;
       if (state === "completed") {
-        onCompleted?.(payment);
         requestWalletBalanceRefresh();
         report(completedMessage);
+        onCompleted?.(payment);
         return false;
       }
       if (state === "expired" || state === "failed") {
@@ -89,7 +89,8 @@ export default function usePendingPaymentRecovery(
           if (state === "completed") optionsRef.current.onCompleted?.(pending);
           return;
         }
-        if (optionsRef.current.submissionRef.current) return;
+        if (optionsRef.current.submissionRef.current && state !== "completed")
+          return;
         settle(state, optionsRef.current.setError, pending);
       } finally {
         checking = false;

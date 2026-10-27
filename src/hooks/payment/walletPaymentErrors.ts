@@ -78,19 +78,19 @@ export function walletPaymentFailureMessage(
     error.response?.data?.error?.message || error.response?.data?.message;
   if (code === "INSUFFICIENT_SOL") {
     return (
-      serverMessage ||
-      "Your wallet needs a small amount of SOL (about $0.01 worth) to cover the Solana network fee. Add some and try again."
+      serverMessage || i18n.t("ui.walletPaymentErrors.solNeededForNetworkFee")
     );
   }
   if (error.code === "SOLANA_TRANSACTION_FAILED") {
-    return "The transaction failed on the Solana network. No payment was completed.";
+    return i18n.t("ui.walletPaymentErrors.transactionFailed");
   }
-  if (error.code === 4001) return "Transaction cancelled.";
+  if (error.code === 4001)
+    return i18n.t("ui.walletPaymentErrors.transactionCancelled");
   if (error.paymentStage === "sign") {
-    return "Could not sign the transaction. Please try again.";
+    return i18n.t("ui.walletPaymentErrors.couldNotSign");
   }
   if (error.paymentStage === "blockhash") {
-    return "That approval took too long. Please try again.";
+    return i18n.t("ui.walletPaymentErrors.approvalTimedOut");
   }
   return null;
 }
@@ -163,7 +163,9 @@ export async function handleWalletPaymentError(
     dependencies.setPaymentError(serverMessage);
   } else {
     dependencies.setPaymentError(
-      `Payment failed: ${error.message || "Unknown error"}`,
+      i18n.t("ui.walletPaymentErrors.paymentFailed", {
+        message: error.message || i18n.t("ui.walletPaymentErrors.unknownError"),
+      }),
     );
   }
 }

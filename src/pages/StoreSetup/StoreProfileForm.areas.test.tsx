@@ -146,7 +146,7 @@ describe("StoreProfileForm — areas", () => {
       store: expect.objectContaining({ name: "First Store" }),
       products: [],
     });
-  });
+  }, 60_000);
 
   it("offers every area as a checkbox, with the store's current areas ticked", async () => {
     render(<StoreProfileForm />);

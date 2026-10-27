@@ -1,4 +1,5 @@
 import { z } from "zod/mini";
+import { FASHION_SIZES } from "../lib/fashionSizes";
 
 export const catalogIdentifierSchema = z.union([z.string(), z.number()]);
 export const catalogNumberSchema = z.coerce.number();
@@ -12,7 +13,7 @@ export const merchantProductSchema = z.looseObject({
   sizes: z.optional(
     z.array(
       z.union([
-        z.enum(["S", "M", "L", "XL", "XXL"]),
+        z.enum(FASHION_SIZES as [string, ...string[]]),
         z.string().check(z.regex(/^EU (?:3[5-9]|4[0-8])$/)),
       ]),
     ),

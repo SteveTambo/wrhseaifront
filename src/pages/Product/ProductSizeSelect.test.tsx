@@ -105,3 +105,13 @@ describe("ProductSizeSelect", () => {
     expect(screen.getByLabelText("Size system")).toHaveValue("CM");
   });
 });
+
+describe("ProductSizeSelect waist sizes", () => {
+  it("labels a jeans listing's picker Waist and offers its waist sizes", async () => {
+    render(<Harness sizes={["W30", "W32"]} isFashion />);
+    const picker = screen.getByRole("combobox", { name: "Waist (in)" });
+    await userEvent.selectOptions(picker, "W32");
+    expect(picker).toHaveValue("W32");
+    expect(screen.queryByRole("option", { name: "M" })).toBeNull();
+  });
+});

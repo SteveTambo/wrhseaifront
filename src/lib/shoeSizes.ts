@@ -1,3 +1,5 @@
+import { isFashionSize } from "./fashionSizes";
+
 /**
  * Shopper-facing approximations for adult, unisex shoe sizing. Inventory is
  * stored in EU sizes so listings have one stable variant key across systems.
@@ -65,14 +67,12 @@ export function displayShoeSize(
         : entry.cm;
 }
 
-const APPAREL_SIZES = ["S", "M", "L", "XL", "XXL"];
-
-/** A size the checkout API accepts on a cart line: apparel, or a shoe size in
+/** A size the checkout API accepts on a cart line: Fashion, or a shoe size in
  * any display system (the API maps it to the listing's EU size). */
 export function isCartSize(size: unknown): size is string {
   return (
     typeof size === "string" &&
-    (APPAREL_SIZES.includes(size) || canonicalShoeSize(size) !== undefined)
+    (isFashionSize(size) || canonicalShoeSize(size) !== undefined)
   );
 }
 

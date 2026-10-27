@@ -153,3 +153,40 @@ describe("ProductSizesField fashion inventory", () => {
     ).toHaveValue(100);
   });
 });
+
+describe("ProductSizesField waist sizes", () => {
+  it("lets jeans be stocked by waist size in inches", async () => {
+    render(<FashionHarness />);
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: "Size type" }),
+      "waist",
+    );
+    expect(
+      screen.getByText("Available waist sizes (inches)"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "M" })).toBeNull();
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "W32" }));
+    await userEvent.clear(
+      screen.getByRole("spinbutton", { name: "Quantity in size W32" }),
+    );
+    await userEvent.type(
+      screen.getByRole("spinbutton", { name: "Quantity in size W32" }),
+      "4",
+    );
+
+    expect(screen.getByLabelText("Fashion size inventory")).toHaveTextContent(
+      '{"W32":4}',
+    );
+    expect(screen.getByLabelText("Total stock")).toHaveTextContent("4");
+  });
+
+  it("keeps the size type while a size of that type is ticked", async () => {
+    render(<FashionHarness />);
+    const sizeType = screen.getByRole("combobox", { name: "Size type" });
+    expect(sizeType).toHaveValue("letter");
+    await userEvent.click(screen.getByRole("checkbox", { name: "M" }));
+    expect(sizeType).toBeDisabled();
+    expect(screen.getByText(/To change the size type/)).toBeInTheDocument();
+  });
+});

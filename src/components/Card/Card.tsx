@@ -14,6 +14,7 @@ import NewCartDialog from "../NewCartDialog/NewCartDialog";
 import CinemaScreening from "../CinemaScreening/CinemaScreening";
 import { canQuickAdd, useCardAddToCart } from "./useCardAddToCart";
 import "./Card.scss";
+import { fashionSizeSystem } from "../../lib/fashionSizes";
 
 type CardProduct = Product & {
   img?: string | null;
@@ -155,6 +156,11 @@ const QuickAddButton = ({
 }) => {
   const { t } = useTranslation();
   const [selectedSize, setSelectedSize] = useState("");
+  // Jeans and trousers sized by waist say so instead of "Size".
+  const sizeLabel =
+    fashionSizeSystem(sizeOptions ?? []) === "waist"
+      ? t("product.waistSize")
+      : t("product.size");
   // Every size sold out: nothing can be added from the card.
   const allSoldOut = Boolean(sizeOptions?.every((size) => soldOut.has(size)));
   const {
@@ -173,14 +179,14 @@ const QuickAddButton = ({
       <div className={`cardActions${sizeOptions ? " cardActions--sizes" : ""}`}>
         {sizeOptions && (
           <label className="cardSizeSelector">
-            <span>{t("product.size")}</span>
+            <span>{sizeLabel}</span>
             <select
-              aria-label={t("product.size")}
+              aria-label={sizeLabel}
               value={selectedSize}
               onChange={(event) => setSelectedSize(event.target.value)}
               onClick={(event) => event.stopPropagation()}
             >
-              <option value="">{t("product.size")}</option>
+              <option value="">{sizeLabel}</option>
               {sizeOptions.map((size) => (
                 <option key={size} value={size} disabled={soldOut.has(size)}>
                   {soldOut.has(size)

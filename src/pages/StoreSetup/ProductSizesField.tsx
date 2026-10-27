@@ -1,8 +1,13 @@
+import { useState } from "react";
 import type { SetProductField } from "./ProductFormFields.types";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
-
-const FASHION_SIZES = ["S", "M", "L", "XL", "XXL"] as const;
+import {
+  LETTER_SIZES,
+  WAIST_SIZES,
+  fashionSizeSystem,
+  type FashionSizeSystem,
+} from "../../lib/fashionSizes";
 const SNEAKER_SIZES = Array.from(
   { length: 14 },
   (_, index) => `EU ${index + 35}`,
@@ -22,14 +27,25 @@ export default function ProductSizesField({
   legacyInventoryQuantity?: number | null;
 }) {
   const { t } = useTranslation();
+  // Fashion: letter sizes, or waist sizes in inches for trousers and jeans.
+  // A listing keeps one system, so it can only change with no size selected.
+  const [fashionSystem, setFashionSystem] = useState<FashionSizeSystem>(() =>
+    fashionSizeSystem(sizes),
+  );
   const availableSizes =
     kind === "sneakers"
       ? SNEAKER_SIZES.map((size) => ({
           canonical: size,
           display: size.replace("EU ", ""),
         }))
-      : FASHION_SIZES.map((size) => ({ canonical: size, display: size }));
+      : (fashionSystem === "waist" ? WAIST_SIZES : LETTER_SIZES).map(
+          (size) => ({ canonical: size, display: size }),
+        );
   const selected = new Set(sizes);
+  // Ticked sizes of the current type; leftovers from another area don't count.
+  const sizeTypeLocked = availableSizes.some(({ canonical }) =>
+    selected.has(canonical),
+  );
   const toggleSize = (canonicalSize: string, checked: boolean) => {
     const next = checked
       ? [...sizes.filter((entry) => entry !== canonicalSize), canonicalSize]
@@ -78,8 +94,32 @@ export default function ProductSizesField({
           ? t("merchant.productSizesField.availableShoeSizes", {
               system: t("product.shoeSizeSystems.EU"),
             })
-          : t("merchant.productSizesField.availableSizes")}
+          : fashionSystem === "waist"
+            ? t("merchant.productSizesField.availableWaistSizes")
+            : t("merchant.productSizesField.availableSizes")}
       </legend>
+      {kind === "fashion" && (
+        <label className="productSizesField__system">
+          <span>{t("merchant.productSizesField.sizeType")}</span>
+          <select
+            value={fashionSystem}
+            disabled={sizeTypeLocked}
+            onChange={(event) =>
+              setFashionSystem(event.target.value as FashionSizeSystem)
+            }
+          >
+            <option value="letter">
+              {t("merchant.productSizesField.letterSizes")}
+            </option>
+            <option value="waist">
+              {t("merchant.productSizesField.waistSizes")}
+            </option>
+          </select>
+          {sizeTypeLocked && (
+            <small>{t("merchant.productSizesField.sizeTypeLocked")}</small>
+          )}
+        </label>
+      )}
       <div className="productSizesField__options">
         {availableSizes.map(({ canonical, display }) => (
           <div className="productSizesField__option" key={canonical}>

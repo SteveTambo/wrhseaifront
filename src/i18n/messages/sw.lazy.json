@@ -1254,6 +1254,11 @@
     },
     "productSizesField": {
       "availableSizes": "Saizi zilizopo",
+      "availableWaistSizes": "Saizi za kiuno zinazopatikana (inchi)",
+      "sizeType": "Aina ya saizi",
+      "letterSizes": "Saizi za herufi (S hadi XXL)",
+      "waistSizes": "Kiuno kwa inchi (suruali, jinzi)",
+      "sizeTypeLocked": "Kubadilisha aina ya saizi, weka akiba ya kila saizi iliyochaguliwa kuwa 0 kisha uiondoe.",
       "chooseTheSizesAvailableFor": "Chagua kila saizi iliyopo na uweke kiasi chake.",
       "availableShoeSizes": "Saizi za viatu zilizopo ({{system}})",
       "chooseAvailableShoeSizes": "Chagua kila saizi ya kiatu ya {{system}} iliyopo na uweke idadi ya jozi kwa saizi hiyo.",

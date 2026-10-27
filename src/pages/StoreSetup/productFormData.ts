@@ -1,3 +1,4 @@
+import { isFashionSize } from "../../lib/fashionSizes";
 /** @param {string | Date | null | undefined} value */
 export function dateInputValue(value: string | Date | null | undefined) {
   return value ? new Date(value).toISOString().slice(0, 10) : "";
@@ -48,8 +49,7 @@ export function productDraftFromListing(product: ProductListing) {
   const sizeInventory =
     product.sizeInventory && typeof product.sizeInventory === "object"
       ? product.sizeInventory
-      : sizes.length &&
-          sizes.every((size) => ["S", "M", "L", "XL", "XXL"].includes(size))
+      : sizes.length && sizes.every(isFashionSize)
         ? legacySizeInventory(sizes, product.quantity)
         : null;
   return {

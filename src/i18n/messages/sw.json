@@ -194,6 +194,7 @@
   "product": {
     "backToStore": "Rudi kwenye {{store}}",
     "size": "Ukubwa",
+    "waistSize": "Kiuno (inchi)",
     "chooseSize": "Chagua ukubwa",
     "shoeSizeSystem": "Mfumo wa ukubwa",
     "shoeSize": "Ukubwa wa kiatu",

@@ -21,6 +21,16 @@
   font-weight: 600;
   line-height: 1.35;
   box-shadow: var(--shadow-sm);
-  pointer-events: none;
+  pointer-events: auto;
   animation: pageFadeInOpacity 0.25s ease both;
+}
+
+.serverWakingNotice button {
+  padding: 4px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
 }

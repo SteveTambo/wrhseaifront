@@ -739,7 +739,9 @@
     "chunkMessage": "Sehemu ya programu haikupakia. Kwa kawaida ni tatizo la mtandao. Jaribu tena.",
     "ourFault": "Hilo ni kosa letu. Kupakia upya kwa kawaida hulitatua.",
     "backToMarketplace": "Rudi sokoni",
-    "serverWaking": "Seva inaamshwa. Hii inaweza kuchukua hadi dakika moja."
+    "serverWaking": "Seva inaamshwa. Hii inaweza kuchukua hadi dakika moja.",
+    "serverWakingLong": "Seva inachukua muda mrefu kuliko ilivyotarajiwa. Unaweza kujaribu kupakia ukurasa tena.",
+    "retryLoading": "Jaribu kupakia tena"
   },
   "toast": {
     "dismiss": "Ondoa"
@@ -942,7 +944,8 @@
       "checkoutAccessWasNotReturned": "Ufikiaji wa malipo haukurudishwa. Onyesha upya programu kabla ya kulipa.",
       "yourCartChangedDuringCheckout": "Kikapu chako kilibadilika wakati wa malipo. Funga malipo haya na ukague kikapu chako kabla ya kulipa.",
       "pricesOrFeesChangedReview": "Bei au ada zimebadilika. Kagua jumla mpya kabla ya kuendelea.",
-      "someProductsInYourCart": "Baadhi ya bidhaa kwenye kikapu chako hazipatikani tena na zimeondolewa."
+      "someProductsInYourCart": "Baadhi ya bidhaa kwenye kikapu chako hazipatikani tena na zimeondolewa.",
+      "productNoLongerAvailable": "{{title}} haipatikani tena na imeondolewa kwenye kikapu chako."
     },
     "useScanPayment": {
       "checkoutExpiryWasNotReturned": "Muda wa malipo kuisha haukurudishwa.",
@@ -955,10 +958,20 @@
       "thatApprovalTookALittle": "Idhini hiyo ilichukua muda kidogo. Inajaribu tena…",
       "yourPaymentMayHaveBeen": "Malipo yako huenda yametumwa na bado yanakaguliwa. Tafadhali usilipe tena kwa sasa."
     },
-    "walletConnection": {},
+    "walletConnection": {
+      "activeAccountChanged": "Akaunti inayotumika kwenye wallet yako imebadilika. Unganisha tena kisha ujaribu tena.",
+      "connectWalletFirst": "Tafadhali unganisha wallet yako kwanza."
+    },
     "walletPaymentErrors": {
       "yourPaymentMayHaveBeen": "Malipo yako huenda yametumwa na bado yanakaguliwa. Tafadhali usilipe tena kwa sasa.",
-      "thatPaymentAttemptExpiredPress": "Jaribio hilo la malipo limeisha muda. Bonyeza Lipa tena kuanza jipya."
+      "thatPaymentAttemptExpiredPress": "Jaribio hilo la malipo limeisha muda. Bonyeza Lipa tena kuanza jipya.",
+      "solNeededForNetworkFee": "Wallet yako inahitaji kiasi kidogo cha SOL (takriban $0.01) kulipia ada ya mtandao wa Solana. Ongeza kiasi kidogo kisha ujaribu tena.",
+      "transactionFailed": "Muamala umeshindwa kwenye mtandao wa Solana. Hakuna malipo yaliyokamilika.",
+      "transactionCancelled": "Malipo yameghairiwa.",
+      "couldNotSign": "Imeshindwa kusaini muamala. Tafadhali jaribu tena.",
+      "approvalTimedOut": "Idhini ilichukua muda mrefu sana. Tafadhali jaribu tena.",
+      "paymentFailed": "Malipo yameshindwa: {{message}}",
+      "unknownError": "Hitilafu isiyojulikana"
     },
     "useAppManifest": {},
     "useAsyncAction": {},
@@ -993,7 +1006,10 @@
     "useFocusTrap": {},
     "useHydratedAuth": {},
     "useJsonLd": {},
-    "usePaymentFlow": {},
+    "usePaymentFlow": {
+      "previousPaymentCompleted": "Malipo yako ya awali yamefanikiwa. Oda yako inahifadhiwa na risiti itatumwa kwa barua pepe. Tafadhali usilipe tena.",
+      "completedPaymentOrderUnavailable": "Malipo yako yamekamilika, lakini maelezo ya oda hayakuweza kurejeshwa. Wasiliana na msaada na usilipe tena."
+    },
     "usePendingPaymentRecovery": {
       "thePreviousTransactionDidNot": "Muamala wa awali haukukamilika. Unaweza kujaribu kulipa tena.",
       "aPreviousPaymentIsStill": "Malipo ya awali bado yanakaguliwa. Tafadhali subiri kabla ya kujaribu tena."

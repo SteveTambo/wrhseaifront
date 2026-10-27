@@ -87,6 +87,7 @@ export function useOrderRecording({
     payment: ConfirmedPayment,
     alreadyVerified = false,
   ): Promise<void> => {
+    setCompletedOrder(order);
     setRecordingOrder(true);
     setOrderRecordFailed(false);
     try {

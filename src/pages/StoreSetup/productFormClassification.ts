@@ -1,6 +1,7 @@
 import type { MerchantCategory } from "../../api/storeCatalogSchemas";
 import type { StoreProfile } from "../../api/storeProfileApi";
 import type { ProductDraft } from "./useProductDraft";
+import { FASHION_SIZES } from "../../lib/fashionSizes";
 
 const EVENTS_AREA_SLUG = "events";
 type StoreArea = NonNullable<StoreProfile["areas"]>[number];
@@ -50,7 +51,6 @@ export function resolveEventListing({
       );
 }
 
-const APPAREL_SIZES = ["S", "M", "L", "XL", "XXL"];
 const SHOE_SIZE = /^EU (?:3[5-9]|4[0-8])$/;
 
 /**
@@ -65,6 +65,6 @@ export function listingSizes(
   if (kind.isSneakerListing)
     return sizes.filter((size) => SHOE_SIZE.test(size));
   if (kind.isFashionListing)
-    return sizes.filter((size) => APPAREL_SIZES.includes(size));
+    return sizes.filter((size) => FASHION_SIZES.includes(size));
   return [];
 }

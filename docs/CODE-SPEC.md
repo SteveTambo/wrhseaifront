@@ -714,7 +714,8 @@ bottom border (the generic list rule used to remove it from the last row).
   irreversible (cancelling a screening) is a styled danger panel with a
   confirmation dialog, not bare form controls.
 - **A schema that echoes the API must accept everything the API accepts.** Cart
-  line sizes are apparel (`S` to `XXL`) or a shoe size in any display system
+  line sizes are Fashion (`S` to `XXL`, or waist `W26` to `W44` for jeans,
+  from `src/lib/fashionSizes.ts`) or a shoe size in any display system
   (`EU 42`, `UK 8`, `US 8.5`, `26.5 cm`); `isCartSize` in `src/lib/shoeSizes.ts`
   is the one test, used by the payment-intent schemas, the multichain schema and
   the cart handoff. A hard-coded enum in any of them once made every cart with

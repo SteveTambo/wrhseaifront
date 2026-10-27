@@ -99,26 +99,11 @@ export default function ProductSizesField({
             : t("merchant.productSizesField.availableSizes")}
       </legend>
       {kind === "fashion" && (
-        <label className="productSizesField__system">
-          <span>{t("merchant.productSizesField.sizeType")}</span>
-          <select
-            value={fashionSystem}
-            disabled={sizeTypeLocked}
-            onChange={(event) =>
-              setFashionSystem(event.target.value as FashionSizeSystem)
-            }
-          >
-            <option value="letter">
-              {t("merchant.productSizesField.letterSizes")}
-            </option>
-            <option value="waist">
-              {t("merchant.productSizesField.waistSizes")}
-            </option>
-          </select>
-          {sizeTypeLocked && (
-            <small>{t("merchant.productSizesField.sizeTypeLocked")}</small>
-          )}
-        </label>
+        <FashionSizeTypeSelect
+          value={fashionSystem}
+          locked={sizeTypeLocked}
+          onChange={setFashionSystem}
+        />
       )}
       <div className="productSizesField__options">
         {availableSizes.map(({ canonical, display }) => (
@@ -180,5 +165,39 @@ export default function ProductSizesField({
           </small>
         )}
     </fieldset>
+  );
+}
+
+// Letter sizes or waist in inches. Locked while a size of the current type is
+// ticked, so one listing never mixes the two.
+function FashionSizeTypeSelect({
+  value,
+  locked,
+  onChange,
+}: {
+  value: FashionSizeSystem;
+  locked: boolean;
+  onChange: (system: FashionSizeSystem) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <label className="productSizesField__system">
+      <span>{t("merchant.productSizesField.sizeType")}</span>
+      <select
+        value={value}
+        disabled={locked}
+        onChange={(event) => onChange(event.target.value as FashionSizeSystem)}
+      >
+        <option value="letter">
+          {t("merchant.productSizesField.letterSizes")}
+        </option>
+        <option value="waist">
+          {t("merchant.productSizesField.waistSizes")}
+        </option>
+      </select>
+      {locked && (
+        <small>{t("merchant.productSizesField.sizeTypeLocked")}</small>
+      )}
+    </label>
   );
 }

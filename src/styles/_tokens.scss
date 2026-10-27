@@ -116,6 +116,8 @@
   --color-wallet-pill-border: rgb(255 255 255 / 12%);
   --color-wallet-pill-surface: rgb(255 255 255 / 6%);
   --color-wallet-success-glow: rgb(46 125 50 / 28%);
+  // An error on the dark wallet card; --color-error is too dark to read there.
+  --color-wallet-error: #ff9a93;
   --color-wallet-reward: #ffd166;
   --color-wallet-button-shadow: rgb(255 255 255 / 18%);
   --color-wallet-progress-border: rgb(255 255 255 / 12%);

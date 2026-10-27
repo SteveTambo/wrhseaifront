@@ -177,42 +177,10 @@ async function performWalletPayment(
     const currentOrderId = built.orderId;
     dependencies.setEligibilityStatus("approved");
     dependencies.setPaymentStage("wallet");
-    const { confirmation, verification } = await executeSolanaIntentPayment({
-      connection: solanaConnection,
-      provider,
-      transaction: built.transaction,
-      flow: "checkout",
-      intentId,
-      walletAddress,
-      paymentMethod,
-      checkoutToken: attempt.checkoutTokenRef.current,
-      onRegistrationRefused: (refused) => {
-        registrationRefused = refused;
-      },
-      onRegistered: () => dependencies.setPaymentStage("confirming"),
-      onSigned: ({ signature }) => {
-        attempt.builtTransactionRef.current = null;
-        signatureToVerify = signature;
-        dependencies.setPaymentStage("verifying");
-      },
-      onRetry: () =>
-        dependencies.showToast(
-          i18n.t("ui.useWalletPayment.thatApprovalTookALittle"),
-          "info",
-        ),
-    });
-    const { signature } = confirmation;
-    if (!verification.data?.success) {
-      dependencies.setPaymentError(
-        i18n.t("ui.useWalletPayment.yourPaymentMayHaveBeen"),
-      );
-      return;
-    }
-
-    const paidAmount = [verification.data.totalPaid, built.breakdown?.total]
-      .map(Number)
-      .find((amount) => Number.isFinite(amount) && amount > 0);
-    const order: CompletedOrder = {
+    const makeCompletedOrder = (
+      signature: string,
+      paidAmount?: number,
+    ): CompletedOrder => ({
       intentId,
       checkoutToken: attempt.checkoutTokenRef.current as string,
       orderId: currentOrderId,
@@ -240,7 +208,47 @@ async function performWalletPayment(
         total: quote?.total ?? totalAmount(products),
       },
       ...(paidAmount === undefined ? {} : { paidAmount }),
-    };
+    });
+    const { confirmation, verification } = await executeSolanaIntentPayment({
+      connection: solanaConnection,
+      provider,
+      transaction: built.transaction,
+      flow: "checkout",
+      intentId,
+      walletAddress,
+      paymentMethod,
+      checkoutToken: attempt.checkoutTokenRef.current,
+      checkoutOrder: (signature) => {
+        const order = makeCompletedOrder(signature);
+        return { ...order, date: order.date.toISOString() };
+      },
+      onRegistrationRefused: (refused) => {
+        registrationRefused = refused;
+      },
+      onRegistered: () => dependencies.setPaymentStage("confirming"),
+      onSigned: ({ signature }) => {
+        attempt.builtTransactionRef.current = null;
+        signatureToVerify = signature;
+        dependencies.setPaymentStage("verifying");
+      },
+      onRetry: () =>
+        dependencies.showToast(
+          i18n.t("ui.useWalletPayment.thatApprovalTookALittle"),
+          "info",
+        ),
+    });
+    const { signature } = confirmation;
+    if (!verification.data?.success) {
+      dependencies.setPaymentError(
+        i18n.t("ui.useWalletPayment.yourPaymentMayHaveBeen"),
+      );
+      return;
+    }
+
+    const paidAmount = [verification.data.totalPaid, built.breakdown?.total]
+      .map(Number)
+      .find((amount) => Number.isFinite(amount) && amount > 0);
+    const order = makeCompletedOrder(signature, paidAmount);
     dependencies.completeConfirmedCheckout(order, onSuccess);
   } catch (caughtError) {
     await handleWalletPaymentError(

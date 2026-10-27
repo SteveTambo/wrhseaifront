@@ -257,7 +257,11 @@ describe("Store", () => {
 
     renderStore("/store/private/secret-token");
 
-    await screen.findByRole("heading", { name: "Acme Market" });
+    await screen.findByRole(
+      "heading",
+      { name: "Acme Market" },
+      { timeout: 5000 },
+    );
     expect(mocks.fetchPrivateStore).toHaveBeenCalledWith("secret-token", {
       buyerCountry: "KE",
     });

@@ -37,6 +37,23 @@ function clearIfCurrent(
   return false;
 }
 
+function completedIfCurrent(
+  flow: PaymentFlow,
+  payment: PendingPayment,
+  owner?: string,
+): boolean {
+  const current = readPendingPayment(flow, owner);
+  if (
+    current?.intentId !== payment.intentId ||
+    current?.signature !== payment.signature
+  ) {
+    return false;
+  }
+  // Checkout must retain its snapshot until recordOrder succeeds. The caller
+  // clears it after saving, and can retry the save after another reload.
+  return flow === "checkout" || clearIfCurrent(flow, payment, owner);
+}
+
 async function intentStatus(intentId: string): Promise<string | undefined> {
   try {
     const response = await makePaymentsRequest.get(
@@ -75,7 +92,7 @@ export async function recoverPendingPayment(
   try {
     const serviceStatus = await intentStatus(payment.intentId);
     if (serviceStatus === "completed") {
-      return clearIfCurrent(flow, payment, owner) ? "completed" : "pending";
+      return completedIfCurrent(flow, payment, owner) ? "completed" : "pending";
     }
     // Expired intents still need verification when their signed transaction
     // landed. The API enforces the registered blockhash window before it can
@@ -107,7 +124,9 @@ export async function recoverPendingPayment(
         paymentMethod: payment.paymentMethod,
       });
       if (verified.data?.success) {
-        return clearIfCurrent(flow, payment, owner) ? "completed" : "pending";
+        return completedIfCurrent(flow, payment, owner)
+          ? "completed"
+          : "pending";
       }
       return "pending";
     }
@@ -136,7 +155,7 @@ export async function recoverPendingPayment(
     if (latestStatus.value[0]) return "pending";
     const latestServiceStatus = await intentStatus(payment.intentId);
     if (latestServiceStatus === "completed") {
-      return clearIfCurrent(flow, payment, owner) ? "completed" : "pending";
+      return completedIfCurrent(flow, payment, owner) ? "completed" : "pending";
     }
     if (
       latestServiceStatus !== "created" &&

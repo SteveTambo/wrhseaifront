@@ -24,6 +24,7 @@ type Input = {
   walletAddress: string;
   paymentMethod: PaymentMethod;
   checkoutToken?: string | null;
+  checkoutOrder?: (signature: string) => unknown;
   onRegistrationRefused?: (refused: boolean) => void;
   onRegistered?: () => void;
   onSigned?: (confirmation: Confirmation) => void;
@@ -44,6 +45,7 @@ export async function executeSolanaIntentPayment(
     walletAddress,
     paymentMethod,
     checkoutToken,
+    checkoutOrder,
     onRegistrationRefused,
     onRegistered,
     onSigned,
@@ -78,6 +80,7 @@ export async function executeSolanaIntentPayment(
           signature,
           lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
           ...(checkoutToken === undefined ? {} : { checkoutToken }),
+          ...(checkoutOrder ? { checkoutOrder: checkoutOrder(signature) } : {}),
           walletAddress,
           paymentMethod,
         });

@@ -1562,7 +1562,13 @@
       "areasSaved": "Areas saved.",
       "storeInformationSaved": "Store information saved.",
       "couldNotSaveYourAreas": "Could not save your areas.",
-      "couldNotSaveYourStore": "Could not save your store profile."
+      "couldNotSaveYourStore": "Could not save your store profile.",
+      "saveAreaChangesFirst": "Your area changes aren't saved yet. Use \"Save areas\" on the Areas tab first.",
+      "enterStoreName": "Please enter a store name.",
+      "chooseAtLeastOneArea": "Please choose at least one area.",
+      "selectLocalShippingCountry": "Please select a country for local shipping.",
+      "completeOrClearLocation": "Choose a location country, region, and city, or leave the location blank.",
+      "chooseDonationReason": "Please choose why you are asking for donations."
     },
     "storeProfileHelpers": {},
     "useCategoryEntityDraft": {},

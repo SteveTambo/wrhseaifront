@@ -739,7 +739,9 @@
     "chunkMessage": "Part of the app didn't load. This is usually a connection problem. Try again.",
     "ourFault": "That's on us. Reloading usually clears it.",
     "backToMarketplace": "Back to the marketplace",
-    "serverWaking": "Waking the server up. This can take up to a minute."
+    "serverWaking": "Waking the server up. This can take up to a minute.",
+    "serverWakingLong": "The server is taking longer than expected. You can retry loading the page.",
+    "retryLoading": "Retry loading"
   },
   "toast": {
     "dismiss": "Dismiss"
@@ -942,7 +944,8 @@
       "checkoutAccessWasNotReturned": "Checkout access was not returned. Refresh the app before paying.",
       "yourCartChangedDuringCheckout": "Your cart changed during checkout. Close this checkout and review your cart before paying.",
       "pricesOrFeesChangedReview": "Prices or fees changed. Review the updated total before continuing.",
-      "someProductsInYourCart": "Some products in your cart are no longer available and were removed."
+      "someProductsInYourCart": "Some products in your cart are no longer available and were removed.",
+      "productNoLongerAvailable": "{{title}} is no longer available and was removed from your cart."
     },
     "useScanPayment": {
       "checkoutExpiryWasNotReturned": "Checkout expiry was not returned.",
@@ -955,10 +958,20 @@
       "thatApprovalTookALittle": "That approval took a little long. Retrying…",
       "yourPaymentMayHaveBeen": "Your payment may have been sent and is still being checked. Please do not pay again yet."
     },
-    "walletConnection": {},
+    "walletConnection": {
+      "activeAccountChanged": "Your wallet's active account has changed. Please reconnect and try again.",
+      "connectWalletFirst": "Please connect your wallet first."
+    },
     "walletPaymentErrors": {
       "yourPaymentMayHaveBeen": "Your payment may have been sent and is still being checked. Please do not pay again yet.",
-      "thatPaymentAttemptExpiredPress": "That payment attempt expired. Press Pay again to start a fresh one."
+      "thatPaymentAttemptExpiredPress": "That payment attempt expired. Press Pay again to start a fresh one.",
+      "solNeededForNetworkFee": "Your wallet needs a small amount of SOL (about $0.01 worth) to cover the Solana network fee. Add some and try again.",
+      "transactionFailed": "The transaction failed on the Solana network. No payment was completed.",
+      "transactionCancelled": "Transaction cancelled.",
+      "couldNotSign": "Could not sign the transaction. Please try again.",
+      "approvalTimedOut": "That approval took too long. Please try again.",
+      "paymentFailed": "Payment failed: {{message}}",
+      "unknownError": "Unknown error"
     },
     "useAppManifest": {},
     "useAsyncAction": {},
@@ -993,7 +1006,10 @@
     "useFocusTrap": {},
     "useHydratedAuth": {},
     "useJsonLd": {},
-    "usePaymentFlow": {},
+    "usePaymentFlow": {
+      "previousPaymentCompleted": "Your previous payment went through. Your order is being saved and your receipt will be emailed to you. Please don't pay again.",
+      "completedPaymentOrderUnavailable": "Your payment was completed, but its order details could not be restored. Please contact support and do not pay again."
+    },
     "usePendingPaymentRecovery": {
       "thePreviousTransactionDidNot": "The previous transaction did not complete. You can try paying again.",
       "aPreviousPaymentIsStill": "A previous payment is still being checked. Please wait before trying again."

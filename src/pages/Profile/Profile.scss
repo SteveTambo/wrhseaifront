@@ -884,7 +884,10 @@
     .MuiTabs-flexContainer {
       gap: 6px !important;
     }
+    // Spread across the card's width instead of leaving a gap after the last
+    // tab; the phone layout below keeps natural widths and scrolls.
     .MuiTab-root {
+      flex: 1 0 auto;
       min-height: 44px !important;
       padding: 8px 18px !important;
       border-radius: 999px;

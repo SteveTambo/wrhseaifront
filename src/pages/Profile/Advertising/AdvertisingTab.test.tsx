@@ -68,9 +68,9 @@ vi.mock("./PhotoCropper", () => ({
   ),
 }));
 
-// The 5 USDC fee plus the 1.6% transaction fee.
-const PAY = { name: "Pay 5.08 USDC" };
-const SUBMIT = { name: "Pay 5.08 USDC & Submit" };
+// The 5 USDC fee plus 16% VAT and the 1.6% transaction fee.
+const PAY = { name: "Pay 5.88 USDC" };
+const SUBMIT = { name: "Pay 5.88 USDC & Submit" };
 const CONFIG = {
   feeUsdc: 5,
   maxPhotos: 3,

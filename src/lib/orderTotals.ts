@@ -97,8 +97,8 @@ export interface PaymentTotals {
 
 /**
  * What a single-amount payment costs, as IVANA prices it: the transaction fee
- * always, VAT only when `vat` is set. Store and advertising fees and
- * donations take no VAT; the Agent Pro subscription does.
+ * always, VAT only when `vat` is set. The public store fee and donations take
+ * no VAT; the advertising fee and the Agent Pro subscription do.
  */
 export function singleAmountTotals(
   amount: number,

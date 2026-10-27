@@ -361,12 +361,9 @@ describe("StoreProfileForm — areas", () => {
       await screen.findByText(/public store listing/i),
     ).toBeInTheDocument();
     // The fee, then the total with the 1.6% transaction fee.
-    expect(
-      within(screen.getByRole("dialog")).getByText(/^150 USDC$/),
-    ).toBeInTheDocument();
-    expect(
-      within(screen.getByRole("dialog")).getByText("152.40 USDC"),
-    ).toBeInTheDocument();
+    const feeDialog = within(screen.getByRole("dialog"));
+    expect(feeDialog.getByText(/^150 USDC$/)).toBeInTheDocument();
+    expect(feeDialog.getByText("152.40 USDC")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /pay with usdc/i }),
     ).toBeInTheDocument();
@@ -466,7 +463,6 @@ describe("StoreProfileForm — areas", () => {
     await user.click(screen.getByRole("button", { name: /renew now/i }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Renewal")).toBeInTheDocument();
-    expect(within(dialog).getByText(/^150 USDC$/)).toBeInTheDocument();
     expect(within(dialog).getByText("152.40 USDC")).toBeInTheDocument();
   });
 

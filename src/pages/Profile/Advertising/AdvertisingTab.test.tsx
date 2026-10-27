@@ -68,6 +68,9 @@ vi.mock("./PhotoCropper", () => ({
   ),
 }));
 
+// The 5 USDC fee plus the 1.6% transaction fee.
+const PAY = { name: "Pay 5.08 USDC" };
+const SUBMIT = { name: "Pay 5.08 USDC & Submit" };
 const CONFIG = {
   feeUsdc: 5,
   maxPhotos: 3,
@@ -174,7 +177,7 @@ describe("Advertising tab", () => {
     const user = userEvent.setup();
     renderTab();
     await addPhoto(user);
-    const pay = screen.getByRole("button", { name: "Pay 5.08 USDC & Submit" });
+    const pay = screen.getByRole("button", SUBMIT);
     expect(pay).toBeDisabled();
     await user.click(screen.getByRole("checkbox"));
     expect(pay).toBeEnabled();
@@ -203,17 +206,13 @@ describe("Advertising tab", () => {
         },
       }),
     ]);
-    await user.click(
-      screen.getByRole("button", { name: "Pay 5.08 USDC & Submit" }),
-    );
+    await user.click(screen.getByRole("button", SUBMIT));
     expect(mocks.createAdDraft).toHaveBeenCalledWith({
       month: "2026-11",
       photoUrls: ["https://res.cloudinary.com/demo/image/upload/v1/a.jpg"],
       termsAccepted: true,
     });
-    await user.click(
-      await screen.findByRole("button", { name: "Pay 5.08 USDC" }),
-    );
+    await user.click(await screen.findByRole("button", PAY));
     expect(mocks.createAdvertisingFeeIntent).toHaveBeenCalledWith(
       "s1",
       expect.any(String),
@@ -249,16 +248,10 @@ describe("Advertising tab", () => {
       })
       .mockResolvedValue(submission({ status: "SUBMITTED" }));
     renderTab();
-    await user.click(
-      await screen.findByRole("button", { name: /Pay 5.08 USDC & Submit/ }),
-    );
-    await user.click(
-      await screen.findByRole("button", { name: "Pay 5.08 USDC" }),
-    );
+    await user.click(await screen.findByRole("button", SUBMIT));
+    await user.click(await screen.findByRole("button", PAY));
     expect(await screen.findByText(/Payment confirmed/)).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Pay 5.08 USDC" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", PAY)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Finish submission" }));
     expect(await screen.findByText("Submitted for review")).toBeInTheDocument();
     expect(mocks.payIntent).toHaveBeenCalledTimes(1);

@@ -440,6 +440,8 @@
     "scanToPay": "Digitalize para pagar",
     "payWith": "Pague com",
     "totalToPay": "Total a pagar",
+    "vat": "IVA (16%)",
+    "transactionFee": "Taxa de transação (1,6%)",
     "amountHbx": "{{amount}} HBX",
     "amountUsdc": "{{amount}} USDC",
     "done": "Feito",
@@ -500,9 +502,13 @@
       "planActive": "O profissional está ativo",
       "planFree": "Plano grátis",
       "activeUntil": "O acesso Pro está disponível através do {{date}}.",
-      "freeIncludes": "Gratuito inclui leituras de lojas e mercados, gerenciamento de rascunhos privados e leituras opcionais de pedidos, ingressos e conversas com compradores. Pro é {{fee}} USDC a cada 30 dias.",
+      "freeIncludes": "Gratuito inclui leituras de lojas e mercados, gerenciamento de rascunhos privados e leituras opcionais de pedidos, ingressos e conversas com compradores. Pro custa {{fee}} USDC mais IVA e a taxa de transação a cada 30 dias.",
       "extend": "Estender Pro",
-      "upgrade": "Atualizar para Pro"
+      "upgrade": "Atualizar para Pro",
+      "downloadReceipt": "Baixar recibo",
+      "receiptFailed": "Não foi possível criar o recibo. Por favor, tente novamente.",
+      "receiptCustomer": "Comerciante WHRSE",
+      "receiptItem": "Agentes WRHSE AI Pro, 30 dias"
     }
   },
   "categories": {

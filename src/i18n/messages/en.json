@@ -440,6 +440,8 @@
     "scanToPay": "Scan to pay",
     "payWith": "Pay with",
     "totalToPay": "Total to pay",
+    "vat": "VAT (16%)",
+    "transactionFee": "Transaction fee (1.6%)",
     "amountHbx": "{{amount}} HBX",
     "amountUsdc": "{{amount}} USDC",
     "done": "Done",
@@ -500,9 +502,13 @@
       "planActive": "Pro is active",
       "planFree": "Free plan",
       "activeUntil": "Pro access is available through {{date}}.",
-      "freeIncludes": "Free includes store and marketplace reads, private draft management, and optional order, ticket, and buyer conversation reads. Pro is {{fee}} USDC every 30 days.",
+      "freeIncludes": "Free includes store and marketplace reads, private draft management, and optional order, ticket, and buyer conversation reads. Pro is {{fee}} USDC plus VAT and the transaction fee every 30 days.",
       "extend": "Extend Pro",
-      "upgrade": "Upgrade to Pro"
+      "upgrade": "Upgrade to Pro",
+      "downloadReceipt": "Download receipt",
+      "receiptFailed": "Could not create the receipt. Please try again.",
+      "receiptCustomer": "WRHSE merchant",
+      "receiptItem": "WRHSE AI agents Pro, 30 days"
     }
   },
   "categories": {

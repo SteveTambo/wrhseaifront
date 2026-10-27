@@ -1,7 +1,6 @@
 import React from "react";
 import {
   Alert,
-  Box,
   Button,
   Checkbox,
   CircularProgress,
@@ -21,6 +20,8 @@ import { useTranslation } from "../../i18n";
 import PaymentModeChoice from "../Cart/PaymentModeChoice";
 import DonationLocationFields from "./DonationLocationFields";
 import { formatUsdc } from "../../lib/money";
+import { singleAmountTotals } from "../../lib/orderTotals";
+import PaymentTotalsSummary from "../FeePaymentDialog/PaymentTotalsSummary";
 import type { Dispatch, SetStateAction } from "react";
 import type { DonationRecord } from "../../hooks/payment/useDonationOrderRecords";
 import type { DonationStep, PaymentMode } from "./Donate";
@@ -199,14 +200,10 @@ export function DonationDetailsStep(props: DetailsStepProps) {
             {error}
           </Alert>
         )}
-        <Box className="orderSummaryCard">
-          <div className="summaryRow summaryTotal">
-            <span>{t("donate.amountSummary")}</span>
-            <span>
-              {t("donate.amountUsdc", { amount: formatUsdc(parsedAmount) })}
-            </span>
-          </div>
-        </Box>
+        <PaymentTotalsSummary
+          label={t("donate.amountSummary")}
+          totals={singleAmountTotals(parsedAmount)}
+        />
         <DonationLocationFields
           {...{
             countryEligible,

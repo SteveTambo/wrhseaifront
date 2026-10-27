@@ -4,7 +4,7 @@
   "src/hooks/useEvmPaymentFlow.test.tsx": 540,
   "src/hooks/usePaymentFlow.test.tsx": 1316,
   "src/pages/Product/Product.test.tsx": 710,
-  "src/pages/Profile/Advertising/AdvertisingTab.test.tsx": 409,
+  "src/pages/Profile/Advertising/AdvertisingTab.test.tsx": 406,
   "src/pages/Store/Store.test.tsx": 529,
   "src/pages/StoreSetup/OrdersList.test.tsx": 473,
   "src/pages/StoreSetup/ProductForm.eventStage.test.tsx": 591,

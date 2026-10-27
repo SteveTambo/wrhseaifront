@@ -360,7 +360,6 @@ describe("StoreProfileForm — areas", () => {
     expect(
       await screen.findByText(/public store listing/i),
     ).toBeInTheDocument();
-    // The fee, then the total with the 1.6% transaction fee.
     const feeDialog = within(screen.getByRole("dialog"));
     expect(feeDialog.getByText(/^150 USDC$/)).toBeInTheDocument();
     expect(feeDialog.getByText("152.40 USDC")).toBeInTheDocument();

@@ -313,14 +313,14 @@
       "preparePrivateDrafts": "Prepare rascunhos privados",
       "freeAgentsCanCreateAnd": "Os agentes livres podem criar e atualizar rascunhos privados de produtos e eventos. A publicação de rascunhos requer a permissão separada do Pro e de publicação de rascunhos.",
       "publishAndManageProductsWith": "Publique e gerencie produtos com Pro",
-      "proCanPublishProductAnd": "O Pro pode publicar rascunhos de produtos e eventos quando você concede Publicar rascunhos, publicar novos produtos imediatamente, editar produtos ativos, gerenciar categorias e arquivar ou restaurar listagens. O Pro também adiciona atualizações de perfil da loja e ferramentas para arquivar ou restaurar pedidos entregues e ingressos resgatados.",
+      "proCanPublishProductAnd": "O Pro pode publicar rascunhos de produtos e eventos quando você concede Publicar rascunhos, publicar novos produtos imediatamente, editar produtos ativos (incluindo o estoque por tamanho: S a XXL, tamanhos de cintura em polegadas para calças e jeans, ou tamanhos de calçado EU), gerenciar categorias e arquivar ou restaurar listagens. O Pro também adiciona atualizações de perfil da loja e ferramentas para arquivar ou restaurar pedidos entregues e ingressos resgatados.",
       "updateYourStoreAndMessage": "Atualize sua loja e envie mensagens aos compradores",
       "freeAndProAgentsCan": "Os agentes gratuitos e profissionais podem ler conversas privadas de compradores quando recebem essa permissão. Os agentes Pro também podem editar campos de perfil de loja compatíveis e enviar respostas como sua loja. Os endereços de e-mail dos compradores não são expostos aos agentes.",
       "youChooseWhatItCan": "Você escolhe o que ele pode fazer",
       "readPrepare": "Leia, prepare,",
       "thenGrow": "então cresça.",
       "everyIntegrationStartsOnFree": "Toda integração começa gratuitamente. Escolha Pro quando quiser que um agente publique rascunhos ou produtos diretamente, edite listagens ativas, atualize sua loja ou responda aos compradores.",
-      "proCosts5UsdcFor": "O Pro custa 5 USDC por 30 dias e é ativado após a verificação do pagamento. Não renova automaticamente. A publicação de rascunhos requer Pro; cada operação paga é verificada em relação à assinatura ativa."
+      "proCosts5UsdcFor": "O Pro custa 5 USDC por 30 dias, mais 16% de IVA e a taxa de transação de 1,6% (5,88 USDC no total), e é ativado após a verificação do pagamento. Não renova automaticamente. A publicação de rascunhos requer Pro; cada operação paga é verificada em relação à assinatura ativa."
     },
     "agenticAiHero": {
       "yourAgent": "Seu agente",
@@ -2044,7 +2044,7 @@
       },
       "write": {
         "title": "Editar e arquivar listagens ativas",
-        "description": "Pró: edite detalhes de produtos publicados e arquive ou restaure listagens."
+        "description": "Pró: edite detalhes de produtos publicados, incluindo preço e estoque por tamanho (letra, cintura ou calçado), e arquive ou restaure listagens."
       },
       "directPublish": {
         "title": "Publique produtos diretamente",

@@ -105,7 +105,7 @@ export default function CartProcessingStep({
                     <span className="processingStep__dot" />
                   )}
                 </span>
-                <span className="processingStep__label">
+                <span>
                   {step.id === "confirming"
                     ? t("checkout.processing.confirmingHint", { network })
                     : t(`checkout.processing.${step.labelKey}`)}

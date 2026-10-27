@@ -61,8 +61,8 @@ export default function TeamMembersList({
               py: 4,
               px: 3,
               borderRadius: 1.5,
-              border: "1.5px dashed rgba(17,17,17,0.16)",
-              background: "rgba(17,17,17,0.015)",
+              border: "1.5px dashed var(--color-profile-field-border)",
+              background: "var(--color-profile-shadow-faint)",
             }}
           >
             <Box

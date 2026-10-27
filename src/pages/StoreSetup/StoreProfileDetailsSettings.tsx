@@ -106,7 +106,7 @@ function VisibilitySettings({
       </FormControl>
 
       {storeLink && (
-        <div className="storeProfilePrivateAccess">
+        <div>
           <TextField
             fullWidth
             margin="normal"
@@ -275,10 +275,7 @@ export default function StoreProfileDetailsSettings({
 }: StoreProfileDetailsSettingsProps) {
   const { t } = useTranslation();
   return (
-    <div
-      className="storeProfileDetailsSettings"
-      hidden={profileTab !== "details"}
-    >
+    <div hidden={profileTab !== "details"}>
       <div className="storeProfileSettingsGrid">
         <section className="storeProfileCard">
           <div className="storeProfileCardHeading">

@@ -47,7 +47,7 @@ export default function AnalyticsFilters({
           ))}
         </div>
         <div
-          className="analyticsRange analyticsScopeRange"
+          className="analyticsRange"
           role="group"
           aria-label={t("merchant.analyticsFilters.salesScope")}
         >

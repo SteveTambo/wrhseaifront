@@ -34,8 +34,9 @@ function TeamIntroduction() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #2b2b2b, var(--color-ink))",
-          boxShadow: "0 8px 20px rgba(0,0,0,0.18)",
+          background:
+            "linear-gradient(135deg, var(--color-profile-badge-top), var(--color-ink))",
+          boxShadow: "0 8px 20px var(--color-profile-badge-shadow)",
         }}
       >
         <GroupsRounded sx={{ color: "var(--color-paper)", fontSize: 24 }} />
@@ -43,7 +44,7 @@ function TeamIntroduction() {
       <Typography
         variant="body1"
         sx={{
-          color: "rgba(17,17,17,0.72)",
+          color: "var(--color-profile-text-soft)",
           fontSize: "0.775rem",
           lineHeight: 1.5,
           letterSpacing: "-0.01em",
@@ -92,9 +93,9 @@ export function TeamManagementTab(props: TeamManagementProps) {
           alignItems: "stretch",
           p: 1.5,
           borderRadius: 1.5,
-          border: "1px solid rgba(17,17,17,0.1)",
+          border: "1px solid var(--color-profile-outline)",
           background:
-            "linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0))",
+            "linear-gradient(180deg, var(--color-profile-panel-wash), transparent)",
         }}
       >
         <Box className="teamFilterBar">
@@ -131,7 +132,9 @@ export function TeamManagementTab(props: TeamManagementProps) {
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <PersonOutlineRounded sx={{ color: "rgba(17,17,17,0.4)" }} />
+                <PersonOutlineRounded
+                  sx={{ color: "var(--color-profile-icon-muted)" }}
+                />
               </InputAdornment>
             ),
           }}
@@ -145,10 +148,10 @@ export function TeamManagementTab(props: TeamManagementProps) {
               fontSize: "0.775rem",
               transition: "all 180ms ease",
               "& fieldset": {
-                borderColor: "rgba(17,17,17,0.16)",
+                borderColor: "var(--color-profile-field-border)",
               },
               "&:hover fieldset": {
-                borderColor: "rgba(17,17,17,0.28)",
+                borderColor: "var(--color-profile-field-border-hover)",
               },
               "&.Mui-focused fieldset": {
                 borderColor: "var(--color-primary)",

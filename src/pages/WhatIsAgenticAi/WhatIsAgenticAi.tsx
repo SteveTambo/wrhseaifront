@@ -24,7 +24,7 @@ export default function WhatIsAgenticAi() {
     <main className="whatIsWrhse whatIsAgenticAi">
       <AgenticAiHero />
       <AgenticAiSections />
-      <section className="wiwSection wiwCta waiCta">
+      <section className="wiwSection wiwCta">
         <Reveal className="wiwKicker">
           {t("pagesText.whatIsAgenticAi.yourToolsYourChoice")}
         </Reveal>

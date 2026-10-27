@@ -53,11 +53,7 @@ export default function MessageConversationList({
               onClick={() => selectConversation(conversation)}
             >
               <span className="merchantConversationContent">
-                <StoreAvatar
-                  store={conversation.store}
-                  size={38}
-                  className="merchantConversationAvatar"
-                />
+                <StoreAvatar store={conversation.store} size={38} />
                 <span className="merchantConversationMeta">
                   <strong>
                     {other ||

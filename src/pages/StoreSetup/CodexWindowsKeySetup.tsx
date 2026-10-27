@@ -8,7 +8,7 @@ function CodexWindowsKeySetup() {
       className="merchantDocsAgentWindowsKey"
       aria-labelledby="codex-key-title"
     >
-      <div className="merchantDocsAgentWindowsKeyCopy">
+      <div>
         <span className="merchantDocsAgentKicker">
           {t("merchant.merchantAgentDocsGuide.beforeYouBegin")}
         </span>

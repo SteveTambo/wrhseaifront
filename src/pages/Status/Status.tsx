@@ -33,7 +33,7 @@ export default function Status() {
   return (
     <div className="statusPage">
       <section className="stsHero" data-state={banner}>
-        <div className="stsHeroCopy">
+        <div>
           <p className="stsEyebrow">{t("status.eyebrow")}</p>
           <h1 className="stsTitle">{t("status.title")}</h1>
           <p className="stsLead">{t("status.lead")}</p>

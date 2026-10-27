@@ -59,7 +59,7 @@ export default function TicketRow({
             </div>
           )}
           {!t.cinema && (
-            <div className="storeSetupOrderMeta ticketStage">
+            <div className="storeSetupOrderMeta">
               Ticket stage: {ticketStageLabel(t)}
             </div>
           )}

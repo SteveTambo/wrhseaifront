@@ -34,7 +34,7 @@ const CAPABILITIES = [
 export default function AgenticAiCapabilities() {
   const { t } = useTranslation();
   return (
-    <section className="wiwSection waiSection--capabilities" id="capabilities">
+    <section className="wiwSection" id="capabilities">
       <div className="wiwSectionHead">
         <Reveal className="wiwKicker">
           {t("pagesText.agenticAiCapabilities.youChooseWhatItCan")}

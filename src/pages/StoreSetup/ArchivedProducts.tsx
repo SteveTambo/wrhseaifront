@@ -79,7 +79,7 @@ export default function ArchivedProducts() {
           {error}
         </Alert>
       )}
-      <table className="storeSetupTable storeSetupProductsTable">
+      <table className="storeSetupTable">
         <thead>
           <tr>
             <th className="storeSetupThumbCol">

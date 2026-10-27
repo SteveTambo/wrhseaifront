@@ -83,11 +83,7 @@ export function AccountSettingsTab(props: AccountSettingsTabProps) {
   const { t } = useTranslation();
   return (
     <Box className="teamPanel accountPanel">
-      <form
-        onSubmit={handleProfileSubmit}
-        noValidate
-        className="accountIdentityForm"
-      >
+      <form onSubmit={handleProfileSubmit} noValidate>
         <div className="accountIdentityFields">
           <TextField
             fullWidth

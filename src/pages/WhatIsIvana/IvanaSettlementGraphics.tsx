@@ -100,7 +100,7 @@ function SettlementGraphic() {
       <rect width="560" height="420" rx="24" fill="var(--color-paper)" />
 
       {/* IVANA, above the transaction it writes. */}
-      <g className="wivSettleEngine">
+      <g>
         <circle
           className="wivSettlePulse"
           cx="280"

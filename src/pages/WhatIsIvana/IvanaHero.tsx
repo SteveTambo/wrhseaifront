@@ -11,7 +11,7 @@ export default function IvanaHero() {
   const { t } = useTranslation();
   return (
     <section className="wiwHero">
-      <div className="wiwHeroInner">
+      <div>
         <Reveal className="wiwEyebrow" delay={0}>
           <TagGlyph className="wiwEyebrowIcon" />
           <span>{t("pagesText.ivanaHero.whatIsIvana")}</span>

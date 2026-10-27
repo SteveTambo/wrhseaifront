@@ -123,7 +123,7 @@ export default function DraftProductsPanel({ search }: { search: string }) {
         </div>
       ) : (
         <div className="storeSetupFilteredContent">
-          <table className="storeSetupTable storeSetupProductsTable storeSetupDraftsTable">
+          <table className="storeSetupTable storeSetupDraftsTable">
             <thead>
               <tr>
                 <th>{t("merchant.draftProductsPanel.image")}</th>

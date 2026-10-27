@@ -9,7 +9,7 @@ function BeautyArtwork({ item }: { item: string }) {
     <>
       {" "}
       {item === "serum" && (
-        <g className="beautyProduct">
+        <g>
           <rect
             className="beautyCap"
             x="105"
@@ -47,7 +47,7 @@ function BeautyArtwork({ item }: { item: string }) {
         </g>
       )}
       {item === "cream" && (
-        <g className="beautyProduct">
+        <g>
           <path
             className="beautyJar"
             d="M73 113h94v82a15 15 0 0 1-15 15H88a15 15 0 0 1-15-15v-82Z"
@@ -77,7 +77,7 @@ function BeautyArtwork({ item }: { item: string }) {
         </g>
       )}
       {item === "dropper" && (
-        <g className="beautyProduct">
+        <g>
           <rect
             className="beautyCap"
             x="108"
@@ -116,7 +116,7 @@ function BeautyArtwork({ item }: { item: string }) {
         </g>
       )}
       {item === "lipstick" && (
-        <g className="beautyProduct">
+        <g>
           <path
             className="lipstickColor"
             d="M98 119h44v84a12 12 0 0 1-12 12h-20a12 12 0 0 1-12-12v-84Z"
@@ -149,7 +149,7 @@ function FoodArtwork({ item }: { item: string }) {
     <>
       {" "}
       {item === "burger" && (
-        <g className="foodProduct">
+        <g>
           <path
             className="foodBread"
             d="M56 137c0-36 29-61 64-61s64 25 64 61H56Z"
@@ -180,7 +180,7 @@ function FoodArtwork({ item }: { item: string }) {
         </g>
       )}
       {item === "drink" && (
-        <g className="foodProduct">
+        <g>
           <path className="drinkStraw" d="m130 73 18-30" />
           <path
             className="drinkCup"
@@ -198,7 +198,7 @@ function FoodArtwork({ item }: { item: string }) {
         </g>
       )}
       {item === "fries" && (
-        <g className="foodProduct">
+        <g>
           <path className="fry" d="m83 84 16-5 23 91-16 5z" />
           <path className="fry" d="m108 73 17-1 7 95-17 1z" />
           <path className="fry" d="m135 79 17 5-19 88-17-4z" />
@@ -211,7 +211,7 @@ function FoodArtwork({ item }: { item: string }) {
         </g>
       )}
       {item === "wrap" && (
-        <g className="foodProduct">
+        <g>
           <path
             className="wrapPaper"
             d="M61 106 174 83l23 105-111 34L61 106Z"
@@ -236,7 +236,7 @@ function CinemaArtwork({ item }: { item: string }) {
     <>
       {" "}
       {item === "ticket" && (
-        <g className="cinemaProduct" transform="rotate(-9 120 144)">
+        <g transform="rotate(-9 120 144)">
           <path
             className="cinemaTicket"
             d="M52 100h136a8 8 0 0 1 8 8v22a14 14 0 0 0 0 28v22a8 8 0 0 1-8 8H52a8 8 0 0 1-8-8v-22a14 14 0 0 0 0-28v-22a8 8 0 0 1 8-8Z"
@@ -255,7 +255,7 @@ function CinemaArtwork({ item }: { item: string }) {
         </g>
       )}
       {item === "popcorn" && (
-        <g className="cinemaProduct">
+        <g>
           <circle className="popKernel" cx="92" cy="104" r="17" />
           <circle className="popKernel" cx="148" cy="104" r="17" />
           <circle className="popKernel" cx="120" cy="90" r="20" />
@@ -289,7 +289,7 @@ function CinemaArtwork({ item }: { item: string }) {
         </g>
       )}
       {item === "clapper" && (
-        <g className="cinemaProduct">
+        <g>
           <rect
             className="clapBody"
             x="60"
@@ -333,7 +333,7 @@ function CinemaArtwork({ item }: { item: string }) {
         </g>
       )}
       {item === "reel" && (
-        <g className="cinemaProduct">
+        <g>
           <path className="reelStrip" d="m156 188 38 36-17 10-42-34z" />
           <circle className="reelStripHole" cx="172" cy="212" r="2.4" />
           <circle className="reelStripHole" cx="183" cy="222" r="2.4" />

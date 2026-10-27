@@ -111,17 +111,21 @@ describe("recoverPendingPayment", () => {
     expect(readPendingPayment("checkout")).toBeNull();
   });
 
-  it("recognizes completion before allowing another payment", async () => {
+  it("keeps a completed checkout attempt until its order is recorded", async () => {
     save({
       intentId: "intent-1",
       signature: "sig-1",
+      checkoutOrder: { orderId: "order-1" },
     });
     mocks.get.mockResolvedValue({ data: { status: "completed" } });
     const rpc = connection();
 
     expect(await recoverPendingPayment("checkout", rpc.conn)).toBe("completed");
     expect(rpc.getSignatureStatuses).not.toHaveBeenCalled();
-    expect(readPendingPayment("checkout")).toBeNull();
+    expect(readPendingPayment("checkout")).toMatchObject({
+      signature: "sig-1",
+      checkoutOrder: { orderId: "order-1" },
+    });
   });
 
   it("verifies a confirmed signature before clearing it", async () => {
@@ -144,7 +148,7 @@ describe("recoverPendingPayment", () => {
       walletAddress: "wallet-1",
       paymentMethod: "HBX",
     });
-    expect(readPendingPayment("checkout")).toBeNull();
+    expect(readPendingPayment("checkout")?.signature).toBe("sig-1");
   });
 
   it("re-verifies a confirmed signature when the intent is expired", async () => {
@@ -168,7 +172,7 @@ describe("recoverPendingPayment", () => {
       walletAddress: "wallet-1",
       paymentMethod: "HBX",
     });
-    expect(readPendingPayment("checkout")).toBeNull();
+    expect(readPendingPayment("checkout")?.signature).toBe("sig-1");
   });
 
   it("keeps the attempt protected if a required lookup fails", async () => {

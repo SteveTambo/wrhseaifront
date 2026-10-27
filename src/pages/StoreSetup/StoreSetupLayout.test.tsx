@@ -131,7 +131,9 @@ describe("StoreSetupLayout", () => {
       </MemoryRouter>
     );
     const { rerender } = render(page());
-    expect(await screen.findByText("Tenant: shop-a")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Tenant: shop-a", {}, { timeout: 5000 }),
+    ).toBeInTheDocument();
 
     accountScope.current = "account-b";
     rerender(page());

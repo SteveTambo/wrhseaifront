@@ -1,4 +1,5 @@
 import { asPaymentError } from "../../lib/paymentTypes";
+import i18n from "../../i18n";
 import {
   clearStoredWallet,
   ensureConnected,
@@ -25,6 +26,6 @@ export async function connectPaymentWallet(walletAddress: string) {
 
 export function walletConnectionFailureMessage(caughtError: unknown): string {
   return asPaymentError(caughtError).message === "wallet_account_mismatch"
-    ? "Your wallet's active account has changed. Please reconnect and try again."
-    : "Please connect your wallet first.";
+    ? i18n.t("ui.walletConnection.activeAccountChanged")
+    : i18n.t("ui.walletConnection.connectWalletFirst");
 }

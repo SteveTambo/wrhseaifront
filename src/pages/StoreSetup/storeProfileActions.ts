@@ -202,23 +202,21 @@ export async function submitStoreProfile(
     (form.areaSlugs.length !== savedAreaSlugs.length ||
       form.areaSlugs.some((slug: string) => !savedAreaSlugs.includes(slug)));
   if (areasChanged) {
-    fail(
-      'Your area changes aren\'t saved yet. Use "Save areas" on the Areas tab first.',
-    );
+    fail(i18n.t("merchant.storeProfileActions.saveAreaChangesFirst"));
     setProfileTab("areas");
     return;
   }
   if (!form.name.trim()) {
-    fail("Please enter a store name.");
+    fail(i18n.t("merchant.storeProfileActions.enterStoreName"));
     setProfileTab("details");
     return;
   }
   if (areaSlugsToSave.length === 0) {
-    fail("Please choose at least one area.");
+    fail(i18n.t("merchant.storeProfileActions.chooseAtLeastOneArea"));
     return;
   }
   if (form.shippingScope === "LOCAL" && !getStoreShippingCountry(form)) {
-    fail("Please select a country for local shipping.");
+    fail(i18n.t("merchant.storeProfileActions.selectLocalShippingCountry"));
     return;
   }
   const hasLocation = Boolean(
@@ -233,14 +231,12 @@ export async function submitStoreProfile(
     ) &&
     !isUnchangedLegacyLocation(store, form)
   ) {
-    fail(
-      "Choose a location country, region, and city, or leave the location blank.",
-    );
+    fail(i18n.t("merchant.storeProfileActions.completeOrClearLocation"));
     setProfileTab("areas");
     return;
   }
   if (form.acceptsDonations && !form.donationReason) {
-    fail("Please choose why you are asking for donations.");
+    fail(i18n.t("merchant.storeProfileActions.chooseDonationReason"));
     return;
   }
   if (needsPublicationFee) {
@@ -273,7 +269,7 @@ export async function saveStoreProfileAreas(
   setError(null);
   setSuccess(null);
   if (form.areaSlugs.length === 0) {
-    fail("Please choose at least one area.");
+    fail(i18n.t("merchant.storeProfileActions.chooseAtLeastOneArea"));
     return;
   }
   const hasLocation = Boolean(
@@ -288,9 +284,7 @@ export async function saveStoreProfileAreas(
     ) &&
     !isUnchangedLegacyLocation(store, form)
   ) {
-    fail(
-      "Choose a location country, region, and city, or leave the location blank.",
-    );
+    fail(i18n.t("merchant.storeProfileActions.completeOrClearLocation"));
     return;
   }
   const removedAreas = areas.filter(

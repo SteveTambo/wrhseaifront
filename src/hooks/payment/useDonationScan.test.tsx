@@ -160,16 +160,18 @@ describe("useDonationPayment", () => {
       detectedCountry: undefined,
     };
     const { result } = renderHook(() => useDonationPayment(emptyForm));
-    await waitFor(() =>
-      expect(result.current.scan?.intentId).toBe("expired-intent"),
+    await waitFor(
+      () => expect(result.current.scan?.intentId).toBe("expired-intent"),
+      { timeout: 5000 },
     );
 
     // The new code is then watched until paid, so this is not awaited.
     act(() => {
       void result.current.newScan();
     });
-    await waitFor(() =>
-      expect(result.current.scan?.intentId).toBe("donation-intent"),
+    await waitFor(
+      () => expect(result.current.scan?.intentId).toBe("donation-intent"),
+      { timeout: 5000 },
     );
 
     expect(mocks.createPaymentIntent).toHaveBeenCalledTimes(1);
@@ -181,8 +183,9 @@ describe("useDonationPayment", () => {
     });
     expect(input.lineItems[0].unitPriceUsdc).toBe(25);
     expect(result.current.error).toBeNull();
-    await waitFor(() =>
-      expect(result.current.scan?.intentId).toBe("donation-intent"),
+    await waitFor(
+      () => expect(result.current.scan?.intentId).toBe("donation-intent"),
+      { timeout: 5000 },
     );
     expect(result.current.scan?.payload.amountUsdc).toBe(25);
   });

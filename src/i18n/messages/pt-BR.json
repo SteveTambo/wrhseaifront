@@ -739,7 +739,9 @@
     "chunkMessage": "Parte do aplicativo não carregou. Geralmente é um problema de conexão. Tente novamente.",
     "ourFault": "Isso é por nossa conta. Recarregar geralmente o limpa.",
     "backToMarketplace": "De volta ao mercado",
-    "serverWaking": "Acordando o servidor. Isso pode levar até um minuto."
+    "serverWaking": "Acordando o servidor. Isso pode levar até um minuto.",
+    "serverWakingLong": "O servidor está demorando mais do que o esperado. Você pode tentar carregar a página novamente.",
+    "retryLoading": "Tentar carregar novamente"
   },
   "toast": {
     "dismiss": "Liberar"
@@ -942,7 +944,8 @@
       "checkoutAccessWasNotReturned": "O acesso ao checkout não foi retornado. Atualize o aplicativo antes de pagar.",
       "yourCartChangedDuringCheckout": "Seu carrinho mudou durante a finalização da compra. Feche esta finalização da compra e revise seu carrinho antes de pagar.",
       "pricesOrFeesChangedReview": "Preços ou taxas alterados. Revise o total atualizado antes de continuar.",
-      "someProductsInYourCart": "Alguns produtos do seu carrinho não estão mais disponíveis e foram removidos."
+      "someProductsInYourCart": "Alguns produtos do seu carrinho não estão mais disponíveis e foram removidos.",
+      "productNoLongerAvailable": "{{title}} não está mais disponível e foi removido do seu carrinho."
     },
     "useScanPayment": {
       "checkoutExpiryWasNotReturned": "O vencimento do checkout não foi retornado.",
@@ -955,10 +958,20 @@
       "thatApprovalTookALittle": "Essa aprovação demorou um pouco. Tentando novamente…",
       "yourPaymentMayHaveBeen": "Seu pagamento pode ter sido enviado e ainda está sendo verificado. Por favor, não pague novamente ainda."
     },
-    "walletConnection": {},
+    "walletConnection": {
+      "activeAccountChanged": "A conta ativa da sua carteira mudou. Conecte-a novamente e tente outra vez.",
+      "connectWalletFirst": "Conecte sua carteira primeiro."
+    },
     "walletPaymentErrors": {
       "yourPaymentMayHaveBeen": "Seu pagamento pode ter sido enviado e ainda está sendo verificado. Por favor, não pague novamente ainda.",
-      "thatPaymentAttemptExpiredPress": "Essa tentativa de pagamento expirou. Pressione Pagar novamente para iniciar um novo."
+      "thatPaymentAttemptExpiredPress": "Essa tentativa de pagamento expirou. Pressione Pagar novamente para iniciar um novo.",
+      "solNeededForNetworkFee": "Sua carteira precisa de uma pequena quantidade de SOL (cerca de US$ 0,01) para cobrir a taxa da rede Solana. Adicione um pouco e tente novamente.",
+      "transactionFailed": "A transação falhou na rede Solana. Nenhum pagamento foi concluído.",
+      "transactionCancelled": "Transação cancelada.",
+      "couldNotSign": "Não foi possível assinar a transação. Tente novamente.",
+      "approvalTimedOut": "A aprovação demorou muito. Tente novamente.",
+      "paymentFailed": "Falha no pagamento: {{message}}",
+      "unknownError": "Erro desconhecido"
     },
     "useAppManifest": {},
     "useAsyncAction": {},
@@ -993,7 +1006,10 @@
     "useFocusTrap": {},
     "useHydratedAuth": {},
     "useJsonLd": {},
-    "usePaymentFlow": {},
+    "usePaymentFlow": {
+      "previousPaymentCompleted": "Seu pagamento anterior foi concluído. Seu pedido está sendo salvo e o recibo será enviado por e-mail. Não pague novamente.",
+      "completedPaymentOrderUnavailable": "Seu pagamento foi concluído, mas não foi possível recuperar os detalhes do pedido. Entre em contato com o suporte e não pague novamente."
+    },
     "usePendingPaymentRecovery": {
       "thePreviousTransactionDidNot": "A transação anterior não foi concluída. Você pode tentar pagar novamente.",
       "aPreviousPaymentIsStill": "Um pagamento anterior ainda está sendo verificado. Aguarde antes de tentar novamente."

@@ -290,7 +290,9 @@ function handleIntentError(
     clearIntentAttempt(dependencies.attempt);
     dependencies.setPaymentError(
       gone.length === 1
-        ? `${gone[0].title} is no longer available and was removed from your cart.`
+        ? i18n.t("ui.usePaymentIntent.productNoLongerAvailable", {
+            title: gone[0].title,
+          })
         : i18n.t("ui.usePaymentIntent.someProductsInYourCart"),
     );
     input.onQuoteChanged?.();

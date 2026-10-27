@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import i18n from "../i18n";
 import type { PaymentIntentResponse } from "../createPaymentIntent";
 import { useDispatch } from "react-redux";
 import { resetCart } from "../redux/cartReducer";
@@ -15,6 +16,50 @@ import {
   usePaymentFlowState,
   type EligibilityStatus,
 } from "./payment/usePaymentFlowState";
+import type { CompletedOrder } from "./payment/types";
+import type { PendingPayment } from "../lib/paymentTypes";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isRecoveredOrder(
+  value: unknown,
+): value is Omit<CompletedOrder, "date"> & { date: string } {
+  if (!isRecord(value)) return false;
+  const order = value;
+  const date = new Date(String(order.date));
+  const validItems =
+    Array.isArray(order.items) &&
+    order.items.every(
+      (item: unknown) =>
+        isRecord(item) &&
+        typeof item.title === "string" &&
+        (typeof item.productId === "string" ||
+          typeof item.productId === "number") &&
+        typeof item.quantity === "number" &&
+        Number.isFinite(item.quantity) &&
+        typeof item.unitPriceUsdc === "number" &&
+        Number.isFinite(item.unitPriceUsdc),
+    );
+  const totals = isRecord(order.totals) ? order.totals : null;
+  return (
+    typeof order.intentId === "string" &&
+    typeof order.checkoutToken === "string" &&
+    typeof order.orderId === "string" &&
+    !Number.isNaN(date.getTime()) &&
+    (order.paymentMethod === "USDC" || order.paymentMethod === "HBX") &&
+    typeof order.txSignature === "string" &&
+    typeof order.walletAddress === "string" &&
+    typeof order.customer === "object" &&
+    order.customer !== null &&
+    validItems &&
+    totals !== null &&
+    ["subtotal", "vat", "fee", "total"].every(
+      (key) => typeof totals[key] === "number" && Number.isFinite(totals[key]),
+    )
+  );
+}
 
 /** Buyer-paid checkout: create the intent, confirm it, then record the order. */
 export default function usePaymentFlow() {
@@ -58,14 +103,43 @@ export default function usePaymentFlow() {
     showToast(message, "error");
   };
 
+  const { retrySaveOrder, completeConfirmedCheckout, finalizeConfirmedOrder } =
+    useOrderRecording({
+      completedOrder,
+      setCompletedOrder,
+      setRecordingOrder,
+      setOrderRecordFailed,
+      setTxSignature,
+      setCheckoutQuote,
+      resetCart: () => dispatch(resetCart()),
+    });
+
   const checkBeforePaying = usePendingPaymentRecovery({
     flow: "checkout",
     submissionRef,
-    completedMessage:
-      "Your previous payment went through, so your cart has been cleared. Your receipt will be emailed to you. Please don't pay again.",
+    completedMessage: i18n.t("ui.usePaymentFlow.previousPaymentCompleted"),
     // The cart outlives a reload but the intent doesn't, so without this the
     // same cart could be paid a second time under a fresh idempotency key.
-    onCompleted: () => {
+    onCompleted: (payment: PendingPayment | null) => {
+      const savedOrder = payment?.checkoutOrder;
+      if (
+        !payment ||
+        !isRecoveredOrder(savedOrder) ||
+        savedOrder.intentId !== payment.intentId ||
+        savedOrder.txSignature !== payment.signature ||
+        savedOrder.walletAddress !== payment.walletAddress ||
+        savedOrder.paymentMethod !== payment.paymentMethod ||
+        savedOrder.checkoutToken !== payment.checkoutToken
+      ) {
+        setPaymentError(
+          i18n.t("ui.usePaymentFlow.completedPaymentOrderUnavailable"),
+        );
+        return;
+      }
+      const order: CompletedOrder = {
+        ...savedOrder,
+        date: new Date(savedOrder.date),
+      };
       clearCinemaCheckoutAttempt();
       dispatch(resetCart());
       setIntentId(null);
@@ -74,6 +148,16 @@ export default function usePaymentFlow() {
       checkoutTokenRef.current = null;
       checkoutFingerprintRef.current = null;
       builtTransactionRef.current = null;
+      void finalizeConfirmedOrder(
+        order,
+        {
+          intentId: order.intentId,
+          signature: order.txSignature,
+          walletAddress: order.walletAddress,
+          paymentMethod: order.paymentMethod,
+        },
+        true,
+      );
     },
     onDiscard: () => {
       setIntentId(null);
@@ -85,16 +169,6 @@ export default function usePaymentFlow() {
     },
     setError,
     showError: setPaymentError,
-  });
-
-  const { retrySaveOrder, completeConfirmedCheckout } = useOrderRecording({
-    completedOrder,
-    setCompletedOrder,
-    setRecordingOrder,
-    setOrderRecordFailed,
-    setTxSignature,
-    setCheckoutQuote,
-    resetCart: () => dispatch(resetCart()),
   });
 
   const ensurePaymentIntent = usePaymentIntent({

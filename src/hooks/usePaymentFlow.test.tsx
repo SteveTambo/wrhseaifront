@@ -71,6 +71,7 @@ vi.mock("@solana/web3.js", () => ({
 import cartReducer, { addToCart } from "../redux/cartReducer";
 import authReducer from "../redux/authSlice";
 import { WALLET_BALANCE_REFRESH_EVENT } from "../lib/walletBalanceEvents";
+import { readPendingPayment } from "../lib/pendingPayment";
 import { totalAmount } from "../lib/orderTotals";
 import usePaymentFlow from "./usePaymentFlow";
 import type { CheckoutInput } from "./payment/types";
@@ -928,9 +929,36 @@ describe("usePaymentFlow", () => {
   });
 
   it("notices a completed pending payment when checkout remounts", async () => {
+    const checkoutOrder = {
+      intentId: "paid-intent",
+      checkoutToken: "paid-checkout-token",
+      orderId: "paid-order",
+      date: new Date().toISOString(),
+      paymentMethod: "USDC",
+      txSignature: "paid-signature",
+      walletAddress,
+      customer,
+      items: [
+        {
+          productId: 7,
+          title: "Ticket",
+          eventStage: null,
+          quantity: 1,
+          unitPriceUsdc: 10,
+        },
+      ],
+      totals: { subtotal: 10, vat: 0, fee: 0, total: 10 },
+    };
     sessionStorage.setItem(
       "wrhse.pending-payment.checkout",
-      JSON.stringify({ intentId: "paid-intent", signature: "paid-signature" }),
+      JSON.stringify({
+        intentId: "paid-intent",
+        signature: "paid-signature",
+        walletAddress,
+        paymentMethod: "USDC",
+        checkoutToken: "paid-checkout-token",
+        checkoutOrder,
+      }),
     );
     mocks.get.mockResolvedValue({ data: { status: "completed" } });
 
@@ -941,7 +969,17 @@ describe("usePaymentFlow", () => {
     await waitFor(() =>
       expect(result.current.error).toMatch(/previous payment went through/i),
     );
-    expect(sessionStorage.getItem("wrhse.pending-payment.checkout")).toBeNull();
+    await waitFor(() =>
+      expect(
+        sessionStorage.getItem("wrhse.pending-payment.checkout"),
+      ).toBeNull(),
+    );
+    expect(mocks.recordOrder).toHaveBeenCalledWith(
+      expect.objectContaining({
+        checkoutToken: "paid-checkout-token",
+        txSignature: "paid-signature",
+      }),
+    );
     expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
   });
 
@@ -1167,6 +1205,50 @@ describe("usePaymentFlow", () => {
     expect(mocks.recordOrder).toHaveBeenCalledTimes(2);
     expect(mocks.post).toHaveBeenCalledTimes(3);
     expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it("retries saving a confirmed checkout after reload without another payment", async () => {
+    mocks.connection.sendRawTransaction.mockResolvedValue(
+      "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+    );
+    mocks.recordOrder.mockRejectedValueOnce(new Error("order API unavailable"));
+    const first = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => first.result.current.pay(payArgs()));
+    await waitFor(() =>
+      expect(first.result.current.orderRecordFailed).toBe(true),
+    );
+    expect(readPendingPayment("checkout")?.checkoutOrder).toMatchObject({
+      intentId: "intent-1",
+      checkoutToken: "private-checkout-token",
+      orderId: "order-1",
+    });
+
+    first.unmount();
+    mocks.get.mockImplementation(async (url: string) => ({
+      data: url.includes("/payment-intents/")
+        ? { status: "completed" }
+        : { eligible: true },
+    }));
+    mocks.recordOrder.mockResolvedValueOnce({});
+    const restored = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await waitFor(() => expect(mocks.recordOrder).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(readPendingPayment("checkout")).toBeNull());
+
+    expect(mocks.recordOrder).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        checkoutToken: "private-checkout-token",
+        txSignature:
+          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+      }),
+    );
+    expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
+    restored.unmount();
   });
 
   it("stops before payment when the API does not provide checkout access", async () => {

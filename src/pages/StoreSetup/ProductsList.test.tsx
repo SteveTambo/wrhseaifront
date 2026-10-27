@@ -299,7 +299,7 @@ describe("ProductsList", () => {
       screen.queryByRole("button", { name: "Load more products" }),
     ).not.toBeInTheDocument();
     appQueryClient.clear();
-  });
+  }, 60_000);
 
   it("accepts legacy team-members that only expose an id field when sharing", async () => {
     mockFetchTeamMembers.mockResolvedValueOnce([

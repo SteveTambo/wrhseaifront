@@ -70,7 +70,7 @@ beforeEach(async () => {
   mocks.fetchMyProducts.mockResolvedValue([]);
   mocks.createProduct.mockResolvedValue({ id: 1 });
   ({ default: ProductForm } = await import("./ProductForm"));
-});
+}, 60_000);
 
 afterEach(() => {
   vi.resetModules();

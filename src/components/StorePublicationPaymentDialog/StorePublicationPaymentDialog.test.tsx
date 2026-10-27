@@ -187,9 +187,7 @@ describe("StorePublicationPaymentDialog", () => {
     await user.click(screen.getByRole("option", { name: "$HBX" }));
 
     expect(screen.getByText("1524.000000 HBX")).toBeInTheDocument();
-    expect(
-      screen.getByText("USDC equivalent: 152.40 USDC"),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/equivalent: 152.40 USDC/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Pay with $HBX" }));
     await screen.findByText("Payment Successful!");

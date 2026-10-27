@@ -3833,6 +3833,8 @@ test/             Vitest suite and fixtures
 
 Before enabling claims, run `node scripts/create-hbx-reward-redemptions.mjs` with `DB_OWNER_URL` set to the owner connection, then configure `IVANA_REWARDS_SERVICE_KEY`, `HBX_REWARDS_MINT_ADDRESS`, and `HBX_REWARDS_WALLET_SECRET`. The rewards wallet must hold HBX and enough SOL for transaction fees. Recipients must create their own HBX associated token account before claiming; IVANA does not sponsor ATA rent.
 
+A claim is paid at most once. Its payout is signed and recorded before it is sent, and confirmed by polling the signature (`lib/solanaConfirm.ts`). A retry of an unsettled claim settles it if the recorded payout landed, re-sends only once that payout provably cannot land, and otherwise answers 409 for review. The re-send first claims the row with a conditional update on its `status` and `updatedAt`, so two concurrent retries cannot both send: the loser gets 409 `REWARD_CLAIM_IN_PROGRESS`.
+
 ### IVANA: testing
 
 _Source: `Projects/ivanaservertenant/TESTING.md`_

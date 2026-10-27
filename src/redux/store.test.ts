@@ -45,3 +45,41 @@ describe("redux store", () => {
     expect(store.getState().cart.products[0].id).toBe(1);
   });
 });
+
+describe("persisted cart transform", () => {
+  const transform = persistConfig.transforms![0];
+  const item = {
+    id: 1,
+    title: "Tee",
+    price: 10,
+    quantity: 2,
+    isConsignment: false,
+    supplierWallet: null,
+    tenantSlug: null,
+    areaIds: [],
+  };
+
+  it("passes the cart through on the way out to storage", () => {
+    const cart = { products: [item] };
+    expect(transform.in(cart, "cart", {})).toBe(cart);
+  });
+
+  it("rebuilds a saved cart's products on the way back in", () => {
+    const restored = transform.out({ products: [item] }, "cart", {}) as {
+      products: Array<{ id: number }>;
+    };
+    expect(restored.products.map((product) => product.id)).toEqual([1]);
+  });
+
+  it("starts with an empty cart when the saved one is missing or malformed", () => {
+    expect(transform.out(null, "cart", {})).toEqual({ products: [] });
+    expect(transform.out({ products: "bad" }, "cart", {})).toEqual({
+      products: [],
+    });
+  });
+
+  it("leaves other persisted keys alone", () => {
+    const auth = { user: null };
+    expect(transform.out(auth, "auth", {})).toBe(auth);
+  });
+});

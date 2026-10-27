@@ -78,7 +78,7 @@ export function MessagesSkeleton({ page = false }: { page?: boolean }) {
         </div>
         <span className="merchantSkeletonIcon" />
       </div>
-      <div className="merchantMessagesLayout merchantMessagesLayout--skeleton">
+      <div className="merchantMessagesLayout">
         <div className="merchantConversationList">
           {[1, 2, 3].map((item) => (
             <div className="merchantConversationSkeleton" key={item}>

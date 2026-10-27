@@ -70,7 +70,7 @@ const CatalogFilters = ({
   return (
     <>
       {categories && categories.length > 0 && (
-        <div className="filterItem filterItemCategories">
+        <div className="filterItem">
           <h2>{t("catalog.categories")}</h2>
           <div className="inputItem">
             <input

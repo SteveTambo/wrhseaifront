@@ -79,7 +79,10 @@ export default function AreaStoreShelf({
         )}
       </div>
       {buyerCountry === undefined || storesQuery.isPending ? (
-        <SkeletonTheme baseColor="#2a1414" highlightColor="#3a1c1c">
+        <SkeletonTheme
+          baseColor="var(--color-area-shelf-skeleton)"
+          highlightColor="var(--color-area-shelf-skeleton-highlight)"
+        >
           <div className="areaShelf">
             <div className="areaShelfLedge" aria-hidden="true" />
             <div className="areaStoreScroller">

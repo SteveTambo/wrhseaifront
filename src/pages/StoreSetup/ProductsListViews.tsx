@@ -348,7 +348,7 @@ export function ProductsTable({
   }
   return (
     <div key={`${tab}-${settledSearch}`} className="storeSetupFilteredContent">
-      <table className="storeSetupTable storeSetupProductsTable">
+      <table className="storeSetupTable">
         <thead>
           <tr>
             <th className="storeSetupThumbCol">

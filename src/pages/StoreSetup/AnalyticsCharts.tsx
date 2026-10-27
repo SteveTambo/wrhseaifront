@@ -225,7 +225,7 @@ function MarketplaceSalesChart({
 function AreaLeaderboard({ donut }: { donut: AnalyticsAreaShare[] }) {
   const { t } = useTranslation();
   return (
-    <div className="analyticsPanel analyticsPanel--bars">
+    <div className="analyticsPanel">
       <div className="analyticsPanelHeading">
         <div>
           <span className="analyticsKicker">
@@ -286,7 +286,7 @@ export default function AnalyticsCharts({
       <StoreTimeline startedAt={storeStartedAt} />
       {children}
       <div className="analyticsMainGrid">
-        <div className="analyticsPanel analyticsPanel--trend">
+        <div className="analyticsPanel">
           <div className="analyticsPanelHeading">
             <div>
               <span className="analyticsKicker">

@@ -244,7 +244,7 @@ export default function AgentSubscriptionPanel() {
             className="subscriptionPlanCard"
             aria-label={t("fees.agentPro.currentPlan")}
           >
-            <Box className="subscriptionPlanText">
+            <Box>
               <Typography className="subscriptionPlanName">
                 {active
                   ? t("fees.agentPro.planActive")

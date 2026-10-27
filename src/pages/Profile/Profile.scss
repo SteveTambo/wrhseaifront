@@ -534,6 +534,14 @@
 .walletBalance {
   text-align: right;
 }
+// Shown under the HBX balance when it could not be read: small, like the
+// balance labels around it, not full body text.
+.walletBalanceError {
+  margin-top: 4px !important;
+  color: var(--color-wallet-error);
+  font-size: 0.68rem !important;
+  font-weight: var(--font-weight-semibold) !important;
+}
 .walletBalanceLabel,
 .walletConnectionLabel {
   color: var(--color-wallet-muted);

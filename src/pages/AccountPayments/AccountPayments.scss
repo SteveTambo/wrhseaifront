@@ -1,5 +1,8 @@
-// Slightly wider than the default .authCard.
+// The width is set here, not only by .authCard: that rule lives in the
+// Signup stylesheet, which isn't loaded when this page is opened first, and
+// the cards then stretched to whatever the old inline 520px cap allowed.
 .paymentsCard {
+  max-width: 440px;
   padding: 40px 36px !important;
 
   @media (max-width: 480px) {

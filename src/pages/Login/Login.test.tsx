@@ -85,6 +85,25 @@ describe("Login", () => {
     );
   });
 
+  it("keeps all six digits of a code pasted from the email's digit tiles", async () => {
+    const user = userEvent.setup();
+    renderLogin();
+
+    await user.type(screen.getByLabelText(/username or email/i), "merchant");
+    await user.type(
+      document.querySelector<HTMLInputElement>('input[name="password"]')!,
+      "password123",
+    );
+    await user.click(screen.getByRole("button", { name: /^log in$/i }));
+    const code = await screen.findByRole("textbox", { name: /6-digit code/i });
+
+    await user.click(code);
+    await user.paste(" 1\t2\t3\t4\t5\t6 ");
+
+    expect(code).toHaveValue("123456");
+    expect(screen.getByRole("button", { name: /verify/i })).toBeEnabled();
+  });
+
   it("shows the confirmation passed by the password reset page", () => {
     renderLogin({
       pathname: "/login",

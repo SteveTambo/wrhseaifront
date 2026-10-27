@@ -176,7 +176,7 @@ export default function TeamMemberOtpDialog({
           }
           inputMode="numeric"
           autoComplete="one-time-code"
-          maxLength={6}
+          // No maxLength: see the login code field (LoginViews).
           placeholder="••••••"
           aria-invalid={Boolean(error) || undefined}
           // Move focus to the code field when the dialog appears.

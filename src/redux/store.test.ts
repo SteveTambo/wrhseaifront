@@ -61,7 +61,8 @@ describe("persisted cart transform", () => {
 
   it("passes the cart through on the way out to storage", () => {
     const cart = { products: [item] };
-    expect(transform.in(cart, "cart", {})).toBe(cart);
+    const state = rootReducer(undefined, { type: "@@test/init" });
+    expect(transform.in(cart, "cart", state)).toBe(cart);
   });
 
   it("rebuilds a saved cart's products on the way back in", () => {

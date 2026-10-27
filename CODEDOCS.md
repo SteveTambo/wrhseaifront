@@ -152,14 +152,15 @@ routes are scoped by intent ID and send no cookies.
 IVANA prices every payment; WRHSE only sends the base amount and checks the
 net. Every payment pays the 1.6% platform transaction fee on its pre-VAT
 amount, to the platform fee wallet, in the same transaction. VAT (16%, to the
-government wallet) applies to goods and to the Agent Pro subscription only:
+government wallet) applies to goods, the advertising fee and the Agent Pro
+subscription, not to donations or the public store fee:
 
 | Payment                          | Net (to treasury) | VAT  | Fee  | Paid   |
 | -------------------------------- | ----------------- | ---- | ---- | ------ |
 | Checkout (goods)                 | subtotal          | 16%  | 1.6% | sum    |
 | Donation                         | amount            | none | 1.6% | ×1.016 |
 | Public store fee (a year)        | 150               | none | 2.40 | 152.40 |
-| Advertising fee (a month)        | 5                 | none | 0.08 | 5.08   |
+| Advertising fee (a month)        | 5                 | 0.80 | 0.08 | 5.88   |
 | Agent Pro subscription (30 days) | 5                 | 0.80 | 0.08 | 5.88   |
 
 WRHSE's fee and subscription checks compare `netAmount` with 150 or 5, so they
@@ -401,8 +402,8 @@ tables `AdSubmission`, `AdPhoto`, `AdSubmissionPayment`, `AdPlacement`
   carousel shows, resized per screen by Cloudinary's delivery transforms
   (800 and 1600 wide).
 - **Payment.** `POST /webthree/create-advertising-fee-intent` builds a 5 USDC
-  `advertisingFee` intent (IVANA: exactly 5 to the treasury, plus the 1.6%
-  transaction fee, so 5.08 is paid) with reference
+  `advertisingFee` intent (IVANA: exactly 5 to the treasury, plus 16% VAT and
+  the 1.6% transaction fee, so 5.88 is paid) with reference
   `ad-submission:<tenantSlug>:<submissionId>`. It is a different line item
   type from the 150 USDC `applicationFee`, so one can never satisfy the other.
   The 5 USDC AI agents Pro subscription is a third type, `agentProFee`, pinned
@@ -1932,7 +1933,7 @@ EVM checkout is a separate flow behind `VITE_EVM_CHECKOUT`; with it off the app 
 Every single-amount payment screen (public store fee, advertising, Agent Pro,
 donation) shows `PaymentTotalsSummary`: the amount, VAT when it applies, the
 1.6% transaction fee and the total, computed by `singleAmountTotals` in
-`src/lib/orderTotals.ts`. Only Agent Pro passes `{ vat: true }`. The numbers
+`src/lib/orderTotals.ts`. Agent Pro and advertising (`adFeeTotals.ts`) pass `{ vat: true }`. The numbers
 must match what IVANA charges (`computeOrderTotalsFromLineItems` in
 ivanaservertenant), so change both together; pay buttons show the total, the
 Donate button the gift. The Agent Pro receipt (`src/lib/agentProReceipt.ts`)
@@ -2016,7 +2017,7 @@ The Orders tab lists donations as well as purchases; order lines go through
   commits after 300 ms of rest.
 - **Legal pages** (`src/pages/Legal/`) describe what the platform does, so
   they move with it. The Terms state the 1.6% transaction fee on every
-  payment, which payments carry VAT (sales and Agent Pro), and the 150
+  payment, which payments carry VAT (sales, advertising and Agent Pro), and the 150
   USDC annual public store fee, including the free return to public within a
   paid year and the fee on reapplying after a rejection
   (`wrhseapi/lib/publicationFee.ts`). The Privacy Policy covers the mailing
@@ -2083,7 +2084,7 @@ by the API, and the form only mirrors them.
   `renderCrop` draws the JPEG, `uploadAdPhoto` sends it to Cloudinary with
   the unsigned preset). A crop whose source is under 1200 px across is refused
   as too small to stay sharp. Originals may be up to 15 MB.
-- **Pay 5.08 USDC & Submit** (the 5 USDC fee plus the 1.6% transaction fee) stays disabled until there is a photo and the
+- **Pay 5.88 USDC & Submit** (the 5 USDC fee plus 16% VAT and the 1.6% transaction fee) stays disabled until there is a photo and the
   requirements/permission/no-refund acknowledgement is ticked. It saves a
   draft (`POST /advertising/submissions`), then `AdvertisingPaymentDialog`
   creates the intent (`/webthree/create-advertising-fee-intent`), pays it with

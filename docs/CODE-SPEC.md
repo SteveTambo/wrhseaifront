@@ -282,7 +282,7 @@ EVM checkout is a separate flow behind `VITE_EVM_CHECKOUT`; with it off the app 
 Every single-amount payment screen (public store fee, advertising, Agent Pro,
 donation) shows `PaymentTotalsSummary`: the amount, VAT when it applies, the
 1.6% transaction fee and the total, computed by `singleAmountTotals` in
-`src/lib/orderTotals.ts`. Only Agent Pro passes `{ vat: true }`. The numbers
+`src/lib/orderTotals.ts`. Agent Pro and advertising (`adFeeTotals.ts`) pass `{ vat: true }`. The numbers
 must match what IVANA charges (`computeOrderTotalsFromLineItems` in
 ivanaservertenant), so change both together; pay buttons show the total, the
 Donate button the gift. The Agent Pro receipt (`src/lib/agentProReceipt.ts`)
@@ -366,7 +366,7 @@ The Orders tab lists donations as well as purchases; order lines go through
   commits after 300 ms of rest.
 - **Legal pages** (`src/pages/Legal/`) describe what the platform does, so
   they move with it. The Terms state the 1.6% transaction fee on every
-  payment, which payments carry VAT (sales and Agent Pro), and the 150
+  payment, which payments carry VAT (sales, advertising and Agent Pro), and the 150
   USDC annual public store fee, including the free return to public within a
   paid year and the fee on reapplying after a rejection
   (`wrhseapi/lib/publicationFee.ts`). The Privacy Policy covers the mailing
@@ -433,7 +433,7 @@ by the API, and the form only mirrors them.
   `renderCrop` draws the JPEG, `uploadAdPhoto` sends it to Cloudinary with
   the unsigned preset). A crop whose source is under 1200 px across is refused
   as too small to stay sharp. Originals may be up to 15 MB.
-- **Pay 5.08 USDC & Submit** (the 5 USDC fee plus the 1.6% transaction fee) stays disabled until there is a photo and the
+- **Pay 5.88 USDC & Submit** (the 5 USDC fee plus 16% VAT and the 1.6% transaction fee) stays disabled until there is a photo and the
   requirements/permission/no-refund acknowledgement is ticked. It saves a
   draft (`POST /advertising/submissions`), then `AdvertisingPaymentDialog`
   creates the intent (`/webthree/create-advertising-fee-intent`), pays it with

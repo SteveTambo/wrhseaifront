@@ -440,6 +440,8 @@
     "scanToPay": "Changanua ili ulipe",
     "payWith": "Lipa kwa",
     "totalToPay": "Jumla ya kulipa",
+    "vat": "VAT (16%)",
+    "transactionFee": "Ada ya muamala (1.6%)",
     "amountHbx": "{{amount}} HBX",
     "amountUsdc": "{{amount}} USDC",
     "done": "Imekamilika",
@@ -500,9 +502,13 @@
       "planActive": "Pro imewashwa",
       "planFree": "Mpango wa bure",
       "activeUntil": "Ufikiaji wa Pro unapatikana hadi {{date}}.",
-      "freeIncludes": "Mpango wa bure unajumuisha kusoma duka na soko, kudhibiti rasimu za faragha, na kusoma hiari oda, tiketi na mazungumzo ya wanunuzi. Pro ni {{fee}} USDC kila siku 30.",
+      "freeIncludes": "Mpango wa bure unajumuisha kusoma duka na soko, kudhibiti rasimu za faragha, na kusoma hiari oda, tiketi na mazungumzo ya wanunuzi. Pro ni {{fee}} USDC pamoja na VAT na ada ya muamala kila siku 30.",
       "extend": "Ongeza muda wa Pro",
-      "upgrade": "Pandisha hadi Pro"
+      "upgrade": "Pandisha hadi Pro",
+      "downloadReceipt": "Pakua risiti",
+      "receiptFailed": "Imeshindwa kutengeneza risiti. Tafadhali jaribu tena.",
+      "receiptCustomer": "Mfanyabiashara wa WRHSE",
+      "receiptItem": "WRHSE AI agents Pro, siku 30"
     }
   },
   "categories": {

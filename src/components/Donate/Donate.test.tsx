@@ -177,6 +177,14 @@ describe("Donate", () => {
 
     expect(await screen.findByText("Confirm Donation")).toBeInTheDocument();
     expect(hookArgs().amount).toBe(25);
+    // A donation pays the 1.6% transaction fee but no VAT.
+    expect(screen.queryByText("VAT (16%)")).toBeNull();
+    expect(
+      screen.getByText("Transaction fee (1.6%)").nextSibling,
+    ).toHaveTextContent("0.40 USDC");
+    expect(screen.getByText("Total to pay").nextSibling).toHaveTextContent(
+      "25.40 USDC",
+    );
     const payButton = screen.getByRole("button", { name: "Donate 25 USDC" });
     expect(payButton).toBeDisabled();
 

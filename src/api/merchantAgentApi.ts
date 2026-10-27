@@ -30,11 +30,35 @@ export interface MerchantAgentSubscription {
   pendingIntentId: string | null;
   monthlyPriceUsdc: number;
   periodDays: number;
+  /** A Pro payment exists that fetchMerchantAgentProReceipt can show. */
+  hasReceipt?: boolean;
 }
 
 export async function fetchMerchantAgentSubscription() {
   const { data } = await http.get<{ data: MerchantAgentSubscription }>(
     "/merchant-agent-keys/subscription",
+  );
+  return data.data;
+}
+
+export interface MerchantAgentProReceipt {
+  intentId: string;
+  paidAt: string | null;
+  proUntil: string | null;
+  paymentMethod: string;
+  walletAddress: string | null;
+  txSignature: string | null;
+  netAmount: number;
+  vatAmount: number;
+  transactionFee: number;
+  total: number;
+}
+
+// GET /api/merchant-agent-keys/subscription/receipt: the last Pro payment,
+// read from IVANA, for the PDF receipt.
+export async function fetchMerchantAgentProReceipt() {
+  const { data } = await http.get<{ data: MerchantAgentProReceipt }>(
+    "/merchant-agent-keys/subscription/receipt",
   );
   return data.data;
 }

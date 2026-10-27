@@ -10,6 +10,7 @@ import {
   supplierBreakdown,
   totalSupplierAmount,
   paidAmountForOrder,
+  singleAmountTotals,
   VAT_RATE,
   TRANSACTION_FEE_RATE,
   SUPPLIER_PAYOUT_RATE,
@@ -173,5 +174,37 @@ describe("paidAmountForOrder", () => {
 
   it("treats a missing totals object as a zero total", () => {
     expect(paidAmountForOrder({ paymentMethod: "USDC" })).toBe(0);
+  });
+});
+
+describe("singleAmountTotals", () => {
+  it("prices the Agent Pro subscription with VAT and the fee: 5.88 USDC", () => {
+    expect(singleAmountTotals(5, { vat: true })).toEqual({
+      subtotal: 5,
+      vat: 0.8,
+      fee: 0.08,
+      total: 5.88,
+    });
+  });
+
+  it("adds only the fee to the store fee, the ad fee and a donation", () => {
+    expect(singleAmountTotals(150)).toEqual({
+      subtotal: 150,
+      vat: 0,
+      fee: 2.4,
+      total: 152.4,
+    });
+    expect(singleAmountTotals(5).total).toBe(5.08);
+    expect(singleAmountTotals(10)).toEqual({
+      subtotal: 10,
+      vat: 0,
+      fee: 0.16,
+      total: 10.16,
+    });
+  });
+
+  it("rounds the fee to the cent like the payment service", () => {
+    expect(singleAmountTotals(7.77).fee).toBe(0.12);
+    expect(singleAmountTotals(0.1).fee).toBe(0);
   });
 });

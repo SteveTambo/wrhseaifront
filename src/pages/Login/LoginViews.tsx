@@ -85,7 +85,8 @@ export function LoginOtpStep({
               }
               inputMode="numeric"
               autoComplete="one-time-code"
-              slotProps={{ htmlInput: { maxLength: 6 } }}
+              // No maxLength: the browser would cut a paste like "1 2 3 4 5 6"
+              // to 6 characters before onChange strips the non-digits.
               required
               // eslint-disable-next-line jsx-a11y/no-autofocus
               autoFocus

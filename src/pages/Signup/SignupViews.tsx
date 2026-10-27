@@ -102,7 +102,7 @@ export function SignupConfirmationStep({
                 }
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                slotProps={{ htmlInput: { maxLength: 6 } }}
+                // No maxLength: see the login code field (LoginViews).
                 required
                 // eslint-disable-next-line jsx-a11y/no-autofocus
                 autoFocus

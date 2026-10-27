@@ -61,6 +61,14 @@ describe("TeamMemberOtpDialog", () => {
     expect(props.onCodeChange).toHaveBeenLastCalledWith("123456");
   });
 
+  it("doesn't let the browser cut a spaced-out paste before the digits are kept", () => {
+    const props = renderDialog();
+    const input = screen.getByRole("textbox", { name: "6-digit code" });
+    expect(input).not.toHaveAttribute("maxlength");
+    fireEvent.change(input, { target: { value: "1\t2\t3\t4\t5\t6" } });
+    expect(props.onCodeChange).toHaveBeenLastCalledWith("123456");
+  });
+
   it("enables verify for a full code and submits", () => {
     const props = renderDialog({ code: "123456" });
     fireEvent.click(

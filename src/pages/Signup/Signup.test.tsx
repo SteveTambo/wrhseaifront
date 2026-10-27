@@ -113,8 +113,13 @@ describe("Signup", () => {
       expect(screen.getByRole("button", { name: /sign up/i })).toBeEnabled(),
     );
     await user.click(screen.getByRole("button", { name: /sign up/i }));
-    await user.type(await screen.findByLabelText(/6-digit code/i), "123456");
+    // Pasted from the email's digit tiles; all six digits must survive.
+    await user.click(await screen.findByLabelText(/6-digit code/i));
+    await user.paste("1\t2\t3\t4\t5\t6");
     await user.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(mocks.confirmEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ code: "123456" }),
+    );
 
     expect(
       await screen.findByText(

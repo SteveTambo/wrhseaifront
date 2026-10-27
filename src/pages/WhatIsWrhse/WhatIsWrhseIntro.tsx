@@ -17,7 +17,7 @@ function HeroSection() {
   return (
     <>
       <section className="wiwHero">
-        <div className="wiwHeroInner">
+        <div>
           <Reveal className="wiwEyebrow" delay={0}>
             <TagGlyph className="wiwEyebrowIcon" />
             <span>{t("pagesText.whatIsWrhseIntro.whatIsWrhse")}</span>
@@ -47,10 +47,7 @@ function HeroSection() {
         </div>
 
         <Reveal className="wiwHeroStage" delay={200}>
-          <Phone
-            className="wiwPhone--hero"
-            label={t("pagesText.whatIsWrhseIntro.theWrhseAppShowingA")}
-          >
+          <Phone label={t("pagesText.whatIsWrhseIntro.theWrhseAppShowingA")}>
             <div className="wiwMockTop">
               <span className="wiwMockFlag" aria-hidden="true" />
               <span className="wiwMockWordmark">WRHSE</span>

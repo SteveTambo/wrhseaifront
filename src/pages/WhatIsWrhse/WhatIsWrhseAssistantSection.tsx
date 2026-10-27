@@ -46,10 +46,10 @@ function WhatIsWrhseAssistantSection({
         </div>
 
         <div className="wiwAssistantStage" ref={chatStageRef}>
-          <Reveal className="wiwAssistantPanel">
+          <Reveal>
             <div className={`wiwChat ${chatShown ? "isPlaying" : ""}`}>
               <div className="wiwChatHead">
-                <span className="wiwChatName">
+                <span>
                   {t("pagesText.whatIsWrhseAssistantSection.wrhseAssistant")}
                 </span>
               </div>
@@ -115,12 +115,12 @@ function WhatIsWrhseAssistantSection({
           </div>
 
           <div className="wiwAssistantStage" ref={merchantChatStageRef}>
-            <Reveal className="wiwAssistantPanel">
+            <Reveal>
               <div
                 className={`wiwChat ${merchantChatShown ? "isPlaying" : ""}`}
               >
                 <div className="wiwChatHead">
-                  <span className="wiwChatName">
+                  <span>
                     {t("pagesText.whatIsWrhseAssistantSection.wrhseAssistant")}
                   </span>
                 </div>

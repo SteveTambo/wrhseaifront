@@ -163,7 +163,7 @@ export default function TeamMemberOtpDialog({
         />
       </p>
 
-      <form onSubmit={onSubmit} className="teamOtpForm" noValidate>
+      <form onSubmit={onSubmit} noValidate>
         <label htmlFor="teamOtpCode" className="teamOtpLabel">
           {t("profile.team.otp.code")}
         </label>

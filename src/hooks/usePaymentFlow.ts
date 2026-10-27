@@ -61,6 +61,62 @@ function isRecoveredOrder(
   );
 }
 
+function handleCompletedCheckoutPayment(
+  payment: PendingPayment | null,
+  {
+    showError,
+    clearCart,
+    setIntentId,
+    setCheckoutQuote,
+    paymentAttempt,
+    finalizeConfirmedOrder,
+  }: {
+    showError: (message: string) => void;
+    clearCart: () => void;
+    setIntentId: (intentId: string | null) => void;
+    setCheckoutQuote: (
+      quote: PaymentIntentResponse["breakdown"] | null,
+    ) => void;
+    paymentAttempt: ReturnType<typeof createPaymentAttempt>;
+    finalizeConfirmedOrder: ReturnType<
+      typeof useOrderRecording
+    >["finalizeConfirmedOrder"];
+  },
+): void {
+  const savedOrder = payment?.checkoutOrder;
+  if (
+    !payment ||
+    !isRecoveredOrder(savedOrder) ||
+    savedOrder.intentId !== payment.intentId ||
+    savedOrder.txSignature !== payment.signature ||
+    savedOrder.walletAddress !== payment.walletAddress ||
+    savedOrder.paymentMethod !== payment.paymentMethod ||
+    savedOrder.checkoutToken !== payment.checkoutToken
+  ) {
+    showError(i18n.t("ui.usePaymentFlow.completedPaymentOrderUnavailable"));
+    return;
+  }
+  const order: CompletedOrder = {
+    ...savedOrder,
+    date: new Date(savedOrder.date),
+  };
+  clearCinemaCheckoutAttempt();
+  clearCart();
+  setIntentId(null);
+  setCheckoutQuote(null);
+  paymentAttempt.reset();
+  void finalizeConfirmedOrder(
+    order,
+    {
+      intentId: order.intentId,
+      signature: order.txSignature,
+      walletAddress: order.walletAddress,
+      paymentMethod: order.paymentMethod,
+    },
+    true,
+  );
+}
+
 /** Buyer-paid checkout: create the intent, confirm it, then record the order. */
 export default function usePaymentFlow() {
   const dispatch = useDispatch();
@@ -90,13 +146,7 @@ export default function usePaymentFlow() {
   >(null);
   // Reuse the key while this attempt has a known intent and transaction.
   const paymentAttempt = useRef(createPaymentAttempt()).current;
-  const {
-    idempotencyKeyRef,
-    checkoutTokenRef,
-    checkoutFingerprintRef,
-    builtTransactionRef,
-    submissionRef,
-  } = paymentAttempt;
+  const { submissionRef } = paymentAttempt;
 
   const setPaymentError = (message: string) => {
     setError(message);
@@ -120,52 +170,19 @@ export default function usePaymentFlow() {
     completedMessage: i18n.t("ui.usePaymentFlow.previousPaymentCompleted"),
     // The cart outlives a reload but the intent doesn't, so without this the
     // same cart could be paid a second time under a fresh idempotency key.
-    onCompleted: (payment: PendingPayment | null) => {
-      const savedOrder = payment?.checkoutOrder;
-      if (
-        !payment ||
-        !isRecoveredOrder(savedOrder) ||
-        savedOrder.intentId !== payment.intentId ||
-        savedOrder.txSignature !== payment.signature ||
-        savedOrder.walletAddress !== payment.walletAddress ||
-        savedOrder.paymentMethod !== payment.paymentMethod ||
-        savedOrder.checkoutToken !== payment.checkoutToken
-      ) {
-        setPaymentError(
-          i18n.t("ui.usePaymentFlow.completedPaymentOrderUnavailable"),
-        );
-        return;
-      }
-      const order: CompletedOrder = {
-        ...savedOrder,
-        date: new Date(savedOrder.date),
-      };
-      clearCinemaCheckoutAttempt();
-      dispatch(resetCart());
-      setIntentId(null);
-      setCheckoutQuote(null);
-      idempotencyKeyRef.current = null;
-      checkoutTokenRef.current = null;
-      checkoutFingerprintRef.current = null;
-      builtTransactionRef.current = null;
-      void finalizeConfirmedOrder(
-        order,
-        {
-          intentId: order.intentId,
-          signature: order.txSignature,
-          walletAddress: order.walletAddress,
-          paymentMethod: order.paymentMethod,
-        },
-        true,
-      );
-    },
+    onCompleted: (payment: PendingPayment | null) =>
+      handleCompletedCheckoutPayment(payment, {
+        showError: setPaymentError,
+        clearCart: () => dispatch(resetCart()),
+        setIntentId,
+        setCheckoutQuote,
+        paymentAttempt,
+        finalizeConfirmedOrder,
+      }),
     onDiscard: () => {
       setIntentId(null);
       setCheckoutQuote(null);
-      idempotencyKeyRef.current = null;
-      checkoutTokenRef.current = null;
-      checkoutFingerprintRef.current = null;
-      builtTransactionRef.current = null;
+      paymentAttempt.reset();
     },
     setError,
     showError: setPaymentError,

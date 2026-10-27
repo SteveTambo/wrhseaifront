@@ -1,8 +1,13 @@
 import { Button } from "@mui/material";
 import { useTranslation } from "../../../i18n";
+import { formatUsdc } from "../../../lib/money";
+import { singleAmountTotals } from "../../../lib/orderTotals";
 import { cloudinaryUrl } from "../../../lib/cloudinaryImage";
 import { monthLabel } from "../../../lib/adMonths";
 import type { AdSubmission } from "../../../api/advertisingApi";
+
+// What the wallet is asked for: the fee plus the transaction fee.
+const amountToPay = (fee: number) => formatUsdc(singleAmountTotals(fee).total);
 
 interface Props {
   draft: AdSubmission;
@@ -23,7 +28,9 @@ export default function AdSubmissionDraft({
   return (
     <section className="adPanel">
       <h3>{t("ads.draftTitle", { month: monthLabel(draft.month) })}</h3>
-      <p className="adMeta">{t("ads.draftBody", { fee: feeUsdc })}</p>
+      <p className="adMeta">
+        {t("ads.draftBody", { fee: amountToPay(feeUsdc) })}
+      </p>
       <div className="adPhotoGrid">
         {draft.photos.map((photo) => (
           <figure key={photo.id} className="adPhotoCard">
@@ -41,7 +48,7 @@ export default function AdSubmissionDraft({
           onClick={onPay}
           disabled={busy}
         >
-          {t("ads.payAndSubmit", { fee: feeUsdc })}
+          {t("ads.payAndSubmit", { fee: amountToPay(feeUsdc) })}
         </Button>
       </div>
     </section>

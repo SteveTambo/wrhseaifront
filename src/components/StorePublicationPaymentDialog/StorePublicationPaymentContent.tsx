@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  Box,
   FormControl,
   InputLabel,
   MenuItem,
@@ -9,7 +8,9 @@ import {
 } from "@mui/material";
 import { useTranslation } from "../../i18n";
 import { formatHbx, formatUsdc } from "../../lib/money";
+import { singleAmountTotals } from "../../lib/orderTotals";
 import FeePaymentCheckoutShell from "../FeePaymentDialog/FeePaymentCheckoutShell";
+import PaymentTotalsSummary from "../FeePaymentDialog/PaymentTotalsSummary";
 import type {
   FeePaymentMethod,
   FeeProcessingStep,
@@ -57,28 +58,26 @@ function PublicationFeeSummary({
   "feeAmount" | "usdcToHbxRate" | "paymentMethod"
 >) {
   const { t } = useTranslation();
+  const totals = singleAmountTotals(feeAmount);
+  const inHbx = paymentMethod === "HBX" && usdcToHbxRate > 0;
   return (
-    <Box className="orderSummaryCard">
-      <div className="summaryRow">
-        <span>{t("fees.publication.oneYear")}</span>
-        <span>{t("fees.amountUsdc", { amount: formatUsdc(feeAmount) })}</span>
-      </div>
-      <div className="summaryRow summaryTotal">
-        <span>{t("fees.totalToPay")}</span>
-        <span>
-          {paymentMethod === "HBX" && usdcToHbxRate > 0
-            ? t("fees.amountHbx", {
-                amount: formatHbx(feeAmount * usdcToHbxRate),
-              })
-            : t("fees.amountUsdc", { amount: formatUsdc(feeAmount) })}
-        </span>
-      </div>
-      {paymentMethod === "HBX" && usdcToHbxRate > 0 && (
+    <PaymentTotalsSummary
+      label={t("fees.publication.oneYear")}
+      totals={totals}
+      totalText={
+        inHbx
+          ? t("fees.amountHbx", {
+              amount: formatHbx(totals.total * usdcToHbxRate),
+            })
+          : undefined
+      }
+    >
+      {inHbx && (
         <div className="summaryNote">
-          {t("checkout.usdcEquivalent", { amount: formatUsdc(feeAmount) })}
+          {t("checkout.usdcEquivalent", { amount: formatUsdc(totals.total) })}
         </div>
       )}
-    </Box>
+    </PaymentTotalsSummary>
   );
 }
 

@@ -12,6 +12,8 @@ import { useTranslation } from "../../../i18n";
 import FeePaymentCheckoutShell from "../../../components/FeePaymentDialog/FeePaymentCheckoutShell";
 import { monthLabel } from "../../../lib/adMonths";
 import { formatUsdc } from "../../../lib/money";
+import { singleAmountTotals } from "../../../lib/orderTotals";
+import PaymentTotalsSummary from "../../../components/FeePaymentDialog/PaymentTotalsSummary";
 import type { FeeProcessingStep } from "../../../hooks/payment/feePaymentTypes";
 
 interface AdvertisingPaymentContentProps {
@@ -65,7 +67,7 @@ function AdvertisingSuccessContent({
           </Typography>
           <Typography variant="body1" color="text.secondary">
             {t("fees.advertising.submittedBody", {
-              amount: formatUsdc(feeAmount),
+              amount: formatUsdc(singleAmountTotals(feeAmount).total),
               month: submission
                 ? monthLabel(submission.month)
                 : t("fees.advertising.theMonth"),
@@ -123,24 +125,21 @@ export default function AdvertisingPaymentContent({
       paymentLabel={
         paymentMode === "scan"
           ? t("fees.scanToPay")
-          : t("fees.payAmountUsdc", { amount: formatUsdc(feeAmount) })
+          : t("fees.payAmountUsdc", {
+              amount: formatUsdc(singleAmountTotals(feeAmount).total),
+            })
       }
       walletAddress={walletAddress}
       requireWalletForPay
     >
-      <Box className="orderSummaryCard">
-        <div className="summaryRow">
-          <span>{t("fees.advertising.summary")}</span>
-          <span>{t("fees.amountUsdc", { amount: formatUsdc(feeAmount) })}</span>
-        </div>
-        <div className="summaryRow summaryTotal">
-          <span>{t("fees.totalToPay")}</span>
-          <span>{t("fees.amountUsdc", { amount: formatUsdc(feeAmount) })}</span>
-        </div>
+      <PaymentTotalsSummary
+        label={t("fees.advertising.summary")}
+        totals={singleAmountTotals(feeAmount)}
+      >
         <div className="summaryNote">
           {t("fees.advertising.networkFeeNote")}
         </div>
-      </Box>
+      </PaymentTotalsSummary>
       <Typography variant="body2" color="text.secondary">
         {t("fees.advertising.reviewNote")}
       </Typography>

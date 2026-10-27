@@ -174,7 +174,7 @@ describe("Advertising tab", () => {
     const user = userEvent.setup();
     renderTab();
     await addPhoto(user);
-    const pay = screen.getByRole("button", { name: "Pay 5 USDC & Submit" });
+    const pay = screen.getByRole("button", { name: "Pay 5.08 USDC & Submit" });
     expect(pay).toBeDisabled();
     await user.click(screen.getByRole("checkbox"));
     expect(pay).toBeEnabled();
@@ -204,14 +204,16 @@ describe("Advertising tab", () => {
       }),
     ]);
     await user.click(
-      screen.getByRole("button", { name: "Pay 5 USDC & Submit" }),
+      screen.getByRole("button", { name: "Pay 5.08 USDC & Submit" }),
     );
     expect(mocks.createAdDraft).toHaveBeenCalledWith({
       month: "2026-11",
       photoUrls: ["https://res.cloudinary.com/demo/image/upload/v1/a.jpg"],
       termsAccepted: true,
     });
-    await user.click(await screen.findByRole("button", { name: "Pay 5 USDC" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Pay 5.08 USDC" }),
+    );
     expect(mocks.createAdvertisingFeeIntent).toHaveBeenCalledWith(
       "s1",
       expect.any(String),
@@ -248,12 +250,14 @@ describe("Advertising tab", () => {
       .mockResolvedValue(submission({ status: "SUBMITTED" }));
     renderTab();
     await user.click(
-      await screen.findByRole("button", { name: /Pay 5 USDC & Submit/ }),
+      await screen.findByRole("button", { name: /Pay 5.08 USDC & Submit/ }),
     );
-    await user.click(await screen.findByRole("button", { name: "Pay 5 USDC" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Pay 5.08 USDC" }),
+    );
     expect(await screen.findByText(/Payment confirmed/)).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Pay 5 USDC" }),
+      screen.queryByRole("button", { name: "Pay 5.08 USDC" }),
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Finish submission" }));
     expect(await screen.findByText("Submitted for review")).toBeInTheDocument();

@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "../../../i18n";
+import { formatUsdc } from "../../../lib/money";
+import { singleAmountTotals } from "../../../lib/orderTotals";
 import {
   Alert,
   Button,
@@ -21,6 +23,9 @@ import AdSubmissionPhotos from "./AdSubmissionPhotos";
 import AdvertisingPaymentDialog from "./AdvertisingPaymentDialog";
 import { useAdSubmissionActions } from "./useAdSubmissionActions";
 import type { AdSubmissionPhoto } from "./useAdSubmissionActions";
+
+// What the wallet is asked for: the fee plus the transaction fee.
+const amountToPay = (fee: number) => formatUsdc(singleAmountTotals(fee).total);
 
 interface Props {
   config: AdvertisingConfig;
@@ -209,7 +214,7 @@ export default function AddSubmission({
               {actions.busy ? (
                 <CircularProgress size={16} color="inherit" />
               ) : (
-                t("ads.payAndSubmit", { fee: config.feeUsdc })
+                t("ads.payAndSubmit", { fee: amountToPay(config.feeUsdc) })
               )}
             </Button>
           </div>

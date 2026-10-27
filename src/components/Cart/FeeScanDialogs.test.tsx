@@ -154,7 +154,7 @@ describe.each([
   },
   {
     name: "advertising",
-    walletPay: "Pay 5 USDC",
+    walletPay: "Pay 5.08 USDC",
     amount: 5,
     intentId: "ad-intent",
     retry: "Finish submission",

@@ -8,6 +8,7 @@ import { publicationFeeOwner } from "../../lib/paidPublicationFee";
 import { useOptionalStoreSession } from "../../pages/StoreSetup/StoreSessionContext";
 import { buildReceiptPdf } from "../../lib/orderPdf";
 import { savePdf } from "../../lib/savePdf";
+import { singleAmountTotals } from "../../lib/orderTotals";
 import useFeePayment from "../../hooks/payment/useFeePayment";
 import type {
   FeePaymentDetails,
@@ -28,7 +29,6 @@ function publicationReceipt(
   details: FeePaymentDetails,
 ): PublicationReceipt | null {
   if (!fee.intentId) return null;
-  const scanTotal = details.scan?.totalUsdc;
   return {
     orderId: fee.intentId,
     date: new Date(),
@@ -43,12 +43,7 @@ function publicationReceipt(
         unitPriceUsdc: PUBLICATION_FEE_USDC,
       },
     ],
-    totals: {
-      subtotal: PUBLICATION_FEE_USDC,
-      vat: 0,
-      fee: scanTotal ? scanTotal - PUBLICATION_FEE_USDC : 0,
-      total: scanTotal ?? PUBLICATION_FEE_USDC,
-    },
+    totals: singleAmountTotals(PUBLICATION_FEE_USDC),
   };
 }
 

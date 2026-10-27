@@ -186,8 +186,10 @@ describe("StorePublicationPaymentDialog", () => {
     await user.click(screen.getByRole("combobox", { name: /pay with/i }));
     await user.click(screen.getByRole("option", { name: "$HBX" }));
 
-    expect(screen.getByText("1500.000000 HBX")).toBeInTheDocument();
-    expect(screen.getByText("USDC equivalent: 150 USDC")).toBeInTheDocument();
+    expect(screen.getByText("1524.000000 HBX")).toBeInTheDocument();
+    expect(
+      screen.getByText("USDC equivalent: 152.40 USDC"),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Pay with $HBX" }));
     await screen.findByText("Payment Successful!");
@@ -223,7 +225,7 @@ describe("StorePublicationPaymentDialog receipt and retry states", () => {
         items: [
           { quantity: 1, title: "Public store annual fee", unitPriceUsdc: 150 },
         ],
-        totals: { subtotal: 150, vat: 0, fee: 0, total: 150 },
+        totals: { subtotal: 150, vat: 0, fee: 2.4, total: 152.4 },
       }),
     );
   });

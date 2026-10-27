@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
 
-Compiled 2026-10-26 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
+Compiled 2026-10-27 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -146,6 +146,32 @@ routes are scoped by intent ID and send no cookies.
 | Funds                                                     | The buyer's and merchant's wallets | WRHSE is non-custodial: it never signs or holds a payment              |
 
 #### Core flows
+
+##### What each payment costs
+
+IVANA prices every payment; WRHSE only sends the base amount and checks the
+net. Every payment pays the 1.6% platform transaction fee on its pre-VAT
+amount, to the platform fee wallet, in the same transaction. VAT (16%, to the
+government wallet) applies to goods and to the Agent Pro subscription only:
+
+| Payment                          | Net (to treasury) | VAT  | Fee  | Paid   |
+| -------------------------------- | ----------------- | ---- | ---- | ------ |
+| Checkout (goods)                 | subtotal          | 16%  | 1.6% | sum    |
+| Donation                         | amount            | none | 1.6% | ×1.016 |
+| Public store fee (a year)        | 150               | none | 2.40 | 152.40 |
+| Advertising fee (a month)        | 5                 | none | 0.08 | 5.08   |
+| Agent Pro subscription (30 days) | 5                 | 0.80 | 0.08 | 5.88   |
+
+WRHSE's fee and subscription checks compare `netAmount` with 150 or 5, so they
+are unchanged by VAT or the fee. Flat-fee intents created before 2026-10-27
+stored zero VAT and fee and still build as one transfer: the Solana builder
+takes every leg from the stored amounts. Fees are Solana-only; the EVM engine
+charges VAT and the fee on every subtotal and refuses donations. The
+storefront shows the same breakdown from `singleAmountTotals`
+(`wrhseclient/src/lib/orderTotals.ts`), which rounds like IVANA; change the
+two together. `GET /api/merchant-agent-keys/subscription/receipt` reads the
+last Pro payment from IVANA (amounts from the public intent, signature and
+`paidAt` from the settlement) for its PDF receipt; nothing is stored here.
 
 ##### Checkout (purchase or donation)
 
@@ -375,11 +401,12 @@ tables `AdSubmission`, `AdPhoto`, `AdSubmissionPayment`, `AdPlacement`
   carousel shows, resized per screen by Cloudinary's delivery transforms
   (800 and 1600 wide).
 - **Payment.** `POST /webthree/create-advertising-fee-intent` builds a 5 USDC
-  `advertisingFee` intent (IVANA: exactly 5, flat, to the treasury, no VAT or
-  processing fee) with reference `ad-submission:<tenantSlug>:<submissionId>`.
-  It is a different line item type from the 150 USDC `applicationFee`, so one
-  can never satisfy the other. The 5 USDC AI agents Pro subscription is a third
-  type, `agentProFee`, pinned to exactly 5 in IVANA the same way. `POST /advertising/submissions/:id/submit`
+  `advertisingFee` intent (IVANA: exactly 5 to the treasury, plus the 1.6%
+  transaction fee, so 5.08 is paid) with reference
+  `ad-submission:<tenantSlug>:<submissionId>`. It is a different line item
+  type from the 150 USDC `applicationFee`, so one can never satisfy the other.
+  The 5 USDC AI agents Pro subscription is a third type, `agentProFee`, pinned
+  to exactly 5 in IVANA the same way. `POST /advertising/submissions/:id/submit`
   verifies it the same two-sided way as the store fee (the public intent and
   WRHSE's own tenant's settlement read) and marks the draft SUBMITTED. The
   settlement consumer does the same from IVANA's feed, so a merchant who paid
@@ -610,7 +637,7 @@ Started in `app.ts` when the server starts, stopped on shutdown:
 | Settlement consumer       | `lib/paymentSettlementConsumer.ts` | 1 min with events, 60 min idle, backoff on failure (max 15)                                                                   | Fallback for the settlement webhook                                       |
 | Order email worker        | `lib/orderEmailOutbox.ts`          | Woken by new orders; timer for waiting jobs                                                                                   | Sends order and ticket emails; up to 8 attempts within 23 h               |
 | Publication lapse sweep   | `lib/publicationLapse.ts`          | Daily                                                                                                                         | Makes stores whose fee lapsed private                                     |
-| Keep-alive ping           | `lib/keepAlivePing.ts`             | 5 min, 13:00–10:00 EAT                                                                                                        | Keeps Render awake; touches the database only when `KEEP_DB_WARM` is set  |
+| Keep-alive ping           | `lib/keepAlivePing.ts`             | 5 min, around the clock                                                                                                       | Keeps Render awake; touches the database only when `KEEP_DB_WARM` is set  |
 | Database recovery         | `lib/databaseRecovery.ts`          | On connection loss, 5 s to 60 s backoff                                                                                       | Reconnects after Neon suspends or drops                                   |
 | Cinema reservation worker | `lib/cinemaReservations.ts`        | One read at startup, then only while a hold exists (sleeps to the earliest hold's next change, 1-30 min); woken by a new hold | Releases or settles held screening places; idle API makes no Cinema reads |
 
@@ -723,7 +750,10 @@ There is one production environment.
 
 **Built for cold starts.** Render idles the service after a quiet spell, and
 the first request then takes about a minute while it starts. A keep-alive ping
-(above) keeps it warm from 13:00 to 10:00 EAT, and everything that calls the
+(above) keeps it warm around the clock. That uses 744 of the 750 free
+instance hours in a 31-day month, so it must stay the only free service on
+its Render account; the old 10:00-13:00 EAT pause gave every visitor in that
+window a cold start and 503s from the draining instance. Everything that calls the
 API allows for a cold start: the storefront build wakes it first
 (`scripts/wake-api.mjs`, up to 2 minutes) before the sitemap and prerender
 steps read the catalog, and the storefront's reads retry with a wake-up
@@ -1897,6 +1927,19 @@ EVM checkout is a separate flow behind `VITE_EVM_CHECKOUT`; with it off the app 
 - **Funds first.** The wallet's USDC and gas are checked when the buyer presses Next on the network step and again before a quote is requested (`checkEvmFunds`, read through the wallet so no extra host is needed). A failure before anything reaches the wallet is a `NothingSentError` and is reported at once; only a failure after the wallet was asked may be treated as possibly broadcast.
 - **Before sending.** The wallet's USDC and gas on the chain are checked and a plain message names what is missing; a raw gas-estimate failure with no revert data usually means no USDC on that network.
 
+#### Fee and donation totals
+
+Every single-amount payment screen (public store fee, advertising, Agent Pro,
+donation) shows `PaymentTotalsSummary`: the amount, VAT when it applies, the
+1.6% transaction fee and the total, computed by `singleAmountTotals` in
+`src/lib/orderTotals.ts`. Only Agent Pro passes `{ vat: true }`. The numbers
+must match what IVANA charges (`computeOrderTotalsFromLineItems` in
+ivanaservertenant), so change both together; pay buttons show the total, the
+Donate button the gift. The Agent Pro receipt (`src/lib/agentProReceipt.ts`)
+is fetched from `GET /api/merchant-agent-keys/subscription/receipt` and drawn
+with the order receipt layout, from the success screen or the subscription
+card (shown when the API reports `hasReceipt`).
+
 #### Checkout success, receipts and tickets
 
 `src/components/Cart/useCartPdf.ts` builds the receipt and ticket PDFs in the
@@ -1972,7 +2015,8 @@ The Orders tab lists donations as well as purchases; order lines go through
   follows the slider at once; the page price, and so the product query,
   commits after 300 ms of rest.
 - **Legal pages** (`src/pages/Legal/`) describe what the platform does, so
-  they move with it. The Terms state the 1.6% transaction fee and the 150
+  they move with it. The Terms state the 1.6% transaction fee on every
+  payment, which payments carry VAT (sales and Agent Pro), and the 150
   USDC annual public store fee, including the free return to public within a
   paid year and the fee on reapplying after a rejection
   (`wrhseapi/lib/publicationFee.ts`). The Privacy Policy covers the mailing
@@ -2039,7 +2083,7 @@ by the API, and the form only mirrors them.
   `renderCrop` draws the JPEG, `uploadAdPhoto` sends it to Cloudinary with
   the unsigned preset). A crop whose source is under 1200 px across is refused
   as too small to stay sharp. Originals may be up to 15 MB.
-- **Pay 5 USDC & Submit** stays disabled until there is a photo and the
+- **Pay 5.08 USDC & Submit** (the 5 USDC fee plus the 1.6% transaction fee) stays disabled until there is a photo and the
   requirements/permission/no-refund acknowledgement is ticked. It saves a
   draft (`POST /advertising/submissions`), then `AdvertisingPaymentDialog`
   creates the intent (`/webthree/create-advertising-fee-intent`), pays it with

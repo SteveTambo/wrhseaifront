@@ -138,7 +138,7 @@ function BuyerPhone() {
           fill="var(--color-border)"
         />
 
-        <g className="wivScanPrompt">
+        <g>
           <text
             x="437"
             y="92"

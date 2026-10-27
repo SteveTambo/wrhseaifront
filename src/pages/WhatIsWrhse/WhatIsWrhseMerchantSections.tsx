@@ -126,7 +126,7 @@ function PinStoreSection() {
   const { t } = useTranslation();
   return (
     <>
-      <section className="wiwSection wiwSection--pin">
+      <section className="wiwSection">
         <div className="wiwSectionHead">
           <Reveal className="wiwKicker">
             {t("pagesText.whatIsWrhseMerchantSections.onYourHomeScreen")}

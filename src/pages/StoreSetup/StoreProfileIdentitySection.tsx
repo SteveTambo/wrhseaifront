@@ -88,7 +88,7 @@ export default function StoreProfileIdentitySection({
               folder="wrhse-stores/logos"
             />
           </div>
-          <div className="storeProfileMedia storeProfileMedia--banner">
+          <div className="storeProfileMedia">
             <ImageField
               label={t("merchant.storeProfileIdentitySection.banner")}
               helperText={t(

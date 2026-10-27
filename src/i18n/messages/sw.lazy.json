@@ -313,14 +313,14 @@
       "preparePrivateDrafts": "Andaa rasimu za faragha",
       "freeAgentsCanCreateAnd": "Wakala wa Free wanaweza kuunda na kusasisha rasimu za faragha za bidhaa na matukio. Kuchapisha rasimu kunahitaji Pro na ruhusa yake tofauti ya Publish drafts.",
       "publishAndManageProductsWith": "Chapisha na simamia bidhaa kwa Pro",
-      "proCanPublishProductAnd": "Pro inaweza kuchapisha rasimu za bidhaa na matukio ukitoa Publish drafts, kuchapisha bidhaa mpya papo hapo, kuhariri bidhaa zilizo hewani, kusimamia kategoria, na kuhifadhi kwenye kumbukumbu au kurejesha orodha. Pro pia huongeza masasisho ya wasifu wa duka na zana za kuhifadhi kwenye kumbukumbu au kurejesha oda zilizowasilishwa na tiketi zilizotumika.",
+      "proCanPublishProductAnd": "Pro inaweza kuchapisha rasimu za bidhaa na matukio ukitoa Publish drafts, kuchapisha bidhaa mpya papo hapo, kuhariri bidhaa zilizo hewani (pamoja na akiba kwa kila saizi: S hadi XXL, saizi za kiuno kwa inchi kwa suruali na jinzi, au saizi za viatu za EU), kusimamia kategoria, na kuhifadhi kwenye kumbukumbu au kurejesha orodha. Pro pia huongeza masasisho ya wasifu wa duka na zana za kuhifadhi kwenye kumbukumbu au kurejesha oda zilizowasilishwa na tiketi zilizotumika.",
       "updateYourStoreAndMessage": "Sasisha duka lako na tuma ujumbe kwa wanunuzi",
       "freeAndProAgentsCan": "Wakala wa Free na Pro wanaweza kusoma mazungumzo ya faragha na wanunuzi wakipewa ruhusa hiyo. Wakala wa Pro wanaweza pia kuhariri sehemu za wasifu wa duka zinazoungwa mkono na kutuma majibu kama duka lako. Anwani za email za wanunuzi hazionyeshwi kwa wakala.",
       "youChooseWhatItCan": "Unachagua inachoweza kufanya",
       "readPrepare": "Soma, andaa,",
       "thenGrow": "kisha kua.",
       "everyIntegrationStartsOnFree": "Kila muunganisho huanza kwenye Free. Chagua Pro unapotaka wakala achapishe rasimu au bidhaa moja kwa moja, ahariri orodha zilizo hewani, asasishe duka lako, au awajibu wanunuzi.",
-      "proCosts5UsdcFor": "Pro inagharimu 5 USDC kwa siku 30 na huanza kutumika baada ya malipo kuthibitishwa. Haijirudii kiotomatiki. Kuchapisha rasimu kunahitaji Pro; kila operesheni ya kulipia hukaguliwa dhidi ya usajili unaotumika."
+      "proCosts5UsdcFor": "Pro inagharimu 5 USDC kwa siku 30, pamoja na VAT ya 16% na ada ya muamala ya 1.6% (5.88 USDC kwa jumla), na huanza kutumika baada ya malipo kuthibitishwa. Haijirudii kiotomatiki. Kuchapisha rasimu kunahitaji Pro; kila operesheni ya kulipia hukaguliwa dhidi ya usajili unaotumika."
     },
     "agenticAiHero": {
       "yourAgent": "Wakala wako",
@@ -2044,7 +2044,7 @@
       },
       "write": {
         "title": "Hariri na uhifadhi kumbukumbuni orodha zilizo hai",
-        "description": "Pro: hariri maelezo ya bidhaa zilizochapishwa na uhifadhi kumbukumbuni au urejeshe orodha."
+        "description": "Pro: hariri maelezo ya bidhaa zilizochapishwa, pamoja na bei na akiba kwa kila saizi (herufi, kiuno au viatu), na uhifadhi kumbukumbuni au urejeshe orodha."
       },
       "directPublish": {
         "title": "Chapisha bidhaa moja kwa moja",

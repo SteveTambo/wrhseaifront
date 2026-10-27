@@ -313,14 +313,14 @@
       "preparePrivateDrafts": "Prepare private drafts",
       "freeAgentsCanCreateAnd": "Free agents can create and update private product and event drafts. Publishing drafts requires Pro and its separate Publish drafts permission.",
       "publishAndManageProductsWith": "Publish and manage products with Pro",
-      "proCanPublishProductAnd": "Pro can publish product and event drafts when you grant Publish drafts, publish new products immediately, edit live products, manage categories, and archive or restore listings. Pro also adds store profile updates and tools to archive or restore delivered orders and redeemed tickets.",
+      "proCanPublishProductAnd": "Pro can publish product and event drafts when you grant Publish drafts, publish new products immediately, edit live products (including stock per size: S to XXL, waist sizes in inches for trousers and jeans, or EU shoe sizes), manage categories, and archive or restore listings. Pro also adds store profile updates and tools to archive or restore delivered orders and redeemed tickets.",
       "updateYourStoreAndMessage": "Update your store and message buyers",
       "freeAndProAgentsCan": "Free and Pro agents can read private buyer conversations when granted that permission. Pro agents can also edit supported store profile fields and send replies as your store. Buyer email addresses are not exposed to agents.",
       "youChooseWhatItCan": "You choose what it can do",
       "readPrepare": "Read, prepare,",
       "thenGrow": "then grow.",
       "everyIntegrationStartsOnFree": "Every integration starts on Free. Choose Pro when you want an agent to publish drafts or products directly, edit live listings, update your store, or reply to buyers.",
-      "proCosts5UsdcFor": "Pro costs 5 USDC for 30 days and activates after payment is verified. It does not renew automatically. Draft publishing requires Pro; every paid operation is checked against the active subscription."
+      "proCosts5UsdcFor": "Pro costs 5 USDC for 30 days, plus 16% VAT and the 1.6% transaction fee (5.88 USDC in all), and activates after payment is verified. It does not renew automatically. Draft publishing requires Pro; every paid operation is checked against the active subscription."
     },
     "agenticAiHero": {
       "yourAgent": "Your agent",
@@ -2044,7 +2044,7 @@
       },
       "write": {
         "title": "Edit and archive live listings",
-        "description": "Pro: edit published product details and archive or restore listings."
+        "description": "Pro: edit published product details, including price and stock per size (letter, waist or shoe sizes), and archive or restore listings."
       },
       "directPublish": {
         "title": "Publish products directly",

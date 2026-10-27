@@ -134,7 +134,7 @@ const AccountPayments = () => {
   return (
     <Box className="authPage">
       <div className="paymentsStack">
-        <Box className="authCard paymentsCard" sx={{ maxWidth: 520 }}>
+        <Box className="authCard paymentsCard">
           <AccountPaymentsIntro />
           <AccountPaymentsStatus
             loadingConfig={loadingConfig}
@@ -154,7 +154,7 @@ const AccountPayments = () => {
           />
         </Box>
         {EVM_CHECKOUT_ENABLED && (result || loadingConfig) && (
-          <Box className="authCard paymentsCard" sx={{ maxWidth: 520 }}>
+          <Box className="authCard paymentsCard">
             <PaymentChains waiting={loadingConfig && !result} />
           </Box>
         )}

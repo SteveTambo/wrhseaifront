@@ -169,7 +169,10 @@ subscription, not to donations or the public store fee:
 | Agent Pro subscription (30 days) | 5                 | 0.80 | 0.08 | 5.88   |
 
 WRHSE's fee and subscription checks compare `netAmount` with 150 or 5, so they
-are unchanged by VAT or the fee. Flat-fee intents created before 2026-10-27
+are unchanged by VAT or the fee. Anything that tells the merchant what they paid must use
+the verified intent, not the constant: `assertCompletedPublicationFee` returns
+the total, VAT and fee IVANA priced, and the store fee email prints them (it
+once said 150.00 USDC after 152.40 had been paid). Flat-fee intents created before 2026-10-27
 stored zero VAT and fee and still build as one transfer: the Solana builder
 takes every leg from the stored amounts. Fees are Solana-only; the EVM engine
 charges VAT and the fee on every subtotal and refuses donations. The

@@ -12,7 +12,7 @@ import { useTranslation } from "../../../i18n";
 import FeePaymentCheckoutShell from "../../../components/FeePaymentDialog/FeePaymentCheckoutShell";
 import { monthLabel } from "../../../lib/adMonths";
 import { formatUsdc } from "../../../lib/money";
-import { singleAmountTotals } from "../../../lib/orderTotals";
+import { advertisingFeeTotals } from "./adFeeTotals";
 import PaymentTotalsSummary from "../../../components/FeePaymentDialog/PaymentTotalsSummary";
 import type { FeeProcessingStep } from "../../../hooks/payment/feePaymentTypes";
 
@@ -67,7 +67,7 @@ function AdvertisingSuccessContent({
           </Typography>
           <Typography variant="body1" color="text.secondary">
             {t("fees.advertising.submittedBody", {
-              amount: formatUsdc(singleAmountTotals(feeAmount).total),
+              amount: formatUsdc(advertisingFeeTotals(feeAmount).total),
               month: submission
                 ? monthLabel(submission.month)
                 : t("fees.advertising.theMonth"),
@@ -126,7 +126,7 @@ export default function AdvertisingPaymentContent({
         paymentMode === "scan"
           ? t("fees.scanToPay")
           : t("fees.payAmountUsdc", {
-              amount: formatUsdc(singleAmountTotals(feeAmount).total),
+              amount: formatUsdc(advertisingFeeTotals(feeAmount).total),
             })
       }
       walletAddress={walletAddress}
@@ -134,7 +134,7 @@ export default function AdvertisingPaymentContent({
     >
       <PaymentTotalsSummary
         label={t("fees.advertising.summary")}
-        totals={singleAmountTotals(feeAmount)}
+        totals={advertisingFeeTotals(feeAmount)}
       >
         <div className="summaryNote">
           {t("fees.advertising.networkFeeNote")}

@@ -1539,7 +1539,7 @@ later (`CINEMA_CAPACITY_LOCKED`); create another screening instead. Sizes are
 refused outside Fashion and Sneakers (`PRODUCT_SIZES_REQUIRE_FASHION`). Cinema
 and Food are separate listings with separate checkouts.
 
-##### Fashion stock by apparel size
+##### Fashion stock by size (letter or waist)
 
 Fashion sizes are optional. A Fashion listing with no sizes and no
 `sizeInventory` map uses its ordinary product `quantity`. When sizes are

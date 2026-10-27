@@ -194,6 +194,7 @@
   "product": {
     "backToStore": "Back to {{store}}",
     "size": "Size",
+    "waistSize": "Waist (in)",
     "chooseSize": "Choose a size",
     "shoeSizeSystem": "Size system",
     "shoeSize": "Shoe size",

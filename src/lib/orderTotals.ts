@@ -88,6 +88,33 @@ export function totalAmount(products: CartProduct[]): number {
   return netAmount(products) + vatAmount(products) + transactionFee(products);
 }
 
+export interface PaymentTotals {
+  subtotal: number;
+  vat: number;
+  fee: number;
+  total: number;
+}
+
+/**
+ * What a single-amount payment costs, as IVANA prices it: the transaction fee
+ * always, VAT only when `vat` is set. Store and advertising fees and
+ * donations take no VAT; the Agent Pro subscription does.
+ */
+export function singleAmountTotals(
+  amount: number,
+  { vat = false }: { vat?: boolean } = {},
+): PaymentTotals {
+  const minor = toMinorUnits(amount);
+  const vatMinor = vat ? Math.round(minor * VAT_RATE) : 0;
+  const feeMinor = Math.round(minor * TRANSACTION_FEE_RATE);
+  return {
+    subtotal: fromMinorUnits(minor),
+    vat: fromMinorUnits(vatMinor),
+    fee: fromMinorUnits(feeMinor),
+    total: fromMinorUnits(minor + vatMinor + feeMinor),
+  };
+}
+
 /**
  * @param {CartProduct[]} products
  * @returns {number|null} HBX amount, or null if no HBX rate is configured

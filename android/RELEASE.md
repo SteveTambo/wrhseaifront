@@ -96,14 +96,14 @@ copied, which during development is rarely what you meant.
 Vite inlines `import.meta.env.*` at build time, and `.env` is the LOCAL
 config with localhost API endpoints. `.env.production` (repo root)
 overrides them for a production build so the APK points at the live API.
-Both configs use Solana mainnet. Do not delete the production override.
+Both configs use Solana devnet, like the live site. Do not delete the production override.
 
 - The API is unreachable. `AndroidManifest.xml` sets
   `usesCleartextTraffic="false"`, so plain `http://localhost` is blocked
   outright and the app can't even load a catalog.
 To confirm a build picked the right config up, grep the output before
 handing it to Gradle. The first command checks for the local API URL and
-should print nothing. The second checks for the mainnet USDC mint and
+should print nothing. The second checks for the devnet USDC mint and
 should list at least one file:
 
 ```bash
@@ -111,7 +111,7 @@ grep -l "localhost:1337" dist/assets/*.js
 ```
 
 ```bash
-grep -l "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" dist/assets/*.js
+grep -l "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU" dist/assets/*.js
 ```
 
 Don't grep for `api.devnet.solana.com`. `@solana/web3.js` ships a

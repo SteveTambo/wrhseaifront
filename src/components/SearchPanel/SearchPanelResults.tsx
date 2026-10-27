@@ -25,7 +25,7 @@ export default function SearchPanelResults({
   return (
     <div className="searchPanelResults" aria-live="polite">
       {status === "idle" && areas.length > 0 && (
-        <div className="searchPanelSuggest">
+        <div>
           <p className="searchPanelEyebrow">{t("search.browseAreas")}</p>
           <div className="searchPanelChips">
             {areas.map((area) => (

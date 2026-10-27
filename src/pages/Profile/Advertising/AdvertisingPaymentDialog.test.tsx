@@ -70,11 +70,11 @@ describe("AdvertisingPaymentDialog payment state", () => {
     mocks.payIntent.mockResolvedValue({ success: false });
     const { onPaid } = renderDialog();
 
-    await user.click(screen.getByRole("button", { name: "Pay 5.08 USDC" }));
+    await user.click(screen.getByRole("button", { name: "Pay 5.88 USDC" }));
 
     await waitFor(() => expect(mocks.payIntent).toHaveBeenCalledTimes(1));
     expect(onPaid).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Pay 5.08 USDC" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Pay 5.88 USDC" })).toBeEnabled();
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
@@ -88,7 +88,7 @@ describe("AdvertisingPaymentDialog payment state", () => {
     );
     const { onClose } = renderDialog();
 
-    await user.click(screen.getByRole("button", { name: "Pay 5.08 USDC" }));
+    await user.click(screen.getByRole("button", { name: "Pay 5.88 USDC" }));
     expect(await screen.findByText("Approve in your wallet")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Close" }));
     expect(onClose).not.toHaveBeenCalled();
@@ -96,7 +96,7 @@ describe("AdvertisingPaymentDialog payment state", () => {
     approve({ success: false });
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: "Pay 5.08 USDC" }),
+        screen.getByRole("button", { name: "Pay 5.88 USDC" }),
       ).toBeEnabled(),
     );
   });
@@ -108,13 +108,13 @@ describe("AdvertisingPaymentDialog payment state", () => {
       .mockResolvedValueOnce({ intentId: "ad-intent-2" });
     const { rerender } = renderDialog();
 
-    await user.click(screen.getByRole("button", { name: "Pay 5.08 USDC" }));
+    await user.click(screen.getByRole("button", { name: "Pay 5.88 USDC" }));
     expect(
       await screen.findByText(/Could not start the payment/i),
     ).toBeVisible();
     mocks.staleIntent = "ad-intent-1";
     rerender();
-    await user.click(screen.getByRole("button", { name: "Pay 5.08 USDC" }));
+    await user.click(screen.getByRole("button", { name: "Pay 5.88 USDC" }));
 
     await waitFor(() => expect(mocks.payIntent).toHaveBeenCalledTimes(1));
     expect(mocks.createIntent.mock.calls[1][1]).not.toBe(
@@ -130,7 +130,7 @@ describe("AdvertisingPaymentDialog payment state", () => {
     expect(
       await screen.findByRole("button", { name: "Finish submission" }),
     ).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Pay 5.08 USDC" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Pay 5.88 USDC" })).toBeNull();
     expect(
       JSON.parse(
         sessionStorage.getItem(

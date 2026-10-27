@@ -187,14 +187,13 @@ describe("singleAmountTotals", () => {
     });
   });
 
-  it("adds only the fee to the store fee, the ad fee and a donation", () => {
+  it("adds only the fee without VAT: the store fee and a donation", () => {
     expect(singleAmountTotals(150)).toEqual({
       subtotal: 150,
       vat: 0,
       fee: 2.4,
       total: 152.4,
     });
-    expect(singleAmountTotals(5).total).toBe(5.08);
     expect(singleAmountTotals(10)).toEqual({
       subtotal: 10,
       vat: 0,

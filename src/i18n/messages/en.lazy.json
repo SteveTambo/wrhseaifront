@@ -1254,6 +1254,11 @@
     },
     "productSizesField": {
       "availableSizes": "Available sizes",
+      "availableWaistSizes": "Available waist sizes (inches)",
+      "sizeType": "Size type",
+      "letterSizes": "Letter sizes (S to XXL)",
+      "waistSizes": "Waist in inches (trousers, jeans)",
+      "sizeTypeLocked": "To change the size type, set each selected size's stock to 0 and untick it.",
       "chooseTheSizesAvailableFor": "Choose each available size and enter its quantity.",
       "availableShoeSizes": "Available shoe sizes ({{system}})",
       "chooseAvailableShoeSizes": "Choose each available {{system}} shoe size and enter how many pairs you have in that size.",

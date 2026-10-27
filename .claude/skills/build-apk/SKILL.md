@@ -23,7 +23,7 @@ device verification notes.
    web assets and syncs them into Android. Do not run Gradle against stale
    Capacitor assets.
 4. Check the generated `dist/assets` for accidental local API configuration;
-   `localhost:1337` should not appear. Confirm the expected Solana mainnet USDC
+   `localhost:1337` should not appear. Confirm the expected Solana devnet USDC
    mint is present, as described in `android/RELEASE.md`.
 5. Build the signed release APK from PowerShell:
 

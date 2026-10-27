@@ -1562,7 +1562,13 @@
       "areasSaved": "Maeneo yamehifadhiwa.",
       "storeInformationSaved": "Taarifa za duka zimehifadhiwa.",
       "couldNotSaveYourAreas": "Imeshindikana kuhifadhi maeneo yako.",
-      "couldNotSaveYourStore": "Imeshindikana kuhifadhi wasifu wa duka lako."
+      "couldNotSaveYourStore": "Imeshindikana kuhifadhi wasifu wa duka lako.",
+      "saveAreaChangesFirst": "Mabadiliko ya eneo bado hayajahifadhiwa. Tumia \"Hifadhi maeneo\" kwenye kichupo cha Maeneo kwanza.",
+      "enterStoreName": "Tafadhali weka jina la duka.",
+      "chooseAtLeastOneArea": "Tafadhali chagua angalau eneo moja.",
+      "selectLocalShippingCountry": "Tafadhali chagua nchi kwa usafirishaji wa ndani.",
+      "completeOrClearLocation": "Chagua nchi, eneo na jiji, au acha sehemu ya eneo wazi.",
+      "chooseDonationReason": "Tafadhali chagua sababu ya kuomba michango."
     },
     "storeProfileHelpers": {},
     "useCategoryEntityDraft": {},

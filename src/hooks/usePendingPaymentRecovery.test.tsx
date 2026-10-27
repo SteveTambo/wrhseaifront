@@ -157,4 +157,30 @@ describe("usePendingPaymentRecovery", () => {
     await act(async () => {});
     expect(mocks.recover).not.toHaveBeenCalled();
   });
+
+  it("does not drop a completed result when a payment starts during the check", async () => {
+    const submissionRef = { current: false };
+    mocks.read.mockReturnValue({ intentId: "i1", signature: "s1" });
+    let finish: (state: string) => void = () => {};
+    mocks.recover.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    const onCompleted = vi.fn();
+    const options: Options = {
+      flow: "checkout",
+      submissionRef,
+      completedMessage: "Already paid.",
+      onCompleted,
+      onDiscard: vi.fn(),
+      setError: vi.fn(),
+    };
+    renderHook(() => usePendingPaymentRecovery(options));
+
+    await waitFor(() => expect(mocks.recover).toHaveBeenCalled());
+    submissionRef.current = true;
+    await act(async () => finish("completed"));
+
+    expect(onCompleted).toHaveBeenCalledWith({
+      intentId: "i1",
+      signature: "s1",
+    });
+  });
 });

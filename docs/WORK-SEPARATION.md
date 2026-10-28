@@ -10,7 +10,7 @@ lists the modules that can be worked on separately, what each module exposes
 to the rest of the stack (the part that must not change on its own), and what
 it is free to change.
 
-The boundaries below come from the code as of 2026-10-20: directory layout,
+The boundaries below come from the code as of 2026-10-28: directory layout,
 which Prisma models each file touches, which modules import which, and the
 stack's existing documents. They are a proposal for ownership, not something
 the repositories enforce today (every repository's `CODEOWNERS` names one
@@ -99,6 +99,23 @@ Shared storefront files that no single team should change alone: `src/App.jsx`,
 `src/routesConfig.tsx` and `src/serverRoutesConfig.tsx`, `src/redux/store.ts`,
 `src/api/httpClient.ts`, `src/config.ts` and `package.json`. Changes there get
 review from Platform and mobile.
+
+### Storefront deployment
+
+Platform and mobile owns the storefront build and Worker release pipeline.
+Production releases are currently deployed manually from an authenticated
+checkout with `npm run deploy`. That command runs the repository's full
+quality gates, builds the client and SSR assets, generates the sitemap and
+prerendered pages, checks catalog generation, security headers and bundle
+budgets, then publishes with `wrangler deploy`. A push to `main` or a successful
+GitHub CI run alone does not mean the storefront is live; verify the release in
+Cloudflare → Workers → `wrhseaifront` → Deployments.
+
+If Cloudflare Workers Builds fails during repository cloning, the configured
+build command has not started. Treat that as a Cloudflare/Git integration
+failure, not an application build failure. Use the manual deploy path for the
+release and investigate the repository connection separately. `npm run
+build:deploy` only builds and validates artifacts; it does not publish them.
 
 ## wrhseapi (commerce API)
 

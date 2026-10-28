@@ -1339,14 +1339,14 @@
       "pickEveryAreaYourStore2": "Pick every area your store sells in. Saved along with the rest of this form below.",
       "selectFoodAsWellTo": "Select Food as well to offer snacks and drinks. Tickets and concessions use separate checkouts.",
       "savingAreas": "Saving areas",
-      "archiveProductsBeforeRemovingThis": "Archive products before removing this area",
+      "archiveProductsBeforeRemovingThis": "Move or delete products before removing this area",
       "is": " is",
       "sAre": "s are",
       "city": "City",
       "areas": "Areas",
       "close": "Close",
       "filedUnder": "filed under",
-      "youMustDeleteThoseProducts": ". You must delete those products first, then remove the area."
+      "moveOrDeleteThoseProducts": ". Move those products to another area or delete them first, then remove the area."
     },
     "storeProfileDetailsSettings": {
       "t04Visibility": "04 / Visibility",

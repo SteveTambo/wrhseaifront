@@ -509,7 +509,14 @@
       "downloadReceipt": "Pakua risiti",
       "receiptFailed": "Imeshindwa kutengeneza risiti. Tafadhali jaribu tena.",
       "receiptCustomer": "Mfanyabiashara wa WRHSE",
-      "receiptItem": "WRHSE AI agents Pro, siku 30"
+      "receiptItem": "WRHSE AI agents Pro, siku 30",
+      "receiptsTitle": "Risiti",
+      "receiptsEmpty": "Risiti za malipo ya usajili zitaonekana hapa.",
+      "receiptsLoadFailed": "Imeshindwa kupakia risiti za usajili.",
+      "receiptDateUnavailable": "Tarehe haipatikani",
+      "receiptPaidDetails": "Imelipwa {{date}} · {{method}}",
+      "receiptAmountDetails": "{{net}} jumla ya msingi · {{vat}} VAT · {{fee}} ada",
+      "downloadReceiptFor": "Pakua risiti ya {{date}}"
     }
   },
   "categories": {

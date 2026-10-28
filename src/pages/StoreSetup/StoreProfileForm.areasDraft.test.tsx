@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   renewStorePublication: vi.fn(),
   fetchMyCategories: vi.fn(),
   fetchMyProducts: vi.fn(),
+  fetchArchivedProducts: vi.fn().mockResolvedValue([]),
   createCategory: vi.fn(),
   loadDeliveryLocations: vi.fn(),
   payIntent: vi.fn(),
@@ -49,6 +50,7 @@ vi.mock("../../hooks/payment/useIntentPayment", () => ({
 vi.mock("../../api/storeApi", () => ({
   fetchMyCategories: mocks.fetchMyCategories,
   fetchMyProducts: mocks.fetchMyProducts,
+  fetchArchivedProducts: mocks.fetchArchivedProducts,
   createCategory: mocks.createCategory,
 }));
 vi.mock("../../components/ImageField/ImageField", () => ({
@@ -155,5 +157,31 @@ describe("StoreProfileForm: saving areas only", () => {
     expect(await screen.findByLabelText(/store name/i)).toHaveValue(
       "Shop A renamed",
     );
+  });
+
+  it("blocks removing an area referenced by an archived product", async () => {
+    const user = userEvent.setup();
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      ...store,
+      areas: [AREAS[0], AREAS[1]],
+      area: AREAS[0],
+    });
+    mocks.fetchArchivedProducts.mockResolvedValue([
+      { id: 25, title: "Archived jacket", categories: [], areaId: AREAS[1].id },
+    ]);
+
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+    openAreas();
+    await user.click(option(/fashion/i));
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: /save areas/i }));
+
+    expect(
+      await screen.findByRole("dialog", {
+        name: /move or delete products before removing this area/i,
+      }),
+    ).toHaveTextContent(/1 product is filed under Fashion/i);
+    expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
   });
 });

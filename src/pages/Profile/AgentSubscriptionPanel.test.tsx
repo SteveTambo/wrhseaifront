@@ -9,11 +9,13 @@ import walletReducer, { setWalletAddress } from "../../redux/walletSlice";
 
 const mocks = vi.hoisted(() => ({
   fetchSubscription: vi.fn(),
+  fetchReceipts: vi.fn(),
   downloadReceipt: vi.fn(),
 }));
 
 vi.mock("../../api/merchantAgentApi", () => ({
   fetchMerchantAgentSubscription: mocks.fetchSubscription,
+  fetchMerchantAgentProReceipts: mocks.fetchReceipts,
   createMerchantAgentProIntent: vi.fn(),
   activateMerchantAgentPro: vi.fn(),
 }));
@@ -53,6 +55,7 @@ const renderPanel = () => {
 beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
+  mocks.fetchReceipts.mockResolvedValue([]);
   mocks.downloadReceipt.mockResolvedValue(undefined);
 });
 
@@ -72,8 +75,20 @@ describe("AgentSubscriptionPanel", () => {
     );
   });
 
-  it("downloads the last Pro payment's receipt from the plan card", async () => {
+  it("lists payment details and downloads the selected payment receipt", async () => {
     const user = userEvent.setup();
+    const receipt = {
+      intentId: "intent-9",
+      paidAt: "2026-10-27T10:00:00.000Z",
+      proUntil: "2026-11-26T10:00:00.000Z",
+      paymentMethod: "USDC",
+      walletAddress: "Wallet111",
+      txSignature: "sig-1",
+      netAmount: 5,
+      vatAmount: 0.8,
+      transactionFee: 0.08,
+      total: 5.88,
+    };
     mocks.fetchSubscription.mockResolvedValue(
       subscription({
         tier: "PRO",
@@ -81,32 +96,55 @@ describe("AgentSubscriptionPanel", () => {
         hasReceipt: true,
       }),
     );
+    mocks.fetchReceipts.mockResolvedValue([receipt]);
     renderPanel();
 
     await user.click(
-      await screen.findByRole("button", { name: "Download receipt" }),
+      await screen.findByRole("button", {
+        name: /Download receipt for/,
+      }),
     );
 
-    await waitFor(() => expect(mocks.downloadReceipt).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(mocks.downloadReceipt).toHaveBeenCalledWith(receipt),
+    );
+    expect(screen.getByText("5.88 USDC")).toBeInTheDocument();
+    expect(screen.getByText(/5\.00 USDC net/)).toBeInTheDocument();
   });
 
-  it("offers no receipt before any Pro payment, and says when one fails", async () => {
+  it("shows an empty state without receipts, and reports download failures", async () => {
     mocks.fetchSubscription.mockResolvedValue(subscription());
     const view = renderPanel();
     await screen.findByRole("button", { name: "Upgrade to Pro" });
     expect(
-      screen.queryByRole("button", { name: "Download receipt" }),
-    ).toBeNull();
+      await screen.findByText(
+        "Subscription payment receipts will appear here.",
+      ),
+    ).toBeInTheDocument();
     view.unmount();
 
     const user = userEvent.setup();
+    const receipt = {
+      intentId: "intent-10",
+      paidAt: "2026-10-27T10:00:00.000Z",
+      paymentMethod: "USDC",
+      walletAddress: null,
+      txSignature: null,
+      netAmount: 5,
+      vatAmount: 0.8,
+      transactionFee: 0.08,
+      total: 5.88,
+    };
     mocks.fetchSubscription.mockResolvedValue(
       subscription({ hasReceipt: true }),
     );
+    mocks.fetchReceipts.mockResolvedValue([receipt]);
     mocks.downloadReceipt.mockRejectedValue(new Error("no pdf"));
     renderPanel();
     await user.click(
-      await screen.findByRole("button", { name: "Download receipt" }),
+      await screen.findByRole("button", {
+        name: /Download receipt for/,
+      }),
     );
     expect(
       await screen.findByText(

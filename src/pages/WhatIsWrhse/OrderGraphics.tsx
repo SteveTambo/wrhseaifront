@@ -15,7 +15,7 @@ function TeamScanGraphic() {
       <rect width="560" height="300" rx="24" fill="var(--color-paper)" />
       <path
         d="M160 142h240"
-        stroke="var(--color-line)"
+        stroke="var(--color-border)"
         strokeWidth="3"
         strokeDasharray="8 8"
       />

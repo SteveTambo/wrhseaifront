@@ -509,7 +509,14 @@
       "downloadReceipt": "Baixar recibo",
       "receiptFailed": "Não foi possível criar o recibo. Por favor, tente novamente.",
       "receiptCustomer": "Comerciante WHRSE",
-      "receiptItem": "Agentes WRHSE AI Pro, 30 dias"
+      "receiptItem": "Agentes WRHSE AI Pro, 30 dias",
+      "receiptsTitle": "Recibos",
+      "receiptsEmpty": "Os recibos das assinaturas aparecerão aqui.",
+      "receiptsLoadFailed": "Não foi possível carregar os recibos da assinatura.",
+      "receiptDateUnavailable": "Data indisponível",
+      "receiptPaidDetails": "Pago em {{date}} · {{method}}",
+      "receiptAmountDetails": "{{net}} líquido · {{vat}} IVA · {{fee}} taxa",
+      "downloadReceiptFor": "Baixar recibo de {{date}}"
     }
   },
   "categories": {

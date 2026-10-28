@@ -44,7 +44,7 @@ export async function fetchMerchantAgentSubscription() {
 export interface MerchantAgentProReceipt {
   intentId: string;
   paidAt: string | null;
-  proUntil: string | null;
+  proUntil?: string | null;
   paymentMethod: string;
   walletAddress: string | null;
   txSignature: string | null;
@@ -59,6 +59,13 @@ export interface MerchantAgentProReceipt {
 export async function fetchMerchantAgentProReceipt() {
   const { data } = await http.get<{ data: MerchantAgentProReceipt }>(
     "/merchant-agent-keys/subscription/receipt",
+  );
+  return data.data;
+}
+
+export async function fetchMerchantAgentProReceipts() {
+  const { data } = await http.get<{ data: MerchantAgentProReceipt[] }>(
+    "/merchant-agent-keys/subscription/receipts",
   );
   return data.data;
 }

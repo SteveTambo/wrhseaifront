@@ -24,4 +24,8 @@ under `C:\Projects`, and the IVANA dashboard is under `C:\DASHBOARDIVANA`.
 not separate projects.
 
 Deploy order across repositories when a change spans them: IVANA server, then
-the WRHSE API, then the storefront. All three auto-deploy on push to `main`.
+the WRHSE API, then the storefront. IVANA server and WRHSE API auto-deploy on
+push to `main`; deploy the storefront manually from its checkout with
+`npm run deploy` and verify it in Cloudflare Workers → `wrhseaifront` →
+Deployments. A push to the storefront repository alone does not confirm a
+production release.

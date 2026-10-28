@@ -2009,6 +2009,8 @@
       "scanHint": "Scan buyer tickets or collection codes for your assigned products.",
       "eventTickets": "Event tickets",
       "orderCollection": "Order collection",
+      "openTickets": "Scan tickets",
+      "collectOrders": "Collect orders",
       "remove": "Remove",
       "removeTooltip": "Remove from team",
       "members": "Team members",

@@ -1,5 +1,4 @@
 .teamWorkspace {
-  max-width: 1160px;
   color: var(--color-ink);
 
   .storeSetupHeader {
@@ -34,7 +33,7 @@
       min-width: 180px;
       padding: 6px 14px;
       border: 1px solid var(--color-border-light);
-      border-radius: 10px;
+      border-radius: 12px;
       background: var(--color-paper);
       color: var(--color-ink);
       font: inherit;
@@ -54,7 +53,7 @@
     padding: 4px;
     overflow-x: auto;
     border: 1px solid var(--color-border-light);
-    border-radius: 14px;
+    border-radius: 16px;
     background: var(--color-surface-neutral);
 
     a {
@@ -66,7 +65,7 @@
       min-height: 40px;
       padding: 0 14px;
       border: 1px solid transparent;
-      border-radius: 10px;
+      border-radius: 12px;
       color: var(--color-ink-muted);
       font-size: 0.875rem;
       font-weight: 600;
@@ -95,13 +94,14 @@
 
   .storeSetupPanel {
     border: 1px solid var(--color-border-light);
-    border-radius: 20px;
+    border-radius: 24px;
     box-shadow: none;
   }
 
   .teamWorkspaceTeamPanel {
     .teamAddCard {
       align-items: flex-end;
+      border-radius: 16px;
     }
 
     .teamFilterBar {
@@ -119,7 +119,16 @@
 
       .MuiInputBase-root {
         min-width: 190px;
+        border-radius: 14px;
       }
+
+      .MuiOutlinedInput-notchedOutline {
+        border-radius: 14px;
+      }
+    }
+
+    .teamMemberRow {
+      border-radius: 20px;
     }
 
     .teamMembersPager {
@@ -130,7 +139,7 @@
       min-height: 42px;
       margin-top: 10px;
       padding: 8px 14px;
-      border-radius: 12px;
+      border-radius: 16px;
       background: var(--color-surface-neutral);
 
       .storeSetupListSummary {
@@ -184,7 +193,7 @@
     gap: 6px;
     padding: 4px;
     border: 1px solid var(--color-border-light);
-    border-radius: 14px;
+    border-radius: 16px;
     background: var(--color-surface-neutral);
 
     button {
@@ -318,7 +327,7 @@
     width: 40px;
     height: 40px;
     place-items: center;
-    border-radius: 10px;
+    border-radius: 12px;
     background: var(--color-surface-neutral);
     color: var(--color-ink);
 
@@ -387,7 +396,7 @@
     margin: 0;
     padding: 14px 16px;
     border: 1px dashed var(--color-border);
-    border-radius: 12px;
+    border-radius: 16px;
     color: var(--color-ink-muted);
     font-size: 0.875rem;
     line-height: 1.5;

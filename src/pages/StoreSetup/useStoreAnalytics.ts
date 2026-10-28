@@ -5,6 +5,7 @@ import { useAccountScope } from "../../lib/accountQueryScope";
 import { apiErrorMessage } from "../../lib/apiErrorMessage";
 import { fetchShared } from "../../lib/sharedFetch";
 import { AREA_COLORS } from "./analyticsConstants";
+import { roundedShares } from "./analyticsShares";
 import type {
   AnalyticsAreaShare,
   AnalyticsData,
@@ -68,20 +69,15 @@ export function useStoreAnalytics(days: number, scope: AnalyticsScope) {
       ),
     [data],
   );
-  const donut = useMemo<AnalyticsAreaShare[]>(
-    () =>
-      (data?.areas || []).map((area, index) => {
-        const share = areaTotal
-          ? (Number(area.sales || 0) / areaTotal) * 100
-          : 0;
-        return {
-          ...area,
-          share,
-          color: AREA_COLORS[index % AREA_COLORS.length],
-        };
-      }),
-    [areaTotal, data],
-  );
+  const donut = useMemo<AnalyticsAreaShare[]>(() => {
+    const areas = data?.areas || [];
+    const shares = roundedShares(areas.map((area) => Number(area.sales) || 0));
+    return areas.map((area, index) => ({
+      ...area,
+      share: shares[index],
+      color: AREA_COLORS[index % AREA_COLORS.length],
+    }));
+  }, [data]);
 
   return {
     areaTotal,

@@ -16,8 +16,7 @@ import StoreProfileForm from "./StoreProfileForm";
 import { STORE_SAVED_EVENT } from "./StoreReviewStatus";
 import walletReducer from "../../redux/walletSlice";
 
-// A store can be listed in several areas. These pin what the form sends,
-// since the API takes the FIRST slug as the store's primary area.
+// These pin what the form sends; the API takes the FIRST slug as primary.
 
 const mocks = vi.hoisted(() => ({
   fetchAreas: vi.fn(),
@@ -57,6 +56,7 @@ vi.mock("../../hooks/payment/useIntentPayment", () => ({
 vi.mock("../../api/storeApi", () => ({
   fetchMyCategories: mocks.fetchMyCategories,
   fetchMyProducts: mocks.fetchMyProducts,
+  fetchArchivedProducts: async () => [],
   createCategory: mocks.createCategory,
 }));
 vi.mock("../../components/ImageField/ImageField", () => ({
@@ -310,7 +310,7 @@ describe("StoreProfileForm — areas", () => {
 
     expect(
       await screen.findByRole("dialog", {
-        name: /archive products before removing this area/i,
+        name: /move or delete products before removing this area/i,
       }),
     ).toHaveTextContent(/1 product is filed under Fashion/i);
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
@@ -338,7 +338,7 @@ describe("StoreProfileForm — areas", () => {
 
     expect(
       await screen.findByRole("dialog", {
-        name: /archive products before removing this area/i,
+        name: /move or delete products before removing this area/i,
       }),
     ).toHaveTextContent(/1 product is filed under Fashion/i);
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();

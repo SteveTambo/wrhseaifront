@@ -1339,14 +1339,14 @@
       "pickEveryAreaYourStore2": "Chagua kila eneo ambako duka lako linauza. Huhifadhiwa pamoja na sehemu nyingine ya fomu hii hapa chini.",
       "selectFoodAsWellTo": "Chagua Chakula pia ili kuuza vitafunio na vinywaji. Tiketi na huduma za chakula hutumia malipo tofauti.",
       "savingAreas": "Inahifadhi maeneo",
-      "archiveProductsBeforeRemovingThis": "Weka bidhaa kwenye kumbukumbu kabla ya kuondoa eneo hili",
+      "archiveProductsBeforeRemovingThis": "Hamisha au ufute bidhaa kabla ya kuondoa eneo hili",
       "is": " ipo",
       "sAre": "s zipo",
       "city": "Mji",
       "areas": "Maeneo",
       "close": "Funga",
       "filedUnder": "kwenye",
-      "youMustDeleteThoseProducts": ". Lazima ufute bidhaa hizo kwanza, kisha uondoe eneo."
+      "moveOrDeleteThoseProducts": ". Hamisha bidhaa hizo hadi eneo lingine au uzifute kwanza, kisha uondoe eneo."
     },
     "storeProfileDetailsSettings": {
       "t04Visibility": "04 / Mwonekano",

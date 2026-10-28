@@ -89,6 +89,9 @@ const AssignedProducts = lazyRoute(() =>
     default: module.AssignedProducts,
   })),
 );
+const TeamWorkspaceMyTeams = lazyRoute(
+  () => import("./pages/Profile/TeamWorkspaceMyTeams"),
+);
 const StoreSetupLayout = lazyRoute(
   () => import("./pages/StoreSetup/StoreSetupLayout"),
 );
@@ -366,6 +369,7 @@ export const createSharedChildren = ({
       { index: true, element: <AssignedProducts /> },
       { path: "tickets", element: <TicketsList /> },
       { path: "orders", element: <OrdersList /> },
+      { path: "members", element: <TeamWorkspaceMyTeams /> },
     ],
   },
   { path: "*", element: <RouteError /> },

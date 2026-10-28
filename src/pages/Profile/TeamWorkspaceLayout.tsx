@@ -20,6 +20,7 @@ import {
   StoreSetupShellFallback,
 } from "../StoreSetup/StoreSetupFallback";
 import "../StoreSetup/StoreSetup.scss";
+import "./TeamWorkspaceLayout.scss";
 
 export default function TeamWorkspaceLayout() {
   const { t } = useTranslation();
@@ -72,26 +73,28 @@ export default function TeamWorkspaceLayout() {
     ? `?store=${encodeURIComponent(workspace.tenantSlug)}`
     : "";
   return (
-    <div className="storeSetup">
+    <div className="storeSetup teamWorkspace">
       <div className="storeSetupHeader">
         <h1>{t("profile.team.assignedWork")}</h1>
       </div>
-      <label htmlFor="assignedStore">{t("profile.team.store")}</label>{" "}
-      <select
-        id="assignedStore"
-        value={workspace?.tenantSlug ?? ""}
-        onChange={(event) => setParams({ store: event.target.value })}
-      >
-        {!workspace && (
-          <option value="">{t("profile.team.chooseStore")}</option>
-        )}
-        {workspaces.map((item) => (
-          <option key={item.tenantSlug} value={item.tenantSlug}>
-            {item.name}
-            {item.isOwner ? t("profile.team.yourStore") : ""}
-          </option>
-        ))}
-      </select>
+      <div className="teamWorkspaceStorePicker">
+        <label htmlFor="assignedStore">{t("profile.team.store")}</label>
+        <select
+          id="assignedStore"
+          value={workspace?.tenantSlug ?? ""}
+          onChange={(event) => setParams({ store: event.target.value })}
+        >
+          {!workspace && (
+            <option value="">{t("profile.team.chooseStore")}</option>
+          )}
+          {workspaces.map((item) => (
+            <option key={item.tenantSlug} value={item.tenantSlug}>
+              {item.name}
+              {item.isOwner ? t("profile.team.yourStore") : ""}
+            </option>
+          ))}
+        </select>
+      </div>
       <nav
         aria-label={t("profile.team.assignedWork")}
         className="ticketFilters"

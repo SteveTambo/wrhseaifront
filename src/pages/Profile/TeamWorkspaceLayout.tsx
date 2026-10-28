@@ -11,6 +11,9 @@ import {
   useLocation,
 } from "react-router-dom";
 import { Alert, Button } from "@mui/material";
+import CheckroomOutlinedIcon from "@mui/icons-material/CheckroomOutlined";
+import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
+import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import { fetchTeamWorkspaces, type TeamWorkspace } from "../../api/accountApi";
 import { fetchTicketByCode } from "../../api/storeTicketApi";
 import { useAccountQueryKey } from "../../lib/accountQueryScope";
@@ -97,7 +100,7 @@ export default function TeamWorkspaceLayout() {
       </div>
       <nav
         aria-label={t("profile.team.assignedWork")}
-        className="ticketFilters"
+        className="ticketFilters teamWorkspaceTabs"
       >
         <NavLink to={`/account/team${search}`} end>
           {t("profile.team.products")}
@@ -108,7 +111,7 @@ export default function TeamWorkspaceLayout() {
         <NavLink to={`/account/team/orders${search}`}>
           {t("profile.team.orders")}
         </NavLink>
-        <Link to="/account/profile?tab=team">{t("profile.team.myTeams")}</Link>
+        {workspace && <TeamWorkspaceMyTeamsLink workspace={workspace} />}
       </nav>
       {workspace ? (
         <StoreSessionProvider
@@ -132,28 +135,76 @@ export function AssignedProducts() {
   const { t } = useTranslation();
   const { workspace } = useOutletContext<{ workspace: TeamWorkspace }>();
   return (
-    <div className="storeSetupPanel">
-      <h2>{workspace.name}</h2>
-      {workspace.isOwner && (
-        <p>
-          <Link to="/account/store/products">
+    <div className="storeSetupPanel teamAssignedProducts">
+      <header className="teamAssignedHeader">
+        <div>
+          <h2>{workspace.name}</h2>
+          <p>{t("profile.team.scanHint")}</p>
+        </div>
+        {workspace.isOwner && (
+          <Link className="teamManageProducts" to="/account/store/products">
             {t("profile.team.manageProducts")}
           </Link>
-        </p>
-      )}
-      <p>{t("profile.team.scanHint")}</p>
-      <ul>
-        {workspace.products.map((product) => (
-          <li key={product.id}>
-            {product.title ||
-              t("profile.team.productFallback", { id: product.id })}{" "}
-            ·{" "}
-            {product.eventStage || product.admissionKind === "CINEMA"
-              ? t("profile.team.eventTickets")
-              : t("profile.team.orderCollection")}
-          </li>
-        ))}
-      </ul>
+        )}
+      </header>
+      <section
+        className="teamAssignedSection"
+        aria-labelledby="teamAssignedProductsHeading"
+      >
+        <div className="teamAssignedSectionHeading">
+          <h3 id="teamAssignedProductsHeading">{t("profile.team.products")}</h3>
+          <span>{workspace.products.length}</span>
+        </div>
+        {workspace.products.length > 0 ? (
+          <ul className="teamAssignedList">
+            {workspace.products.map((product) => {
+              const isEvent =
+                Boolean(product.eventStage) ||
+                product.admissionKind === "CINEMA";
+              const ProductIcon = isEvent
+                ? ConfirmationNumberOutlinedIcon
+                : product.admissionKind
+                  ? ShoppingBagOutlinedIcon
+                  : CheckroomOutlinedIcon;
+              return (
+                <li className="teamAssignedProduct" key={product.id}>
+                  <span className="teamAssignedProductIcon" aria-hidden="true">
+                    <ProductIcon />
+                  </span>
+                  <span className="teamAssignedProductName">
+                    {product.title ||
+                      t("profile.team.productFallback", { id: product.id })}
+                  </span>
+                  <span className="teamAssignedProductType">
+                    {isEvent
+                      ? t("profile.team.eventTickets")
+                      : t("profile.team.orderCollection")}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="teamAssignedEmpty">{t("profile.team.noneAssigned")}</p>
+        )}
+      </section>
     </div>
+  );
+}
+
+export function TeamWorkspaceMyTeamsLink({
+  workspace,
+}: {
+  workspace: TeamWorkspace;
+}) {
+  const { t } = useTranslation();
+  const search = `?store=${encodeURIComponent(workspace.tenantSlug)}`;
+  return (
+    <NavLink
+      to={`/account/team/members${search}`}
+      className={({ isActive }) => (isActive ? "active" : "")}
+    >
+      {t("profile.team.myTeams")}
+    </NavLink>
   );
 }

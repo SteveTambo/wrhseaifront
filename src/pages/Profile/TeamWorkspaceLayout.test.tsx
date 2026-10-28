@@ -99,6 +99,10 @@ describe("Assigned team workspace", () => {
       screen.getByRole("region", { name: "Products" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Event tickets")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Scan tickets" })).toHaveAttribute(
+      "href",
+      "/account/team/tickets?store=assigned-store",
+    );
     expect(
       screen.queryByRole("link", { name: "Manage your store products" }),
     ).not.toBeInTheDocument();
@@ -111,6 +115,24 @@ describe("Assigned team workspace", () => {
       "/account/team/tickets?store=assigned-store",
     );
     expect(screen.queryByText(/Payments setup/)).not.toBeInTheDocument();
+  });
+  it("routes each assigned product to its matching scanner", async () => {
+    mocks.workspaces.mockResolvedValue([
+      {
+        ...workspace,
+        products: [
+          ...workspace.products,
+          { id: 8, title: "Assigned hoodie", tenantSlug: "assigned-store" },
+        ],
+      },
+    ]);
+    renderWorkspace();
+    expect(
+      await screen.findByRole("link", { name: "Scan tickets" }),
+    ).toHaveAttribute("href", "/account/team/tickets?store=assigned-store");
+    expect(
+      screen.getByRole("link", { name: "Collect orders" }),
+    ).toHaveAttribute("href", "/account/team/orders?store=assigned-store");
   });
   it("keeps My Teams in the assigned workspace for non-owners", async () => {
     renderWorkspace();

@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
 
-Compiled 2026-10-27 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
+Compiled 2026-10-28 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -681,6 +681,12 @@ so anything that queries the database more often than that keeps it awake.
 - **IVANA → API:** the settlement webhook, verified with
   `SETTLEMENT_WEBHOOK_SECRET` (timestamped HMAC-SHA256); service routes use
   `SERVICE_API_TOKEN`.
+- **Request validation:** `middleware/validate.ts` rejects a request containing
+  any array over 1,000 items before passing it to Zod. No current schema accepts
+  more than 500 items. Zod 3 retains an issue for every invalid array element,
+  so parsing an oversized array can use excessive memory; the iterative guard
+  also stops after 100,000 visited values. If a future schema needs larger
+  arrays, review and raise `MAX_ARRAY_ITEMS` deliberately.
 - **Operators:** `isAdmin` is re-read from the database on every request and
   can only be granted with database credentials (`scripts/grant-admin.ts`).
 - **Rules that keep limits honest (fifth review).**
@@ -792,21 +798,33 @@ into a ticket, chat or commit; this document names variables, never values.
 
 #### 1. How each piece deploys
 
-| Piece                               | Trigger                                                                                                                                                                                                   | Gate before it ships                                                                                                                                                                                                                                                                      | Where to watch                                      |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Storefront (`wrhseclient`)          | Push to `main` (Cloudflare Workers Builds, about 1.5 minutes). Pushes that only change docs, tests, `BusinessDocs/`, `android/` or `.github/` don't build (the Worker's build watch paths)                | Workers Builds runs `npm run build:deploy`: build, sitemap and prerender, catalog generation, header and bundle checks. Lint, typecheck and tests run only in GitHub CI and **don't block the deploy**, so run them before pushing. `npm run deploy` is the full gate for a manual deploy | Cloudflare → Workers → `wrhseaifront` → Deployments |
-| Android APK                         | Manual build in Android Studio ([android/RELEASE.md](https://github.com/SteveTambo/wrhseaifront/blob/main/android/RELEASE.md)), published as `public/downloads/wrhse.apk` with the next storefront deploy | Manual checks in RELEASE.md                                                                                                                                                                                                                                                               | —                                                   |
-| API (`wrhseapi`)                    | Push to `main`; Render auto-deploys **after CI passes**                                                                                                                                                   | GitHub Actions `ci.yml`: typecheck, strict checkout typecheck, unit tests, database lifecycle tests against a throwaway Postgres (with migrations applied), dependency audit                                                                                                              | Render dashboard → the API service → Events         |
-| Database schema                     | **Manual**: Render does not run migrations                                                                                                                                                                | Review the migration SQL                                                                                                                                                                                                                                                                  | `npx prisma migrate status`                         |
-| BigB (`wrhseadmin`)                 | Push to `main` (Workers Builds) or `npm run deploy`                                                                                                                                                       | `npm run deploy` only builds and deploys. GitHub CI (typecheck, tests, build) runs separately and does not block the deploy, so run `npm run typecheck` and `npm test` before pushing                                                                                                     | Cloudflare → Workers → `bigbwrhse`                  |
-| IVANA and its dashboard             | Their own repos; see IVANA's documents                                                                                                                                                                    | —                                                                                                                                                                                                                                                                                         | —                                                   |
-| Checkout SDK (`ivana-checkout-sdk`) | `npm publish` by hand (needs the npm account's two-factor code)                                                                                                                                           | `prepublishOnly` runs the tests with the coverage floor; GitHub CI runs the same on every push                                                                                                                                                                                            | npm → `@habix/ivana-checkout`                       |
+| Piece                               | Trigger                                                                                                                                                                                                   | Gate before it ships                                                                                                                                                                                                                                                                                                                                        | Where to watch                                      |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Storefront (`wrhseclient`)          | Manual deploy from an authenticated checkout with `npm run deploy`. A push to `main` runs GitHub CI but does not confirm a production deploy.                                                             | `npm run deploy` runs lint, typecheck, type-suppression and style checks, translation validation, coverage tests, dependency audit, production build, catalog generation, header and bundle checks, then publishes with `wrangler deploy`. If Workers Builds fails while cloning the repository, its build command has not run; use the manual deploy path. | Cloudflare → Workers → `wrhseaifront` → Deployments |
+| Android APK                         | Manual build in Android Studio ([android/RELEASE.md](https://github.com/SteveTambo/wrhseaifront/blob/main/android/RELEASE.md)), published as `public/downloads/wrhse.apk` with the next storefront deploy | Manual checks in RELEASE.md                                                                                                                                                                                                                                                                                                                                 | —                                                   |
+| API (`wrhseapi`)                    | Push to `main`; Render auto-deploys on push                                                                                                                                                               | GitHub Actions normally runs type, unit, database lifecycle and audit checks. Billing has blocked Actions since 2026-10-04; Render deploys on push, so run checks locally.                                                                                                                                                                                  | Render dashboard → the API service → Events         |
+| Database schema                     | **Manual**: Render does not run migrations                                                                                                                                                                | Review the migration SQL                                                                                                                                                                                                                                                                                                                                    | `npx prisma migrate status`                         |
+| BigB (`wrhseadmin`)                 | Push to `main` (Workers Builds) or `npm run deploy`                                                                                                                                                       | `npm run deploy` only builds and deploys. GitHub CI (typecheck, tests, build) runs separately and does not block the deploy, so run `npm run typecheck` and `npm test` before pushing                                                                                                                                                                       | Cloudflare → Workers → `bigbwrhse`                  |
+| IVANA and its dashboard             | Their own repos; see IVANA's documents                                                                                                                                                                    | —                                                                                                                                                                                                                                                                                                                                                           | —                                                   |
+| Checkout SDK (`ivana-checkout-sdk`) | `npm publish` by hand (needs the npm account's two-factor code)                                                                                                                                           | `prepublishOnly` runs the tests with the coverage floor; GitHub CI runs the same on every push                                                                                                                                                                                                                                                              | npm → `@habix/ivana-checkout`                       |
 
-A deploy that waits for CI was built and parked until after the hackathon:
-the job is in `ci.yml` at commit `939d3d7`, and the Cloudflare token and the
-`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` repository secrets are in
-place. Restoring it means disconnecting the Worker's Git build, and site
-changes then take about 8 minutes to go live.
+A CI-gated deploy was built and parked after the hackathon: the job is in
+`ci.yml` at commit `939d3d7`, and the `CLOUDFLARE_API_TOKEN` /
+`CLOUDFLARE_ACCOUNT_ID` repository secrets are in place. The current storefront
+release procedure is the manual `npm run deploy` path above; a Git push or a
+failed Workers Builds clone is not a production deploy. Restoring CI-gated
+publishing requires disconnecting the Worker's Git build and will take about
+8 minutes from push to live.
+
+##### API dependency audit exceptions
+
+`npm run audit:ci` accepts only explicitly listed, advisory-specific
+exceptions with an owner, reason and expiry; it does not exempt a package from
+future advisories. The current exception is the high-severity Zod advisory
+GHSA-mrhx-c7xc-m3w5, expiring **2026-11-27**. Until then, the API rejects
+request arrays over 1,000 items before Zod parses them (no current schema
+accepts more than 500), and JSON request bodies are capped at 1 MB. The lasting
+fix is to upgrade the API to Zod 4 before the exception expires.
 
 ##### Release order
 
@@ -1946,10 +1964,14 @@ donation) shows `PaymentTotalsSummary`: the amount, VAT when it applies, the
 `src/lib/orderTotals.ts`. Agent Pro and advertising (`adFeeTotals.ts`) pass `{ vat: true }`. The numbers
 must match what IVANA charges (`computeOrderTotalsFromLineItems` in
 ivanaservertenant), so change both together; pay buttons show the total, the
-Donate button the gift. The Agent Pro receipt (`src/lib/agentProReceipt.ts`)
-is fetched from `GET /api/merchant-agent-keys/subscription/receipt` and drawn
-with the order receipt layout, from the success screen or the subscription
-card (shown when the API reports `hasReceipt`).
+Donate button the gift. Agent Pro receipt history is exposed by
+`GET /api/merchant-agent-keys/subscription/receipts`; its authenticated API
+route reads every payment intent recorded on the subscription and verifies its
+settlement before returning receipt details. The database migration seeds the
+history with the last intent previously retained, and successful future
+activations append each payment. The profile lists each payment and builds its
+downloadable PDF with the same order receipt layout. The single-receipt
+`/subscription/receipt` endpoint remains for the payment success screen.
 
 #### Checkout success, receipts and tickets
 
@@ -2399,11 +2421,12 @@ bottom border (the generic list rule used to remove it from the last row).
 - **Size budgets measure what a visitor pays.** `scripts/bundle-budget.mjs`
   (run by `npm run check:bundle`, which `build:deploy` ends with) limits the
   stylesheet `index.html` links to 50 KB gzipped (every page waits for it; about
-  40 KB today), each route's stylesheet to 15 KB gzipped (about 8 KB for the
-  largest), the JavaScript total to 3.8 MB and the largest chunk to 550 KB. A
-  total of raw CSS across all routes used to be the gate; it blocked a deploy
-  over harmless growth in pages most visitors never open, so it was replaced.
-  Raise a limit with a written reason, as the JS one was for the EVM chunk.
+  26.5 KB in the 2026-10-28 production build), each route's stylesheet to
+  15 KB gzipped (about 8.4 KB for the largest), the JavaScript total to
+  4.46 MB and the largest chunk to 600 KB. A total of raw CSS across all routes
+  used to be the gate; it blocked a deploy over harmless growth in pages most
+  visitors never open, so it was replaced. Raise a limit with a written reason,
+  as the JS one was for the EVM chunk.
 
 #### Configuration
 
@@ -2414,18 +2437,23 @@ no runtime secrets.
 
 #### Quality gates
 
-**Deploys don't wait for tests.** A push to `main` deploys through Cloudflare
-Workers Builds, which runs `npm run build:deploy` (build, catalog generation,
-header and bundle checks) in about 1.5 minutes. Lint, typecheck, the type
-suppression check, style lint, tests with coverage, Playwright and the
-dependency audit run in GitHub CI on every push and pull request, alongside
-the deploy rather than before it. So before pushing, run at least
-`npm run typecheck`, `npm run check:type-suppressions` and the tests for what
-changed. `npm run deploy` runs every check before a manual deploy. The audit gate
-(`scripts/audit-gate.mjs`) fails closed: `scripts/audit-report.mjs` rejects
-anything that isn't a complete `npm audit` report, because npm prints JSON
-with an `error` and no advisories when the audit itself fails, which would
-otherwise read as a clean pass.
+**The storefront is deployed manually.** A push to `main` runs GitHub CI but
+does not confirm a production deploy. Deploy from an authenticated checkout
+with `npm run deploy`; it runs lint, typecheck, type-suppression and style
+checks, translation validation, coverage tests, the dependency audit, the
+production build, and catalog, header and bundle checks before `wrangler
+deploy`. Verify the resulting deployment in Cloudflare → Workers →
+`wrhseaifront` → Deployments. A Cloudflare Workers Builds error while cloning
+the repository occurs before the build command runs; treat it as a Git
+integration or Cloudflare infrastructure failure, not as evidence of a source
+build failure. The audit gate (`scripts/audit-gate.mjs`) fails closed:
+`scripts/audit-report.mjs` rejects anything that isn't a complete `npm audit`
+report, because npm prints JSON with an `error` and no advisories when the
+audit itself fails, which would otherwise read as a clean pass.
+
+GitHub CI still runs on every push and pull request. Before pushing, run at
+least `npm run typecheck`, `npm run check:type-suppressions` and the tests for
+what changed; `npm run deploy` runs the full gate before publishing.
 
 **Coverage floors** in `vite.config.js` fail the test run below 87% of lines,
 80% of branches and 76% of functions overall, with higher bars for
@@ -2638,7 +2666,7 @@ lists the modules that can be worked on separately, what each module exposes
 to the rest of the stack (the part that must not change on its own), and what
 it is free to change.
 
-The boundaries below come from the code as of 2026-10-20: directory layout,
+The boundaries below come from the code as of 2026-10-28: directory layout,
 which Prisma models each file touches, which modules import which, and the
 stack's existing documents. They are a proposal for ownership, not something
 the repositories enforce today (every repository's `CODEOWNERS` names one
@@ -2727,6 +2755,23 @@ Shared storefront files that no single team should change alone: `src/App.jsx`,
 `src/routesConfig.tsx` and `src/serverRoutesConfig.tsx`, `src/redux/store.ts`,
 `src/api/httpClient.ts`, `src/config.ts` and `package.json`. Changes there get
 review from Platform and mobile.
+
+##### Storefront deployment
+
+Platform and mobile owns the storefront build and Worker release pipeline.
+Production releases are currently deployed manually from an authenticated
+checkout with `npm run deploy`. That command runs the repository's full
+quality gates, builds the client and SSR assets, generates the sitemap and
+prerendered pages, checks catalog generation, security headers and bundle
+budgets, then publishes with `wrangler deploy`. A push to `main` or a successful
+GitHub CI run alone does not mean the storefront is live; verify the release in
+Cloudflare → Workers → `wrhseaifront` → Deployments.
+
+If Cloudflare Workers Builds fails during repository cloning, the configured
+build command has not started. Treat that as a Cloudflare/Git integration
+failure, not an application build failure. Use the manual deploy path for the
+release and investigate the repository connection separately. `npm run
+build:deploy` only builds and validates artifacts; it does not publish them.
 
 #### wrhseapi (commerce API)
 
@@ -3303,12 +3348,17 @@ does not install a browser runtime.
 
 #### Deployment
 
-- **Web:** every push to `main` builds on Cloudflare Workers Builds, whose
-  deploy command should be `npm run deploy`. That runs lint and the tests
-  first, so a red build never ships; Workers Builds can't wait for the
-  GitHub Actions checks on its own. Static and prerendered pages are
-  served straight from `dist/`. Only the remaining dynamic routes, such as new
-  products, `/verify/:code` and `/account/*`, reach the Worker. Config is in
+- **Web:** deploy the storefront manually from an authenticated checkout with
+  `npm run deploy`. This runs lint, typecheck, style and translation checks,
+  coverage tests, the dependency audit, the production build, and the catalog,
+  header and bundle checks before `wrangler deploy`. A push to `main` is not
+  confirmation that the site deployed. If Cloudflare Workers Builds fails
+  while cloning the repository, its build command has not run; treat that as a
+  Cloudflare/Git integration failure, not an application build failure, and
+  use the manual deploy path. Confirm the deployment in Cloudflare → Workers →
+  `wrhseaifront` → Deployments. Static and prerendered pages are served straight
+  from `dist/`; only the remaining dynamic routes, such as new products,
+  `/verify/:code` and `/account/*`, reach the Worker. Config is in
   `wrangler.jsonc`.
 - **Build config:** `.env.production` holds the Solana cluster values (devnet until a company exists; the mainnet values are kept as comments) and live API endpoints used by production builds.
   Every value in it is public, and its comments explain each one.

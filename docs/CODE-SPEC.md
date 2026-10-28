@@ -742,11 +742,12 @@ bottom border (the generic list rule used to remove it from the last row).
 - **Size budgets measure what a visitor pays.** `scripts/bundle-budget.mjs`
   (run by `npm run check:bundle`, which `build:deploy` ends with) limits the
   stylesheet `index.html` links to 50 KB gzipped (every page waits for it; about
-  40 KB today), each route's stylesheet to 15 KB gzipped (about 8 KB for the
-  largest), the JavaScript total to 3.8 MB and the largest chunk to 550 KB. A
-  total of raw CSS across all routes used to be the gate; it blocked a deploy
-  over harmless growth in pages most visitors never open, so it was replaced.
-  Raise a limit with a written reason, as the JS one was for the EVM chunk.
+  26.5 KB in the 2026-10-28 production build), each route's stylesheet to
+  15 KB gzipped (about 8.4 KB for the largest), the JavaScript total to
+  4.46 MB and the largest chunk to 600 KB. A total of raw CSS across all routes
+  used to be the gate; it blocked a deploy over harmless growth in pages most
+  visitors never open, so it was replaced. Raise a limit with a written reason,
+  as the JS one was for the EVM chunk.
 
 ## Configuration
 
@@ -757,18 +758,23 @@ no runtime secrets.
 
 ## Quality gates
 
-**Deploys don't wait for tests.** A push to `main` deploys through Cloudflare
-Workers Builds, which runs `npm run build:deploy` (build, catalog generation,
-header and bundle checks) in about 1.5 minutes. Lint, typecheck, the type
-suppression check, style lint, tests with coverage, Playwright and the
-dependency audit run in GitHub CI on every push and pull request, alongside
-the deploy rather than before it. So before pushing, run at least
-`npm run typecheck`, `npm run check:type-suppressions` and the tests for what
-changed. `npm run deploy` runs every check before a manual deploy. The audit gate
-(`scripts/audit-gate.mjs`) fails closed: `scripts/audit-report.mjs` rejects
-anything that isn't a complete `npm audit` report, because npm prints JSON
-with an `error` and no advisories when the audit itself fails, which would
-otherwise read as a clean pass.
+**The storefront is deployed manually.** A push to `main` runs GitHub CI but
+does not confirm a production deploy. Deploy from an authenticated checkout
+with `npm run deploy`; it runs lint, typecheck, type-suppression and style
+checks, translation validation, coverage tests, the dependency audit, the
+production build, and catalog, header and bundle checks before `wrangler
+deploy`. Verify the resulting deployment in Cloudflare → Workers →
+`wrhseaifront` → Deployments. A Cloudflare Workers Builds error while cloning
+the repository occurs before the build command runs; treat it as a Git
+integration or Cloudflare infrastructure failure, not as evidence of a source
+build failure. The audit gate (`scripts/audit-gate.mjs`) fails closed:
+`scripts/audit-report.mjs` rejects anything that isn't a complete `npm audit`
+report, because npm prints JSON with an `error` and no advisories when the
+audit itself fails, which would otherwise read as a clean pass.
+
+GitHub CI still runs on every push and pull request. Before pushing, run at
+least `npm run typecheck`, `npm run check:type-suppressions` and the tests for
+what changed; `npm run deploy` runs the full gate before publishing.
 
 **Coverage floors** in `vite.config.js` fail the test run below 87% of lines,
 80% of branches and 76% of functions overall, with higher bars for

@@ -250,6 +250,44 @@ describe("Analytics — marketplace-mix legend layout", () => {
     expect(layout.querySelector(".analyticsDonut")).not.toBeNull();
   });
 
+  it("keeps donut slices consistent with rounded legend percentages", async () => {
+    mockFetchAnalyticsSummary.mockResolvedValueOnce({
+      ...SUMMARY,
+      areas: [
+        { slug: "fashion", name: "Fashion", sales: 789, units: 0, orders: 0 },
+        { slug: "events", name: "Events", sales: 198, units: 0, orders: 0 },
+        {
+          slug: "accessories",
+          name: "Accessories",
+          sales: 10,
+          units: 0,
+          orders: 0,
+        },
+        {
+          slug: "unassigned",
+          name: "Unassigned",
+          sales: 3,
+          units: 0,
+          orders: 0,
+        },
+      ],
+    });
+    const { container } = render(<Analytics />);
+    const mixPanel = await screen.findByText("Sales by marketplace area");
+    const panel = required(
+      mixPanel.closest<HTMLElement>(".analyticsPanel--mix"),
+      "the marketplace mix panel",
+    );
+
+    expect(within(panel).getByText("79%")).toBeInTheDocument();
+    expect(within(panel).getByText("20%")).toBeInTheDocument();
+    expect(within(panel).getByText("1%")).toBeInTheDocument();
+    expect(within(panel).getByText("0%")).toBeInTheDocument();
+    expect(
+      container.querySelectorAll(".analyticsDonutChart circle"),
+    ).toHaveLength(3);
+  });
+
   it("shows the existing empty states when there are no sales records", async () => {
     mockFetchAnalyticsSummary.mockResolvedValueOnce({
       ...SUMMARY,

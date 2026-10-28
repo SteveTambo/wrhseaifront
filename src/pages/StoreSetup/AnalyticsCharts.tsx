@@ -169,28 +169,29 @@ function MarketplaceSalesChart({
               viewBox="0 0 100 100"
               aria-hidden="true"
             >
-              {donut.reduce<ReactNode[]>((segments, item, index) => {
-                const circumference = 2 * Math.PI * 38;
-                const length = (circumference * item.share) / 100;
-                const precedingShare = donut
-                  .slice(0, index)
-                  .reduce((total, segment) => total + segment.share, 0);
-                segments.push(
-                  <circle
-                    key={item.slug}
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    fill="none"
-                    stroke={item.color}
-                    strokeWidth="20"
-                    strokeDasharray={`${length} ${circumference - length}`}
-                    strokeDashoffset={(-circumference * precedingShare) / 100}
-                    transform="rotate(-90 50 50)"
-                  />,
-                );
-                return segments;
-              }, [])}
+              {donut
+                .filter((item) => item.share > 0)
+                .map((item, index, visibleAreas) => {
+                  const circumference = 2 * Math.PI * 38;
+                  const length = (circumference * item.share) / 100;
+                  const precedingShare = visibleAreas
+                    .slice(0, index)
+                    .reduce((total, segment) => total + segment.share, 0);
+                  return (
+                    <circle
+                      key={item.slug}
+                      cx="50"
+                      cy="50"
+                      r="38"
+                      fill="none"
+                      stroke={item.color}
+                      strokeWidth="20"
+                      strokeDasharray={`${length} ${circumference - length}`}
+                      strokeDashoffset={(-circumference * precedingShare) / 100}
+                      transform="rotate(-90 50 50)"
+                    />
+                  );
+                })}
             </svg>
             <div>
               <strong>{money(areaTotal)}</strong>
@@ -208,7 +209,7 @@ function MarketplaceSalesChart({
                   <circle cx="4" cy="4" r="4" fill={item.color} />
                 </svg>
                 <span>{item.name}</span>
-                <strong>{Math.round(item.share)}%</strong>
+                <strong>{item.share}%</strong>
               </div>
             ))}
           </div>

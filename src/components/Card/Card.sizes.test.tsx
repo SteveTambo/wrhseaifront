@@ -73,6 +73,40 @@ beforeEach(() => {
 });
 
 describe("Card quick-add sizes", () => {
+  it("uses the complete apparel fallback and labels collar sizes", () => {
+    const { rerender } = renderCard({}, true);
+    const defaultPicker = screen.getByRole("combobox", { name: "Size" });
+    expect(
+      Array.from((defaultPicker as HTMLSelectElement).options).map(
+        (option) => option.text,
+      ),
+    ).toEqual(["Size", "XS", "S", "M", "L", "XL", "2XL", "3XL"]);
+
+    rerender(
+      <Card
+        item={{
+          ...listing,
+          acceptedPaymentMethods: ["USDC"],
+          sizes: ["C14", "C14.5"],
+        }}
+        quickAdd
+        showApparelSizePicker
+      />,
+    );
+    expect(
+      screen.getByRole("combobox", { name: "Collar (in)" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "14.5 in" })).toBeInTheDocument();
+  });
+
+  it("labels men's suit sizes with the chest and length system", () => {
+    renderCard({ sizes: ["38S", "38R", "38L"] }, true);
+    expect(
+      screen.getByRole("combobox", { name: "Suit size (chest/length)" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "38R" })).toBeInTheDocument();
+  });
+
   it("sends a fashion product with no listed sizes to its page from a grid without a picker", async () => {
     api.fetchProduct.mockResolvedValue({ ...listing, areaId: 7, sizes: [] });
     renderCard({});

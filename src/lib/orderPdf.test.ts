@@ -134,6 +134,10 @@ describe("buildReceiptPdf", () => {
     expect(text).toContain("Nairobi, Kenya");
     expect(text).toContain("Iced coffee");
     expect(text).toContain("$7");
+    expect(text).toContain("VAT (16%)");
+    expect(text).toContain("$1.12");
+    expect(text).toContain("Transaction fee (1.6%)");
+    expect(text).toContain("$0.11");
     expect(text).toContain("$7");
     expect(text).toContain("Total paid");
     expect(text).toContain("8.23 USDC");

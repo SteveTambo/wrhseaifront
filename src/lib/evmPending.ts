@@ -60,6 +60,14 @@ export function saveEvmAttempt(attempt: EvmAttempt) {
     throw new Error(i18n.t("ui.evmPending.browserStorageIsRequiredTo"));
 }
 export function clearEvmAttempt() {
-  sessionStorage.removeItem(KEY);
-  localStorage.removeItem(KEY);
+  try {
+    sessionStorage.removeItem(KEY);
+  } catch {
+    // Best-effort cleanup when browser storage is unavailable.
+  }
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Best-effort cleanup when browser storage is unavailable.
+  }
 }

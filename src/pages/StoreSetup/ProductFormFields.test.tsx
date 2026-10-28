@@ -107,8 +107,8 @@ describe("ProductFormFields store area while editing", () => {
       />,
     );
 
-    expect(screen.getByText("Available sizes")).toBeInTheDocument();
-    for (const size of ["S", "M", "L", "XL", "XXL"])
+    expect(screen.getByText("Available letter sizes")).toBeInTheDocument();
+    for (const size of ["XS", "S", "M", "L", "XL", "2XL", "3XL"])
       expect(screen.getByRole("checkbox", { name: size })).toBeInTheDocument();
   });
 

@@ -5,7 +5,7 @@ import type { AxiosError, AxiosInstance } from "axios";
 // fields are aliases only; the original error object remains available.
 export function normalizeApiError(error: AxiosError): Promise<never> {
   const payload = error?.response?.data as
-    { error?: unknown } | null | undefined;
+    { error?: unknown; message?: unknown; code?: unknown } | null | undefined;
   const apiError = payload?.error as
     { details?: unknown; message?: unknown; code?: unknown } | null | undefined;
 
@@ -15,8 +15,8 @@ export function normalizeApiError(error: AxiosError): Promise<never> {
       ...(apiError.details && typeof apiError.details === "object"
         ? apiError.details
         : {}),
-      message: apiError.message,
-      code: apiError.code,
+      message: apiError.message ?? payload?.message,
+      code: apiError.code ?? payload?.code,
     };
   }
 

@@ -165,11 +165,12 @@ describe("OrdersList", () => {
   it("scopes teammates to their assigned store and hides owner operations", async () => {
     mocks.teamAccess = true;
     mocks.fetchMyOrders.mockResolvedValue({
-      orders: [{ ...orders[0], oversoldAt: "2026-10-01", oversoldItems: [] }],
+      orders: [{ ...orders[0], scannedBy: "Amina Staff" }],
       totalCount: 1,
     });
     renderWithQueryClient(<OrdersList />);
-    await screen.findByText("Amina");
+    await screen.findByText("Amina Staff");
+    expect(screen.getByText("Scanned by")).toBeInTheDocument();
     expect(mocks.fetchMyOrders).toHaveBeenCalledWith(
       expect.objectContaining({ teamTenantSlug: "assigned-store" }),
       expect.anything(),
@@ -182,42 +183,19 @@ describe("OrdersList", () => {
     expect(screen.getByRole("button", { name: "Collect" })).toBeInTheDocument();
   });
 
-  it("shows scanner attribution in the Assigned Work orders table", async () => {
-    mocks.teamAccess = true;
-    mocks.fetchMyOrders.mockResolvedValue({
-      orders: [
-        {
-          ...orders[0],
-          status: "DELIVERED",
-          scannedBy: "Amina Staff",
-        },
-      ],
-      totalCount: 1,
-    });
-    renderWithQueryClient(<OrdersList />);
-    expect(await screen.findByText("Amina Staff")).toBeInTheDocument();
-    expect(
-      screen.getByRole("columnheader", { name: "Scanned by" }),
-    ).toBeInTheDocument();
-  });
-
   it("loads orders, shows customer/order data, and marks the account badge seen", async () => {
     renderWithQueryClient(<OrdersList />);
     expect(await screen.findByText("ORD-1001")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("columnheader", { name: "Scanned by" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Scanned by")).toBeNull();
     expect(screen.getByText("Amina")).toBeInTheDocument();
     expect(screen.getByText("2× Pass")).toBeInTheDocument();
     expect(screen.getByText("$12.50")).toBeInTheDocument();
-
     expect(mocks.fetchMyOrders).toHaveBeenCalledWith(
       { status: undefined, page: 1, pageSize: 10, search: "", archived: false },
       expect.objectContaining({ signal: expect.anything() }),
     );
     expect(mocks.markOrdersSeen).toHaveBeenCalledWith("merchant-1");
   });
-
   it("shows a donation as a donation, not as an unnamed product line", async () => {
     mocks.fetchMyOrders.mockResolvedValue({
       orders: [

@@ -11,7 +11,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import { Alert, Button } from "@mui/material";
-import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import CheckroomOutlinedIcon from "@mui/icons-material/CheckroomOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
@@ -193,7 +193,7 @@ export function AssignedProducts() {
                     to={`/account/team/${actionPath}${storeQuery}`}
                   >
                     {actionLabel}
-                    <ArrowForwardRoundedIcon aria-hidden="true" />
+                    <ArrowForwardIcon aria-hidden="true" />
                   </Link>
                 </li>
               );

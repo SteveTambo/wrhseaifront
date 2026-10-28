@@ -2009,6 +2009,8 @@
       "scanHint": "Digitalize tíquetes de comprador ou códigos de coleta para os produtos atribuídos.",
       "eventTickets": "Ingressos para eventos",
       "orderCollection": "Coleta de pedidos",
+      "openTickets": "Ler ingressos",
+      "collectOrders": "Coletar pedidos",
       "remove": "Remover",
       "removeTooltip": "Remover da equipe",
       "members": "Membros da equipe",

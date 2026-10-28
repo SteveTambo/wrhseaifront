@@ -11,6 +11,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import { Alert, Button } from "@mui/material";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import CheckroomOutlinedIcon from "@mui/icons-material/CheckroomOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
@@ -134,6 +135,7 @@ export default function TeamWorkspaceLayout() {
 export function AssignedProducts() {
   const { t } = useTranslation();
   const { workspace } = useOutletContext<{ workspace: TeamWorkspace }>();
+  const storeQuery = `?store=${encodeURIComponent(workspace.tenantSlug)}`;
   return (
     <div className="storeSetupPanel teamAssignedProducts">
       <header className="teamAssignedHeader">
@@ -166,20 +168,33 @@ export function AssignedProducts() {
                 : product.admissionKind
                   ? ShoppingBagOutlinedIcon
                   : CheckroomOutlinedIcon;
+              const actionLabel = isEvent
+                ? t("profile.team.openTickets")
+                : t("profile.team.collectOrders");
+              const actionPath = isEvent ? "tickets" : "orders";
               return (
                 <li className="teamAssignedProduct" key={product.id}>
                   <span className="teamAssignedProductIcon" aria-hidden="true">
                     <ProductIcon />
                   </span>
-                  <span className="teamAssignedProductName">
-                    {product.title ||
-                      t("profile.team.productFallback", { id: product.id })}
+                  <span className="teamAssignedProductMeta">
+                    <span className="teamAssignedProductName">
+                      {product.title ||
+                        t("profile.team.productFallback", { id: product.id })}
+                    </span>
+                    <span className="teamAssignedProductType">
+                      {isEvent
+                        ? t("profile.team.eventTickets")
+                        : t("profile.team.orderCollection")}
+                    </span>
                   </span>
-                  <span className="teamAssignedProductType">
-                    {isEvent
-                      ? t("profile.team.eventTickets")
-                      : t("profile.team.orderCollection")}
-                  </span>
+                  <Link
+                    className="teamAssignedProductAction"
+                    to={`/account/team/${actionPath}${storeQuery}`}
+                  >
+                    {actionLabel}
+                    <ArrowForwardRoundedIcon aria-hidden="true" />
+                  </Link>
                 </li>
               );
             })}

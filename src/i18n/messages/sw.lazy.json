@@ -2009,6 +2009,8 @@
       "scanHint": "Skani tiketi za wanunuzi au misimbo ya kuchukulia kwa bidhaa ulizopangiwa.",
       "eventTickets": "Tiketi za tukio",
       "orderCollection": "Kuchukua oda",
+      "openTickets": "Skani tiketi",
+      "collectOrders": "Kusanya oda",
       "remove": "Ondoa",
       "removeTooltip": "Ondoa kwenye timu",
       "members": "Wanachama wa timu",

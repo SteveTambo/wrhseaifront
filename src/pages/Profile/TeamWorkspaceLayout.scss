@@ -1,4 +1,5 @@
 .teamWorkspace {
+  max-width: 1160px;
   color: var(--color-ink);
 
   .storeSetupHeader {
@@ -288,9 +289,9 @@
 
   .teamAssignedList {
     display: grid;
-    gap: 8px;
     margin: 0;
-    padding: 0;
+    padding: 4px 0 0;
+    border-top: 1px solid var(--color-border-light);
     list-style: none;
   }
 
@@ -298,12 +299,18 @@
     display: grid;
     grid-template-columns: 40px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     min-width: 0;
-    padding: 12px 14px;
-    border: 1px solid var(--color-border-light);
-    border-radius: 12px;
-    background: var(--color-paper);
+    padding: 14px 8px;
+    border-bottom: 1px solid var(--color-border-light);
+
+    &:hover {
+      background: var(--color-surface-neutral);
+    }
+
+    &:last-child {
+      border-bottom: 0;
+    }
   }
 
   .teamAssignedProductIcon {
@@ -311,7 +318,7 @@
     width: 40px;
     height: 40px;
     place-items: center;
-    border-radius: 11px;
+    border-radius: 10px;
     background: var(--color-surface-neutral);
     color: var(--color-ink);
 
@@ -321,23 +328,59 @@
     }
   }
 
+  .teamAssignedProductMeta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
   .teamAssignedProductName {
     min-width: 0;
     overflow-wrap: anywhere;
-    font-size: 0.9375rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 650;
     line-height: 1.35;
   }
 
   .teamAssignedProductType {
-    justify-self: end;
-    padding: 5px 9px;
-    border-radius: 999px;
-    background: var(--color-surface-neutral);
     color: var(--color-ink-muted);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .teamAssignedProductAction {
+    display: inline-flex;
+    align-items: center;
+    justify-self: end;
+    gap: 5px;
+    min-height: 38px;
+    padding: 0 8px;
+    color: var(--color-ink);
+    font-size: 0.8125rem;
     font-weight: 600;
-    line-height: 1.35;
+    text-decoration: none;
+    white-space: nowrap;
+
+    svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 160ms ease;
+    }
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+
+      svg {
+        transform: translateX(2px);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-ink);
+      outline-offset: 2px;
+    }
   }
 
   .teamAssignedEmpty {
@@ -393,9 +436,9 @@
     }
 
     .teamAssignedProduct {
-      grid-template-columns: 36px minmax(0, 1fr);
-      gap: 4px 10px;
-      padding: 12px;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      gap: 10px;
+      padding: 12px 4px;
     }
 
     .teamAssignedProductIcon {
@@ -404,9 +447,15 @@
       height: 36px;
     }
 
-    .teamAssignedProductType {
-      grid-column: 2;
-      justify-self: start;
+    .teamAssignedProductAction {
+      grid-column: 3;
+      padding: 0 4px;
+      font-size: 0;
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
     }
 
     .storeSetupPanel > .ticketFilters {

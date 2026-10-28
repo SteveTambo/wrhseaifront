@@ -2004,6 +2004,7 @@
       "tickets": "Tickets",
       "orders": "Orders",
       "accessLost": "You no longer have access to the selected store. Choose another assigned store.",
+      "ownerOnly": "Only the store owner can manage team members. You can still work with the products and orders assigned to you.",
       "manageProducts": "Manage your store products",
       "scanHint": "Scan buyer tickets or collection codes for your assigned products.",
       "eventTickets": "Event tickets",

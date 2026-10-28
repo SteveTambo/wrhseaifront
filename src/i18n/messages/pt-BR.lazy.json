@@ -2004,6 +2004,7 @@
       "tickets": "Ingressos",
       "orders": "Pedidos",
       "accessLost": "Você não tem mais acesso à loja selecionada. Escolha outra loja atribuída.",
+      "ownerOnly": "Somente o dono da loja pode gerenciar os membros da equipe. Você ainda pode trabalhar com os produtos e pedidos atribuídos a você.",
       "manageProducts": "Gerencie os produtos da sua loja",
       "scanHint": "Digitalize tíquetes de comprador ou códigos de coleta para os produtos atribuídos.",
       "eventTickets": "Ingressos para eventos",

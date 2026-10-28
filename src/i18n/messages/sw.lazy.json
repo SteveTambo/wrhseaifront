@@ -2004,6 +2004,7 @@
       "tickets": "Tiketi",
       "orders": "Oda",
       "accessLost": "Huna tena ufikiaji wa duka ulilochagua. Chagua duka lingine ulilopangiwa.",
+      "ownerOnly": "Ni mmiliki wa duka pekee anayeweza kusimamia wanachama wa timu. Bado unaweza kufanya kazi na bidhaa na oda ulizopangiwa.",
       "manageProducts": "Simamia bidhaa za duka lako",
       "scanHint": "Skani tiketi za wanunuzi au misimbo ya kuchukulia kwa bidhaa ulizopangiwa.",
       "eventTickets": "Tiketi za tukio",

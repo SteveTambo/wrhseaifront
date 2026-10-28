@@ -7,6 +7,7 @@ import "../../i18n/lazy";
 const StoreSessionContext = createContext<{
   tenantSlug: string;
   teamAccess?: boolean;
+  assignedWork?: boolean;
 } | null>(null);
 
 export function useStoreSession() {

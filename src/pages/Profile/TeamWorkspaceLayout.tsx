@@ -119,6 +119,7 @@ export default function TeamWorkspaceLayout() {
           value={{
             tenantSlug: workspace.tenantSlug,
             teamAccess: !workspace.isOwner,
+            assignedWork: true,
           }}
         >
           <Suspense fallback={<StoreSetupPanelFallback />}>

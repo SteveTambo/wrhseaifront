@@ -63,6 +63,32 @@ function maxOf(values: number[]): number {
   return Math.max(...values, 1);
 }
 
+function donutSlicePath(share: number, precedingShare: number): string {
+  const outerRadius = 48;
+  const innerRadius = 28;
+  const startAngle = -90 + precedingShare * 3.6;
+  const endAngle = startAngle + share * 3.6;
+  const point = (radius: number, angle: number) => {
+    const radians = (angle * Math.PI) / 180;
+    return [50 + radius * Math.cos(radians), 50 + radius * Math.sin(radians)];
+  };
+  const formatPoint = (coordinates: number[]) =>
+    coordinates.map((coordinate) => coordinate.toFixed(3)).join(" ");
+  const largeArc = share > 50 ? 1 : 0;
+  const outerStart = formatPoint(point(outerRadius, startAngle));
+  const outerEnd = formatPoint(point(outerRadius, endAngle));
+  const innerEnd = formatPoint(point(innerRadius, endAngle));
+  const innerStart = formatPoint(point(innerRadius, startAngle));
+
+  if (share >= 100) {
+    const outerMiddle = formatPoint(point(outerRadius, startAngle + 180));
+    const innerMiddle = formatPoint(point(innerRadius, startAngle + 180));
+    return `M ${outerStart} A ${outerRadius} ${outerRadius} 0 1 1 ${outerMiddle} A ${outerRadius} ${outerRadius} 0 1 1 ${outerStart} L ${innerStart} A ${innerRadius} ${innerRadius} 0 1 0 ${innerMiddle} A ${innerRadius} ${innerRadius} 0 1 0 ${innerStart} Z`;
+  }
+
+  return `M ${outerStart} A ${outerRadius} ${outerRadius} 0 ${largeArc} 1 ${outerEnd} L ${innerEnd} A ${innerRadius} ${innerRadius} 0 ${largeArc} 0 ${innerStart} Z`;
+}
+
 function TrendChart({ timeline }: { timeline: TimelineEntry[] }) {
   const { t } = useTranslation();
   const width = 760;
@@ -169,29 +195,19 @@ function MarketplaceSalesChart({
               viewBox="0 0 100 100"
               aria-hidden="true"
             >
-              {donut
-                .filter((item) => item.share > 0)
-                .map((item, index, visibleAreas) => {
-                  const circumference = 2 * Math.PI * 38;
-                  const length = (circumference * item.share) / 100;
-                  const precedingShare = visibleAreas
-                    .slice(0, index)
-                    .reduce((total, segment) => total + segment.share, 0);
-                  return (
-                    <circle
-                      key={item.slug}
-                      cx="50"
-                      cy="50"
-                      r="38"
-                      fill="none"
-                      stroke={item.color}
-                      strokeWidth="20"
-                      strokeDasharray={`${length} ${circumference - length}`}
-                      strokeDashoffset={(-circumference * precedingShare) / 100}
-                      transform="rotate(-90 50 50)"
-                    />
-                  );
-                })}
+              {donut.map((item, index) => {
+                if (item.share <= 0) return null;
+                const precedingShare = donut
+                  .slice(0, index)
+                  .reduce((total, segment) => total + segment.share, 0);
+                return (
+                  <path
+                    key={item.slug}
+                    d={donutSlicePath(item.share, precedingShare)}
+                    fill={item.color}
+                  />
+                );
+              })}
             </svg>
             <div>
               <strong>{money(areaTotal)}</strong>

@@ -284,8 +284,34 @@ describe("Analytics — marketplace-mix legend layout", () => {
     expect(within(panel).getByText("1%")).toBeInTheDocument();
     expect(within(panel).getByText("0%")).toBeInTheDocument();
     expect(
-      container.querySelectorAll(".analyticsDonutChart circle"),
+      container.querySelectorAll(".analyticsDonutChart path"),
     ).toHaveLength(3);
+    expect(
+      container.querySelector(".analyticsDonutChart path")?.getAttribute("d"),
+    ).toContain("A 48 48 0 1 1");
+  });
+
+  it("draws a complete donut when one area owns all sales", async () => {
+    mockFetchAnalyticsSummary.mockResolvedValueOnce({
+      ...SUMMARY,
+      areas: [
+        {
+          slug: "fashion",
+          name: "Fashion",
+          sales: 1164,
+          units: 58,
+          orders: 42,
+        },
+      ],
+    });
+    const { container } = render(<Analytics />);
+    await screen.findByText("Sales by marketplace area");
+
+    const slice = container.querySelector(".analyticsDonutChart path");
+    expect(slice).not.toBeNull();
+    expect(slice?.getAttribute("d")).toContain(
+      "A 48 48 0 1 1 50.000 98.000 A 48 48 0 1 1 50.000 2.000",
+    );
   });
 
   it("shows the existing empty states when there are no sales records", async () => {

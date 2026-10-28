@@ -32,6 +32,7 @@ const OrdersList = () => {
   const { t } = useTranslation();
   const session = useOptionalStoreSession();
   const teamAccess = session?.teamAccess === true;
+  const showScannedBy = teamAccess || session?.assignedWork === true;
   const teamTenantSlug = teamAccess ? session.tenantSlug : undefined;
   const currentUser = useSelector(selectCurrentUser);
   const queryClient = useQueryClient();
@@ -157,6 +158,7 @@ const OrdersList = () => {
           <OrdersTable
             orders={orders}
             teamAccess={teamAccess}
+            showScannedBy={showScannedBy}
             onResolve={actions.openResolve}
           />
           <ListPager

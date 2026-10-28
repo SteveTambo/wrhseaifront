@@ -14,6 +14,7 @@ import type { MerchantOrder } from "./ordersListUtils";
 interface OrdersTableProps {
   orders: MerchantOrder[];
   teamAccess: boolean;
+  showScannedBy: boolean;
   onResolve: (
     order: MerchantOrder,
     resolution: "FULFILLED" | "REFUNDED",
@@ -23,10 +24,11 @@ interface OrdersTableProps {
 function OrderRow(props: {
   order: MerchantOrder;
   teamAccess: boolean;
+  showScannedBy: boolean;
   onResolve: OrdersTableProps["onResolve"];
 }) {
   const { t } = useTranslation();
-  const { order, teamAccess, onResolve } = props;
+  const { order, teamAccess, showScannedBy, onResolve } = props;
   return (
     <tr key={order.id}>
       <td
@@ -106,7 +108,7 @@ function OrderRow(props: {
           <div className="storeSetupOrderMeta">{deliveryAddressOf(order)}</div>
         )}
       </td>
-      {teamAccess && (
+      {showScannedBy && (
         <td
           className="storeSetupScannedByCol"
           data-label={t("merchant.ordersTable.scannedBy")}
@@ -142,7 +144,7 @@ function OrderRow(props: {
 
 function OrdersTable(props: OrdersTableProps) {
   const { t } = useTranslation();
-  const { orders, teamAccess, onResolve } = props;
+  const { orders, teamAccess, showScannedBy, onResolve } = props;
   return (
     <table className="storeSetupTable storeSetupOrdersTable">
       <thead>
@@ -153,7 +155,7 @@ function OrdersTable(props: OrdersTableProps) {
           <th className="storeSetupTitleCol">
             {t("merchant.ordersTable.customer")}
           </th>
-          {teamAccess && (
+          {showScannedBy && (
             <th className="storeSetupScannedByCol">
               {t("merchant.ordersTable.scannedBy")}
             </th>
@@ -172,6 +174,7 @@ function OrdersTable(props: OrdersTableProps) {
             key={order.id}
             order={order}
             teamAccess={teamAccess}
+            showScannedBy={showScannedBy}
             onResolve={onResolve}
           />
         ))}

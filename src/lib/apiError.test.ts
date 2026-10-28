@@ -38,6 +38,18 @@ describe("normalizeApiError", () => {
     expect(error.response?.data).toEqual({ message: "Legacy response" });
   });
 
+  it("preserves valid top-level fields omitted from the nested envelope", async () => {
+    const error = makeError({
+      message: "Top-level message",
+      code: "TOP_LEVEL_CODE",
+      error: { details: { retryable: true } },
+    });
+
+    await expect(normalizeApiError(error)).rejects.toBe(error);
+    expect(error.response?.data.message).toBe("Top-level message");
+    expect(error.response?.data.code).toBe("TOP_LEVEL_CODE");
+  });
+
   it("keeps canonical fields when error details contain conflicting keys", async () => {
     const error = makeError({
       error: {

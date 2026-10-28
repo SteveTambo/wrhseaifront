@@ -22,12 +22,14 @@ const mocks = vi.hoisted(() => ({
   setSearchParams: vi.fn(),
   isScanSupported: true,
   teamAccess: false,
+  assignedWork: false,
 }));
 
 vi.mock("./StoreSessionContext", () => ({
   useOptionalStoreSession: () => ({
     tenantSlug: "assigned-store",
     teamAccess: mocks.teamAccess,
+    assignedWork: mocks.assignedWork,
   }),
 }));
 
@@ -160,6 +162,7 @@ describe("OrdersList", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.teamAccess = false;
+    mocks.assignedWork = false;
     mocks.selectCurrentUser.mockReturnValue({ id: "merchant-1" });
     mocks.fetchMyOrders.mockResolvedValue({ orders, totalCount: 1 });
     mocks.collectOrder.mockResolvedValue({
@@ -185,6 +188,24 @@ describe("OrdersList", () => {
       }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Collect" })).toBeInTheDocument();
+  });
+
+  it("shows scanner attribution for the owner's store in Assigned Work", async () => {
+    mocks.assignedWork = true;
+    mocks.fetchMyOrders.mockResolvedValue({
+      orders: [{ ...orders[0], status: "DELIVERED", scannedBy: "Amina Staff" }],
+      totalCount: 1,
+    });
+    renderWithQueryClient(<OrdersList />);
+
+    expect(await screen.findByText("Amina Staff")).toBeInTheDocument();
+    expect(
+      screen.getByRole("columnheader", { name: "Scanned by" }),
+    ).toBeInTheDocument();
+    expect(mocks.fetchMyOrders).toHaveBeenCalledWith(
+      expect.objectContaining({ teamTenantSlug: undefined }),
+      expect.anything(),
+    );
   });
 
   it("loads orders, shows customer/order data, and marks the account badge seen", async () => {

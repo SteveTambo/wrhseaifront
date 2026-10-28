@@ -46,6 +46,8 @@ interface NavbarEffectsOptions {
   closeAccountMenu: () => void;
   cartOpen: boolean;
   logoutTimerRef: MutableRefObject<ReturnType<typeof setTimeout> | null>;
+  sessionGeneration: number;
+  setLoggingOut: (value: boolean) => void;
 }
 
 function useDismissMenu(
@@ -114,6 +116,8 @@ export default function useNavbarEffects(options: NavbarEffectsOptions) {
     closeAccountMenu,
     cartOpen,
     logoutTimerRef,
+    sessionGeneration,
+    setLoggingOut,
   } = options;
 
   useEffect(
@@ -215,6 +219,12 @@ export default function useNavbarEffects(options: NavbarEffectsOptions) {
   useBackButton(accountMenuOpen, () => setAccountMenuOpen(false));
   useBackButton(areasMenuOpen, closeAreasMenu);
   useBackButton(infoMenuOpen, closeInfoMenu);
+  useEffect(() => {
+    if (logoutTimerRef.current === null) return;
+    clearTimeout(logoutTimerRef.current);
+    logoutTimerRef.current = null;
+    setLoggingOut(false);
+  }, [logoutTimerRef, sessionGeneration, setLoggingOut]);
   useEffect(
     () => () => {
       if (logoutTimerRef.current !== null) clearTimeout(logoutTimerRef.current);

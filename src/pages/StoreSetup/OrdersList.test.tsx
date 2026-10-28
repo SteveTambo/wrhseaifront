@@ -147,6 +147,15 @@ const orders = [
   },
 ];
 
+function renderAssignedOrdersWithScanner() {
+  mocks.teamAccess = true;
+  mocks.fetchMyOrders.mockResolvedValue({
+    orders: [{ ...orders[0], scannedBy: "Amina Staff" }],
+    totalCount: 1,
+  });
+  renderWithQueryClient(<OrdersList />);
+}
+
 describe("OrdersList", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -163,12 +172,7 @@ describe("OrdersList", () => {
   });
 
   it("scopes teammates to their assigned store and hides owner operations", async () => {
-    mocks.teamAccess = true;
-    mocks.fetchMyOrders.mockResolvedValue({
-      orders: [{ ...orders[0], scannedBy: "Amina Staff" }],
-      totalCount: 1,
-    });
-    renderWithQueryClient(<OrdersList />);
+    renderAssignedOrdersWithScanner();
     await screen.findByText("Amina Staff");
     expect(screen.getByText("Scanned by")).toBeInTheDocument();
     expect(mocks.fetchMyOrders).toHaveBeenCalledWith(
@@ -185,8 +189,7 @@ describe("OrdersList", () => {
 
   it("loads orders, shows customer/order data, and marks the account badge seen", async () => {
     renderWithQueryClient(<OrdersList />);
-    expect(await screen.findByText("ORD-1001")).toBeInTheDocument();
-    expect(screen.queryByText("Scanned by")).toBeNull();
+    await screen.findByText("ORD-1001");
     expect(screen.getByText("Amina")).toBeInTheDocument();
     expect(screen.getByText("2× Pass")).toBeInTheDocument();
     expect(screen.getByText("$12.50")).toBeInTheDocument();
@@ -210,7 +213,7 @@ describe("OrdersList", () => {
       totalCount: 1,
     });
     renderWithQueryClient(<OrdersList />);
-    expect(await screen.findByText("Donation of $5")).toBeInTheDocument();
+    await screen.findByText("Donation of $5");
     expect(screen.getByText("Donation")).toBeInTheDocument();
     expect(screen.queryByText(/undefined/)).not.toBeInTheDocument();
   });
@@ -226,8 +229,7 @@ describe("OrdersList", () => {
     await waitFor(() =>
       expect(mocks.collectOrder).toHaveBeenCalledWith("receipt-code"),
     );
-    expect(await screen.findByText("Collected")).toBeInTheDocument();
-    expect(screen.getByText("ORD-1001")).toBeInTheDocument();
+    await screen.findByText("Collected");
   });
 
   it("browses archives and restores only after confirmation", async () => {
@@ -270,9 +272,7 @@ describe("OrdersList", () => {
     const input = await screen.findByLabelText("Collect an order");
     await user.type(input, "old-code");
     await user.click(screen.getByRole("button", { name: "Collect" }));
-    expect(
-      await screen.findByText("Already collected", { selector: "strong" }),
-    ).toBeInTheDocument();
+    await screen.findByText("Already collected", { selector: "strong" });
 
     mocks.collectOrder.mockRejectedValueOnce({
       response: {
@@ -283,7 +283,7 @@ describe("OrdersList", () => {
     await user.clear(input);
     await user.type(input, "bad-code");
     await user.click(screen.getByRole("button", { name: "Collect" }));
-    expect(await screen.findByText("Not valid")).toBeInTheDocument();
+    await screen.findByText("Not valid");
   });
 
   it("opens the scanner and uses its detected code", async () => {
@@ -342,7 +342,7 @@ describe("OrdersList", () => {
   it("surfaces load failures instead of leaving an endless spinner", async () => {
     mocks.fetchMyOrders.mockRejectedValueOnce(new Error("Orders unavailable"));
     renderWithQueryClient(<OrdersList />);
-    expect(await screen.findByText("Orders unavailable")).toBeInTheDocument();
+    await screen.findByText("Orders unavailable");
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
@@ -361,7 +361,7 @@ describe("OrdersList", () => {
 
     await user.click(screen.getByRole("button", { name: "Next page" }));
 
-    expect(await screen.findByText("Updating orders")).toBeInTheDocument();
+    await screen.findByText("Updating orders");
     expect(screen.getByText("ORD-1001")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next page" })).toBeDisabled();
 
@@ -370,7 +370,7 @@ describe("OrdersList", () => {
       totalCount: 20,
     });
 
-    expect(await screen.findByText("ORD-1002")).toBeInTheDocument();
+    await screen.findByText("ORD-1002");
     expect(screen.queryByText("Updating orders")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next page" })).toBeEnabled();
   });

@@ -1163,6 +1163,8 @@
       "placed": "Imewekwa",
       "order": "Oda",
       "customer": "Mteja",
+      "scannedBy": "Imechanganuliwa na",
+      "notRecorded": "Haikurekodiwa",
       "status": "Hali",
       "total": "Jumla"
     },
@@ -1253,11 +1255,17 @@
       "acceptedPaymentCurrencies": "Sarafu za malipo zinazokubaliwa"
     },
     "productSizesField": {
-      "availableSizes": "Saizi zilizopo",
+      "availableSizes": "Saizi za herufi zilizopo",
       "availableWaistSizes": "Saizi za kiuno zinazopatikana (inchi)",
+      "availableCollarSizes": "Saizi za kola za mashati rasmi ya wanaume (inchi)",
+      "availableUkDressSizes": "Saizi za nguo za wanawake (UK)",
+      "availableSuitSizes": "Saizi za suti za wanaume (kifua na urefu wa koti)",
       "sizeType": "Aina ya saizi",
-      "letterSizes": "Saizi za herufi (S hadi XXL)",
+      "letterSizes": "Saizi za herufi (XS hadi XXXL)",
       "waistSizes": "Kiuno kwa inchi (suruali, jinzi)",
+      "menShirtCollarSizes": "Kola za shati rasmi la wanaume (inchi)",
+      "ukDressSizes": "Saizi za nguo za wanawake (UK)",
+      "menSuitSizes": "Koti la suti ya wanaume (kifua na urefu)",
       "sizeTypeLocked": "Kubadilisha aina ya saizi, weka akiba ya kila saizi iliyochaguliwa kuwa 0 kisha uiondoe.",
       "chooseTheSizesAvailableFor": "Chagua kila saizi iliyopo na uweke kiasi chake.",
       "availableShoeSizes": "Saizi za viatu zilizopo ({{system}})",

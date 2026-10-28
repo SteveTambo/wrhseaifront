@@ -184,7 +184,7 @@
 
   .ticketCheckRow input {
     font-family: inherit;
-    font-size: 1rem;
+    font-size: 14px !important;
   }
 
   .storeSetupPanel > .ticketFilters {
@@ -401,6 +401,82 @@
     font-size: 0.875rem;
     line-height: 1.5;
   }
+
+  .teamWorkspaceStorePicker {
+    label {
+      font-size: calc(0.875rem - 2px);
+    }
+
+    select {
+      font-size: 12px !important;
+    }
+  }
+
+  .teamWorkspaceTabs a,
+  .storeSetupPanel > .ticketFilters button {
+    font-size: calc(0.875rem - 2px);
+  }
+
+  .storeSetupPanel {
+    .ticketCheckRow input,
+    .storeSetupSearch {
+      // These controls are normally held at 16px to prevent mobile zoom.
+      font-size: 14px !important;
+    }
+
+    .storeSetupPanelHeader h2,
+    > h2 {
+      font-size: calc(1.375rem - 2px);
+    }
+
+    .ticketCheck label {
+      font-size: calc(13px - 2px);
+    }
+
+    .ticketCheckRow button {
+      font-size: calc(15px - 2px);
+    }
+
+    .ticketCheckHint,
+    .storeSetupOrderMeta,
+    .storeSetupListSummary {
+      font-size: calc(12px - 2px);
+    }
+
+    .storeSetupTable {
+      font-size: calc(14px - 2px);
+    }
+
+    .storeSetupClearBtn,
+    .storeSetupOrderItems {
+      font-size: calc(13px - 2px);
+    }
+
+    .ticketFilters button {
+      font-size: calc(0.875rem - 2px);
+    }
+
+    .storeSetupEmpty {
+      font-size: calc(14px - 2px);
+    }
+
+    .storeSetupTable th {
+      font-size: calc(12px - 2px);
+    }
+
+    .storeSetupOrderTx,
+    .ticketFilterProgress {
+      font-size: calc(11px - 2px);
+    }
+
+    .storeSetupOrderOversold {
+      font-size: calc(12px - 2px);
+
+      button {
+        font-size: calc(12px - 2px);
+      }
+    }
+  }
 }
 
 @media (max-width: 560px) {
@@ -432,7 +508,7 @@
 
     .teamWorkspaceTabs a {
       padding: 0 6px;
-      font-size: 0.75rem;
+      font-size: calc(0.75rem - 2px);
     }
 
     .teamAssignedHeader {

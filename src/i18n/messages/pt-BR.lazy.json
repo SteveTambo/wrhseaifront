@@ -1163,6 +1163,8 @@
       "placed": "Colocado",
       "order": "Ordem",
       "customer": "Cliente",
+      "scannedBy": "Escaneado por",
+      "notRecorded": "Não registrado",
       "status": "Status",
       "total": "Total"
     },
@@ -1253,11 +1255,17 @@
       "acceptedPaymentCurrencies": "Moedas de pagamento aceitas"
     },
     "productSizesField": {
-      "availableSizes": "Tamanhos disponíveis",
+      "availableSizes": "Tamanhos por letra disponíveis",
       "availableWaistSizes": "Tamanhos de cintura disponíveis (polegadas)",
+      "availableCollarSizes": "Tamanhos de gola disponíveis para camisas sociais masculinas (polegadas)",
+      "availableUkDressSizes": "Tamanhos disponíveis para vestidos femininos (UK)",
+      "availableSuitSizes": "Tamanhos de ternos masculinos (peito e comprimento do paletó)",
       "sizeType": "Tipo de tamanho",
-      "letterSizes": "Tamanhos por letra (S a XXL)",
+      "letterSizes": "Tamanhos por letra (XS a XXXL)",
       "waistSizes": "Cintura em polegadas (calças, jeans)",
+      "menShirtCollarSizes": "Gola de camisa social masculina (polegadas)",
+      "ukDressSizes": "Tamanhos de vestidos femininos (UK)",
+      "menSuitSizes": "Paletó masculino (peito e comprimento)",
       "sizeTypeLocked": "Para mudar o tipo de tamanho, zere o estoque de cada tamanho selecionado e desmarque-o.",
       "chooseTheSizesAvailableFor": "Escolha cada tamanho disponível e informe sua quantidade.",
       "availableShoeSizes": "Tamanhos de calçado disponíveis ({{system}})",

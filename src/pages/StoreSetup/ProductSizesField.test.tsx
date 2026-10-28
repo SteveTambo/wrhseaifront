@@ -181,6 +181,55 @@ describe("ProductSizesField waist sizes", () => {
     expect(screen.getByLabelText("Total stock")).toHaveTextContent("4");
   });
 
+  describe("ProductSizesField garment-specific sizes", () => {
+    it("offers men's formal shirt collar sizes in inches", async () => {
+      render(<FashionHarness />);
+      await userEvent.selectOptions(
+        screen.getByRole("combobox", { name: "Size type" }),
+        "shirtCollar",
+      );
+      expect(
+        screen.getByText("Available men's formal shirt collar sizes (inches)"),
+      ).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("checkbox", { name: "14.5 in" }));
+      expect(screen.getByLabelText("Fashion size inventory")).toHaveTextContent(
+        '{"C14.5":0}',
+      );
+    });
+
+    it("offers women's dress sizes in UK numbering", async () => {
+      render(<FashionHarness />);
+      await userEvent.selectOptions(
+        screen.getByRole("combobox", { name: "Size type" }),
+        "ukDress",
+      );
+      expect(
+        screen.getByText("Available women's dress sizes (UK)"),
+      ).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("checkbox", { name: "UK 12" }));
+      expect(screen.getByLabelText("Fashion size inventory")).toHaveTextContent(
+        '{"UK 12":0}',
+      );
+    });
+
+    it("offers men's suits by chest size and jacket length", async () => {
+      render(<FashionHarness />);
+      await userEvent.selectOptions(
+        screen.getByRole("combobox", { name: "Size type" }),
+        "menSuit",
+      );
+      expect(
+        screen.getByText(
+          "Available men's suit sizes (chest and jacket length)",
+        ),
+      ).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("checkbox", { name: "38R" }));
+      expect(screen.getByLabelText("Fashion size inventory")).toHaveTextContent(
+        '{"38R":0}',
+      );
+    });
+  });
+
   it("keeps the size type while a size of that type is ticked", async () => {
     render(<FashionHarness />);
     const sizeType = screen.getByRole("combobox", { name: "Size type" });

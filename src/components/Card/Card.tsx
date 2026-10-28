@@ -14,7 +14,7 @@ import NewCartDialog from "../NewCartDialog/NewCartDialog";
 import CinemaScreening from "../CinemaScreening/CinemaScreening";
 import { canQuickAdd, useCardAddToCart } from "./useCardAddToCart";
 import "./Card.scss";
-import { fashionSizeSystem } from "../../lib/fashionSizes";
+import { fashionSizeSystem, LETTER_SIZES } from "../../lib/fashionSizes";
 
 type CardProduct = Product & {
   img?: string | null;
@@ -39,7 +39,7 @@ interface CardProps {
 // At least 2x the 195px display width for high-DPI screens.
 const CARD_IMAGE_WIDTH = 400;
 const CARD_IMAGE_SRCSET = [240, CARD_IMAGE_WIDTH];
-const APPAREL_SIZE_OPTIONS = ["S", "M", "L", "XL", "XXL"];
+const APPAREL_SIZE_OPTIONS = LETTER_SIZES;
 
 const Card = ({
   item,
@@ -156,11 +156,17 @@ const QuickAddButton = ({
 }) => {
   const { t } = useTranslation();
   const [selectedSize, setSelectedSize] = useState("");
-  // Jeans and trousers sized by waist say so instead of "Size".
+  const sizeSystem = fashionSizeSystem(sizeOptions ?? []);
   const sizeLabel =
-    fashionSizeSystem(sizeOptions ?? []) === "waist"
+    sizeSystem === "waist"
       ? t("product.waistSize")
-      : t("product.size");
+      : sizeSystem === "shirtCollar"
+        ? t("product.shirtCollarSize")
+        : sizeSystem === "ukDress"
+          ? t("product.ukDressSize")
+          : sizeSystem === "menSuit"
+            ? t("product.menSuitSize")
+            : t("product.size");
   // Every size sold out: nothing can be added from the card.
   const allSoldOut = Boolean(sizeOptions?.every((size) => soldOut.has(size)));
   const {

@@ -141,7 +141,20 @@
 // Orders tab: extends .storeSetupTable with order-specific columns.
 .storeSetupOrdersTable {
   .storeSetupOrderCol {
-    width: 260px;
+    width: 210px;
+  }
+
+  .storeSetupScannedByCol {
+    width: 105px;
+    overflow-wrap: anywhere;
+  }
+
+  .storeSetupPriceCol {
+    width: 90px;
+  }
+
+  .storeSetupTypeCol {
+    width: 105px;
   }
 
   // Cells are stacked blocks, so align to the top.
@@ -395,8 +408,22 @@
     }
 
     .storeSetupOrderCol,
-    .storeSetupTitleCol {
+    .storeSetupTitleCol,
+    .storeSetupScannedByCol {
       flex: 0 0 100%;
+    }
+
+    .storeSetupScannedByCol {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--color-surface-soft);
+      color: var(--color-ink-faint);
+
+      &[data-label]::before {
+        content: attr(data-label) ": ";
+        font-weight: 600;
+        margin-right: 4px;
+      }
     }
 
     .storeSetupTitleCol {

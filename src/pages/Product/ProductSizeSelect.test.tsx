@@ -53,7 +53,7 @@ describe("ProductSizeSelect", () => {
       Array.from(
         (screen.getByLabelText("Size") as HTMLSelectElement).options,
       ).map((option) => option.text),
-    ).toEqual(["Choose a size", "S", "M", "L", "XL", "2XL"]);
+    ).toEqual(["Choose a size", "XS", "S", "M", "L", "XL", "2XL", "3XL"]);
   });
 
   it("offers a size system beside available shoe numbers", async () => {
@@ -113,5 +113,29 @@ describe("ProductSizeSelect waist sizes", () => {
     await userEvent.selectOptions(picker, "W32");
     expect(picker).toHaveValue("W32");
     expect(screen.queryByRole("option", { name: "M" })).toBeNull();
+  });
+
+  describe("ProductSizeSelect garment-specific sizes", () => {
+    it("labels men's collar sizes and displays inches to shoppers", () => {
+      render(<Harness sizes={["C14", "C14.5"]} isFashion />);
+      expect(screen.getByLabelText("Collar (in)")).toBeInTheDocument();
+      expect(
+        screen.getByRole("option", { name: "14.5 in" }),
+      ).toBeInTheDocument();
+    });
+
+    it("labels women's numeric dress sizes with their UK system", () => {
+      render(<Harness sizes={["UK 8", "UK 10"]} isFashion />);
+      expect(screen.getByLabelText("Dress size (UK)")).toBeInTheDocument();
+      expect(screen.getByRole("option", { name: "UK 10" })).toBeInTheDocument();
+    });
+
+    it("labels men's suit sizes by chest and jacket length", () => {
+      render(<Harness sizes={["38S", "38R", "38L"]} isFashion />);
+      expect(
+        screen.getByLabelText("Suit size (chest/length)"),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("option", { name: "38R" })).toBeInTheDocument();
+    });
   });
 });

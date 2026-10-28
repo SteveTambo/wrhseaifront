@@ -4,10 +4,14 @@ import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
 import {
   LETTER_SIZES,
+  MEN_SHIRT_COLLAR_SIZES,
+  MEN_SUIT_SIZES,
+  UK_DRESS_SIZES,
   WAIST_SIZES,
   fashionSizeSystem,
   type FashionSizeSystem,
 } from "../../lib/fashionSizes";
+import { apparelSizeLabel } from "../../lib/sizeAvailability";
 const SNEAKER_SIZES = Array.from(
   { length: 14 },
   (_, index) => `EU ${index + 35}`,
@@ -27,8 +31,8 @@ export default function ProductSizesField({
   legacyInventoryQuantity?: number | null;
 }) {
   const { t } = useTranslation();
-  // Fashion: letter sizes, or waist sizes in inches for trousers and jeans.
-  // A listing keeps one system, so it can only change with no size selected.
+  // Fashion listings keep one sizing system, which can only change when no
+  // size is selected.
   const [fashionSystem, setFashionSystem] = useState<FashionSizeSystem>(() =>
     fashionSizeSystem(sizes),
   );
@@ -38,9 +42,16 @@ export default function ProductSizesField({
           canonical: size,
           display: size.replace("EU ", ""),
         }))
-      : (fashionSystem === "waist" ? WAIST_SIZES : LETTER_SIZES).map(
-          (size) => ({ canonical: size, display: size }),
-        );
+      : (fashionSystem === "waist"
+          ? WAIST_SIZES
+          : fashionSystem === "shirtCollar"
+            ? MEN_SHIRT_COLLAR_SIZES
+            : fashionSystem === "ukDress"
+              ? UK_DRESS_SIZES
+              : fashionSystem === "menSuit"
+                ? MEN_SUIT_SIZES
+                : LETTER_SIZES
+        ).map((size) => ({ canonical: size, display: apparelSizeLabel(size) }));
   const selected = new Set(sizes);
   // Ticked sizes of the current type; leftovers from another area don't count.
   const sizeTypeLocked = availableSizes.some(({ canonical }) =>
@@ -96,7 +107,13 @@ export default function ProductSizesField({
             })
           : fashionSystem === "waist"
             ? t("merchant.productSizesField.availableWaistSizes")
-            : t("merchant.productSizesField.availableSizes")}
+            : fashionSystem === "shirtCollar"
+              ? t("merchant.productSizesField.availableCollarSizes")
+              : fashionSystem === "ukDress"
+                ? t("merchant.productSizesField.availableUkDressSizes")
+                : fashionSystem === "menSuit"
+                  ? t("merchant.productSizesField.availableSuitSizes")
+                  : t("merchant.productSizesField.availableSizes")}
       </legend>
       {kind === "fashion" && (
         <FashionSizeTypeSelect
@@ -168,8 +185,7 @@ export default function ProductSizesField({
   );
 }
 
-// Letter sizes or waist in inches. Locked while a size of the current type is
-// ticked, so one listing never mixes the two.
+// The listing's size system is locked while any selected size has stock.
 function FashionSizeTypeSelect({
   value,
   locked,
@@ -193,6 +209,15 @@ function FashionSizeTypeSelect({
         </option>
         <option value="waist">
           {t("merchant.productSizesField.waistSizes")}
+        </option>
+        <option value="shirtCollar">
+          {t("merchant.productSizesField.menShirtCollarSizes")}
+        </option>
+        <option value="ukDress">
+          {t("merchant.productSizesField.ukDressSizes")}
+        </option>
+        <option value="menSuit">
+          {t("merchant.productSizesField.menSuitSizes")}
         </option>
       </select>
       {locked && (

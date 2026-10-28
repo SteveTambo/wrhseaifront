@@ -106,6 +106,17 @@ function OrderRow(props: {
           <div className="storeSetupOrderMeta">{deliveryAddressOf(order)}</div>
         )}
       </td>
+      {teamAccess && (
+        <td
+          className="storeSetupScannedByCol"
+          data-label={t("merchant.ordersTable.scannedBy")}
+        >
+          {order.scannedBy ||
+            (order.type !== "DONATION" && order.status === "DELIVERED"
+              ? t("merchant.ordersTable.notRecorded")
+              : "—")}
+        </td>
+      )}
       <td
         className="storeSetupPriceCol"
         data-label={t("merchant.ordersTable.total")}
@@ -142,6 +153,11 @@ function OrdersTable(props: OrdersTableProps) {
           <th className="storeSetupTitleCol">
             {t("merchant.ordersTable.customer")}
           </th>
+          {teamAccess && (
+            <th className="storeSetupScannedByCol">
+              {t("merchant.ordersTable.scannedBy")}
+            </th>
+          )}
           <th className="storeSetupPriceCol">
             {t("merchant.ordersTable.totalUsdc")}
           </th>

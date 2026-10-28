@@ -182,9 +182,31 @@ describe("OrdersList", () => {
     expect(screen.getByRole("button", { name: "Collect" })).toBeInTheDocument();
   });
 
+  it("shows scanner attribution in the Assigned Work orders table", async () => {
+    mocks.teamAccess = true;
+    mocks.fetchMyOrders.mockResolvedValue({
+      orders: [
+        {
+          ...orders[0],
+          status: "DELIVERED",
+          scannedBy: "Amina Staff",
+        },
+      ],
+      totalCount: 1,
+    });
+    renderWithQueryClient(<OrdersList />);
+    expect(await screen.findByText("Amina Staff")).toBeInTheDocument();
+    expect(
+      screen.getByRole("columnheader", { name: "Scanned by" }),
+    ).toBeInTheDocument();
+  });
+
   it("loads orders, shows customer/order data, and marks the account badge seen", async () => {
     renderWithQueryClient(<OrdersList />);
     expect(await screen.findByText("ORD-1001")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("columnheader", { name: "Scanned by" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByText("Amina")).toBeInTheDocument();
     expect(screen.getByText("2× Pass")).toBeInTheDocument();
     expect(screen.getByText("$12.50")).toBeInTheDocument();

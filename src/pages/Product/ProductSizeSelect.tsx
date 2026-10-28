@@ -8,9 +8,9 @@ import {
   type ShoeSizeSystem,
 } from "../../lib/shoeSizes";
 import { apparelSizeLabel } from "../../lib/sizeAvailability";
-import { fashionSizeSystem } from "../../lib/fashionSizes";
+import { LETTER_SIZES, fashionSizeSystem } from "../../lib/fashionSizes";
 
-export const APPAREL_SIZE_OPTIONS = ["S", "M", "L", "XL", "XXL"] as const;
+export const APPAREL_SIZE_OPTIONS = LETTER_SIZES;
 
 type ProductSizeSelectProps = {
   sizes: readonly string[];
@@ -63,14 +63,21 @@ export default function ProductSizeSelect({
       />
     );
   }
+  const sizeSystem = fashionSizeSystem(availableSizes);
+  const sizeLabel =
+    sizeSystem === "waist"
+      ? t("product.waistSize")
+      : sizeSystem === "shirtCollar"
+        ? t("product.shirtCollarSize")
+        : sizeSystem === "ukDress"
+          ? t("product.ukDressSize")
+          : sizeSystem === "menSuit"
+            ? t("product.menSuitSize")
+            : t("product.size");
   return (
     <div className="productSizeSelector">
       <label>
-        <span>
-          {fashionSizeSystem(availableSizes) === "waist"
-            ? t("product.waistSize")
-            : t("product.size")}
-        </span>
+        <span>{sizeLabel}</span>
         <select
           value={value}
           onChange={(event) => onChange(event.target.value)}

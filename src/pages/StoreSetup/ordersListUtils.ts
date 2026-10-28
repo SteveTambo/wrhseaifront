@@ -44,6 +44,7 @@ export interface MerchantOrder {
   totalAmount?: number | string | null;
   status?: string;
   type?: string;
+  scannedBy?: string | null;
 }
 
 // Scan result colours, shared with TicketsList: green collected, amber

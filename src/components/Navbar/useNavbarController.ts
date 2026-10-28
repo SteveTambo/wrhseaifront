@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   selectCurrentUser,
   selectIsAuthenticated,
+  selectSessionGeneration,
 } from "../../redux/authSlice";
 import { fetchAccount } from "../../api/accountApi";
 import { fetchAreas } from "../../api/marketplaceApi";
@@ -29,6 +30,9 @@ export default function useNavbarController() {
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const areasRetryForMenuRef = useRef(false);
   const logoutTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sessionGeneration = useSelector(selectSessionGeneration);
+  const sessionGenerationRef = useRef(sessionGeneration);
+  sessionGenerationRef.current = sessionGeneration;
   const [persistedStateReady, setPersistedStateReady] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -86,6 +90,7 @@ export default function useNavbarController() {
     logoutPending,
     setLogoutPending,
     logoutTimerRef,
+    getSessionGeneration: () => sessionGenerationRef.current,
   });
   useNavbarEffects({
     dispatch,
@@ -122,6 +127,8 @@ export default function useNavbarController() {
     closeAccountMenu: actions.closeAccountMenu,
     cartOpen,
     logoutTimerRef,
+    sessionGeneration,
+    setLoggingOut,
   });
 
   return {

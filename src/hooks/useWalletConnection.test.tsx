@@ -53,6 +53,7 @@ vi.mock("../lib/native", () => ({
 vi.mock("../walletProviders", () => ({
   WALLET_PROVIDERS: {
     phantom: { getProvider: () => mocks.provider },
+    mwa: { getProvider: () => mocks.provider },
     // Not injected on a phone browser: connecting reopens the page in the app.
     inApp: {
       name: "Phantom",
@@ -353,6 +354,32 @@ describe("useWalletConnection across instances", () => {
     });
     await waitFor(() =>
       expect(first.result.current.walletAddress).toBe(addressB),
+    );
+  });
+});
+
+describe("useWalletConnection MWA persistence", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.clearAllMocks();
+    mocks.localStore.get.mockReturnValue(null);
+    mocks.provider.connect.mockResolvedValue({
+      publicKey: { toString: () => addressA },
+    });
+  });
+
+  it("stores the first MWA wallet id before persisting its address", async () => {
+    const { result } = renderHook(() => useWalletConnection(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => {
+      await result.current.connectWallet("mwa");
+    });
+
+    expect(mocks.setStoredWalletId).toHaveBeenCalledWith("mwa");
+    expect(mocks.setStoredWalletId.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.localStore.set.mock.invocationCallOrder[0],
     );
   });
 });

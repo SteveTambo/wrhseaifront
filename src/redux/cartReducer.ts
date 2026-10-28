@@ -54,6 +54,9 @@ const sameVariant = (
   (canonicalShoeSize(item.size ?? "") ?? item.size ?? null) ===
     (canonicalShoeSize(size ?? "") ?? size ?? null);
 
+const variantKey = (id: string | number, size?: string | null) =>
+  `${id}:${canonicalShoeSize(size ?? "") ?? size ?? ""}`;
+
 const initialState: CartState = {
   products: [],
 };
@@ -223,12 +226,12 @@ export const cartSlice = createSlice({
     repriceCart: (state, action: PayloadAction<QuotedItem[]>) => {
       const quoted = new Map(
         action.payload.map((item) => [
-          `${item.productId}:${item.size ?? ""}`,
+          variantKey(item.productId, item.size),
           item,
         ]),
       );
       for (const item of state.products) {
-        const current = quoted.get(`${item.id}:${item.size ?? ""}`);
+        const current = quoted.get(variantKey(item.id, item.size));
         if (!current) continue;
         item.price = current.unitPriceUsdc;
         if (current.title) item.title = current.title;

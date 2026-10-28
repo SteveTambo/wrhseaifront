@@ -546,9 +546,12 @@ bottom border (the generic list rule used to remove it from the last row).
   (whole, 0 or more), one payment currency, the event end date for a ticket,
   a store area when there are several and no category, and the supplier
   wallet for consignment; the API enforces the end date and stage for events.
-  Fashion sizes are optional. When sizes are selected, their individual stock
-  values determine the submitted total quantity; without sizes, the merchant
-  sets ordinary product quantity.
+  Fashion sizes are optional. When selected, the merchant chooses one system:
+  letters `XS` to `XXXL`, waist `W26` to `W44`, men's shirt collars `C14` to
+  `C18.5` inches, men's suit chest sizes `34` to `54` with jacket lengths
+  short (`S`), regular (`R`) or long (`L`), or women's UK dress sizes `UK 6`
+  to `UK 24`. Individual stock values determine the submitted total quantity;
+  without sizes, the merchant sets ordinary product quantity.
   The supplier wallet (`SupplierWalletField`, used by both product layouts)
   takes only a Solana address: IVANA pays the supplier's share of a Solana
   payment straight to it, while EVM supplier payouts are mapped separately on

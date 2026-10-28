@@ -1163,6 +1163,8 @@
       "placed": "Placed",
       "order": "Order",
       "customer": "Customer",
+      "scannedBy": "Scanned by",
+      "notRecorded": "Not recorded",
       "status": "Status",
       "total": "Total"
     },
@@ -1253,11 +1255,17 @@
       "acceptedPaymentCurrencies": "Accepted payment currencies"
     },
     "productSizesField": {
-      "availableSizes": "Available sizes",
+      "availableSizes": "Available letter sizes",
       "availableWaistSizes": "Available waist sizes (inches)",
+      "availableCollarSizes": "Available men's formal shirt collar sizes (inches)",
+      "availableUkDressSizes": "Available women's dress sizes (UK)",
+      "availableSuitSizes": "Available men's suit sizes (chest and jacket length)",
       "sizeType": "Size type",
-      "letterSizes": "Letter sizes (S to XXL)",
+      "letterSizes": "Letter sizes (XS to XXXL)",
       "waistSizes": "Waist in inches (trousers, jeans)",
+      "menShirtCollarSizes": "Men's formal shirt collar (inches)",
+      "ukDressSizes": "Women's dress sizes (UK)",
+      "menSuitSizes": "Men's suit jacket (chest and length)",
       "sizeTypeLocked": "To change the size type, set each selected size's stock to 0 and untick it.",
       "chooseTheSizesAvailableFor": "Choose each available size and enter its quantity.",
       "availableShoeSizes": "Available shoe sizes ({{system}})",

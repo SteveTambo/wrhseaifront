@@ -285,10 +285,14 @@ donation) shows `PaymentTotalsSummary`: the amount, VAT when it applies, the
 `src/lib/orderTotals.ts`. Agent Pro and advertising (`adFeeTotals.ts`) pass `{ vat: true }`. The numbers
 must match what IVANA charges (`computeOrderTotalsFromLineItems` in
 ivanaservertenant), so change both together; pay buttons show the total, the
-Donate button the gift. The Agent Pro receipt (`src/lib/agentProReceipt.ts`)
-is fetched from `GET /api/merchant-agent-keys/subscription/receipt` and drawn
-with the order receipt layout, from the success screen or the subscription
-card (shown when the API reports `hasReceipt`).
+Donate button the gift. Agent Pro receipt history is exposed by
+`GET /api/merchant-agent-keys/subscription/receipts`; its authenticated API
+route reads every payment intent recorded on the subscription and verifies its
+settlement before returning receipt details. The database migration seeds the
+history with the last intent previously retained, and successful future
+activations append each payment. The profile lists each payment and builds its
+downloadable PDF with the same order receipt layout. The single-receipt
+`/subscription/receipt` endpoint remains for the payment success screen.
 
 ## Checkout success, receipts and tickets
 

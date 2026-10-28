@@ -32,8 +32,10 @@ export function agentProReceiptOrder(receipt: MerchantAgentProReceipt) {
   };
 }
 
-export async function downloadAgentProReceipt() {
-  const receipt = await fetchMerchantAgentProReceipt();
-  const pdf = await buildReceiptPdf(agentProReceiptOrder(receipt));
+export async function downloadAgentProReceipt(
+  receipt?: MerchantAgentProReceipt,
+) {
+  const payment = receipt || (await fetchMerchantAgentProReceipt());
+  const pdf = await buildReceiptPdf(agentProReceiptOrder(payment));
   await savePdf(pdf.doc, pdf.filename);
 }

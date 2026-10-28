@@ -43,7 +43,7 @@ export default function AreaRemovalDialog({
           : t("merchant.storeLocationAreasSection.sAre")}{" "}
         {t("merchant.storeLocationAreasSection.filedUnder")}{" "}
         {warning.areas.map((area) => area.name).join(", ")}
-        {t("merchant.storeLocationAreasSection.youMustDeleteThoseProducts")}
+        {t("merchant.storeLocationAreasSection.moveOrDeleteThoseProducts")}
       </p>
       <div className="reportModalButtons">
         <button type="button" className="reportCancelBtn" onClick={onClose}>

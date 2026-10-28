@@ -509,7 +509,14 @@
       "downloadReceipt": "Download receipt",
       "receiptFailed": "Could not create the receipt. Please try again.",
       "receiptCustomer": "WRHSE merchant",
-      "receiptItem": "WRHSE AI agents Pro, 30 days"
+      "receiptItem": "WRHSE AI agents Pro, 30 days",
+      "receiptsTitle": "Receipts",
+      "receiptsEmpty": "Subscription payment receipts will appear here.",
+      "receiptsLoadFailed": "Could not load subscription receipts.",
+      "receiptDateUnavailable": "Date unavailable",
+      "receiptPaidDetails": "Paid {{date}} · {{method}}",
+      "receiptAmountDetails": "{{net}} net · {{vat}} VAT · {{fee}} fee",
+      "downloadReceiptFor": "Download receipt for {{date}}"
     }
   },
   "categories": {

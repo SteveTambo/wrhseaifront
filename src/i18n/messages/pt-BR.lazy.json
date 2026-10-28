@@ -1339,14 +1339,14 @@
       "pickEveryAreaYourStore2": "Escolha todas as áreas em que sua loja vende. Salve junto com o restante deste formulário abaixo.",
       "selectFoodAsWellTo": "Selecione Food também para oferecer lanches e bebidas. Ingressos e concessões utilizam caixas separadas.",
       "savingAreas": "Salvando áreas",
-      "archiveProductsBeforeRemovingThis": "Arquive os produtos antes de remover esta área",
+      "archiveProductsBeforeRemovingThis": "Mova ou exclua os produtos antes de remover esta área",
       "is": "é",
       "sAre": "são",
       "city": "Cidade",
       "areas": "Áreas",
       "close": "Fechar",
       "filedUnder": "arquivado sob",
-      "youMustDeleteThoseProducts": ". Você deve primeiro excluir esses produtos e depois remover a área."
+      "moveOrDeleteThoseProducts": ". Mova esses produtos para outra área ou exclua-os antes de remover a área."
     },
     "storeProfileDetailsSettings": {
       "t04Visibility": "04 / Visibilidade",

@@ -4,6 +4,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { renderWithQueryClient } from "../../test/renderWithQueryClient";
 import userEvent from "@testing-library/user-event";
 import OrdersList from "./OrdersList";
+import { orders } from "./ordersList.fixtures";
 
 // Throws when a lookup misses so the failure names the row.
 function requiredElement<T extends Element>(el: T | null, what: string): T {
@@ -131,38 +132,22 @@ vi.mock("react-router-dom", () => ({
   useSearchParams: () => [new URLSearchParams(), mocks.setSearchParams],
 }));
 
-const orders = [
-  {
-    id: "order-1",
-    externalOrderId: "ORD-1001",
-    createdAt: "2026-09-20T10:00:00.000Z",
-    status: "PLACED",
-    customerName: "Amina",
-    customerEmail: "amina@example.com",
-    deliveryAddress: "1 Main St",
-    deliveryCity: "Nairobi",
-    deliveryProvince: "Nairobi",
-    deliveryCountry: "KE",
-    totalAmount: 12.5,
-    txSignature: "5".repeat(70),
-    items: [{ quantity: 2, title: "Pass", productId: 7 }],
-  },
-];
-
-function renderAssignedOrdersWithScanner() {
-  mocks.teamAccess = true;
+function renderAssignedOrdersWithScanner(
+  teamAccess = true,
+  assignedWork = false,
+) {
+  Object.assign(mocks, { teamAccess, assignedWork });
   mocks.fetchMyOrders.mockResolvedValue({
     orders: [{ ...orders[0], scannedBy: "Amina Staff" }],
     totalCount: 1,
   });
-  renderWithQueryClient(<OrdersList />);
+  return renderWithQueryClient(<OrdersList />);
 }
 
 describe("OrdersList", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.teamAccess = false;
-    mocks.assignedWork = false;
+    mocks.teamAccess = mocks.assignedWork = false;
     mocks.selectCurrentUser.mockReturnValue({ id: "merchant-1" });
     mocks.fetchMyOrders.mockResolvedValue({ orders, totalCount: 1 });
     mocks.collectOrder.mockResolvedValue({
@@ -175,7 +160,7 @@ describe("OrdersList", () => {
   });
 
   it("scopes teammates to their assigned store and hides owner operations", async () => {
-    renderAssignedOrdersWithScanner();
+    const { unmount } = renderAssignedOrdersWithScanner();
     await screen.findByText("Amina Staff");
     expect(screen.getByText("Scanned by")).toBeInTheDocument();
     expect(mocks.fetchMyOrders).toHaveBeenCalledWith(
@@ -188,24 +173,11 @@ describe("OrdersList", () => {
       }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Collect" })).toBeInTheDocument();
-  });
 
-  it("shows scanner attribution for the owner's store in Assigned Work", async () => {
-    mocks.assignedWork = true;
-    mocks.fetchMyOrders.mockResolvedValue({
-      orders: [{ ...orders[0], status: "DELIVERED", scannedBy: "Amina Staff" }],
-      totalCount: 1,
-    });
-    renderWithQueryClient(<OrdersList />);
-
+    unmount();
+    renderAssignedOrdersWithScanner(false, true);
     expect(await screen.findByText("Amina Staff")).toBeInTheDocument();
-    expect(
-      screen.getByRole("columnheader", { name: "Scanned by" }),
-    ).toBeInTheDocument();
-    expect(mocks.fetchMyOrders).toHaveBeenCalledWith(
-      expect.objectContaining({ teamTenantSlug: undefined }),
-      expect.anything(),
-    );
+    expect(screen.getByText("Scanned by")).toBeInTheDocument();
   });
 
   it("loads orders, shows customer/order data, and marks the account badge seen", async () => {

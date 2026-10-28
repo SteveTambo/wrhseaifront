@@ -127,6 +127,32 @@ describe("SearchPanel", () => {
     expect(firstSignal.aborted).toBe(true);
   });
 
+  it("ignores a previous search that resolves after its query was replaced", async () => {
+    let resolvePrevious!: (results: typeof RESULTS) => void;
+    mocks.searchProducts
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolvePrevious = resolve;
+          }),
+      )
+      .mockResolvedValueOnce([]);
+    renderPanel();
+
+    type("old query");
+    await settle();
+    type("new query");
+    await settle();
+    await act(async () => {
+      resolvePrevious(RESULTS);
+    });
+
+    expect(screen.queryByText("Red Bandana")).toBeNull();
+    expect(
+      screen.getByText("No products match “new query”."),
+    ).toBeInTheDocument();
+  });
+
   it("opens the best match on Enter and closes", async () => {
     mocks.searchProducts.mockResolvedValue(RESULTS);
     const onClose = renderPanel();

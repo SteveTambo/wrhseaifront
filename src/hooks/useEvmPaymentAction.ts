@@ -8,6 +8,7 @@ import {
   type EvmIntent,
 } from "../api/multichainApi";
 import { repriceCart } from "../redux/cartReducer";
+import { canonicalShoeSize } from "../lib/shoeSizes";
 import { readPendingPayment } from "../lib/pendingPayment";
 import {
   clearEvmAttempt,
@@ -124,7 +125,10 @@ async function prepareEvmAttempt(
           input.products.find(
             (product) =>
               String(product.id) === String(item.productId) &&
-              (product.size ?? null) === (item.size ?? null),
+              (canonicalShoeSize(product.size ?? "") ??
+                product.size ??
+                null) ===
+                (canonicalShoeSize(item.size ?? "") ?? item.size ?? null),
           )?.price !== item.unitPriceUsdc,
       )
     ) {

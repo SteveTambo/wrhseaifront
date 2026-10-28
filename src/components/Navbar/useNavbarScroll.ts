@@ -8,12 +8,18 @@ export default function useNavbarScroll() {
   useEffect(() => {
     const nav = navRef.current;
     if (!nav) return undefined;
+    const rootStyle = document.documentElement.style;
+    const previousHeight = rootStyle.getPropertyValue("--navTotalH");
     const publish = (height: number) =>
-      document.documentElement.style.setProperty("--navTotalH", `${height}px`);
+      rootStyle.setProperty("--navTotalH", `${height}px`);
     publish(nav.offsetHeight);
     const observer = new ResizeObserver(() => publish(nav.offsetHeight));
     observer.observe(nav);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (previousHeight) rootStyle.setProperty("--navTotalH", previousHeight);
+      else rootStyle.removeProperty("--navTotalH");
+    };
   }, []);
 
   useEffect(() => {

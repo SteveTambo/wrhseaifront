@@ -55,6 +55,13 @@ describe("encodeCart / decodeCart", () => {
     );
   });
 
+  it("keeps safe relative image paths", () => {
+    const relative = decodeCartRequired(
+      encodeRaw([{ ...ITEM, img: "/images/products/shoe.webp" }]),
+    );
+    expect(relative[0].img).toBe("/images/products/shoe.webp");
+  });
+
   it("rejects values that aren't a cart", () => {
     expect(decodeCart("not base64 json!")).toBeNull();
     expect(decodeCart(encodeRaw({ id: 1 }))).toBeNull();

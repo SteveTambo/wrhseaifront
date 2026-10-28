@@ -8,8 +8,13 @@ describe("isCartSize", () => {
   });
 
   it("rejects anything the checkout API would refuse", () => {
-    for (const size of ["", "XS", "EU 99", "UK 8.5", 42, null, undefined])
+    for (const size of ["", "EU 99", "UK 8.5", 42, null, undefined])
       expect(isCartSize(size)).toBe(false);
+  });
+
+  it("accepts the expanded API-supported letter size range", () => {
+    expect(isCartSize("XS")).toBe(true);
+    expect(isCartSize("XXXL")).toBe(true);
   });
 
   it("agrees with the canonical EU mapping", () => {

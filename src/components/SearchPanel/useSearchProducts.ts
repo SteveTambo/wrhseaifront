@@ -36,6 +36,7 @@ export function useSearchProducts(open: boolean, query: string) {
           }),
         )
         .then((found) => {
+          if (controller.signal.aborted) return;
           setResults(found);
           setStatus("done");
         })

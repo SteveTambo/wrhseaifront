@@ -11,12 +11,16 @@ const user = { id: "u1", username: "jo", email: "jo@example.com" };
 
 describe("authSlice", () => {
   it("starts logged out", () => {
-    expect(authReducer(undefined, { type: "@@INIT" })).toEqual({ user: null });
+    expect(authReducer(undefined, { type: "@@INIT" })).toEqual({
+      user: null,
+      sessionGeneration: 0,
+    });
   });
 
   it("setCredentials stores the display-state user", () => {
     const state = authReducer(undefined, setCredentials({ user }));
     expect(state.user).toEqual(user);
+    expect(state.sessionGeneration).toBe(1);
   });
 
   it("logout clears the user without needing a server round-trip", () => {

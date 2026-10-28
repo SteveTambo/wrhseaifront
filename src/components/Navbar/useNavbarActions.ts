@@ -25,6 +25,7 @@ interface Options {
   logoutPending: boolean;
   setLogoutPending: (value: boolean) => void;
   logoutTimerRef: MutableRefObject<ReturnType<typeof setTimeout> | null>;
+  getSessionGeneration: () => number;
 }
 
 export default function useNavbarActions(options: Options) {
@@ -72,7 +73,13 @@ export default function useNavbarActions(options: Options) {
     }
     options.setLogoutPending(false);
     options.setLoggingOut(true);
+    const sessionGeneration = options.getSessionGeneration();
     options.logoutTimerRef.current = setTimeout(() => {
+      options.logoutTimerRef.current = null;
+      if (options.getSessionGeneration() !== sessionGeneration) {
+        options.setLoggingOut(false);
+        return;
+      }
       options.dispatch(logout());
       setAccountMenuOpen(false);
       closeMobileMenu();

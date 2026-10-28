@@ -193,7 +193,7 @@ describe("Card add to cart", () => {
       Array.from((sizeSelect as HTMLSelectElement).options).map(
         (option) => option.text,
       ),
-    ).toEqual(["Size", "S", "M", "L", "XL", "2XL"]);
+    ).toEqual(["Size", "XS", "S", "M", "L", "XL", "2XL", "3XL"]);
 
     const add = screen.getByRole("button", { name: /Add to cart/ });
     expect(add).toBeEnabled();

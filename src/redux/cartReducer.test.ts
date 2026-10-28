@@ -90,6 +90,18 @@ describe("cartReducer item defaults and persisted values", () => {
     expect(state.products[0].quantity).toBe(5);
   });
 
+  it("reprices a legacy display-system shoe size using its canonical variant", () => {
+    let state = cartReducer(
+      undefined,
+      addToCart({ ...baseItem, size: "US 8.5" }),
+    );
+    state = cartReducer(
+      state,
+      repriceCart([{ productId: "p1", size: "EU 42", unitPriceUsdc: 12 }]),
+    );
+    expect(state.products[0]).toMatchObject({ size: "US 8.5", price: 12 });
+  });
+
   it("refreshes consignment/wallet/area fields on an existing item rather than ignoring the update", () => {
     let state = cartReducer(undefined, addToCart(baseItem));
     state = cartReducer(

@@ -50,6 +50,13 @@ const isStockCount = (v: unknown): v is number =>
 const isHttpUrl = (v: unknown): v is string =>
   isShortString(v, 1000) && /^https?:\/\//i.test(v);
 
+const isSafeImageSource = (v: unknown): v is string =>
+  isHttpUrl(v) ||
+  (isShortString(v, 1000) &&
+    v.length > 0 &&
+    !v.startsWith("//") &&
+    !/^[a-z][a-z\d+.-]*:/i.test(v));
+
 function toBase64Url(text: string) {
   const bytes = new TextEncoder().encode(text);
   let binary = "";
@@ -109,7 +116,7 @@ function unpackItem(raw: unknown): CartItem | null {
     ...(isStockCount(item.productStock)
       ? { productStock: item.productStock }
       : {}),
-    img: isHttpUrl(item.img) ? item.img : undefined,
+    img: isSafeImageSource(item.img) ? item.img : undefined,
     price,
     eventStage: isShortString(item.eventStage, 100) ? item.eventStage : null,
     ...(item.admissionKind === "CINEMA"

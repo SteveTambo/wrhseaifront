@@ -57,5 +57,8 @@ describe("useNavbarScroll", () => {
     );
     unmount();
     expect(disconnect).toHaveBeenCalledOnce();
+    expect(document.documentElement.style.getPropertyValue("--navTotalH")).toBe(
+      "",
+    );
   });
 });

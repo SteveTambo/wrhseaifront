@@ -6,6 +6,7 @@ import {
   type PaymentIntentResponse,
 } from "../../createPaymentIntent";
 import { removeProduct, repriceCart } from "../../redux/cartReducer";
+import { canonicalShoeSize } from "../../lib/shoeSizes";
 import { totalAmount } from "../../lib/orderTotals";
 import {
   cinemaCreationFingerprint,
@@ -196,7 +197,9 @@ async function createFreshIntent(
       const product = products.find(
         (candidate) =>
           String(candidate.id) === String(item.productId) &&
-          (candidate.size ?? null) === (item.size ?? null),
+          (canonicalShoeSize(candidate.size ?? "") ??
+            candidate.size ??
+            null) === (canonicalShoeSize(item.size ?? "") ?? item.size ?? null),
       );
       return (
         cents(product?.price ?? item.unitPriceUsdc) !==
@@ -214,13 +217,15 @@ async function createFreshIntent(
       dependencies.dispatch(repriceCart(intent.catalogItems));
       const quotedById = new Map(
         intent.catalogItems.map((item) => [
-          `${item.productId}:${item.size ?? ""}`,
+          `${item.productId}:${canonicalShoeSize(item.size ?? "") ?? item.size ?? ""}`,
           item,
         ]),
       );
       attempt.checkoutFingerprintRef.current = checkoutFingerprint(
         products.map((product) => {
-          const quoted = quotedById.get(`${product.id}:${product.size ?? ""}`);
+          const quoted = quotedById.get(
+            `${product.id}:${canonicalShoeSize(product.size ?? "") ?? product.size ?? ""}`,
+          );
           return {
             ...product,
             title: quoted?.title ?? product.title,
@@ -254,7 +259,8 @@ function catalogMatches(
     const product = products.find(
       (candidate) =>
         String(candidate.id) === String(item.productId) &&
-        (candidate.size ?? null) === (item.size ?? null),
+        (canonicalShoeSize(candidate.size ?? "") ?? candidate.size ?? null) ===
+          (canonicalShoeSize(item.size ?? "") ?? item.size ?? null),
     );
     return product !== undefined && product.quantity === item.quantity;
   });

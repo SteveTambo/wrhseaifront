@@ -96,7 +96,7 @@ describe("evaluateBudgets", () => {
   });
 
   it("still enforces the JavaScript limits", () => {
-    // One chunk over its limit, and eight more that push the total past 4.45 MB.
+    // One chunk over its limit, and eight more that push the total past 4.46 MB.
     const files = [
       css("index-abc.css", 40),
       js("big.js", 601),
@@ -104,7 +104,7 @@ describe("evaluateBudgets", () => {
     ];
     const text = evaluateBudgets({ files, mainCss: main }).failures.join("\n");
     expect(text).toMatch(/largest JS chunk 601\.0 KB exceeds 600 KB/);
-    expect(text).toMatch(/JS total .* exceeds 4\.45 MB/);
+    expect(text).toMatch(/JS total .* exceeds 4\.46 MB/);
   });
 
   it("fails loudly when the page links no stylesheet, rather than passing blind", () => {

@@ -15,10 +15,12 @@ export interface AuthUser {
 
 export interface AuthState {
   user: AuthUser | null;
+  sessionGeneration?: number;
 }
 
 const initialState: AuthState = {
   user: null, // whatever /api/auth/* returns
+  sessionGeneration: 0,
 };
 
 export const authSlice = createSlice({
@@ -28,6 +30,7 @@ export const authSlice = createSlice({
     setCredentials: (state, action: PayloadAction<{ user: AuthUser }>) => {
       const { user } = action.payload;
       state.user = user;
+      state.sessionGeneration = (state.sessionGeneration ?? 0) + 1;
     },
     refreshCredentials: (
       state,
@@ -57,5 +60,7 @@ export const selectIsAuthenticated = (state: { auth: AuthState }) =>
   !!state.auth.user;
 export const selectCurrentUser = (state: { auth: AuthState }) =>
   state.auth.user;
+export const selectSessionGeneration = (state: { auth: AuthState }) =>
+  state.auth.sessionGeneration ?? 0;
 
 export default authSlice.reducer;

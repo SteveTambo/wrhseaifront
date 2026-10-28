@@ -18,12 +18,14 @@ export function nairobiDate(
   value: string | number | Date | null | undefined,
 ): string {
   if (!value) return "";
+  const date = new Date(value instanceof Date ? value.getTime() : value);
+  if (!Number.isFinite(date.getTime())) return "";
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
     timeZone: NAIROBI,
-  }).format(new Date(value instanceof Date ? value.getTime() : value));
+  }).format(date);
 }
 
 // The last day a photo is shown: the end is the first instant after the month.

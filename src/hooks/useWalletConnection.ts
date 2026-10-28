@@ -79,8 +79,8 @@ export default function useWalletConnection() {
         if (!publicKey)
           throw new Error(`${walletId} connected but returned no publicKey`);
         const address = publicKey.toString();
-        setActiveAddress(address);
         setStoredWalletId(walletId);
+        setActiveAddress(address);
         refreshBalances(publicKey);
         tapFeedback();
         return true;

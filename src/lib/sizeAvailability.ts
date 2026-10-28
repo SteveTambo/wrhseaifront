@@ -14,4 +14,14 @@ export function soldOutSizes(
 
 /** How an apparel size reads to shoppers. */
 export const apparelSizeLabel = (size: string) =>
-  size === "XXL" ? "2XL" : size;
+  size.startsWith("C")
+    ? `${size.slice(1)} in`
+    : size.startsWith("UK ")
+      ? size
+      : /^(\d+)[SRL]$/.test(size)
+        ? size
+        : size === "XXL"
+          ? "2XL"
+          : size === "XXXL"
+            ? "3XL"
+            : size;

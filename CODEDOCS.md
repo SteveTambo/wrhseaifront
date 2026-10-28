@@ -63,10 +63,10 @@ Deploy IVANA support and migration `20261014120000_cinema_screenings` before ena
 Fashion sizes are optional. A Fashion product without sizes and without a
 `sizeInventory` map uses ordinary total `quantity`; sized Fashion and Sneakers
 products store a `sizeInventory` map whose keys are the selected sizes and
-whose non-negative integer counts sum to the product's `quantity`. Fashion
-uses either letter sizes `S` through `XXL` or, for trousers and jeans, waist
-sizes in inches stored as `W26` to `W44` (the jeans label), never both on one
-listing (`lib/fashionSizes.ts`, mirrored in the storefront's
+whose non-negative integer counts sum to the product's `quantity`. Fashion uses one size system per listing: letter sizes `XS` through `XXXL`,
+trouser/jeans waist sizes `W26` to `W44`, men's shirt collars `C14` to
+`C18.5` in half-inch steps, or women's UK dress sizes `UK 6` to `UK 24` in
+even steps (`lib/fashionSizes.ts`, mirrored in the storefront's
 `src/lib/fashionSizes.ts`; change the two together). Sneakers use canonical
 EU sizes. A waist size is just another size string, so it needed no
 migration, and stock, checkout and the order snapshot treat it like `M`.
@@ -1345,6 +1345,9 @@ outside `/api`.
   (`lib/tenantOwnership.ts`).
 - **Prices come from the database**, never from a client
   (`lib/checkoutLineItems.ts`).
+- The first successful `POST /orders/collect/:code` snapshots the authenticated
+  scanner's username in `Order.scannedBy`; `GET /orders` returns it with the
+  order, and retries cannot replace the original scanner.
 - **Every store write records an audit event in the same transaction**
   (`lib/storeAudit.ts`). Admin actions write `AdminAuditEvent`; account
   security events write `AccountSecurityEvent`.
@@ -1545,14 +1548,14 @@ than one area and the product has no category). Adding needs `catalog:draft`
 `catalog:direct_publish` for `create_product`. Editing a live listing needs
 `catalog:write`. Creating a category in an area needs `catalog:manage`.
 
-| Area                                                                             | Adding                                                                                                                                                | Editing a live listing                                                       |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Fashion                                                                          | Optional `sizes`: `S` to `XXL`, or waist sizes `W26` to `W44` (inches) for trousers and jeans, never both; stock may be one total or tracked per size | `sizes`, `sizeInventory`, price, stock, images, description, payment methods |
-| Sneakers                                                                         | `sizeInventory` per EU size (see below); sizes and total follow                                                                                       | `sizeInventory`, price, images, description, payment methods                 |
-| Events                                                                           | `eventStage` and `eventDate` are required                                                                                                             | Title, date and stage are locked after publication                           |
-| Cinema                                                                           | `cinemaScreening` (movie, auditorium, venue, timezone, the five times, capacity or a seat map) in a Cinema category or area                           | Price, description, images and categories; capacity and schedule are locked  |
-| Food, Beauty, Books and Comics, Accessories, Merchandise, Wholesale and Supplies | The common fields; no sizes                                                                                                                           | Price, stock, images, description, payment methods                           |
-| Any area, consignment (`isConsignment`)                                          | `supplierWallet` (a valid Solana address) is required                                                                                                 | `supplierWallet` can change but never be cleared                             |
+| Area                                                                             | Adding                                                                                                                                                                                   | Editing a live listing                                                       |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Fashion                                                                          | Optional `sizes`: letter `XS` to `XXXL`, trouser/jeans waist `W26` to `W44`, men's shirt collar `C14` to `C18.5` (inches), or women's UK dress `UK 6` to `UK 24`; one system per listing | `sizes`, `sizeInventory`, price, stock, images, description, payment methods |
+| Sneakers                                                                         | `sizeInventory` per EU size (see below); sizes and total follow                                                                                                                          | `sizeInventory`, price, images, description, payment methods                 |
+| Events                                                                           | `eventStage` and `eventDate` are required                                                                                                                                                | Title, date and stage are locked after publication                           |
+| Cinema                                                                           | `cinemaScreening` (movie, auditorium, venue, timezone, the five times, capacity or a seat map) in a Cinema category or area                                                              | Price, description, images and categories; capacity and schedule are locked  |
+| Food, Beauty, Books and Comics, Accessories, Merchandise, Wholesale and Supplies | The common fields; no sizes                                                                                                                                                              | Price, stock, images, description, payment methods                           |
+| Any area, consignment (`isConsignment`)                                          | `supplierWallet` (a valid Solana address) is required                                                                                                                                    | `supplierWallet` can change but never be cleared                             |
 
 A Cinema listing sets its own `admissionKind` and has no stock, so it cannot
 take a ticket stage, mix categories from another area, or change capacity
@@ -1560,14 +1563,15 @@ later (`CINEMA_CAPACITY_LOCKED`); create another screening instead. Sizes are
 refused outside Fashion and Sneakers (`PRODUCT_SIZES_REQUIRE_FASHION`). Cinema
 and Food are separate listings with separate checkouts.
 
-##### Fashion stock by size (letter or waist)
+##### Fashion stock by size
 
 Fashion sizes are optional. A Fashion listing with no sizes and no
 `sizeInventory` map uses its ordinary product `quantity`. When sizes are
-selected, `sizeInventory` tracks stock for each selected size, either letter
-sizes (`S`, `M`, `L`, `XL`, `XXL`) or waist sizes in inches for trousers and
-jeans (`W26` to `W34`, then `W36` to `W44` in steps of two), never both, and
-the product `quantity` is the sum of those counts.
+selected, `sizeInventory` tracks stock for each selected size. The listing uses
+exactly one system: letter sizes `XS` to `XXXL`, waist sizes `W26` to `W44`,
+men's shirt collar sizes `C14` to `C18.5` in half-inch steps, or women's UK
+dress sizes `UK 6` to `UK 24` in even steps. The product `quantity` is the sum
+of those counts.
 Once a product has a `sizeInventory` map, its total quantity is derived from
 that map. `list_products` returns `sizes`, `sizeInventory` and `quantity`.
 
@@ -2225,7 +2229,9 @@ bottom border (the generic list rule used to remove it from the last row).
   (whole, 0 or more), one payment currency, the event end date for a ticket,
   a store area when there are several and no category, and the supplier
   wallet for consignment; the API enforces the end date and stage for events.
-  Fashion sizes are optional. When sizes are selected, their individual stock
+  Fashion sizes are optional. When selected, the merchant chooses one system:
+  letters `XS` to `XXXL`, waist `W26` to `W44`, men's shirt collars `C14` to
+  `C18.5` inches, or women's UK dress sizes `UK 6` to `UK 24`. Individual stock
   values determine the submitted total quantity; without sizes, the merchant
   sets ordinary product quantity.
   The supplier wallet (`SupplierWalletField`, used by both product layouts)
@@ -2741,7 +2747,7 @@ payment code, so most UI modules can change without touching a contract.
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | **Checkout and payments**         | `src/components/Cart/`, `src/hooks/payment/`, `src/lib/checkout/`, `evm*`, `walletProviders.ts`, `signSendConfirm.ts`, `PaymentChains/`, `Donate/`, `FeePaymentDialog/`, `StorePublicationPaymentDialog/` | The `PaymentFlow` interface in `src/hooks/payment/types.ts`; IVANA and `POST /orders` calls; the persisted-state hydration gate | Internals behind the interface, as long as the focused payment tests (intent, scan, recovery, EVM) stay green |
 | **Discovery and catalog (buyer)** | `src/pages/Home`, `Area`, `Store`, `Product`; `AreaTiles`, `FeaturedProducts`, `Slider`, `CatalogFilters`, `CategoryCarousel`, `SearchPanel`, `StoreMap`, `ProductReviews`                                | Catalog read endpoints and their response schemas (`src/api/marketplaceApi.ts`, `storeCatalogSchemas.ts`)                       | Layout, styling, filtering UI, artwork, copy                                                                  |
-| **Merchant workspace**            | `src/pages/StoreSetup/`, `MerchantSidebar`, product editor, categories, orders, tickets, analytics and messages screens, `MerchantDocsContent.ts`                                                         | Merchant routes on the API; the store-setup gates (`StoreSetupGates.jsx`)                                                       | Screen composition, forms, tables, merchant guides (keep guides aligned with the screens)                     |
+| **Merchant workspace**            | `src/pages/StoreSetup/`, `MerchantSidebar`, product editor, categories, orders, tickets, analytics and messages screens, `MerchantDocsContent.ts`                                                         | Merchant routes on the API; the store-setup gates (`StoreSetupGates.jsx`); `Order.scannedBy` attribution for Assigned Work      | Screen composition, forms, tables, merchant guides (keep guides aligned with the screens)                     |
 | **Cinema**                        | `src/components/CinemaScreening/`, `SeatPicker/`, `src/lib/cinema*.ts`, `docs/CINEMA.md`                                                                                                                  | Cinema API routes and the seat identifiers in the checkout snapshot                                                             | Seat map visuals, screening cards, merchant setup UI                                                          |
 | **Account, auth and profile**     | `src/pages/Login`, `Signup`, `Verify`, `ForgotPassword`, `ResetPassword`, `Profile` (account and team tabs), `src/components/Auth`, `src/redux/authSlice.js`                                              | Auth cookie session behaviour; `/auth` and `/account` routes                                                                    | Forms, validation messages, team management UI                                                                |
 | **Agents and subscriptions UI**   | `src/pages/Profile/MerchantAgentAccessTab.jsx`, `AgentSubscriptionPanel.jsx`, `useMerchantAgentAccess.js`, `src/api/merchantAgentApi.ts`                                                                  | `/merchant-agent-keys` and subscription routes; scope names                                                                     | Tab layout, plan badge, copy                                                                                  |

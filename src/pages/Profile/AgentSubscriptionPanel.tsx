@@ -30,39 +30,9 @@ import i18n, { useTranslation } from "../../i18n";
 import "./MerchantAgentAccess.scss";
 import { apiErrorMessage } from "../../lib/apiErrorMessage";
 import { singleAmountTotals } from "../../lib/orderTotals";
-import { downloadAgentProReceipt } from "../../lib/agentProReceipt";
 import PaymentTotalsSummary from "../../components/FeePaymentDialog/PaymentTotalsSummary";
-
-// Downloads the PDF receipt for the last Pro payment.
-function ProReceiptButton({ variant }: { variant: "text" | "outlined" }) {
-  const { t } = useTranslation();
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState("");
-  const download = async () => {
-    if (busy) return;
-    setBusy(true);
-    setFailed("");
-    try {
-      await downloadAgentProReceipt();
-    } catch (caught) {
-      setFailed(apiErrorMessage(caught, i18n.t("fees.agentPro.receiptFailed")));
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <>
-      <Button variant={variant} onClick={download} disabled={busy}>
-        {busy ? (
-          <CircularProgress size={18} />
-        ) : (
-          t("fees.agentPro.downloadReceipt")
-        )}
-      </Button>
-      {failed && <Alert severity="error">{failed}</Alert>}
-    </>
-  );
-}
+import AgentSubscriptionReceipts from "./AgentSubscriptionReceipts";
+import AgentReceiptDownloadButton from "./AgentReceiptDownloadButton";
 
 type ProCheckoutProps = Pick<
   ComponentProps<typeof FeePaymentCheckoutShell>,
@@ -210,7 +180,7 @@ function AgentProPaymentDialog({
             </Typography>
           </DialogContent>
           <DialogActions className="paymentDialogActions">
-            <ProReceiptButton variant="outlined" />
+            <AgentReceiptDownloadButton variant="outlined" />
             <Button className="paymentDoneBtn" onClick={payment.close}>
               {t("fees.done")}
             </Button>
@@ -298,10 +268,10 @@ export default function AgentSubscriptionPanel() {
                   ? t("fees.agentPro.extend")
                   : t("fees.agentPro.upgrade")}
               </Button>
-              {subscription?.hasReceipt && <ProReceiptButton variant="text" />}
             </Box>
           </Box>
         )}
+        {!loading && <AgentSubscriptionReceipts />}
       </Box>
       {open && (
         <AgentProPaymentDialog

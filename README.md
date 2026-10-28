@@ -160,12 +160,17 @@ does not install a browser runtime.
 
 ## Deployment
 
-- **Web:** every push to `main` builds on Cloudflare Workers Builds, whose
-  deploy command should be `npm run deploy`. That runs lint and the tests
-  first, so a red build never ships; Workers Builds can't wait for the
-  GitHub Actions checks on its own. Static and prerendered pages are
-  served straight from `dist/`. Only the remaining dynamic routes, such as new
-  products, `/verify/:code` and `/account/*`, reach the Worker. Config is in
+- **Web:** deploy the storefront manually from an authenticated checkout with
+  `npm run deploy`. This runs lint, typecheck, style and translation checks,
+  coverage tests, the dependency audit, the production build, and the catalog,
+  header and bundle checks before `wrangler deploy`. A push to `main` is not
+  confirmation that the site deployed. If Cloudflare Workers Builds fails
+  while cloning the repository, its build command has not run; treat that as a
+  Cloudflare/Git integration failure, not an application build failure, and
+  use the manual deploy path. Confirm the deployment in Cloudflare → Workers →
+  `wrhseaifront` → Deployments. Static and prerendered pages are served straight
+  from `dist/`; only the remaining dynamic routes, such as new products,
+  `/verify/:code` and `/account/*`, reach the Worker. Config is in
   `wrangler.jsonc`.
 - **Build config:** `.env.production` holds the Solana cluster values (devnet until a company exists; the mainnet values are kept as comments) and live API endpoints used by production builds.
   Every value in it is public, and its comments explain each one.

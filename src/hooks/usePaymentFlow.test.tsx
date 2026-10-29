@@ -117,6 +117,9 @@ function settlePayment() {
   mocks.connection.confirmTransaction.mockResolvedValue({
     value: { err: null },
   });
+  mocks.connection.getSignatureStatuses.mockResolvedValue({
+    value: [{ err: null, confirmationStatus: "confirmed" }],
+  });
 }
 
 function payArgs(): CheckoutInput & { walletAddress: string | null } {
@@ -726,12 +729,12 @@ describe("usePaymentFlow", () => {
         return transaction;
       }),
     });
-    // signSendConfirm only waits on confirmation when the node echoes the
+    // signSendConfirm waits on HTTP status only when the node echoes the
     // transaction's own signature back.
     mocks.connection.sendRawTransaction.mockResolvedValue(
       bs58.encode(new Uint8Array(64).fill(1)),
     );
-    mocks.connection.confirmTransaction.mockImplementation(
+    mocks.connection.getSignatureStatuses.mockImplementation(
       () => confirmation.promise,
     );
     mocks.post.mockReset();
@@ -756,7 +759,11 @@ describe("usePaymentFlow", () => {
     await act(async () => approval.resolve());
     await waitFor(() => expect(result.current.paymentStage).toBe("confirming"));
 
-    await act(async () => confirmation.resolve({ value: { err: null } }));
+    await act(async () =>
+      confirmation.resolve({
+        value: [{ err: null, confirmationStatus: "confirmed" }],
+      }),
+    );
     await waitFor(() => expect(result.current.paymentStage).toBe("verifying"));
 
     await act(async () => {

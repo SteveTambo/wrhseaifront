@@ -23,7 +23,7 @@ export const SECURITY_HEADERS = /** @type {Record<string, string>} */ ({
     // API, payments, Alchemy RPC, Cloudinary, Sentry, country lookup and
     // Cloudflare analytics. res.cloudinary.com is for the service worker's image
     // cache, since worker fetches fall under connect-src.
-    "connect-src 'self' https://api.wrhse.top https://ivanaservertenant.onrender.com https://solana-mainnet.g.alchemy.com wss://solana-mainnet.g.alchemy.com https://solana-devnet.g.alchemy.com wss://solana-devnet.g.alchemy.com https://api.cloudinary.com https://res.cloudinary.com https://*.sentry.io https://cloudflareinsights.com",
+    "connect-src 'self' https://api.wrhse.top https://ivanaservertenant.onrender.com https://solana-mainnet.g.alchemy.com wss://solana-mainnet.g.alchemy.com https://solana-mainnet.streaming.alchemy.com wss://solana-mainnet.streaming.alchemy.com https://solana-devnet.g.alchemy.com wss://solana-devnet.g.alchemy.com https://solana-devnet.streaming.alchemy.com wss://solana-devnet.streaming.alchemy.com https://api.cloudinary.com https://res.cloudinary.com https://*.sentry.io https://cloudflareinsights.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "object-src 'none'",

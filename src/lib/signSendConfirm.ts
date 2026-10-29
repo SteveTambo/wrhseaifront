@@ -55,73 +55,64 @@ function throwOnChainFailure(error: unknown): never {
 /**
  * @param {Connection} connection
  * @param {string} signature
- * @param {LatestBlockhash} latestBlockhash
  * @returns {Promise<ConfirmationResult>}
  */
 async function confirmSentSignature(
   connection: Connection,
   signature: string,
-  latestBlockhash: LatestBlockhash,
 ): Promise<ConfirmationResult> {
-  try {
+  const deadline = Date.now() + RPC_CONFIRMATION_TIMEOUT_MS;
+  let confirmationError: unknown = Object.assign(
+    new Error(i18n.t("ui.signSendConfirm.solanaRpcConfirmationTimedOut")),
+    { code: "RPC_CONFIRMATION_TIMEOUT" },
+  );
+
+  // Use HTTP status polling here instead of confirmTransaction, which opens
+  // a signatureSubscribe WebSocket that can fail independently of the RPC.
+  for (let attempt = 0; attempt < STATUS_POLL_ATTEMPTS; attempt += 1) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) break;
+
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
-    const confirmation = await Promise.race([
-      connection.confirmTransaction(
-        { signature, ...latestBlockhash },
-        "confirmed",
-      ),
-      new Promise<never>((_, reject) => {
-        timeoutId = setTimeout(() => {
-          const error = new Error(
-            i18n.t("ui.signSendConfirm.solanaRpcConfirmationTimedOut"),
-          ) as PaymentError;
-          error.code = "RPC_CONFIRMATION_TIMEOUT";
-          reject(error);
-        }, RPC_CONFIRMATION_TIMEOUT_MS);
-      }),
-    ]).finally(() => clearTimeout(timeoutId));
-    if (!confirmation?.value) {
-      throw new Error(
-        i18n.t("ui.signSendConfirm.theRpcReturnedNoConfirmation"),
-      );
-    }
-    if (confirmation?.value?.err) throwOnChainFailure(confirmation.value.err);
-    return { confirmed: true };
-  } catch (caught) {
-    const error = asPaymentError(caught);
-    if (error.code === "SOLANA_TRANSACTION_FAILED") throw error;
-    if (error.code === "RPC_CONFIRMATION_TIMEOUT") {
-      console.warn(
-        `[payment] Solana RPC confirmation exceeded ${RPC_CONFIRMATION_TIMEOUT_MS}ms; checking signature status and handing off to payment verification if still unknown.`,
-      );
+    try {
+      const response = await Promise.race([
+        connection.getSignatureStatuses([signature], {
+          searchTransactionHistory: true,
+        }),
+        new Promise<never>((_, reject) => {
+          timeoutId = setTimeout(() => {
+            reject(
+              Object.assign(
+                new Error(
+                  i18n.t("ui.signSendConfirm.solanaRpcConfirmationTimedOut"),
+                ),
+                { code: "RPC_CONFIRMATION_TIMEOUT" },
+              ),
+            );
+          }, remaining);
+        }),
+      ]).finally(() => clearTimeout(timeoutId));
+      const status = response?.value?.[0];
+      if (status?.err) throwOnChainFailure(status.err);
+      if (
+        status?.confirmationStatus === "confirmed" ||
+        status?.confirmationStatus === "finalized"
+      ) {
+        return { confirmed: true };
+      }
+    } catch (statusError) {
+      if (asPaymentError(statusError).code === "SOLANA_TRANSACTION_FAILED")
+        throw statusError;
+      confirmationError = statusError;
     }
 
-    // A confirmation timeout is ambiguous; check signature status before
-    // reporting failure or allowing another payment.
-    for (let attempt = 0; attempt < STATUS_POLL_ATTEMPTS; attempt += 1) {
-      try {
-        const response = await connection.getSignatureStatuses([signature], {
-          searchTransactionHistory: true,
-        });
-        const status = response?.value?.[0];
-        if (status?.err) throwOnChainFailure(status.err);
-        if (
-          status?.confirmationStatus === "confirmed" ||
-          status?.confirmationStatus === "finalized"
-        ) {
-          return { confirmed: true };
-        }
-      } catch (statusError) {
-        if (asPaymentError(statusError).code === "SOLANA_TRANSACTION_FAILED")
-          throw statusError;
-        // Keep checking; status RPC errors do not establish either outcome.
-      }
-      if (attempt + 1 < STATUS_POLL_ATTEMPTS) {
-        await delay(STATUS_POLL_DELAY_MS);
-      }
+    if (attempt + 1 < STATUS_POLL_ATTEMPTS) {
+      const wait = deadline - Date.now();
+      if (wait > 0) await delay(Math.min(STATUS_POLL_DELAY_MS, wait));
     }
-    return { confirmed: false, confirmationError: error };
   }
+
+  return { confirmed: false, confirmationError };
 }
 
 /**
@@ -220,11 +211,7 @@ export async function signSendConfirm(
       throw error;
     }
 
-    const result = await confirmSentSignature(
-      connection,
-      signature,
-      latestBlockhash,
-    );
+    const result = await confirmSentSignature(connection, signature);
     return { signature, ...result };
   }
 }

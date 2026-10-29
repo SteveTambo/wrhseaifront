@@ -262,8 +262,8 @@ describe("useDonationPayment recovery safety", () => {
   );
 
   it("clears a failed on-chain donation attempt and reports that it did not complete", async () => {
-    mocks.connection.confirmTransaction.mockResolvedValue({
-      value: { err: { InstructionError: [0, "Custom"] } },
+    mocks.connection.getSignatureStatuses.mockResolvedValue({
+      value: [{ err: { InstructionError: [0, "Custom"] } }],
     });
     const { result } = renderHook(() => useDonationPayment(makeProps()));
 

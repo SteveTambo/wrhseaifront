@@ -129,7 +129,7 @@ describe("signSendConfirm", () => {
     ).rejects.toThrow("no transaction signature");
     expect(connection.sendRawTransaction).not.toHaveBeenCalled();
   });
-  it("uses the blockhash strategy and checks a confirmed result", async () => {
+  it("confirms by HTTP status polling without opening a WebSocket", async () => {
     const connection = {
       getLatestBlockhash: vi.fn().mockResolvedValue({
         blockhash: "fresh-blockhash",
@@ -140,7 +140,10 @@ describe("signSendConfirm", () => {
         .mockResolvedValue(
           "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
         ),
-      confirmTransaction: vi.fn().mockResolvedValue({ value: { err: null } }),
+      confirmTransaction: vi.fn(),
+      getSignatureStatuses: vi.fn().mockResolvedValue({
+        value: [{ err: null, confirmationStatus: "confirmed" }],
+      }),
     } as unknown as Connection;
     const provider = {
       signTransaction: vi.fn(async (transaction) => transaction),
@@ -153,14 +156,12 @@ describe("signSendConfirm", () => {
         "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
       confirmed: true,
     });
-    expect(connection.confirmTransaction).toHaveBeenCalledWith(
-      {
-        signature:
-          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
-        blockhash: "fresh-blockhash",
-        lastValidBlockHeight: 42,
-      },
-      "confirmed",
+    expect(connection.confirmTransaction).not.toHaveBeenCalled();
+    expect(connection.getSignatureStatuses).toHaveBeenCalledWith(
+      [
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+      ],
+      { searchTransactionHistory: true },
     );
     expect(connection.sendRawTransaction).toHaveBeenCalledWith(
       expect.any(Uint8Array),
@@ -168,7 +169,7 @@ describe("signSendConfirm", () => {
     );
   });
 
-  it("checks signature status and returns an unknown outcome after a timeout", async () => {
+  it("returns an unknown outcome when HTTP status polling cannot confirm", async () => {
     const connection = {
       getLatestBlockhash: vi.fn().mockResolvedValue({
         blockhash: "fresh-blockhash",
@@ -179,13 +180,7 @@ describe("signSendConfirm", () => {
         .mockResolvedValue(
           "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
         ),
-      confirmTransaction: vi
-        .fn()
-        .mockRejectedValue(
-          new Error(
-            "Transaction was not confirmed: unknown if succeeded or failed",
-          ),
-        ),
+      confirmTransaction: vi.fn(),
       getSignatureStatuses: vi.fn().mockResolvedValue({ value: [null] }),
     } as unknown as Connection;
     const onSignature = vi.fn();
@@ -203,6 +198,7 @@ describe("signSendConfirm", () => {
       confirmed: false,
     });
     expect(connection.sendRawTransaction).toHaveBeenCalledTimes(1);
+    expect(connection.confirmTransaction).not.toHaveBeenCalled();
     expect(connection.getSignatureStatuses).toHaveBeenCalledTimes(3);
     expect(onSignature).toHaveBeenCalledWith(
       "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
@@ -213,7 +209,7 @@ describe("signSendConfirm", () => {
     );
   });
 
-  it("bounds an RPC confirmation call that never resolves", async () => {
+  it("bounds an HTTP signature-status request that never resolves", async () => {
     const connection = {
       getLatestBlockhash: vi.fn().mockResolvedValue({
         blockhash: "fresh-blockhash",
@@ -224,8 +220,8 @@ describe("signSendConfirm", () => {
         .mockResolvedValue(
           "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
         ),
-      confirmTransaction: vi.fn(() => new Promise(() => {})),
-      getSignatureStatuses: vi.fn().mockResolvedValue({ value: [null] }),
+      confirmTransaction: vi.fn(),
+      getSignatureStatuses: vi.fn(() => new Promise(() => {})),
     } as unknown as Connection;
 
     const result = await signSendConfirm(
@@ -239,11 +235,12 @@ describe("signSendConfirm", () => {
         "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
       confirmed: false,
     });
-    expect(connection.getSignatureStatuses).toHaveBeenCalledTimes(3);
+    expect(connection.getSignatureStatuses).toHaveBeenCalledOnce();
+    expect(connection.confirmTransaction).not.toHaveBeenCalled();
     expect(connection.sendRawTransaction).toHaveBeenCalledTimes(1);
   }, 15000);
 
-  it("surfaces an on-chain error instead of treating it as a timeout", async () => {
+  it("surfaces an on-chain error found through HTTP status polling", async () => {
     const connection = {
       getLatestBlockhash: vi.fn().mockResolvedValue({
         blockhash: "fresh-blockhash",
@@ -254,10 +251,10 @@ describe("signSendConfirm", () => {
         .mockResolvedValue(
           "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
         ),
-      confirmTransaction: vi.fn().mockResolvedValue({
-        value: { err: { InstructionError: [0, "Custom"] } },
+      confirmTransaction: vi.fn(),
+      getSignatureStatuses: vi.fn().mockResolvedValue({
+        value: [{ err: { InstructionError: [0, "Custom"] } }],
       }),
-      getSignatureStatuses: vi.fn(),
     } as unknown as Connection;
 
     await expect(
@@ -267,10 +264,11 @@ describe("signSendConfirm", () => {
         "dHhy",
       ),
     ).rejects.toMatchObject({ code: "SOLANA_TRANSACTION_FAILED" });
-    expect(connection.getSignatureStatuses).not.toHaveBeenCalled();
+    expect(connection.confirmTransaction).not.toHaveBeenCalled();
+    expect(connection.getSignatureStatuses).toHaveBeenCalledOnce();
   });
 
-  it("accepts a signature status that reaches confirmed after an RPC timeout", async () => {
+  it("accepts a confirmed signature status from the HTTP RPC", async () => {
     const connection = {
       getLatestBlockhash: vi.fn().mockResolvedValue({
         blockhash: "fresh-blockhash",
@@ -281,7 +279,7 @@ describe("signSendConfirm", () => {
         .mockResolvedValue(
           "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
         ),
-      confirmTransaction: vi.fn().mockRejectedValue(new Error("RPC timeout")),
+      confirmTransaction: vi.fn(),
       getSignatureStatuses: vi.fn().mockResolvedValue({
         value: [{ err: null, confirmationStatus: "confirmed" }],
       }),
@@ -298,6 +296,7 @@ describe("signSendConfirm", () => {
         "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
       confirmed: true,
     });
+    expect(connection.confirmTransaction).not.toHaveBeenCalled();
     expect(connection.getSignatureStatuses).toHaveBeenCalledTimes(1);
   });
 
@@ -312,7 +311,7 @@ describe("signSendConfirm", () => {
         .mockResolvedValue(
           "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
         ),
-      confirmTransaction: vi.fn().mockRejectedValue(new Error("RPC timeout")),
+      confirmTransaction: vi.fn(),
       getSignatureStatuses: vi.fn().mockResolvedValue({
         value: [{ err: { InstructionError: [0, "Custom"] } }],
       }),
@@ -325,5 +324,6 @@ describe("signSendConfirm", () => {
         "dHhy",
       ),
     ).rejects.toMatchObject({ code: "SOLANA_TRANSACTION_FAILED" });
+    expect(connection.confirmTransaction).not.toHaveBeenCalled();
   });
 });

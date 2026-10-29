@@ -223,8 +223,8 @@ describe("useIntentPayment", () => {
   });
 
   it("clears an intent attempt when the chain confirms it failed", async () => {
-    mocks.connection.confirmTransaction.mockResolvedValue({
-      value: { err: { InstructionError: [0, "Custom"] } },
+    mocks.connection.getSignatureStatuses.mockResolvedValue({
+      value: [{ err: { InstructionError: [0, "Custom"] } }],
     });
     const { result } = renderHook(() => useIntentPayment());
 

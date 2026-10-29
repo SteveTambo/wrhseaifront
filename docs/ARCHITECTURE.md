@@ -30,11 +30,12 @@ or shows unexpected content. The local API stub serves the cinema area, a
 sample product and its reviews, and a populated six-item public store fixture
 with three categories. It uses no account or live catalog data and does not
 mutate production data. Reports are written to the ignored `.lighthouseci/`
-directory with route and profile in each filename and are uploaded by CI.
-Accessibility has an initial 0.9 blocking threshold.
-Performance, SEO, best practices, LCP (4 seconds), and CLS (0.25) are warnings
-until repeatable CI runs establish stable budgets. Do not use Lighthouse scores
-as a replacement for the existing behavior and accessibility tests.
+directory with route, profile and run in each filename and are uploaded by CI.
+Each route/profile is audited three times, with the per-run results and median
+printed. Accessibility (0.9) and CLS (0.25) are blocking thresholds.
+Performance, SEO, best practices and LCP (4 seconds) remain warnings until
+repeatable, production-like runs establish stable budgets. Do not use Lighthouse
+scores as a replacement for the existing behavior and accessibility tests.
 
 Runtime response schemas use `zod/mini` so validation stays in the entry bundle
 without the full fluent API. Use `z.optional`, `z.nullable`, and
@@ -67,15 +68,18 @@ content. Do not stack it with full-page View Transition snapshots or separate
 page entrance animations. Keep first-view product images and store logos eager,
 with a neutral image well behind product cards while images decode.
 
-The Lighthouse runner prints both simulated and observed LCP. In its latest
-local run, simulated LCP ranged from 3.8 to 6.5 seconds, while the browser's
-observed LCP was about 0.3 to 1.0 seconds. The largest modeled delays remain on
-the area, product, and store routes; the Cinema fixture is empty and uses the
-area hero as its LCP element, while the store fixture's LCP is a category image
-on mobile and a product-card image on desktop. Keep the 4-second LCP warning
-threshold until production-like network runs are available; local observed
-timings do not represent a user's network, and the simulated value should not
-be read as a measured production delay.
+The Lighthouse runner prints both simulated and observed LCP. In the latest
+complete single-run local audit (2026-10-28), simulated LCP ranged from 3.9 to
+4.8 seconds and observed LCP from 0.3 to 0.7 seconds. A prior full run had
+simulated LCP as high as 10.2 seconds and observed LCP as high as 4.8 seconds.
+The first all-route three-run pass (2026-10-29) had median simulated LCP from
+3.9 to 5.1 seconds and median observed LCP from 0.2 to 0.8 seconds.
+The largest modeled delays remain on the area, product, and store routes; the
+Cinema fixture is empty and uses the area hero as its LCP element, while the
+store fixture's LCP is a category image on mobile and a product-card image on
+desktop. Keep the 4-second LCP warning threshold until production-like network
+runs are repeatable; local observed timings do not represent a user's network,
+and the simulated value should not be read as a measured production delay.
 
 ## Checkout and payment flows
 

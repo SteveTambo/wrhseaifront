@@ -26,8 +26,8 @@ these are modeled numbers: rank work by them, do not read them as user timings.
 - Keep the SSR route table out of the client graph and keep the explainers
   route-split (ARCHITECTURE.md). No shared manual chunk that preloads their
   code or styles on unrelated pages.
-- Performance and LCP stay warnings. Do not move budgets until production-like
-  network runs exist.
+- Performance and LCP stay warnings until production-like network runs establish
+  stable, user-relevant targets.
 - Neon budget: nothing here adds polling or API calls.
 
 ## Method for every step
@@ -350,3 +350,24 @@ noise. Privacy and store did not repeat the old 1.6 to 2.8 s blocking spike.
 Performance and LCP stay warnings. A budget on unused JavaScript is now
 reasonable to consider (all routes sit near 97 KiB), but only after another set
 of runs agrees.
+
+### Gradual budget promotion (2026-10-29)
+
+The Lighthouse runner now makes three measurements per route/profile and prints
+their median while retaining each run's report. Accessibility (minimum 0.9)
+remains blocking. CLS (maximum 0.25) is the first promoted performance budget:
+the complete October 25 and 28 runs both stayed at or below 0.13 across routes.
+
+The first complete three-run pass on October 29 passed. Its route/profile
+medians ranged from 0.41 to 0.81 for performance score, 3.9 to 5.1 seconds for
+modeled LCP, 0.2 to 0.8 seconds for observed LCP, and at most 0.13 for CLS.
+This confirms the CLS gate remains clear, but does not establish a useful
+performance-score or LCP budget.
+
+Performance score and modeled LCP remain warnings. In the October 25 and 28
+single-run full audits, performance scores ranged from 0.25 to 0.81 and 0.49 to
+0.80, respectively; modeled LCP ranged from 3.9 to 10.2 seconds across both
+runs. Keep collecting three-run medians and compare independent full runs
+before promoting any additional budget. In particular, do not enforce the
+4-second modeled LCP threshold until production-like network measurements
+establish a stable target.

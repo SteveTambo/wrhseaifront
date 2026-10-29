@@ -44,7 +44,10 @@ export const LIMITS = {
   // of headroom.
   // 2026-10-28: the assigned-team workspace brings measured output to 4.45 MB;
   // leave 10 KB of headroom for small build variations.
-  jsTotal: 4.46 * KB * KB,
+  // 2026-10-29: the opt-in agent buyer checkout guide adds about 8 KB across
+  // the locale bundles. It is loaded on the agent-integration route, not the
+  // initial storefront; keep the same 10 KB of headroom in the aggregate cap.
+  jsTotal: 4.48 * KB * KB,
   largestJs: 600 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.

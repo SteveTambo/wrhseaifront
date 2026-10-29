@@ -136,4 +136,26 @@ export function registerBuyerTools(server, buyer) {
       }
     },
   );
+
+  server.registerTool(
+    "download_checkout_receipt",
+    {
+      title: "Save a WRHSE checkout receipt",
+      description:
+        "Generate a local PDF copy of a completed checkout and save it in the user's Downloads folder. Includes the WRHSE collection QR when the completed order has a collection code. Never creates or retries a payment.",
+      inputSchema: { intentId: z.string().trim().min(1).max(255) },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        openWorldHint: false,
+      },
+    },
+    async ({ intentId }) => {
+      try {
+        return asToolResult(await buyer.downloadReceipt(intentId));
+      } catch (error) {
+        return asToolError(error);
+      }
+    },
+  );
 }

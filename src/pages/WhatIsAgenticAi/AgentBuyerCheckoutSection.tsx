@@ -46,7 +46,7 @@ export default function AgentBuyerCheckoutSection() {
                 "pagesText.agenticAiSections.testsUseMocksLiveCheckoutRequires",
               )}{" "}
               <a
-                href="https://github.com/SteveTambo/wrhseaifront/blob/main/tools/wrhse-buyer-mcp/README.md"
+                href="https://github.com/SteveTambo/wrhsebuyermcp#readme"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -90,11 +90,16 @@ export default function AgentBuyerCheckoutSection() {
                 </strong>
                 <small>
                   {t("pagesText.agenticAiSections.useNode22AndInstallThe")}{" "}
-                  <code>tools/wrhse-buyer-mcp</code>.{" "}
-                  {t("pagesText.agenticAiSections.setOnlyTheAgentAndBurner")}{" "}
                   <code>WRHSE_BUYER_AGENT_KEY</code>{" "}
                   {t("pagesText.agenticAiSections.and")}{" "}
-                  <code>WRHSE_BUYER_SOLANA_SECRET_KEY</code>.
+                  <code>WRHSE_BUYER_SOLANA_SECRET_KEY</code>.{" "}
+                  {t("pagesText.agenticAiSections.runBuyerMcpSetup")}
+                </small>
+                <pre className="waiSkillCommand waiBuyerMcpCommand">
+                  <code>npx --yes wrhse-buyer-mcp setup</code>
+                </pre>
+                <small>
+                  {t("pagesText.agenticAiSections.restartCopilotAfterSetup")}
                 </small>
               </div>
             </li>

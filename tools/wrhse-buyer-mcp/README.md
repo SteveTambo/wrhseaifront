@@ -51,16 +51,29 @@ Optional developer overrides are `WRHSE_BUYER_API_URL`,
 `WRHSE_BUYER_PAYMENTS_URL`, and `WRHSE_BUYER_MAX_USDC` (default 5 USDC, maximum
 100). Ordinary customers do not need to configure them.
 
-Install the local package:
+## Quick install for VS Code Copilot on Windows
+
+With Node.js 22 or newer installed and both environment variables available to
+PowerShell, run this single command:
 
 ```powershell
-Set-Location C:\merchantwrhse\wrhseclient\tools\wrhse-buyer-mcp
-npm ci
+irm https://raw.githubusercontent.com/SteveTambo/wrhseaifront/main/tools/wrhse-buyer-mcp/install.ps1 | iex
 ```
 
-Configure the MCP host to launch `node` with the absolute path to
-`src/main.js`. Configure no `args` or `env` values containing the private key;
-the child process inherits the customer's user environment.
+It downloads the buyer MCP into the current Windows user's Local AppData,
+installs its dependencies, and adds a `wrhse-buyer` entry to the user's Copilot
+MCP configuration. Existing MCP server entries are preserved. If a
+`wrhse-buyer` entry already exists, the installer asks before replacing it.
+The installer does not read or write the secret values into the MCP config.
+
+Review the installer source at
+[install.ps1](./install.ps1) before running it. After installation, restart
+VS Code so Copilot inherits the environment variables, start `wrhse-buyer`
+from the MCP server list, and verify it with a read-only product search.
+
+For manual installation, run `npm ci` in this directory and configure Copilot
+to launch `node` with the absolute path to `src/main.js`. Do not put either
+secret in MCP configuration.
 
 ## Agent instructions
 

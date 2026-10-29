@@ -77,10 +77,23 @@ describe("solanaCluster", () => {
     expect(config.explorerBase).toBe("https://solscan.io");
   });
 
-  it("allows the Alchemy streaming WebSocket used by the Solana RPC", async () => {
+  it("uses the matching Alchemy host for its WebSocket endpoint", async () => {
+    const { getSolanaWsEndpoint } = await import("./solanaCluster");
+    expect(
+      getSolanaWsEndpoint(
+        "https://solana-devnet.g.alchemy.com/v2/test-key?region=eu",
+      ),
+    ).toBe("wss://solana-devnet.g.alchemy.com/v2/test-key?region=eu");
+    expect(
+      getSolanaWsEndpoint("https://solana-mainnet.g.alchemy.com/v2/test-key"),
+    ).toBe("wss://solana-mainnet.g.alchemy.com/v2/test-key");
+  });
+
+  it("allows the Alchemy WebSocket endpoints used by the Solana RPC", async () => {
     const { SECURITY_HEADERS } = await import("./securityHeaders.js");
-    expect(SECURITY_HEADERS["Content-Security-Policy"]).toContain(
-      "wss://solana-mainnet.streaming.alchemy.com",
-    );
+    const policy = SECURITY_HEADERS["Content-Security-Policy"];
+    expect(policy).toContain("wss://solana-mainnet.g.alchemy.com");
+    expect(policy).toContain("wss://solana-devnet.g.alchemy.com");
+    expect(policy).not.toContain(".streaming.alchemy.com");
   });
 });

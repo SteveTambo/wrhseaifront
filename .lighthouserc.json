@@ -66,7 +66,7 @@
       }
     }
   ],
-  "runsPerProfile": 1,
+  "runsPerProfile": 3,
   "profiles": [
     {
       "name": "desktop",
@@ -108,7 +108,7 @@
     },
     "cumulative-layout-shift": {
       "maximum": 0.25,
-      "level": "warning"
+      "level": "error"
     }
   }
 }

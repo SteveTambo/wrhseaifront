@@ -75,6 +75,8 @@ describe("static pages", () => {
     expect(section).toHaveTextContent(/checkout:purchase/);
     expect(section).toHaveTextContent(/WRHSE_BUYER_AGENT_KEY/);
     expect(section).toHaveTextContent(/WRHSE_BUYER_SOLANA_SECRET_KEY/);
+    expect(section).toHaveTextContent(/npx --yes wrhse-buyer-mcp setup/);
+    expect(section).toHaveTextContent(/restart VS Code/i);
     expect(section).toHaveTextContent(/Tests use mock services/);
     expect(section).toHaveTextContent(
       /never pay again by retrying the purchase/i,
@@ -83,10 +85,10 @@ describe("static pages", () => {
       within(section).getByRole("link", { name: /Workspace → AI Agents/ }),
     ).toHaveAttribute("href", "/account/store/agents");
     expect(
-      screen.getByRole("link", { name: /buyer checkout setup guide/i }),
+      screen.getByRole("link", { name: /buyer MCP setup guide/i }),
     ).toHaveAttribute(
       "href",
-      "https://github.com/SteveTambo/wrhseaifront/blob/main/tools/wrhse-buyer-mcp/README.md",
+      "https://github.com/SteveTambo/wrhsebuyermcp#readme",
     );
   });
 

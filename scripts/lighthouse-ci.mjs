@@ -241,6 +241,7 @@ try {
   for (const route of config.routes) {
     for (const profile of config.profiles) {
       const url = new URL(route.path, previewUrl).href;
+      const measurements = [];
       for (let run = 1; run <= config.runsPerProfile; run += 1) {
         console.log(
           `Auditing ${route.path} (${profile.name}, ${run}/${config.runsPerProfile})`,
@@ -275,6 +276,12 @@ try {
           lhr.audits.metrics?.details?.items?.[0]
             ?.observedLargestContentfulPaint;
         const cls = lhr.audits["cumulative-layout-shift"]?.numericValue;
+        measurements.push({
+          performance: categoryScores.performance,
+          lcp,
+          observedLcp,
+          cls,
+        });
         console.log(
           `  ${route.path} [${profile.name}] performance ${categoryScores.performance.toFixed(2)}, accessibility ${categoryScores.accessibility.toFixed(2)}, best practices ${categoryScores["best-practices"].toFixed(2)}, SEO ${categoryScores.seo.toFixed(2)}, simulated LCP ${typeof lcp === "number" ? `${Math.round(lcp)} ms` : "unavailable"}, observed LCP ${typeof observedLcp === "number" ? `${Math.round(observedLcp)} ms` : "unavailable"}, CLS ${typeof cls === "number" ? cls.toFixed(3) : "unavailable"}`,
         );
@@ -295,6 +302,22 @@ try {
           else console.warn(`  Warning: ${message}`);
         }
       }
+      const median = (key) => {
+        const values = measurements
+          .map((measurement) => measurement[key])
+          .filter((value) => typeof value === "number")
+          .sort((left, right) => left - right);
+        if (values.length === 0) return undefined;
+        const middle = Math.floor(values.length / 2);
+        return values.length % 2 === 0
+          ? (values[middle - 1] + values[middle]) / 2
+          : values[middle];
+      };
+      const formatMedian = (value, digits = 0) =>
+        typeof value === "number" ? value.toFixed(digits) : "unavailable";
+      console.log(
+        `  Median ${route.path} [${profile.name}] performance ${formatMedian(median("performance"), 2)}, simulated LCP ${formatMedian(median("lcp"))} ms, observed LCP ${formatMedian(median("observedLcp"))} ms, CLS ${formatMedian(median("cls"), 3)}`,
+      );
     }
   }
 } finally {

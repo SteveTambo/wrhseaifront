@@ -12,6 +12,10 @@ const PAGE_HEIGHT = 297;
 const LEFT = 18;
 const RIGHT = 192;
 const FOOTER_Y = PAGE_HEIGHT - 12;
+const PRODUCT_X = LEFT + 2;
+const STORE_X = LEFT + 80;
+const PRODUCT_WIDTH = 74;
+const STORE_WIDTH = 37;
 
 function text(value) {
   return typeof value === "string" ? value.trim() : "";
@@ -39,6 +43,8 @@ function productRows(items) {
     }
     return {
       title: `${title}${text(item?.size) ? ` (Size: ${text(item.size)})` : ""}`,
+      storeName:
+        text(item?.storeName) || text(item?.store?.name) || "Store unavailable",
       quantity,
       unitPriceCents,
       lineTotalCents: unitPriceCents * quantity,
@@ -200,20 +206,26 @@ export async function saveCheckoutReceipt(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(70, 70, 70);
-  doc.text("PRODUCT", LEFT + 2, y + 3);
+  doc.text("PRODUCT", PRODUCT_X, y + 3);
+  doc.text("STORE", STORE_X, y + 3);
   doc.text("QTY", 143, y + 3, { align: "right" });
   doc.text("UNIT", 166, y + 3, { align: "right" });
   doc.text("AMOUNT", RIGHT - 2, y + 3, { align: "right" });
   y += 9;
 
   for (const item of items) {
-    const titleLines = doc.splitTextToSize(item.title, 105);
-    const rowHeight = Math.max(9, titleLines.length * 4 + 4);
+    const titleLines = doc.splitTextToSize(item.title, PRODUCT_WIDTH);
+    const storeLines = doc.splitTextToSize(item.storeName, STORE_WIDTH);
+    const rowHeight = Math.max(
+      9,
+      Math.max(titleLines.length, storeLines.length) * 4 + 4,
+    );
     ensureRoom(rowHeight);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.setTextColor(45, 45, 45);
-    doc.text(titleLines, LEFT + 2, y + 3);
+    doc.text(titleLines, PRODUCT_X, y + 3);
+    doc.text(storeLines, STORE_X, y + 3);
     doc.text(String(item.quantity), 143, y + 3, { align: "right" });
     doc.text(money(item.unitPriceCents), 166, y + 3, { align: "right" });
     doc.text(money(item.lineTotalCents), RIGHT - 2, y + 3, {
@@ -251,13 +263,18 @@ export async function saveCheckoutReceipt(
   y += 10;
 
   if (signature) {
-    ensureRoom(22);
+    const paymentUrl = `https://solscan.io/tx/${encodeURIComponent(signature)}?cluster=devnet`;
+    const linkLines = doc.splitTextToSize(paymentUrl, RIGHT - LEFT);
+    ensureRoom(10 + linkLines.length * 4);
     drawSectionTitle("PAYMENT REFERENCE");
-    doc.setFont("courier", "normal");
+    doc.setFont("helvetica", "normal");
     doc.setFontSize(7);
-    doc.setTextColor(75, 75, 75);
-    doc.text(doc.splitTextToSize(signature, RIGHT - LEFT), LEFT, y);
-    y += 10;
+    doc.setTextColor(0, 77, 153);
+    doc.text(linkLines, LEFT, y);
+    doc.link(LEFT, y - 3, RIGHT - LEFT, linkLines.length * 4, {
+      url: paymentUrl,
+    });
+    y += linkLines.length * 4 + 3;
   }
 
   let qrIncluded = false;

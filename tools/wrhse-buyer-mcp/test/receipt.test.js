@@ -15,6 +15,7 @@ function completedEntry(overrides = {}) {
       {
         productId: 8,
         title: "Test shirt",
+        storeName: "Sample Store",
         quantity: 2,
         unitPriceUsdc: 10,
       },
@@ -51,6 +52,9 @@ test("saves a completed checkout PDF with its collection QR locally", async (t) 
   assert.match(contents, /\/Subtype\s*\/Image/);
   assert.match(contents, /23\.52 USDC/);
   assert.match(contents, /Test shirt/);
+  assert.match(contents, /Sample Store/);
+  assert.match(contents, /https:\/\/solscan\.io\/tx\/transaction-signature\?cluster=devnet/);
+  assert.match(contents, /\/URI\s*\(https:\/\/solscan\.io\/tx\/transaction-signature\?cluster=devnet\)/);
 });
 
 test("saves a receipt without a QR when no collection code exists", async (t) => {

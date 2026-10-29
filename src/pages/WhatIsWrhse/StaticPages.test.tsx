@@ -2,7 +2,7 @@
 // broken import, a bad data shape or a crashing graphic from shipping, and
 // checks the reveal animation shows content once it scrolls into view.
 import React from "react";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import WhatIsWrhse from "./WhatIsWrhse";
@@ -62,6 +62,32 @@ describe("static pages", () => {
     expect(
       screen.getByText(/it does not change your WRHSE listing/i),
     ).toBeInTheDocument();
+  });
+
+  it("explains the customer-controlled agent buyer checkout test flow", () => {
+    const { container } = page(<WhatIsAgenticAi />);
+    const section = container.querySelector<HTMLElement>(
+      "#agent-buyer-checkouts",
+    );
+    if (!section)
+      throw new Error("Agent buyer checkout section was not rendered");
+
+    expect(section).toHaveTextContent(/checkout:purchase/);
+    expect(section).toHaveTextContent(/WRHSE_BUYER_AGENT_KEY/);
+    expect(section).toHaveTextContent(/WRHSE_BUYER_SOLANA_SECRET_KEY/);
+    expect(section).toHaveTextContent(/Tests use mock services/);
+    expect(section).toHaveTextContent(
+      /never pay again by retrying the purchase/i,
+    );
+    expect(
+      within(section).getByRole("link", { name: /Workspace → AI Agents/ }),
+    ).toHaveAttribute("href", "/account/store/agents");
+    expect(
+      screen.getByRole("link", { name: /buyer checkout setup guide/i }),
+    ).toHaveAttribute(
+      "href",
+      "https://github.com/SteveTambo/wrhseaifront/blob/main/tools/wrhse-buyer-mcp/README.md",
+    );
   });
 
   it("content is revealed as it scrolls into view, and only once", () => {

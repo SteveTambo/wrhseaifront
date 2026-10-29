@@ -83,10 +83,10 @@ describe("solanaCluster", () => {
       getSolanaWsEndpoint(
         "https://solana-devnet.g.alchemy.com/v2/test-key?region=eu",
       ),
-    ).toBe("wss://solana-devnet.g.alchemy.com/v2/test-key?region=eu");
+    ).toBe("wss://solana-devnet.streaming.alchemy.com/v2/test-key?region=eu");
     expect(
       getSolanaWsEndpoint("https://solana-mainnet.g.alchemy.com/v2/test-key"),
-    ).toBe("wss://solana-mainnet.g.alchemy.com/v2/test-key");
+    ).toBe("wss://solana-mainnet.streaming.alchemy.com/v2/test-key");
   });
 
   it("allows the Alchemy WebSocket endpoints used by the Solana RPC", async () => {
@@ -94,6 +94,7 @@ describe("solanaCluster", () => {
     const policy = SECURITY_HEADERS["Content-Security-Policy"];
     expect(policy).toContain("wss://solana-mainnet.g.alchemy.com");
     expect(policy).toContain("wss://solana-devnet.g.alchemy.com");
-    expect(policy).not.toContain(".streaming.alchemy.com");
+    expect(policy).toContain("wss://solana-mainnet.streaming.alchemy.com");
+    expect(policy).toContain("wss://solana-devnet.streaming.alchemy.com");
   });
 });

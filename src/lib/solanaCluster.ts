@@ -17,12 +17,6 @@ export function buildSolscanTxUrl(signature: string): string {
 
 export function getSolanaWsEndpoint(rpcUrl: string): string {
   const url = new URL(rpcUrl);
-  if (url.hostname.endsWith(".g.alchemy.com")) {
-    url.hostname = url.hostname.replace(
-      /\.g\.alchemy\.com$/,
-      ".streaming.alchemy.com",
-    );
-  }
   url.protocol = "wss:";
   return url.toString();
 }

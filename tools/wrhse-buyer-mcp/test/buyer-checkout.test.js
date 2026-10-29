@@ -29,6 +29,7 @@ function fixture({
   orderFailure = false,
   recovery = "completed",
   total = 4,
+  saveReceipt = async (entry) => ({ status: "saved", orderId: entry.order.id }),
 } = {}) {
   const keypair = Keypair.generate();
   const usdcMint = Keypair.generate().publicKey;
@@ -143,6 +144,7 @@ function fixture({
     wallet: keypair,
     store,
     maxUsdc: 5,
+    saveReceipt,
     checkFunds: async ({ intentId, mint }) => {
       assert.equal(intentId, "intent-1");
       assert.equal(mint, usdcMint.toBase58());
@@ -242,6 +244,55 @@ test("requires approval and only records one order after verified payment", asyn
   await buyer.purchaseCheckout(quote.intentId);
   assert.equal(calls.pay, 1);
   assert.equal(calls.recordOrder, 1);
+});
+
+test("receipt generation requires a completed checkout and uses the saved order", async () => {
+  const savedEntries = [];
+  const { buyer, calls } = fixture({
+    saveReceipt: async (entry) => {
+      savedEntries.push(entry);
+      return { status: "saved", orderId: entry.order.id };
+    },
+  });
+  const quote = await prepare(buyer);
+
+  await assert.rejects(buyer.downloadReceipt(quote.intentId), /only after WRHSE confirms/);
+  assert.equal(savedEntries.length, 0);
+
+  await buyer.purchaseCheckout(quote.intentId);
+  const result = await buyer.downloadReceipt(quote.intentId);
+  assert.deepEqual(result, { status: "saved", orderId: 12 });
+  assert.equal(savedEntries.length, 1);
+  assert.equal(savedEntries[0].status, "completed");
+  assert.equal(calls.pay, 1);
+});
+
+test("receipt generation refuses an unresolved payment", async () => {
+  const { buyer, calls } = fixture({ verificationSuccess: false });
+  const quote = await prepare(buyer);
+  await buyer.purchaseCheckout(quote.intentId);
+
+  await assert.rejects(
+    buyer.downloadReceipt(quote.intentId),
+    /only after WRHSE confirms/,
+  );
+  assert.equal(calls.pay, 1);
+});
+
+test("receipt save failures are explicit and do not retry payment", async () => {
+  const { buyer, calls } = fixture({
+    saveReceipt: async () => {
+      throw new Error("local filesystem detail");
+    },
+  });
+  const quote = await prepare(buyer);
+  await buyer.purchaseCheckout(quote.intentId);
+
+  await assert.rejects(
+    buyer.downloadReceipt(quote.intentId),
+    /Downloads folder is writable.*No payment was attempted/,
+  );
+  assert.equal(calls.pay, 1);
 });
 
 test("declined approval never signs or pays", async () => {

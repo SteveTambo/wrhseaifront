@@ -8,6 +8,7 @@ export type MerchantAgentScope =
   | "catalog:direct_publish"
   | "catalog:manage"
   | "store:write"
+  | "checkout:purchase"
   | "orders:read"
   | "orders:manage"
   | "messages:read"

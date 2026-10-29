@@ -18,6 +18,15 @@ export function buildSolscanTxUrl(signature: string): string {
 export function getSolanaWsEndpoint(rpcUrl: string): string {
   const url = new URL(rpcUrl);
   url.protocol = "wss:";
+  // Alchemy hosts Solana JSON-RPC and PubSub separately. Switching only the
+  // scheme leaves signatureSubscribe on the HTTP hostname, which answers
+  // with JSON-RPC -32601 instead of opening the subscription stream.
+  if (url.hostname.endsWith(".g.alchemy.com")) {
+    url.hostname = url.hostname.replace(
+      /\.g\.alchemy\.com$/,
+      ".streaming.alchemy.com",
+    );
+  }
   return url.toString();
 }
 

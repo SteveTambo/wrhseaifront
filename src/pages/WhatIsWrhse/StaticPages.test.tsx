@@ -75,7 +75,10 @@ describe("static pages", () => {
     expect(section).toHaveTextContent(/checkout:purchase/);
     expect(section).toHaveTextContent(/WRHSE_BUYER_AGENT_KEY/);
     expect(section).toHaveTextContent(/WRHSE_BUYER_SOLANA_SECRET_KEY/);
-    expect(section).toHaveTextContent(/npx --yes wrhse-buyer-mcp setup/);
+    expect(section).toHaveTextContent(
+      /npx --yes wrhse-buyer-mcp@0\.1\.5 setup/,
+    );
+    expect(section).toHaveTextContent(/answer Y\./i);
     expect(section).toHaveTextContent(/restart VS Code/i);
     expect(section).toHaveTextContent(/Tests use mock services/);
     expect(section).toHaveTextContent(

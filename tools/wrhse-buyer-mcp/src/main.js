@@ -6,6 +6,7 @@ import { parseConfig, assertDevnetGenesis, checkoutRpcUrl } from "./config.js";
 import { BuyerApiError, createWrhseApi } from "./api.js";
 import { BuyerCheckout } from "./buyer-checkout.js";
 import { createBalanceChecker } from "./balance-check.js";
+import { useHttpConfirmation } from "./http-confirmation.js";
 import { PendingCheckoutStore } from "./state-store.js";
 import { loadBurnerWallet } from "./wallet.js";
 import { registerBuyerTools } from "./tools.js";
@@ -16,7 +17,9 @@ delete process.env.WRHSE_BUYER_SOLANA_SECRET_KEY;
 const keypair = loadBurnerWallet(encodedSecret);
 encodedSecret = "";
 const connectionForIntent = (intentId) =>
-  new Connection(checkoutRpcUrl(config.paymentsBaseUrl, intentId), "confirmed");
+  useHttpConfirmation(
+    new Connection(checkoutRpcUrl(config.paymentsBaseUrl, intentId), "confirmed"),
+  );
 
 const api = createWrhseApi(config.apiBaseUrl, {
   agentKey: config.agentKey,

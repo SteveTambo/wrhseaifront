@@ -14,6 +14,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  api-contract:
+    runs-on: ubuntu-latest
+    steps:
+      # The API's generator expects the API and client repositories to be
+      # siblings, so check them out into the documented layout.
+      - uses: actions/checkout@v4
+        with:
+          path: wrhseclient
+
+      - uses: actions/checkout@v4
+        with:
+          repository: SteveTambo/wrhseaiback
+          ref: main
+          path: wrhseapi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: wrhseapi/package-lock.json
+
+      - name: Install API dependencies
+        working-directory: wrhseapi
+        run: npm ci
+
+      - name: Check generated storefront API types
+        working-directory: wrhseapi
+        run: npm run openapi:types:client:check
+
   test:
     runs-on: ubuntu-latest
     steps:

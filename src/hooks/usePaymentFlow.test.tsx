@@ -114,12 +114,6 @@ function settlePayment() {
     blockhash: "fresh",
     lastValidBlockHeight: 100,
   });
-  mocks.connection.confirmTransaction.mockResolvedValue({
-    value: { err: null },
-  });
-  mocks.connection.getSignatureStatuses.mockResolvedValue({
-    value: [{ err: null, confirmationStatus: "confirmed" }],
-  });
 }
 
 function payArgs(): CheckoutInput & { walletAddress: string | null } {
@@ -729,8 +723,7 @@ describe("usePaymentFlow", () => {
         return transaction;
       }),
     });
-    // signSendConfirm waits on HTTP status only when the node echoes the
-    // transaction's own signature back.
+    // Wait only when the RPC echoes the signed transaction's signature.
     mocks.connection.sendRawTransaction.mockResolvedValue(
       bs58.encode(new Uint8Array(64).fill(1)),
     );

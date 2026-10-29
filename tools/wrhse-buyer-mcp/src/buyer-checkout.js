@@ -207,6 +207,11 @@ export class BuyerCheckout {
       return this.#quoteResult(existing);
     }
 
+    // Do not send walletAddress here: WRHSE pre-builds a payment transaction
+    // whenever it is present, and IVANA then refuses the build that the
+    // checkout SDK performs at payment time ("A transaction was already
+    // issued"). IVANA binds the burner wallet when the SDK builds the
+    // transaction, before anything is signed.
     const intent = await this.api.createIntent({
       checkoutProtocol: 1,
       customer: normalizedCustomer,
@@ -214,7 +219,6 @@ export class BuyerCheckout {
       idempotencyKey,
       paymentMethod: "USDC",
       paymentChain: "solana",
-      walletAddress: this.keypair.publicKey.toBase58(),
     });
     const quote = quoteFrom(intent);
     const requestedItems = quoteItemsFor(selected);
@@ -292,6 +296,13 @@ export class BuyerCheckout {
           "This checkout cannot be paid again. Use recover_checkout or prepare a new checkout.",
           409,
           "CHECKOUT_NOT_PAYABLE",
+        );
+      }
+      if (entry.walletAddress !== this.keypair.publicKey.toBase58()) {
+        throw new BuyerApiError(
+          "This checkout was prepared for a different burner wallet. Prepare a new checkout.",
+          409,
+          "CHECKOUT_WALLET_MISMATCH",
         );
       }
       if (entry.expiresAt && Date.parse(entry.expiresAt) <= this.now()) {
@@ -476,15 +487,31 @@ export class BuyerCheckout {
         "RECEIPT_NOT_AVAILABLE",
       );
     }
-    try {
-      return await this.saveReceipt(entry);
-    } catch (error) {
-      if (error instanceof BuyerApiError) throw error;
+    const receipt = await this.#ensureReceipt(entry);
+    if (receipt.status !== "saved") {
       throw new BuyerApiError(
         "The local receipt could not be generated or saved. Check that the Downloads folder is writable and the completed order data is valid, then retry download_checkout_receipt. No payment was attempted.",
         500,
         "RECEIPT_SAVE_FAILED",
       );
+    }
+    return receipt;
+  }
+
+  async #ensureReceipt(entry) {
+    if (entry.receipt?.status === "saved") return entry.receipt;
+    try {
+      const receipt = await this.saveReceipt(entry);
+      entry.receipt = receipt;
+      await this.store.save(entry);
+      return receipt;
+    } catch {
+      return {
+        status: "failed",
+        code: "RECEIPT_SAVE_FAILED",
+        message:
+          "The order is complete, but its local PDF receipt could not be saved. No payment was attempted; retry download_checkout_receipt.",
+      };
     }
   }
 
@@ -555,8 +582,16 @@ export class BuyerCheckout {
     };
   }
 
-  #completedResult(entry) {
-    return { status: "completed", intentId: entry.intentId, ...entry.order };
+  async #completedResult(entry) {
+    const receipt = await this.#ensureReceipt(entry);
+    return {
+      status: "completed",
+      intentId: entry.intentId,
+      ...entry.order,
+      totalUsdc: entry.total,
+      orderSubtotalUsdc: entry.order.totalAmount,
+      receipt,
+    };
   }
 
   async #withLock(intentId, task) {

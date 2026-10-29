@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import bs58 from "bs58";
 import { createLocalWallet } from "./wallet.js";
 import { BuyerApiError } from "./api.js";
+import { saveCheckoutReceipt } from "./receipt.js";
 import { assertSafeCheckoutTransaction } from "./transaction-guard.js";
 
 const MAX_LINES = 20;
@@ -84,6 +85,7 @@ export class BuyerCheckout {
     wallet,
     store,
     maxUsdc,
+    saveReceipt = saveCheckoutReceipt,
     requestApproval = async () => {
       throw new BuyerApiError(
         "User approval is unavailable; no payment was signed or sent.",
@@ -104,6 +106,7 @@ export class BuyerCheckout {
     this.checkoutForIntent = checkoutForIntent ?? (() => checkout);
     this.keypair = wallet;
     this.store = store;
+    this.saveReceipt = saveReceipt;
     this.maxUsdc = maxUsdc;
     this.requestApproval = requestApproval;
     this.checkFunds = checkFunds;
@@ -457,6 +460,34 @@ export class BuyerCheckout {
     });
   }
 
+  async downloadReceipt(intentId) {
+    const entry = this.store.get(intentId);
+    if (!entry) {
+      throw new BuyerApiError(
+        "Checkout not found in local recovery state.",
+        404,
+        "CHECKOUT_NOT_FOUND",
+      );
+    }
+    if (entry.status !== "completed" || !entry.order) {
+      throw new BuyerApiError(
+        "A receipt is available only after WRHSE confirms the order. Resolve pending payments with recover_checkout first.",
+        409,
+        "RECEIPT_NOT_AVAILABLE",
+      );
+    }
+    try {
+      return await this.saveReceipt(entry);
+    } catch (error) {
+      if (error instanceof BuyerApiError) throw error;
+      throw new BuyerApiError(
+        "The local receipt could not be generated or saved. Check that the Downloads folder is writable and the completed order data is valid, then retry download_checkout_receipt. No payment was attempted.",
+        500,
+        "RECEIPT_SAVE_FAILED",
+      );
+    }
+  }
+
   async #recordOrder(entry) {
     try {
       const response = await this.api.recordOrder({
@@ -487,6 +518,7 @@ export class BuyerCheckout {
         paymentMethod: order.paymentMethod,
         collectionCode: order.collectionCode,
         tickets: order.tickets,
+        completedAt: new Date(this.now()).toISOString(),
       };
       entry.status = "completed";
       await this.store.save(entry);

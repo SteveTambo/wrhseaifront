@@ -76,6 +76,10 @@ Give the agent these rules, without including the secret:
   signs. Never try to bypass a declined or unsupported approval request.
 - If a result is `payment_pending` or `paid_order_pending`, do not pay again.
   Call `recover_checkout` with that intent ID until it reaches a final result.
+- After `purchase_checkout` or `recover_checkout` returns `completed`, call
+  `download_checkout_receipt` with the same intent ID if the customer requests
+  a receipt. Report the returned local file path; do not copy the PDF contents
+  into chat.
 - Never ask for, print, infer, or transmit the wallet secret.
 
 Before signing, the local guard restricts the transaction to USDC transfers
@@ -96,6 +100,11 @@ prototype on devnet with a low-funded burner wallet.
   exact prepared intent.
 - `recover_checkout`: recovers an ambiguous payment or retries recording an
   already-verified order. It never makes a new payment.
+- `download_checkout_receipt`: saves a PDF for a completed order to the
+  customer's `Downloads` folder. It includes a collection QR code when WRHSE
+  returned a collection code. The QR is a pickup credential: keep the PDF
+  private and share it only with the person collecting the order. This tool
+  never initiates or retries payment.
 
 Pending checkouts, their checkout tokens, and minimal customer details are
 stored in the current Windows user's Local AppData directory under

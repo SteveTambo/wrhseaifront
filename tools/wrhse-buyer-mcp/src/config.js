@@ -1,7 +1,7 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-const DEVNET_GENESIS_HASH = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1w5FQD3Rvt21";
+const DEVNET_GENESIS_HASH = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
 const DEFAULT_API_URL = "https://api.wrhse.top/api";
 const DEFAULT_PAYMENTS_URL = "https://ivanaservertenant.onrender.com/api";
 
@@ -32,10 +32,10 @@ function requiredUrl(value, name, { allowHttpLocalhost = false } = {}) {
 }
 
 export function parseConfig(env = process.env) {
-  const maxUsdc = Number(env.WRHSE_BUYER_MAX_USDC ?? "5");
-  if (!Number.isFinite(maxUsdc) || maxUsdc <= 0 || maxUsdc > 100) {
+  const maxUsdc = Number(env.WRHSE_BUYER_MAX_USDC ?? "150");
+  if (!Number.isFinite(maxUsdc) || maxUsdc <= 0 || maxUsdc > 150) {
     throw new Error(
-      "WRHSE_BUYER_MAX_USDC must be greater than 0 and at most 100.",
+      "WRHSE_BUYER_MAX_USDC must be greater than 0 and at most 150.",
     );
   }
 

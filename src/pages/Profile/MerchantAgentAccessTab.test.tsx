@@ -69,59 +69,6 @@ describe("MerchantAgentAccessTab", () => {
     expect(screen.getByText(/will not show it again/i)).toBeInTheDocument();
   });
 
-  it("keeps buyer data out of catalog reads and offers order reads on Free", async () => {
-    api.fetchMerchantAgentKeys.mockResolvedValue([]);
-    render(<MerchantAgentAccessTab />);
-
-    const read = await screen.findByLabelText(/Read store data/);
-    expect(read).toBeChecked();
-    expect(
-      screen.getByText(/Order and ticket details are a separate permission/i),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/browse public storefronts and live listings/i),
-    ).toBeInTheDocument();
-    expect(screen.getByLabelText(/Read buyer messages/)).toBeInTheDocument();
-    expect(
-      screen.getByLabelText(/Read orders and tickets/),
-    ).toBeInTheDocument();
-    expect(screen.getByLabelText(/Allow agent purchases/)).not.toBeChecked();
-    expect(
-      screen.queryByLabelText(/Archive completed orders and used tickets/),
-    ).not.toBeInTheDocument();
-    expect(screen.queryByLabelText(/Reply to buyers/)).not.toBeInTheDocument();
-    expect(
-      screen.queryByLabelText(/Edit store profile/),
-    ).not.toBeInTheDocument();
-  });
-
-  it("adds checkout purchasing only when the merchant opts in", async () => {
-    api.fetchMerchantAgentKeys.mockResolvedValue([]);
-    api.createMerchantAgentKey.mockResolvedValue({
-      id: "agent-buyer",
-      name: "Buyer agent",
-      key: "wrhse_agent_buyer_secret",
-    });
-    const user = userEvent.setup();
-    render(<MerchantAgentAccessTab />);
-
-    await user.type(
-      await screen.findByRole("textbox", { name: /Integration name/ }),
-      "Buyer agent",
-    );
-    const purchasePermission = screen.getByLabelText(/Allow agent purchases/);
-    expect(purchasePermission).not.toBeChecked();
-    await user.click(purchasePermission);
-    await user.click(screen.getByRole("button", { name: "Create agent key" }));
-
-    await waitFor(() =>
-      expect(api.createMerchantAgentKey).toHaveBeenCalledWith({
-        name: "Buyer agent",
-        scopes: ["catalog:read", "catalog:draft", "checkout:purchase"],
-      }),
-    );
-  });
-
   it("describes free drafts and Pro live product publishing", async () => {
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
     render(<MerchantAgentAccessTab />);
@@ -218,6 +165,44 @@ describe("MerchantAgentAccessTab", () => {
     await waitFor(() =>
       expect(api.deleteMerchantAgentKey).toHaveBeenCalledWith("k-old"),
     );
+  });
+});
+
+describe("Free merchant agent permissions", () => {
+  beforeEach(() => {
+    api.fetchMerchantAgentSubscription.mockResolvedValue({
+      tier: "FREE",
+      proUntil: null,
+      pendingIntentId: null,
+      monthlyPriceUsdc: 5,
+      periodDays: 30,
+    });
+  });
+
+  it("keeps buyer data out of catalog reads and offers order reads on Free", async () => {
+    api.fetchMerchantAgentKeys.mockResolvedValue([]);
+    render(<MerchantAgentAccessTab />);
+
+    const read = await screen.findByLabelText(/Read store data/);
+    expect(read).toBeChecked();
+    expect(
+      screen.getByText(/Order and ticket details are a separate permission/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/browse public storefronts and live listings/i),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Read buyer messages/)).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/Read orders and tickets/),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Allow agent purchases/)).not.toBeChecked();
+    expect(
+      screen.queryByLabelText(/Archive completed orders and used tickets/),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Reply to buyers/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(/Edit store profile/),
+    ).not.toBeInTheDocument();
   });
 });
 

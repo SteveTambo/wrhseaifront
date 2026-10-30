@@ -96,7 +96,7 @@ export default function AgentBuyerCheckoutSection() {
                   {t("pagesText.agenticAiSections.runBuyerMcpSetup")}
                 </small>
                 <pre className="waiSkillCommand waiBuyerMcpCommand">
-                  <code>npx --yes wrhse-buyer-mcp@0.1.5 setup</code>
+                  <code>npx --yes wrhse-buyer-mcp@0.1.6 setup</code>
                 </pre>
                 <small>
                   {t("pagesText.agenticAiSections.restartCopilotAfterSetup")}

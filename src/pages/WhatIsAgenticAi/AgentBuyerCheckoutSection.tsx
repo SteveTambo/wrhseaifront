@@ -96,7 +96,7 @@ export default function AgentBuyerCheckoutSection() {
                   {t("pagesText.agenticAiSections.runBuyerMcpSetup")}
                 </small>
                 <pre className="waiSkillCommand waiBuyerMcpCommand">
-                  <code>npx --yes wrhse-buyer-mcp@0.1.7 setup</code>
+                  <code>npx --yes wrhse-buyer-mcp@0.1.8 setup</code>
                 </pre>
                 <small>
                   {t("pagesText.agenticAiSections.restartCopilotAfterSetup")}
@@ -111,7 +111,7 @@ export default function AgentBuyerCheckoutSection() {
                 </strong>
                 <small>
                   {t(
-                    "pagesText.agenticAiSections.chooseAPublicProductOrTicket",
+                    "pagesText.agenticAiSections.checkSeatsBeforeTicketCheckout",
                   )}
                 </small>
               </div>

@@ -1,59 +1,42 @@
 // Regenerates public/delivery-locations/<country>.json, the province and
 // city data checkout loads for the buyer's country.
 //
-// After changing SERVED_COUNTRIES:
+// After changing the API's supported country list:
 //
 //     node scripts/generate-delivery-locations.mjs
 //
-// Then copy the list into wrhseapi's lib/servedCountries.js by hand. If
-// they differ, orders from the extra countries fail validation at order
-// time.
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+// Country codes come from wrhseapi/lib/servedCountries.json, the shared
+// source for client delivery data and API country validation. For an
+// addition, update the API list first, then regenerate the client data.
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import pkg from "country-state-city";
 
 const { Country, State, City } = pkg;
 
-// The markets WRHSE delivers to. Grouped by why they're here, because the
-// reason matters when deciding whether to add or drop one later.
-const SERVED_COUNTRIES = [
-  // Original five.
-  "AE", // United Arab Emirates
-  "KE", // Kenya
-  "US", // United States
-  "ZA", // South Africa
-  "NG", // Nigeria
-
-  // Clear regulatory regimes, large English-speaking markets.
-  "GB", // United Kingdom
-  "CA", // Canada
-  "AU", // Australia
-  "SG", // Singapore
-
-  // EU under MiCA, harmonised as a bloc.
-  "DE", // Germany
-  "NL", // Netherlands
-  "IE", // Ireland
-  "PT", // Portugal
-  "ES", // Spain
-  "FR", // France
-  "CH", // Switzerland (not EU, but the friendliest regime in Europe)
-
-  // Delivery corridor our Kenyan and Nigerian sellers can reach at
-  // reasonable cost.
-  "GH", // Ghana
-  "UG", // Uganda
-  "TZ", // Tanzania
-  "RW", // Rwanda
-
-  // Large market, legal framework since 2022.
-  "BR", // Brazil
-];
-
-// Not included despite high crypto use: TR, ID, VN and CN restrict paying
-// for goods with crypto; IN taxes it at 30% + 1% TDS; AR customs make
-// physical imports impractical. Revisit with evidence.
+const clientRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+const apiRoot = process.env.WRHSE_API_PATH
+  ? path.resolve(process.env.WRHSE_API_PATH)
+  : path.resolve(clientRoot, "..", "wrhseapi");
+const SERVED_COUNTRIES = JSON.parse(
+  readFileSync(path.join(apiRoot, "lib", "servedCountries.json"), "utf8"),
+);
+if (
+  !Array.isArray(SERVED_COUNTRIES) ||
+  SERVED_COUNTRIES.length === 0 ||
+  SERVED_COUNTRIES.some(
+    (code) => typeof code !== "string" || !/^[A-Z]{2}$/.test(code),
+  ) ||
+  new Set(SERVED_COUNTRIES).size !== SERVED_COUNTRIES.length
+) {
+  throw new Error(
+    "wrhseapi/lib/servedCountries.json must contain unique ISO-2 country codes.",
+  );
+}
 
 const data = {};
 
@@ -73,19 +56,9 @@ for (const code of SERVED_COUNTRIES) {
   data[code] = { name: country.name, states };
 }
 
-const libDir = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "src",
-  "lib",
-);
+const libDir = path.join(clientRoot, "src", "lib");
 const countriesPath = path.join(libDir, "deliveryCountries.json");
-const locationsDir = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "public",
-  "delivery-locations",
-);
+const locationsDir = path.join(clientRoot, "public", "delivery-locations");
 
 // Two outputs: country names (small, imported statically) and one JSON
 // file per country with states and cities (~900KB total, fetched on
@@ -100,9 +73,11 @@ for (const [code, location] of Object.entries(data)) {
 }
 writeFileSync(
   countriesPath,
-  JSON.stringify(
+  `${JSON.stringify(
     Object.fromEntries(SERVED_COUNTRIES.map((code) => [code, data[code].name])),
-  ),
+    null,
+    2,
+  )}\n`,
 );
 
 const totals = Object.entries(data).map(([code, c]) => {

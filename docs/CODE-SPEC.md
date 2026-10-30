@@ -114,9 +114,9 @@ fee, and is type-checked:
 | `src/hooks/useCheckoutScan.ts`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.tsx` | Desktop scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, and the wait for the phone's payment |
 | `src/hooks/payment/useDonationPayment.ts`, `useIntentPayment.ts`                                  | Typed donation and existing-intent payment flows, with donation intent, wallet, error and order-recording helpers             |
 | `src/lib/signSendConfirm.ts`                                                                      | Build, sign and broadcast; the signature is saved before broadcast, then confirmed by bounded HTTP status polling             |
-| `src/hooks/useWalletConnectionBalances.ts`                                                        | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                               |
-| `src/lib/solanaCluster.ts`                                                                        | Builds Solscan links and derives Alchemy's streaming WebSocket host for remaining subscription-based RPC calls                 |
-| `tools/wrhse-buyer-mcp/src/http-confirmation.js`                                                   | Confirms buyer-MCP transactions through HTTP status polling because IVANA's intent-scoped relay has no WebSocket              |
+| `src/hooks/useWalletConnectionBalances.ts`                                                        | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                                |
+| `src/lib/solanaCluster.ts`                                                                        | Builds Solscan links and derives Alchemy's streaming WebSocket host for remaining subscription-based RPC calls                |
+| `tools/wrhse-buyer-mcp/src/http-confirmation.js`                                                  | Confirms buyer-MCP transactions through HTTP status polling because IVANA's intent-scoped relay has no WebSocket              |
 | `src/lib/pendingPayment.ts`                                                                       | Stores a payment in progress locally (never in a URL)                                                                         |
 | `src/hooks/usePendingPaymentRecovery.ts`, `src/lib/recoverPendingPayment.ts`                      | On the next visit, re-verify a payment that was sent but not recorded                                                         |
 | `src/lib/verifyPaymentWithRetry.ts`                                                               | Retries verification while the transaction isn't indexed yet                                                                  |
@@ -342,6 +342,17 @@ The Orders tab lists donations as well as purchases; order lines go through
 
 ## Map, search and assistant
 
+- **Country data and delivery reach:** supported country codes live in
+  `wrhseapi/lib/servedCountries.json`. The API uses that list to validate
+  country-specific store visibility and order details. The storefront's
+  `scripts/generate-delivery-locations.mjs` reads the same file and rebuilds
+  `src/lib/deliveryCountries.json` plus one province/city file per country;
+  `scripts/generate-city-map-points.mjs` then rebuilds the matching city-map
+  files. Do not edit these generated client files by hand. To add a market,
+  add it to the API list first, regenerate both client datasets, and run
+  `npm run check:country-parity` from wrhseapi. That check permits API-only
+  countries during a staged rollout, but fails if the client exposes a
+  country the API does not accept or if generated client files disagree.
 - **Store map** (`src/components/StoreMap/StoreMapDialog.tsx`): stores are
   grouped by city and region, and placed from a static per-country file of
   city points (`loadCityMapPoints`). A store saved before regions existed has

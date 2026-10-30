@@ -39,6 +39,10 @@ jobs:
         working-directory: wrhseapi
         run: npm ci
 
+      - name: Check client and API supported countries
+        working-directory: wrhseapi
+        run: npm run check:country-parity
+
       - name: Check generated storefront API types
         working-directory: wrhseapi
         run: npm run openapi:types:client:check

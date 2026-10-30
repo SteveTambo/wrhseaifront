@@ -156,6 +156,14 @@ dialogs, member rows and form/removal handlers in focused modules. Donation
 checkout composes amount, location/details and success steps; keep consent and
 payment-state decisions in `Donate.jsx` when changing the flow.
 
+Supported country codes are owned by `wrhseapi/lib/servedCountries.json`.
+Storefront delivery and city-map datasets are generated from that list, not
+maintained as separate country lists. When changing market coverage, update
+the API list first, regenerate both client datasets, then run
+`npm run check:country-parity` from wrhseapi. Its CI check allows an API-first
+rollout but prevents the storefront from advertising a country the API will
+reject.
+
 Advertising image rules live in `src/lib/adImage.ts`: it validates source
 files, calculates crop geometry, renders the final-size JPEG, and uploads it to
 Cloudinary. `src/lib/adMonths.ts` owns the Nairobi schedule labels and display

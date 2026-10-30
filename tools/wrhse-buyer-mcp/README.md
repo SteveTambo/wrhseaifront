@@ -41,6 +41,13 @@ the URL and provider credentials remain server-side. The local process verifies
 that IVANA is connected to devnet for this test release. No customer RPC
 account or RPC environment variable is required.
 
+The intent-scoped RPC relay is HTTP JSON-RPC only and does not provide
+WebSocket subscriptions. Buyer checkout therefore polls transaction signature
+status over HTTP for confirmation instead of using web3.js
+`confirmTransaction`/`signatureSubscribe`. If confirmation remains ambiguous,
+the buyer MCP leaves the payment pending for recovery; it does not broadcast a
+second payment.
+
 Use the Windows Environment Variables UI or your approved secret-management
 process to set the two keys. Windows user environment variables are readable by
 processes running as that user; only use a low-funded burner wallet with funds
@@ -70,6 +77,15 @@ Review the installer source at
 [install.ps1](./install.ps1) before running it. After installation, restart
 VS Code so Copilot inherits the environment variables, start `wrhse-buyer`
 from the MCP server list, and verify it with a read-only product search.
+
+### Update an existing installation
+
+The buyer MCP is installed from this repository as a local Git checkout; it is
+not distributed as a published npm package (`package.json` is private). After
+the repository changes are pushed, rerun the same installer command to
+fast-forward the checkout and reinstall its locked dependencies. Then restart
+the `wrhse-buyer` MCP process (or VS Code) so it loads the updated code. A
+running process continues using the code that was loaded when it started.
 
 For manual installation, run `npm ci` in this directory and configure Copilot
 to launch `node` with the absolute path to `src/main.js`. Do not put either

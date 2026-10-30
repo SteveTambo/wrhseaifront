@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
 
-Compiled 2026-10-28 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
+Compiled 2026-10-30 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -66,7 +66,9 @@ products store a `sizeInventory` map whose keys are the selected sizes and
 whose non-negative integer counts sum to the product's `quantity`. Fashion uses one size system per listing: letter sizes `XS` through `XXXL`,
 trouser/jeans waist sizes `W26` to `W44`, men's shirt collars `C14` to
 `C18.5` in half-inch steps, or women's UK dress sizes `UK 6` to `UK 24` in
-even steps (`lib/fashionSizes.ts`, mirrored in the storefront's
+even steps, or men's suits with even chest sizes `34` to `54` and jacket
+lengths short (`S`), regular (`R`) or long (`L`) (for example `38S` or `38R`)
+(`lib/fashionSizes.ts`, mirrored in the storefront's
 `src/lib/fashionSizes.ts`; change the two together). Sneakers use canonical
 EU sizes. A waist size is just another size string, so it needed no
 migration, and stock, checkout and the order snapshot treat it like `M`.
@@ -798,15 +800,15 @@ into a ticket, chat or commit; this document names variables, never values.
 
 #### 1. How each piece deploys
 
-| Piece                               | Trigger                                                                                                                                                                                                   | Gate before it ships                                                                                                                                                                                                                                                                                                                                        | Where to watch                                      |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Storefront (`wrhseclient`)          | Manual deploy from an authenticated checkout with `npm run deploy`. A push to `main` runs GitHub CI but does not confirm a production deploy.                                                             | `npm run deploy` runs lint, typecheck, type-suppression and style checks, translation validation, coverage tests, dependency audit, production build, catalog generation, header and bundle checks, then publishes with `wrangler deploy`. If Workers Builds fails while cloning the repository, its build command has not run; use the manual deploy path. | Cloudflare → Workers → `wrhseaifront` → Deployments |
-| Android APK                         | Manual build in Android Studio ([android/RELEASE.md](https://github.com/SteveTambo/wrhseaifront/blob/main/android/RELEASE.md)), published as `public/downloads/wrhse.apk` with the next storefront deploy | Manual checks in RELEASE.md                                                                                                                                                                                                                                                                                                                                 | —                                                   |
-| API (`wrhseapi`)                    | Push to `main`; Render auto-deploys on push                                                                                                                                                               | GitHub Actions normally runs type, unit, database lifecycle and audit checks. Billing has blocked Actions since 2026-10-04; Render deploys on push, so run checks locally.                                                                                                                                                                                  | Render dashboard → the API service → Events         |
-| Database schema                     | **Manual**: Render does not run migrations                                                                                                                                                                | Review the migration SQL                                                                                                                                                                                                                                                                                                                                    | `npx prisma migrate status`                         |
-| BigB (`wrhseadmin`)                 | Push to `main` (Workers Builds) or `npm run deploy`                                                                                                                                                       | `npm run deploy` only builds and deploys. GitHub CI (typecheck, tests, build) runs separately and does not block the deploy, so run `npm run typecheck` and `npm test` before pushing                                                                                                                                                                       | Cloudflare → Workers → `bigbwrhse`                  |
-| IVANA and its dashboard             | Their own repos; see IVANA's documents                                                                                                                                                                    | —                                                                                                                                                                                                                                                                                                                                                           | —                                                   |
-| Checkout SDK (`ivana-checkout-sdk`) | `npm publish` by hand (needs the npm account's two-factor code)                                                                                                                                           | `prepublishOnly` runs the tests with the coverage floor; GitHub CI runs the same on every push                                                                                                                                                                                                                                                              | npm → `@habix/ivana-checkout`                       |
+| Piece                               | Trigger                                                                                                                                                                                                   | Gate before it ships                                                                                                                                                                                                                                                                      | Where to watch                                      |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Storefront (`wrhseclient`)          | Manual deploy from an authenticated checkout with `npm run deploy`. A push to `main` runs GitHub CI but does not confirm a production deploy.                                                  | `npm run deploy` runs lint, typecheck, type-suppression and style checks, translation validation, coverage tests, dependency audit, production build, catalog generation, header and bundle checks, then publishes with `wrangler deploy`. If Workers Builds fails while cloning the repository, its build command has not run; use the manual deploy path. | Cloudflare → Workers → `wrhseaifront` → Deployments |
+| Android APK                         | Manual build in Android Studio ([android/RELEASE.md](https://github.com/SteveTambo/wrhseaifront/blob/main/android/RELEASE.md)), published as `public/downloads/wrhse.apk` with the next storefront deploy | Manual checks in RELEASE.md                                                                                                                                                                                                                                                               | —                                                   |
+| API (`wrhseapi`)                    | Push to `main`; Render auto-deploys on push                                                                                                                                                               | GitHub Actions normally runs type, unit, database lifecycle and audit checks. Billing has blocked Actions since 2026-10-04; Render deploys on push, so run checks locally.                                                                                                                | Render dashboard → the API service → Events         |
+| Database schema                     | **Manual**: Render does not run migrations                                                                                                                                                                | Review the migration SQL                                                                                                                                                                                                                                                                  | `npx prisma migrate status`                         |
+| BigB (`wrhseadmin`)                 | Push to `main` (Workers Builds) or `npm run deploy`                                                                                                                                                       | `npm run deploy` only builds and deploys. GitHub CI (typecheck, tests, build) runs separately and does not block the deploy, so run `npm run typecheck` and `npm test` before pushing                                                                                                     | Cloudflare → Workers → `bigbwrhse`                  |
+| IVANA and its dashboard             | Their own repos; see IVANA's documents                                                                                                                                                                    | —                                                                                                                                                                                                                                                                                         | —                                                   |
+| Checkout SDK (`ivana-checkout-sdk`) | `npm publish` by hand (needs the npm account's two-factor code)                                                                                                                                           | `prepublishOnly` runs the tests with the coverage floor; GitHub CI runs the same on every push                                                                                                                                                                                            | npm → `@habix/ivana-checkout`                       |
 
 A CI-gated deploy was built and parked after the hackathon: the job is in
 `ci.yml` at commit `939d3d7`, and the `CLOUDFLARE_API_TOKEN` /
@@ -1492,6 +1494,12 @@ orders and event tickets, including the buyer and fulfillment details needed to
 handle a sale. Collection and admission secrets are omitted. This permission
 is off by default on new keys; merchants must opt each integration in.
 
+Both Free and Pro keys can also be granted `checkout:purchase`. This permission
+authorizes the customer-operated buyer MCP to create a checkout intent for a
+public WRHSE product. The buyer MCP uses the customer's burner-wallet key
+locally and still requests approval before signing; the WRHSE agent key is
+authorization only and cannot move funds.
+
 Pro adds draft publishing, direct product creation and publishing, edits to live products,
 archiving and restoring products, archiving and restoring delivered orders and
 redeemed tickets, store profile updates, replying to buyers, and category
@@ -1521,6 +1529,10 @@ authentication.
 - `catalog:manage` (Pro): create, update, and delete categories and
   sub-categories.
 - `orders:read` (Free or Pro, per-key opt-in): `list_orders` and `list_tickets`.
+- `checkout:purchase` (Free or Pro, per-key opt-in): authorize the local buyer
+  MCP to create payment intents through
+  `POST /api/webthree/agent/create-payment-intent`. Does not expose a signing
+  key or authorize payment without the local wallet and customer approval.
 - `orders:manage` (Pro): `archive_delivered_orders`, `restore_archived_orders`,
   `archive_used_tickets`, and `restore_archived_tickets`.
 - `store:write` (Pro): `update_store_profile` and store logo/banner uploads.
@@ -1548,14 +1560,14 @@ than one area and the product has no category). Adding needs `catalog:draft`
 `catalog:direct_publish` for `create_product`. Editing a live listing needs
 `catalog:write`. Creating a category in an area needs `catalog:manage`.
 
-| Area                                                                             | Adding                                                                                                                                                                                   | Editing a live listing                                                       |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Fashion                                                                          | Optional `sizes`: letter `XS` to `XXXL`, trouser/jeans waist `W26` to `W44`, men's shirt collar `C14` to `C18.5` (inches), or women's UK dress `UK 6` to `UK 24`; one system per listing | `sizes`, `sizeInventory`, price, stock, images, description, payment methods |
-| Sneakers                                                                         | `sizeInventory` per EU size (see below); sizes and total follow                                                                                                                          | `sizeInventory`, price, images, description, payment methods                 |
-| Events                                                                           | `eventStage` and `eventDate` are required                                                                                                                                                | Title, date and stage are locked after publication                           |
-| Cinema                                                                           | `cinemaScreening` (movie, auditorium, venue, timezone, the five times, capacity or a seat map) in a Cinema category or area                                                              | Price, description, images and categories; capacity and schedule are locked  |
-| Food, Beauty, Books and Comics, Accessories, Merchandise, Wholesale and Supplies | The common fields; no sizes                                                                                                                                                              | Price, stock, images, description, payment methods                           |
-| Any area, consignment (`isConsignment`)                                          | `supplierWallet` (a valid Solana address) is required                                                                                                                                    | `supplierWallet` can change but never be cleared                             |
+| Area                                                                             | Adding                                                                                                                                                                                                                                                                     | Editing a live listing                                                       |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Fashion                                                                          | Optional `sizes`: letter `XS` to `XXXL`, trouser/jeans waist `W26` to `W44`, men's shirt collar `C14` to `C18.5` (inches), men's suit chest `34` to `54` with jacket length `S`/`R`/`L` (for example `38R`), or women's UK dress `UK 6` to `UK 24`; one system per listing | `sizes`, `sizeInventory`, price, stock, images, description, payment methods |
+| Sneakers                                                                         | `sizeInventory` per EU size (see below); sizes and total follow                                                                                                                                                                                                            | `sizeInventory`, price, images, description, payment methods                 |
+| Events                                                                           | `eventStage` and `eventDate` are required                                                                                                                                                                                                                                  | Title, date and stage are locked after publication                           |
+| Cinema                                                                           | `cinemaScreening` (movie, auditorium, venue, timezone, the five times, capacity or a seat map) in a Cinema category or area                                                                                                                                                | Price, description, images and categories; capacity and schedule are locked  |
+| Food, Beauty, Books and Comics, Accessories, Merchandise, Wholesale and Supplies | The common fields; no sizes                                                                                                                                                                                                                                                | Price, stock, images, description, payment methods                           |
+| Any area, consignment (`isConsignment`)                                          | `supplierWallet` (a valid Solana address) is required                                                                                                                                                                                                                      | `supplierWallet` can change but never be cleared                             |
 
 A Cinema listing sets its own `admissionKind` and has no stock, so it cannot
 take a ticket stage, mix categories from another area, or change capacity
@@ -1570,10 +1582,34 @@ Fashion sizes are optional. A Fashion listing with no sizes and no
 selected, `sizeInventory` tracks stock for each selected size. The listing uses
 exactly one system: letter sizes `XS` to `XXXL`, waist sizes `W26` to `W44`,
 men's shirt collar sizes `C14` to `C18.5` in half-inch steps, or women's UK
-dress sizes `UK 6` to `UK 24` in even steps. The product `quantity` is the sum
-of those counts.
+dress sizes `UK 6` to `UK 24` in even steps, or men's suit chest sizes `34`
+to `54` in even steps combined with jacket lengths `S` (short), `R` (regular),
+or `L` (long), such as `38S`, `38R`, and `38L`. The product `quantity` is the
+sum of those counts.
 Once a product has a `sizeInventory` map, its total quantity is derived from
 that map. `list_products` returns `sizes`, `sizeInventory` and `quantity`.
+
+Examples of `sizeInventory` values to include inside a product tool's `data`:
+
+| Garment            | Example                          |
+| ------------------ | -------------------------------- |
+| Men's formal shirt | `{"C14":2,"C14.5":3,"C15":1}`    |
+| Men's suit         | `{"38S":2,"38R":3,"38L":1}`      |
+| Women's dress      | `{"UK 8":2,"UK 10":3,"UK 12":1}` |
+| Women's blouse     | `{"XS":1,"S":2,"M":3,"L":2}`     |
+| Trousers or jeans  | `{"W30":2,"W32":4}`              |
+
+These examples can be used when creating a draft with `create_product_draft`,
+publishing directly with `create_product`, or editing a draft or live listing.
+`create_product` requires Pro `catalog:direct_publish`; draft creation and
+edits require `catalog:draft` (Pro `catalog:write` also permits draft
+operations). Editing a live listing requires Pro `catalog:write`. A size
+inventory update replaces the full map: include every size that should remain
+offered, and use `0` to keep a size listed as sold out.
+Suit sizes use the existing Fashion tool permissions; there is no separate
+scope for suit sizing. Draft creation/editing uses `catalog:draft` (or
+`catalog:write`), direct publication uses `catalog:direct_publish`, and live
+listing edits use `catalog:write`.
 
 Agents can set `sizeInventory` on `create_product_draft`, `create_product`,
 `update_product_draft` and `update_product`:
@@ -1796,7 +1832,10 @@ fee, and is type-checked:
 | `src/hooks/payment/`, `src/lib/checkout/`                                                         | Payment intent, scan and order-recording hooks plus pure checkout fingerprint and attempt helpers                             |
 | `src/hooks/useCheckoutScan.ts`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.tsx` | Desktop scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, and the wait for the phone's payment |
 | `src/hooks/payment/useDonationPayment.ts`, `useIntentPayment.ts`                                  | Typed donation and existing-intent payment flows, with donation intent, wallet, error and order-recording helpers             |
-| `src/lib/signSendConfirm.ts`                                                                      | Build, sign, broadcast and confirm; the signature is known and saved before broadcast                                         |
+| `src/lib/signSendConfirm.ts`                                                                      | Build, sign and broadcast; the signature is saved before broadcast, then confirmed by bounded HTTP status polling             |
+| `src/hooks/useWalletConnectionBalances.ts`                                                        | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                               |
+| `src/lib/solanaCluster.ts`                                                                        | Builds Solscan links and derives Alchemy's streaming WebSocket host for remaining subscription-based RPC calls                 |
+| `tools/wrhse-buyer-mcp/src/http-confirmation.js`                                                   | Confirms buyer-MCP transactions through HTTP status polling because IVANA's intent-scoped relay has no WebSocket              |
 | `src/lib/pendingPayment.ts`                                                                       | Stores a payment in progress locally (never in a URL)                                                                         |
 | `src/hooks/usePendingPaymentRecovery.ts`, `src/lib/recoverPendingPayment.ts`                      | On the next visit, re-verify a payment that was sent but not recorded                                                         |
 | `src/lib/verifyPaymentWithRetry.ts`                                                               | Retries verification while the transaction isn't indexed yet                                                                  |
@@ -1805,6 +1844,22 @@ fee, and is type-checked:
 Rules: the client never prices anything (it sends product IDs and quantities);
 a buyer who may have paid is never asked to pay again; the checkout token is a
 bearer credential and is never logged, put in a URL or sent to analytics.
+
+After broadcast, `signSendConfirm` checks the transaction with the RPC's HTTP
+`getSignatureStatuses` method instead of web3.js `confirmTransaction`, which
+opens a `signatureSubscribe` WebSocket. Polling is bounded to eight seconds:
+a confirmed or finalized signature succeeds, an on-chain execution error is
+surfaced, and an unknown status remains pending for backend payment
+verification. This avoids treating a failed WebSocket subscription as a
+failed payment or sending the transaction a second time.
+
+Wallet USDC and HBX balance reads use the configured Solana HTTP RPC. If the
+browser reports a transient fetch/network-change `TypeError`, each read retries
+once after 500 ms; if it still fails, the balance remains unavailable until a
+later refresh. Other RPC and parsing errors continue to be logged. Alchemy's
+HTTP RPC host and WebSocket subscription host are distinct, so
+`getSolanaWsEndpoint` maps Alchemy `.g.alchemy.com` URLs to the corresponding
+`.streaming.alchemy.com` WSS host for code paths that still use subscriptions.
 
 Paying the publication fee has two more rules. A fee that was paid on chain
 but not yet applied to the store is kept in session storage
@@ -2231,9 +2286,10 @@ bottom border (the generic list rule used to remove it from the last row).
   wallet for consignment; the API enforces the end date and stage for events.
   Fashion sizes are optional. When selected, the merchant chooses one system:
   letters `XS` to `XXXL`, waist `W26` to `W44`, men's shirt collars `C14` to
-  `C18.5` inches, or women's UK dress sizes `UK 6` to `UK 24`. Individual stock
-  values determine the submitted total quantity; without sizes, the merchant
-  sets ordinary product quantity.
+  `C18.5` inches, men's suit chest sizes `34` to `54` with jacket lengths
+  short (`S`), regular (`R`) or long (`L`), or women's UK dress sizes `UK 6`
+  to `UK 24`. Individual stock values determine the submitted total quantity;
+  without sizes, the merchant sets ordinary product quantity.
   The supplier wallet (`SupplierWalletField`, used by both product layouts)
   takes only a Solana address: IVANA pays the supplier's share of a Solana
   payment straight to it, while EVM supplier payouts are mapped separately on
@@ -2429,10 +2485,12 @@ bottom border (the generic list rule used to remove it from the last row).
   stylesheet `index.html` links to 50 KB gzipped (every page waits for it; about
   26.5 KB in the 2026-10-28 production build), each route's stylesheet to
   15 KB gzipped (about 8.4 KB for the largest), the JavaScript total to
-  4.46 MB and the largest chunk to 600 KB. A total of raw CSS across all routes
-  used to be the gate; it blocked a deploy over harmless growth in pages most
-  visitors never open, so it was replaced. Raise a limit with a written reason,
-  as the JS one was for the EVM chunk.
+  4.48 MB and the largest chunk to 600 KB. The JS aggregate cap includes the
+  route-lazy agent buyer checkout guide (about 8 KB across locale bundles);
+  that content does not increase the initial storefront payload. A total of
+  raw CSS across all routes used to be the gate; it blocked a deploy over
+  harmless growth in pages most visitors never open, so it was replaced.
+  Raise a limit with a written reason, as the JS one was for the EVM chunk.
 
 #### Configuration
 
@@ -4153,12 +4211,7 @@ If `pay` throws an error with `error.signature` set, the payment may have been
 broadcast and may still settle. Show "don't pay again" and later call:
 
 ```js
-await checkout.verifyPayment({
-  intentId,
-  signature,
-  walletAddress,
-  paymentMethod: "USDC",
-});
+await checkout.verifyPayment({ intentId, signature, walletAddress, paymentMethod: "USDC" });
 ```
 
 When a send's outcome is unknown (the connection dropped), `error.lastValidBlockHeight`
@@ -4221,7 +4274,7 @@ import { SolanaPayQR } from "@habix/ivana-checkout/react";
 />;
 ```
 
-The QR is a Solana Pay _transaction request_ on IVANA. The wallet fetches the
+The QR is a Solana Pay *transaction request* on IVANA. The wallet fetches the
 same buyer-paid transaction as browser checkout (every leg, the AML screen,
 the intent memo), shows the merchant's name, and the buyer signs and sends it
 from their phone. The transaction carries a reference key derived from the
@@ -4233,10 +4286,7 @@ Without React:
 
 ```js
 const url = checkout.solanaPayUrl(intentId, "USDC"); // put this in a QR code
-const { signature } = await checkout.waitForSolanaPayment({
-  intentId,
-  paymentMethod: "USDC",
-});
+const { signature } = await checkout.waitForSolanaPayment({ intentId, paymentMethod: "USDC" });
 ```
 
 Each check while waiting is one Solana RPC request. The wait checks every 2 seconds for the first minute, every 5 seconds until 5 minutes, then every 10 seconds, about 140 requests if a QR is left open for the full 15 minutes. Pass `intervalMs` for a fixed interval, and `signal` to stop waiting when the QR is closed.
@@ -4248,10 +4298,7 @@ and show its QR.
 ##### Optional AML pre-check
 
 ```js
-const { eligible } = await checkout.checkEligibility({
-  intentId,
-  walletAddress,
-});
+const { eligible } = await checkout.checkEligibility({ intentId, walletAddress });
 ```
 
 IVANA screens the wallet again when building and verifying, so this is only
@@ -4264,11 +4311,7 @@ when the buyer closes the tab mid-checkout. Fulfil orders from these events
 and an order is never lost:
 
 ```js
-import {
-  createIvanaServer,
-  createSettlementConsumer,
-  PermanentEventError,
-} from "@habix/ivana-checkout/server";
+import { createIvanaServer, createSettlementConsumer, PermanentEventError } from "@habix/ivana-checkout/server";
 
 const ivana = createIvanaServer({ apiKey: process.env.IVANA_API_KEY });
 
@@ -4279,16 +4322,11 @@ const consumer = createSettlementConsumer({
   // Must be idempotent: the same event can arrive again after a crash.
   async apply(event) {
     const order = await db.findOrderByReference(event.merchantReference);
-    if (!order)
-      throw new PermanentEventError(`No order for ${event.merchantReference}`);
+    if (!order) throw new PermanentEventError(`No order for ${event.merchantReference}`);
     if (order.paidIntentId === event.intentId) return; // already fulfilled
-    await db.markPaid(order.id, {
-      intentId: event.intentId,
-      signature: event.signature,
-    });
+    await db.markPaid(order.id, { intentId: event.intentId, signature: event.signature });
   },
-  onParked: (event, error) =>
-    alertOps(`Payment ${event.intentId} needs attention: ${error.message}`),
+  onParked: (event, error) => alertOps(`Payment ${event.intentId} needs attention: ${error.message}`),
 });
 
 const stop = consumer.start(); // every minute while payments arrive, every 15 minutes when quiet
@@ -4330,21 +4368,21 @@ if (!paymentSetup.ready) console.warn("Missing:", paymentSetup.missing);
 Every failure is an `IvanaError` with `message`, optional HTTP `status`, and
 a `code` where one applies:
 
-| code                               | meaning                                                                                                                                                                                                              |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `USER_REJECTED`                    | The buyer cancelled the wallet prompt. Nothing was sent.                                                                                                                                                             |
-| `SOLANA_TRANSACTION_FAILED`        | The transaction failed on chain. No payment was made.                                                                                                                                                                |
-| `TRANSACTION_NOT_FOUND`            | Broadcast but not indexed yet. Verify again shortly.                                                                                                                                                                 |
-| `VERIFY_FAILED`                    | Broadcast, but verification rejected it. `error.signature` is set.                                                                                                                                                   |
-| `SEND_FAILED`                      | The wallet didn't sign, or the node refused the transaction. Nothing was sent.                                                                                                                                       |
-| `BLOCKHASH_EXPIRED`                | The buyer took too long to approve, after automatic retries.                                                                                                                                                         |
-| `RPC_UNAVAILABLE`                  | The Solana RPC could not be reached (public RPCs often 403 browsers; use your own). Nothing was sent. Before the payment is built, the same intent can be paid again.                                                |
-| `WALLET_NOT_CONNECTED`             | No wallet, or one without `signTransaction`.                                                                                                                                                                         |
-| `ATTEMPT_NOT_REGISTERED`           | IVANA couldn't record the signed attempt (or your `onSignature` threw), so nothing was broadcast. The buyer can try again. There is no `error.signature`.                                                            |
-| `TIMEOUT` / `NETWORK_ERROR`        | IVANA could not be reached, or stopped answering. The timeout (`timeoutMs`, 20 s by default) covers the whole response, not just the headers. `TIMEOUT` is also thrown when `waitForSolanaPayment` runs out of time. |
-| `ABORTED`                          | `waitForSolanaPayment` was stopped through its `signal`.                                                                                                                                                             |
-| `INVALID_RESPONSE`                 | IVANA answered 2xx with something that isn't JSON (a proxy or gateway page), or a settlement event had no id or cursor.                                                                                              |
-| `INVALID_INPUT` / `INVALID_CONFIG` | A missing or malformed argument, or a bad option such as `baseUrl`. These are programming errors, thrown before anything is sent.                                                                                    |
+| code | meaning |
+| --- | --- |
+| `USER_REJECTED` | The buyer cancelled the wallet prompt. Nothing was sent. |
+| `SOLANA_TRANSACTION_FAILED` | The transaction failed on chain. No payment was made. |
+| `TRANSACTION_NOT_FOUND` | Broadcast but not indexed yet. Verify again shortly. |
+| `VERIFY_FAILED` | Broadcast, but verification rejected it. `error.signature` is set. |
+| `SEND_FAILED` | The wallet didn't sign, or the node refused the transaction. Nothing was sent. |
+| `BLOCKHASH_EXPIRED` | The buyer took too long to approve, after automatic retries. |
+| `RPC_UNAVAILABLE` | The Solana RPC could not be reached (public RPCs often 403 browsers; use your own). Nothing was sent. Before the payment is built, the same intent can be paid again. |
+| `WALLET_NOT_CONNECTED` | No wallet, or one without `signTransaction`. |
+| `ATTEMPT_NOT_REGISTERED` | IVANA couldn't record the signed attempt (or your `onSignature` threw), so nothing was broadcast. The buyer can try again. There is no `error.signature`. |
+| `TIMEOUT` / `NETWORK_ERROR` | IVANA could not be reached, or stopped answering. The timeout (`timeoutMs`, 20 s by default) covers the whole response, not just the headers. `TIMEOUT` is also thrown when `waitForSolanaPayment` runs out of time. |
+| `ABORTED` | `waitForSolanaPayment` was stopped through its `signal`. |
+| `INVALID_RESPONSE` | IVANA answered 2xx with something that isn't JSON (a proxy or gateway page), or a settlement event had no id or cursor. |
+| `INVALID_INPUT` / `INVALID_CONFIG` | A missing or malformed argument, or a bad option such as `baseUrl`. These are programming errors, thrown before anything is sent. |
 
 A wallet or node error that isn't about an expired blockhash (not enough SOL
 for the fee, a program error) is reported as `SEND_FAILED` straight away

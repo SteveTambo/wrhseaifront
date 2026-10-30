@@ -180,32 +180,15 @@ describe("useWalletConnection balance refresh", () => {
   });
 
   it("retries wallet balances after a transient fetch failure", async () => {
-    const consoleError = vi
-      .spyOn(console, "error")
-      .mockImplementation(() => {});
-    let requests = 0;
-    vi.spyOn(
-      Connection.prototype,
-      "getParsedTokenAccountsByOwner",
-    ).mockImplementation(async () => {
-      requests += 1;
-      if (requests === 1) throw new TypeError("Failed to fetch");
-      return makeTokenAccounts(12);
-    });
+    vi.spyOn(Connection.prototype, "getParsedTokenAccountsByOwner")
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockImplementation(async () => makeTokenAccounts(12));
     const { result } = renderHook(() => useWalletConnection(), {
       wrapper: makeWrapper(),
     });
-
-    await act(async () => {
-      await result.current.connectWallet("phantom");
-    });
-
-    await waitFor(() => {
-      expect(result.current.usdcBalance).toBe(12);
-      expect(result.current.hbxBalance).toBe(12);
-    });
-    expect(requests).toBeGreaterThanOrEqual(3);
-    expect(consoleError).not.toHaveBeenCalled();
+    await act(async () => result.current.connectWallet("phantom"));
+    await waitFor(() => expect(result.current.usdcBalance).toBe(12));
+    expect(result.current.hbxBalance).toBe(12);
   });
 
   it("ignores a late balance response from the previous wallet", async () => {

@@ -9,6 +9,23 @@ import { setWalletAddress } from "../redux/walletSlice";
 type AddressLike =
   string | PublicKey | { toString(): string } | null | undefined;
 
+const NETWORK_FETCH_ERROR =
+  /failed to fetch|network changed|networkerror|load failed/i;
+
+function isNetworkFetchError(error: unknown): error is TypeError {
+  return error instanceof TypeError && NETWORK_FETCH_ERROR.test(error.message);
+}
+
+async function fetchWithNetworkRetry<T>(request: () => Promise<T>): Promise<T> {
+  try {
+    return await request();
+  } catch (error) {
+    if (!isNetworkFetchError(error)) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return request();
+  }
+}
+
 export default function useWalletConnectionBalances(
   walletAddress: string | null,
 ) {
@@ -47,10 +64,12 @@ export default function useWalletConnectionBalances(
         const { Connection, PublicKey } = await import("@solana/web3.js");
         const owner = new PublicKey(ownerAddress as string);
         const connection = new Connection(config.solanaRpc, "confirmed");
-        const accounts = await connection.getParsedTokenAccountsByOwner(
-          owner,
-          { mint: new PublicKey(config.usdcMintAddress) },
-          "confirmed",
+        const accounts = await fetchWithNetworkRetry(() =>
+          connection.getParsedTokenAccountsByOwner(
+            owner,
+            { mint: new PublicKey(config.usdcMintAddress) },
+            "confirmed",
+          ),
         );
         if (owner.toString() !== activeAddressRef.current) return;
         const total = accounts.value.reduce(
@@ -61,7 +80,7 @@ export default function useWalletConnectionBalances(
         setUsdcBalance(total);
         return total;
       } catch (error) {
-        console.error(error);
+        if (!isNetworkFetchError(error)) console.error(error);
         if (ownerAddress === activeAddressRef.current) setUsdcBalance(null);
         return null;
       }
@@ -84,10 +103,12 @@ export default function useWalletConnectionBalances(
       const { Connection, PublicKey } = await import("@solana/web3.js");
       const owner = new PublicKey(ownerAddress as string);
       const connection = new Connection(config.solanaRpc, "confirmed");
-      const accounts = await connection.getParsedTokenAccountsByOwner(
-        owner,
-        { mint: new PublicKey(config.hbxMintAddress) },
-        "confirmed",
+      const accounts = await fetchWithNetworkRetry(() =>
+        connection.getParsedTokenAccountsByOwner(
+          owner,
+          { mint: new PublicKey(config.hbxMintAddress) },
+          "confirmed",
+        ),
       );
       const total = accounts.value.reduce(
         (sum: number, item) =>
@@ -99,7 +120,7 @@ export default function useWalletConnectionBalances(
       setHbxBalanceError(null);
       return total;
     } catch (error) {
-      console.error(error);
+      if (!isNetworkFetchError(error)) console.error(error);
       if (ownerAddress === activeAddressRef.current) {
         setHbxBalance(null);
         setHbxBalanceError(

@@ -113,7 +113,10 @@ fee, and is type-checked:
 | `src/hooks/payment/`, `src/lib/checkout/`                                                         | Payment intent, scan and order-recording hooks plus pure checkout fingerprint and attempt helpers                             |
 | `src/hooks/useCheckoutScan.ts`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.tsx` | Desktop scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, and the wait for the phone's payment |
 | `src/hooks/payment/useDonationPayment.ts`, `useIntentPayment.ts`                                  | Typed donation and existing-intent payment flows, with donation intent, wallet, error and order-recording helpers             |
-| `src/lib/signSendConfirm.ts`                                                                      | Build, sign, broadcast and confirm; the signature is known and saved before broadcast                                         |
+| `src/lib/signSendConfirm.ts`                                                                      | Build, sign and broadcast; the signature is saved before broadcast, then confirmed by bounded HTTP status polling             |
+| `src/hooks/useWalletConnectionBalances.ts`                                                        | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                               |
+| `src/lib/solanaCluster.ts`                                                                        | Builds Solscan links and derives Alchemy's streaming WebSocket host for remaining subscription-based RPC calls                 |
+| `tools/wrhse-buyer-mcp/src/http-confirmation.js`                                                   | Confirms buyer-MCP transactions through HTTP status polling because IVANA's intent-scoped relay has no WebSocket              |
 | `src/lib/pendingPayment.ts`                                                                       | Stores a payment in progress locally (never in a URL)                                                                         |
 | `src/hooks/usePendingPaymentRecovery.ts`, `src/lib/recoverPendingPayment.ts`                      | On the next visit, re-verify a payment that was sent but not recorded                                                         |
 | `src/lib/verifyPaymentWithRetry.ts`                                                               | Retries verification while the transaction isn't indexed yet                                                                  |
@@ -122,6 +125,22 @@ fee, and is type-checked:
 Rules: the client never prices anything (it sends product IDs and quantities);
 a buyer who may have paid is never asked to pay again; the checkout token is a
 bearer credential and is never logged, put in a URL or sent to analytics.
+
+After broadcast, `signSendConfirm` checks the transaction with the RPC's HTTP
+`getSignatureStatuses` method instead of web3.js `confirmTransaction`, which
+opens a `signatureSubscribe` WebSocket. Polling is bounded to eight seconds:
+a confirmed or finalized signature succeeds, an on-chain execution error is
+surfaced, and an unknown status remains pending for backend payment
+verification. This avoids treating a failed WebSocket subscription as a
+failed payment or sending the transaction a second time.
+
+Wallet USDC and HBX balance reads use the configured Solana HTTP RPC. If the
+browser reports a transient fetch/network-change `TypeError`, each read retries
+once after 500 ms; if it still fails, the balance remains unavailable until a
+later refresh. Other RPC and parsing errors continue to be logged. Alchemy's
+HTTP RPC host and WebSocket subscription host are distinct, so
+`getSolanaWsEndpoint` maps Alchemy `.g.alchemy.com` URLs to the corresponding
+`.streaming.alchemy.com` WSS host for code paths that still use subscriptions.
 
 Paying the publication fee has two more rules. A fee that was paid on chain
 but not yet applied to the store is kept in session storage

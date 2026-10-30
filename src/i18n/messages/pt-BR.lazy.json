@@ -389,7 +389,7 @@
       "addCheckoutPurchaseToYour": "e adicione a permissão checkout:purchase. Mantenha separado o MCP WRHSE de comerciante já configurado.",
       "configureTheLocalBuyerMcp": "Instale o MCP de comprador no Copilot",
       "useNode22AndInstallThe": "Com Node.js 22 ou superior, deixe estas variáveis de ambiente do usuário disponíveis no PowerShell:",
-      "runBuyerMcpSetup": "Execute o comando de configuração do buyer MCP v0.1.8 no PowerShell:",
+      "runBuyerMcpSetup": "Execute o comando de configuração do buyer MCP v0.1.9 no PowerShell:",
       "restartCopilotAfterSetup": "Se perguntado se deseja substituir uma configuração wrhse-buyer existente, responda Y. Reinicie o VS Code, inicie wrhse-buyer na lista de servidores MCP e use um host compatível com aprovação em modo formulário.",
       "and": "e",
       "prepareAndReview": "Prepare o checkout e revise a cotação",

@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import {
   Box,
   Button,

@@ -164,6 +164,7 @@
   // match .profileHero, .profileTabs and .accountPanel below.
   .profileHeroCopy .react-loading-skeleton {
     display: block;
+    max-width: 100%;
     margin-top: 5px;
   }
 

@@ -82,7 +82,8 @@ for (const width of [320, 375, 1280]) {
     // The first lazy merchant-route transform and data load can take longer on
     // a cold Vite server, so wait for the actual editor panel to render.
     await expect(details).toBeVisible({ timeout: 20_000 });
-    if (width === 1280) {
+    // Snapshots are Windows-specific; behavior assertions run everywhere.
+    if (width === 1280 && process.platform === "win32") {
       await expect(page).toHaveScreenshot("store-editor.png", {
         animations: "disabled",
         caret: "hide",

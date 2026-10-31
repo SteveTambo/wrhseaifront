@@ -376,10 +376,13 @@ for (const { loseResponse, scan, paymentMethod } of [
       await expect(
         page.getByRole("button", { name: "Close cart" }),
       ).toBeVisible();
-      await expect(page).toHaveScreenshot("cart.png", {
-        animations: "disabled",
-        caret: "hide",
-      });
+      // Snapshots are Windows-specific; behavior assertions run everywhere.
+      if (process.platform === "win32") {
+        await expect(page).toHaveScreenshot("cart.png", {
+          animations: "disabled",
+          caret: "hide",
+        });
+      }
     }
 
     if (!scan) {

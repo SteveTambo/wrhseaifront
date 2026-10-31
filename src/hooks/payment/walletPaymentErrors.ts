@@ -101,10 +101,19 @@ export async function handleWalletPaymentError(
   dependencies: Dependencies,
 ): Promise<void> {
   const error: PaymentError = asPaymentError(caughtError);
-  console.error("Payment error:", {
+  const details = {
     status: error.response?.status,
     code: error.code,
-  });
+    message: error.message,
+  };
+  if (context.signatureToVerify) {
+    console.warn(
+      "Payment submitted; confirmation or checkout completion needs attention:",
+      details,
+    );
+  } else {
+    console.error("Payment error:", details);
+  }
   if (error.response?.status === 403) {
     const message = getPaymentErrorMessage(error as unknown as AxiosError);
     dependencies.setEligibilityStatus(

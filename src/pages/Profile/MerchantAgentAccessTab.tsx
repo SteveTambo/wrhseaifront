@@ -6,9 +6,7 @@ import {
   Box,
   Button,
   Checkbox,
-  Chip,
   CircularProgress,
-  Divider,
   FormControlLabel,
   Stack,
   TextField,
@@ -16,13 +14,16 @@ import {
 } from "@mui/material";
 import ContentCopyRounded from "@mui/icons-material/ContentCopyRounded";
 import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
-import RefreshRounded from "@mui/icons-material/RefreshRounded";
-import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import useMerchantAgentAccess, {
   isFreeAgentScope,
   scopeOptions,
 } from "./useMerchantAgentAccess";
+import {
+  AgentActivity,
+  AgentKeyList,
+  McpConnectionPanel,
+} from "./MerchantAgentAccessSections";
 import "../StoreSetup/MerchantDocs.scss";
 import "./MerchantAgentAccess.scss";
 
@@ -152,188 +153,6 @@ function AgentKeyForm({ access }: { access: AgentAccess }) {
         )}
       </Button>
     </Box>
-  );
-}
-
-function AgentActivity({ access }: { access: AgentAccess }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <Divider className="merchantAgentDivider" />
-      <Typography variant="subtitle1" className="merchantAgentSectionTitle">
-        {t("agentAccess.recentActions")}
-      </Typography>
-      {access.actions.length ? (
-        <Stack spacing={1} className="merchantAgentKeyList">
-          {access.actions.map((action) => (
-            <Box key={action.id} className="merchantAgentKeyCard">
-              <Typography variant="body2" fontWeight={700}>
-                {action.keyName}: {action.toolName}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {action.targetId
-                  ? t("agentAccess.actionTarget", { id: action.targetId })
-                  : t("agentAccess.noActionTarget")}{" "}
-                · {new Date(action.createdAt).toLocaleString()}
-                {!action.allowed ? ` · ${t("agentAccess.actionBlocked")}` : ""}
-              </Typography>
-            </Box>
-          ))}
-        </Stack>
-      ) : (
-        <Typography variant="body2" className="merchantAgentEmpty">
-          {t("agentAccess.noRecentActions")}
-        </Typography>
-      )}
-    </>
-  );
-}
-
-function AgentKeyCard({
-  access,
-  agentKey,
-}: {
-  access: AgentAccess;
-  agentKey: AgentAccess["keys"][number];
-}) {
-  const { t } = useTranslation();
-  const active = !agentKey.revokedAt;
-  const activeScopes =
-    access.subscription?.tier === "PRO"
-      ? agentKey.scopes
-      : agentKey.scopes.filter(isFreeAgentScope);
-  return (
-    <Box className="merchantAgentKeyCard">
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        gap={1}
-      >
-        <Box>
-          <Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">
-            <Typography className="merchantAgentKeyName">
-              {agentKey.name}
-            </Typography>
-            <Chip
-              size="small"
-              color={active ? "success" : "default"}
-              label={
-                active ? t("agentAccess.active") : t("agentAccess.revoked")
-              }
-            />
-          </Stack>
-          <Typography variant="caption" color="text.secondary">
-            {agentKey.keyPrefix}… ·{" "}
-            {activeScopes.length
-              ? activeScopes.join(", ")
-              : t("agentAccess.noPermissions")}
-          </Typography>
-          <Typography variant="caption" display="block" color="text.secondary">
-            {agentKey.lastUsedAt
-              ? t("agentAccess.lastUsed", {
-                  date: new Date(agentKey.lastUsedAt).toLocaleString(),
-                })
-              : t("agentAccess.notUsed")}
-          </Typography>
-        </Box>
-        {!active && (
-          <Button
-            size="small"
-            color="error"
-            startIcon={<DeleteOutlineRounded />}
-            disabled={access.actionKey === agentKey.id}
-            onClick={() => access.remove(agentKey)}
-          >
-            {t("agentAccess.delete")}
-          </Button>
-        )}
-        {active && (
-          <Stack direction="row" spacing={1}>
-            <Button
-              size="small"
-              startIcon={<RefreshRounded />}
-              disabled={access.actionKey === agentKey.id}
-              onClick={() => access.rotate(agentKey)}
-            >
-              {t("agentAccess.rotate")}
-            </Button>
-            <Button
-              size="small"
-              color="error"
-              startIcon={<DeleteOutlineRounded />}
-              disabled={access.actionKey === agentKey.id}
-              onClick={() => access.revoke(agentKey)}
-            >
-              {t("agentAccess.revoke")}
-            </Button>
-          </Stack>
-        )}
-      </Stack>
-    </Box>
-  );
-}
-
-function AgentKeyList({ access }: { access: AgentAccess }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <Divider className="merchantAgentDivider" />
-      <Typography variant="subtitle1" className="merchantAgentSectionTitle">
-        {t("agentAccess.yourIntegrations")}
-      </Typography>
-      {access.loading ? (
-        <CircularProgress size={24} sx={{ mt: 2 }} />
-      ) : access.keys.length === 0 ? (
-        <Typography variant="body2" className="merchantAgentEmpty">
-          {t("agentAccess.noIntegrations")}
-        </Typography>
-      ) : (
-        <Stack spacing={1.5} className="merchantAgentKeyList">
-          {access.keys.map((agentKey) => (
-            <AgentKeyCard
-              key={agentKey.id}
-              access={access}
-              agentKey={agentKey}
-            />
-          ))}
-        </Stack>
-      )}
-    </>
-  );
-}
-
-function McpConnectionPanel({ access }: { access: AgentAccess }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <Divider className="merchantAgentDivider" />
-      <Typography variant="subtitle1" className="merchantAgentSectionTitle">
-        {t("agentAccess.mcpHeading")}
-      </Typography>
-      <Typography variant="body2" className="merchantAgentConnectionCopy">
-        {t("agentAccess.mcpCopy")}
-      </Typography>
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        spacing={1}
-        className="merchantAgentEndpointRow"
-      >
-        <TextField
-          fullWidth
-          size="small"
-          label={t("agentAccess.mcpEndpoint")}
-          value={access.endpoint}
-          inputProps={{ readOnly: true }}
-        />
-        <Button
-          variant="outlined"
-          startIcon={<ContentCopyRounded />}
-          onClick={() => access.copy(access.endpoint)}
-        >
-          {t("agentAccess.copyEndpoint")}
-        </Button>
-      </Stack>
-    </>
   );
 }
 

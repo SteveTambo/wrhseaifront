@@ -11,11 +11,13 @@ import "../../i18n/lazy";
 import {
   createMerchantAgentKey,
   fetchMerchantAgentKeys,
+  fetchMerchantAgentActions,
   deleteMerchantAgentKey,
   revokeMerchantAgentKey,
   rotateMerchantAgentKey,
   fetchMerchantAgentSubscription,
   type MerchantAgentKey,
+  type MerchantAgentAction,
   type MerchantAgentScope,
   type MerchantAgentSubscription,
 } from "../../api/merchantAgentApi";
@@ -122,25 +124,30 @@ export function isFreeAgentScope(scope: MerchantAgentScope): boolean {
 }
 
 interface AgentKeyConfirmationDeps {
+  actionPassword: string;
   refresh: () => Promise<void>;
   setError: (message: string) => void;
   setActionKey: (id: string | null) => void;
   setNewKey: (key: string) => void;
+  setActionPassword: (password: string) => void;
 }
 
 export interface AgentKeyConfirmation {
   key: MerchantAgentKey;
   message: string;
   label: string;
-  action: (id: string) => Promise<unknown>;
+  action: (id: string, password?: string) => Promise<unknown>;
   clearNewKey?: boolean;
+  requiresPassword?: boolean;
 }
 
 function useAgentKeyConfirmation({
+  actionPassword,
   refresh,
   setError,
   setActionKey,
   setNewKey,
+  setActionPassword,
 }: AgentKeyConfirmationDeps) {
   const [confirmation, setConfirmation] = useState<AgentKeyConfirmation | null>(
     null,
@@ -150,20 +157,38 @@ function useAgentKeyConfirmation({
     key: MerchantAgentKey,
     message: string,
     label: string,
-    action: (id: string) => Promise<unknown>,
+    action: (id: string, password?: string) => Promise<unknown>,
     clearNewKey = false,
-  ) => setConfirmation({ key, message, label, action, clearNewKey });
+    requiresPassword = false,
+  ) =>
+    setConfirmation({
+      key,
+      message,
+      label,
+      action,
+      clearNewKey,
+      requiresPassword,
+    });
 
-  const cancelConfirmation = () => setConfirmation(null);
+  const cancelConfirmation = () => {
+    setConfirmation(null);
+    setActionPassword("");
+  };
 
   const runConfirmedAction = async () => {
     if (!confirmation) return;
+    if (confirmation.requiresPassword && !actionPassword.trim()) return;
     const pending = confirmation;
     setActionKey(pending.key.id);
     setError("");
+    setActionPassword("");
     if (pending.clearNewKey) setNewKey("");
     try {
-      await pending.action(pending.key.id);
+      if (pending.requiresPassword) {
+        await pending.action(pending.key.id, actionPassword);
+      } else {
+        await pending.action(pending.key.id);
+      }
       setConfirmation(null);
       await refresh();
     } catch (requestError) {
@@ -183,12 +208,15 @@ function useAgentKeyConfirmation({
 
 export default function useMerchantAgentAccess() {
   const [keys, setKeys] = useState<MerchantAgentKey[]>([]);
+  const [actions, setActions] = useState<MerchantAgentAction[]>([]);
   const [subscription, setSubscription] =
     useState<MerchantAgentSubscription | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [name, setName] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [actionPassword, setActionPassword] = useState("");
   const [scopes, setScopes] = useState<MerchantAgentScope[]>([
     "catalog:read",
     "catalog:draft",
@@ -202,11 +230,13 @@ export default function useMerchantAgentAccess() {
     setLoading(true);
     setError("");
     try {
-      const [nextKeys, nextSubscription] = await Promise.all([
+      const [nextKeys, nextActions, nextSubscription] = await Promise.all([
         fetchMerchantAgentKeys(),
+        fetchMerchantAgentActions(),
         fetchMerchantAgentSubscription(),
       ]);
       setKeys(nextKeys);
+      setActions(nextActions);
       setSubscription(nextSubscription);
     } catch (requestError) {
       setError(getAgentErrorMessage(requestError));
@@ -238,13 +268,16 @@ export default function useMerchantAgentAccess() {
       const created = await createMerchantAgentKey({
         name: name.trim(),
         scopes,
+        currentPassword,
       });
       setNewKey(created.key || "");
       setName("");
+      setCurrentPassword("");
       await refresh();
     } catch (requestError) {
       setError(getAgentErrorMessage(requestError));
     } finally {
+      setCurrentPassword("");
       setSaving(false);
     }
   };
@@ -264,7 +297,14 @@ export default function useMerchantAgentAccess() {
     confirmAndRun,
     confirmation,
     runConfirmedAction,
-  } = useAgentKeyConfirmation({ refresh, setError, setActionKey, setNewKey });
+  } = useAgentKeyConfirmation({
+    actionPassword,
+    refresh,
+    setError,
+    setActionKey,
+    setNewKey,
+    setActionPassword,
+  });
 
   const revoke = (key: MerchantAgentKey) =>
     confirmAndRun(
@@ -287,26 +327,31 @@ export default function useMerchantAgentAccess() {
       key,
       i18n.t("agentAccess.confirmRotate", { name: key.name }),
       i18n.t("agentAccess.rotate"),
-      async (id) => {
+      async (id, password) => {
         const rotated = await rotateMerchantAgentKey(id, {
           name: key.name,
           scopes:
             subscription?.tier === "PRO"
               ? key.scopes
               : key.scopes.filter(isFreeAgentScope),
+          currentPassword: password || "",
         });
         setNewKey(rotated.key || "");
       },
+      true,
       true,
     );
 
   return {
     actionKey,
+    actionPassword,
+    actions,
     copy,
     copied,
     cancelConfirmation,
     confirmation,
     createKey,
+    currentPassword,
     endpoint,
     error,
     keys,
@@ -322,6 +367,8 @@ export default function useMerchantAgentAccess() {
     scopes,
     subscription,
     setName,
+    setActionPassword,
+    setCurrentPassword,
     toggleScope,
   };
 }

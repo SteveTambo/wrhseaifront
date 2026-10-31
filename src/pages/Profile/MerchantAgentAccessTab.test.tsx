@@ -13,6 +13,7 @@ import userEvent from "@testing-library/user-event";
 
 const api = vi.hoisted(() => ({
   createMerchantAgentKey: vi.fn(),
+  fetchMerchantAgentActions: vi.fn(),
   fetchMerchantAgentKeys: vi.fn(),
   fetchMerchantAgentSubscription: vi.fn(),
   deleteMerchantAgentKey: vi.fn(),
@@ -27,6 +28,10 @@ import MerchantAgentAccessTab from "./MerchantAgentAccessTab";
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+});
+
+beforeEach(() => {
+  api.fetchMerchantAgentActions.mockResolvedValue([]);
 });
 
 describe("MerchantAgentAccessTab", () => {
@@ -55,12 +60,14 @@ describe("MerchantAgentAccessTab", () => {
       screen.getByRole("textbox", { name: /Integration name/ }),
       "Catalog helper",
     );
+    await user.type(screen.getByLabelText(/password/i), "correct horse");
     await user.click(screen.getByRole("button", { name: "Create agent key" }));
 
     await waitFor(() =>
       expect(api.createMerchantAgentKey).toHaveBeenCalledWith({
         name: "Catalog helper",
         scopes: ["catalog:read", "catalog:draft"],
+        currentPassword: "correct horse",
       }),
     );
     expect(
@@ -164,6 +171,69 @@ describe("MerchantAgentAccessTab", () => {
     );
     await waitFor(() =>
       expect(api.deleteMerchantAgentKey).toHaveBeenCalledWith("k-old"),
+    );
+  });
+
+  it("requires the current password to rotate a key and shows the write audit", async () => {
+    api.fetchMerchantAgentSubscription.mockResolvedValue({
+      tier: "PRO",
+      proUntil: "2099-01-01T00:00:00Z",
+      pendingIntentId: null,
+      monthlyPriceUsdc: 5,
+      periodDays: 30,
+    });
+    api.fetchMerchantAgentKeys.mockResolvedValue([
+      {
+        id: "key-1",
+        name: "Catalog helper",
+        keyPrefix: "wrhse_agent_",
+        scopes: ["catalog:write"],
+        createdAt: "2026-10-30T00:00:00.000Z",
+        lastUsedAt: "2026-10-31T00:00:00.000Z",
+        revokedAt: null,
+      },
+    ]);
+    api.fetchMerchantAgentActions.mockResolvedValue([
+      {
+        id: "action-1",
+        agentKeyId: "key-1",
+        keyName: "Catalog helper",
+        toolName: "update_product",
+        targetId: "42",
+        allowed: true,
+        createdAt: "2026-10-31T12:00:00.000Z",
+      },
+    ]);
+    api.rotateMerchantAgentKey.mockResolvedValue({
+      id: "key-2",
+      name: "Catalog helper",
+      key: "wrhse_agent_rotated",
+    });
+    const user = userEvent.setup();
+    render(<MerchantAgentAccessTab />);
+
+    expect(
+      await screen.findByText(/Catalog helper: update_product/),
+    ).toBeInTheDocument();
+    expect(await screen.findByText(/Target 42/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Rotate" }));
+    const dialog = screen.getByRole("dialog", {
+      name: "Confirm API key action",
+    });
+    const confirm = within(dialog).getByRole("button", { name: "Rotate" });
+    expect(confirm).toBeDisabled();
+    await user.type(
+      within(dialog).getByLabelText(/password/i),
+      "correct horse",
+    );
+    await user.click(confirm);
+
+    await waitFor(() =>
+      expect(api.rotateMerchantAgentKey).toHaveBeenCalledWith("key-1", {
+        name: "Catalog helper",
+        scopes: ["catalog:write"],
+        currentPassword: "correct horse",
+      }),
     );
   });
 });

@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 
 const api = vi.hoisted(() => ({
   createMerchantAgentKey: vi.fn(),
+  fetchMerchantAgentActions: vi.fn(),
   fetchMerchantAgentKeys: vi.fn(),
   fetchMerchantAgentSubscription: vi.fn(),
 }));
@@ -15,6 +16,7 @@ import MerchantAgentAccessTab from "./MerchantAgentAccessTab";
 
 describe("MerchantAgentAccessTab buyer checkout", () => {
   beforeEach(() => {
+    api.fetchMerchantAgentActions.mockResolvedValue([]);
     api.fetchMerchantAgentSubscription.mockResolvedValue({
       tier: "FREE",
       proUntil: null,
@@ -38,6 +40,10 @@ describe("MerchantAgentAccessTab buyer checkout", () => {
       await screen.findByRole("textbox", { name: /Integration name/ }),
       "Buyer agent",
     );
+    await user.type(
+      screen.getByLabelText("Confirm with your current password"),
+      "correct horse",
+    );
     const purchasePermission = screen.getByLabelText(/Allow agent purchases/);
     expect(purchasePermission).not.toBeChecked();
     await user.click(purchasePermission);
@@ -47,6 +53,7 @@ describe("MerchantAgentAccessTab buyer checkout", () => {
       expect(api.createMerchantAgentKey).toHaveBeenCalledWith({
         name: "Buyer agent",
         scopes: ["catalog:read", "catalog:draft", "checkout:purchase"],
+        currentPassword: "correct horse",
       }),
     );
   });

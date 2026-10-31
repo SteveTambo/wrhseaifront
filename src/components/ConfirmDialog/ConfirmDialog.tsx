@@ -11,6 +11,7 @@ interface ConfirmDialogProps {
   cancelLabel?: string;
   confirmColor?: string;
   busy?: boolean;
+  confirmDisabled?: boolean;
   onConfirm: () => void;
   onClose: () => void;
   children?: ReactNode;
@@ -24,6 +25,7 @@ export default function ConfirmDialog({
   cancelLabel = "Cancel",
   confirmColor = "error",
   busy = false,
+  confirmDisabled = false,
   onConfirm,
   onClose,
   children = null,
@@ -62,7 +64,7 @@ export default function ConfirmDialog({
           type="button"
           className={`confirmDialogConfirmBtn confirmDialogConfirmBtn--${confirmColor}`}
           onClick={onConfirm}
-          disabled={busy}
+          disabled={busy || confirmDisabled}
         >
           {busy ? <CircularProgress size={18} color="inherit" /> : confirmLabel}
         </button>

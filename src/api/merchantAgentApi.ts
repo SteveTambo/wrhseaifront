@@ -25,6 +25,16 @@ export interface MerchantAgentKey {
   key?: string;
 }
 
+export interface MerchantAgentAction {
+  id: string;
+  agentKeyId: string;
+  keyName: string;
+  toolName: string;
+  targetId: string | null;
+  allowed: boolean;
+  createdAt: string;
+}
+
 export interface MerchantAgentSubscription {
   tier: "FREE" | "PRO";
   proUntil: string | null;
@@ -99,9 +109,17 @@ export async function fetchMerchantAgentKeys() {
   return data.data;
 }
 
+export async function fetchMerchantAgentActions() {
+  const { data } = await http.get<{ data: MerchantAgentAction[] }>(
+    "/merchant-agent-keys/actions",
+  );
+  return data.data;
+}
+
 export async function createMerchantAgentKey(input: {
   name: string;
   scopes: MerchantAgentScope[];
+  currentPassword: string;
 }) {
   const { data } = await http.post<{ data: MerchantAgentKey }>(
     "/merchant-agent-keys",
@@ -112,7 +130,11 @@ export async function createMerchantAgentKey(input: {
 
 export async function rotateMerchantAgentKey(
   id: string,
-  input: { name: string; scopes: MerchantAgentScope[] },
+  input: {
+    name: string;
+    scopes: MerchantAgentScope[];
+    currentPassword: string;
+  },
 ) {
   const { data } = await http.post<{ data: MerchantAgentKey }>(
     `/merchant-agent-keys/${encodeURIComponent(id)}/rotate`,

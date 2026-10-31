@@ -99,6 +99,16 @@ function AgentKeyForm({ access }: { access: AgentAccess }) {
         inputProps={{ maxLength: 80 }}
         required
       />
+      <TextField
+        fullWidth
+        type="password"
+        label={t("agentAccess.currentPassword")}
+        autoComplete="current-password"
+        value={access.currentPassword}
+        inputProps={{ "aria-label": t("agentAccess.currentPassword") }}
+        onChange={(event) => access.setCurrentPassword(event.target.value)}
+        required
+      />
       <Typography variant="subtitle2" className="merchantAgentPermissionsTitle">
         {t("agentAccess.permissions")}
       </Typography>
@@ -128,7 +138,12 @@ function AgentKeyForm({ access }: { access: AgentAccess }) {
         type="submit"
         variant="contained"
         className="merchantAgentCreateButton"
-        disabled={access.saving || !access.name.trim() || !access.scopes.length}
+        disabled={
+          access.saving ||
+          !access.name.trim() ||
+          !access.scopes.length ||
+          !access.currentPassword
+        }
       >
         {access.saving ? (
           <CircularProgress size={20} color="inherit" />
@@ -137,6 +152,40 @@ function AgentKeyForm({ access }: { access: AgentAccess }) {
         )}
       </Button>
     </Box>
+  );
+}
+
+function AgentActivity({ access }: { access: AgentAccess }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Divider className="merchantAgentDivider" />
+      <Typography variant="subtitle1" className="merchantAgentSectionTitle">
+        {t("agentAccess.recentActions")}
+      </Typography>
+      {access.actions.length ? (
+        <Stack spacing={1} className="merchantAgentKeyList">
+          {access.actions.map((action) => (
+            <Box key={action.id} className="merchantAgentKeyCard">
+              <Typography variant="body2" fontWeight={700}>
+                {action.keyName}: {action.toolName}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {action.targetId
+                  ? t("agentAccess.actionTarget", { id: action.targetId })
+                  : t("agentAccess.noActionTarget")}{" "}
+                · {new Date(action.createdAt).toLocaleString()}
+                {!action.allowed ? ` · ${t("agentAccess.actionBlocked")}` : ""}
+              </Typography>
+            </Box>
+          ))}
+        </Stack>
+      ) : (
+        <Typography variant="body2" className="merchantAgentEmpty">
+          {t("agentAccess.noRecentActions")}
+        </Typography>
+      )}
+    </>
   );
 }
 
@@ -371,6 +420,12 @@ export default function MerchantAgentAccessTab() {
               : t("agentAccess.draftNoteFree")}
           </p>
         </div>
+        <Alert severity="warning" className="merchantAgentAlert">
+          {t("agentAccess.untrustedContentWarning")}
+        </Alert>
+        <Alert severity="info" className="merchantAgentAlert">
+          {t("agentAccess.writeBudgetNotice")}
+        </Alert>
         {access.error && (
           <Alert severity="error" className="merchantAgentAlert">
             {access.error}
@@ -379,6 +434,7 @@ export default function MerchantAgentAccessTab() {
         <NewAgentKeyAlert access={access} />
         <AgentKeyForm access={access} />
         <AgentKeyList access={access} />
+        <AgentActivity access={access} />
         <McpConnectionPanel access={access} />
       </section>
       <ConfirmDialog
@@ -389,9 +445,27 @@ export default function MerchantAgentAccessTab() {
         cancelLabel={t("agentAccess.cancel")}
         confirmColor="error"
         busy={Boolean(access.actionKey)}
+        confirmDisabled={
+          Boolean(access.confirmation?.requiresPassword) &&
+          !access.actionPassword.trim()
+        }
         onConfirm={access.runConfirmedAction}
         onClose={access.cancelConfirmation}
-      />
+      >
+        {access.confirmation?.requiresPassword && (
+          <TextField
+            fullWidth
+            type="password"
+            label={t("agentAccess.currentPassword")}
+            autoComplete="current-password"
+            value={access.actionPassword}
+            inputProps={{ "aria-label": t("agentAccess.currentPassword") }}
+            onChange={(event) => access.setActionPassword(event.target.value)}
+            required
+            sx={{ mb: 2 }}
+          />
+        )}
+      </ConfirmDialog>
     </main>
   );
 }

@@ -389,7 +389,7 @@
       "addCheckoutPurchaseToYour": "na uongeze ruhusa ya checkout:purchase. Tenganisha usanidi wako wa sasa wa merchant WRHSE MCP.",
       "configureTheLocalBuyerMcp": "Sakinisha buyer MCP kwa Copilot",
       "useNode22AndInstallThe": "Ukiwa na Node.js 22 au mpya zaidi, hakikisha vigezo hivi vya mazingira vya mtumiaji vinapatikana kwenye PowerShell:",
-      "runBuyerMcpSetup": "Endesha amri ya usanidi ya buyer MCP v0.1.11 kwenye PowerShell:",
+      "runBuyerMcpSetup": "Endesha amri ya usanidi ya buyer MCP v0.1.12 kwenye PowerShell:",
       "restartCopilotAfterSetup": "Ukiulizwa kubadilisha usanidi uliopo wa wrhse-buyer, jibu Y. Anzisha upya VS Code, anza wrhse-buyer kwenye orodha ya seva za MCP, na utumie mwenyeji anayeunga mkono idhini ya fomu.",
       "and": "na",
       "prepareAndReview": "Andaa checkout na ukague bei",

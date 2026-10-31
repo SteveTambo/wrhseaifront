@@ -206,6 +206,28 @@ function useAgentKeyConfirmation({
   };
 }
 
+type ConfirmAndRun = ReturnType<
+  typeof useAgentKeyConfirmation
+>["confirmAndRun"];
+
+function confirmKeyAction(
+  confirmAndRun: ConfirmAndRun,
+  key: MerchantAgentKey,
+  actionName: "revoke" | "delete",
+  action: AgentKeyConfirmation["action"],
+) {
+  const isRevoke = actionName === "revoke";
+  confirmAndRun(
+    key,
+    i18n.t(
+      isRevoke ? "agentAccess.confirmRevoke" : "agentAccess.confirmDelete",
+      { name: key.name },
+    ),
+    i18n.t(isRevoke ? "agentAccess.revoke" : "agentAccess.delete"),
+    action,
+  );
+}
+
 export default function useMerchantAgentAccess() {
   const [keys, setKeys] = useState<MerchantAgentKey[]>([]);
   const [actions, setActions] = useState<MerchantAgentAction[]>([]);
@@ -252,10 +274,9 @@ export default function useMerchantAgentAccess() {
   const toggleScope = (scope: MerchantAgentScope) => {
     if (!isFreeAgentScope(scope) && subscription?.tier !== "PRO") return;
     setScopes((current) => {
-      const next = current.includes(scope)
+      return current.includes(scope)
         ? current.filter((item) => item !== scope)
         : [...current, scope];
-      return next;
     });
   };
 
@@ -307,20 +328,10 @@ export default function useMerchantAgentAccess() {
   });
 
   const revoke = (key: MerchantAgentKey) =>
-    confirmAndRun(
-      key,
-      i18n.t("agentAccess.confirmRevoke", { name: key.name }),
-      i18n.t("agentAccess.revoke"),
-      revokeMerchantAgentKey,
-    );
+    confirmKeyAction(confirmAndRun, key, "revoke", revokeMerchantAgentKey);
 
   const remove = (key: MerchantAgentKey) =>
-    confirmAndRun(
-      key,
-      i18n.t("agentAccess.confirmDelete", { name: key.name }),
-      i18n.t("agentAccess.delete"),
-      deleteMerchantAgentKey,
-    );
+    confirmKeyAction(confirmAndRun, key, "delete", deleteMerchantAgentKey);
 
   const rotate = (key: MerchantAgentKey) =>
     confirmAndRun(

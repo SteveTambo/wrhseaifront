@@ -306,14 +306,17 @@ must match what IVANA charges (`computeOrderTotalsFromLineItems` in
 ivanaservertenant), so change both together; pay buttons show the total, the
 Donate button the gift. Agent Pro receipt history is exposed by
 `GET /api/merchant-agent-keys/subscription/receipts`; its authenticated API
-route reads every payment intent recorded on the subscription and verifies its
-settlement before returning receipt details. The database migration seeds the
-history with the last intent previously retained, and successful future
-activations append each payment. After activation, the profile refreshes both
-the subscription status and receipt history so the newly paid receipt appears
-without a page reload. The profile lists each payment and builds its
-downloadable PDF with the same order receipt layout. The single-receipt
-`/subscription/receipt` endpoint remains for the payment success screen.
+retrieves every completed intent from IVANA using the exact
+`wrhse-agent-pro:<store>:<account>` merchant reference. It does not treat the
+local `receiptIntentIds` array as the complete history, because that field was
+introduced after older payments already existed. IVANA returns the stored
+amount breakdown and settlement details through a timestamped
+`SETTLEMENT_WEBHOOK_SECRET`-signed server request. After activation, the
+profile refreshes both the subscription status and receipt history so the
+newly paid receipt appears without a page reload. The profile lists each
+payment and builds its downloadable PDF with the same order receipt layout.
+The single-receipt `/subscription/receipt` endpoint remains for the payment
+success screen.
 
 ## Checkout success, receipts and tickets
 

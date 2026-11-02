@@ -309,7 +309,9 @@ Donate button the gift. Agent Pro receipt history is exposed by
 route reads every payment intent recorded on the subscription and verifies its
 settlement before returning receipt details. The database migration seeds the
 history with the last intent previously retained, and successful future
-activations append each payment. The profile lists each payment and builds its
+activations append each payment. After activation, the profile refreshes both
+the subscription status and receipt history so the newly paid receipt appears
+without a page reload. The profile lists each payment and builds its
 downloadable PDF with the same order receipt layout. The single-receipt
 `/subscription/receipt` endpoint remains for the payment success screen.
 

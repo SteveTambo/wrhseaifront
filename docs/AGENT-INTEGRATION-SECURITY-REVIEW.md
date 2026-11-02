@@ -22,7 +22,7 @@ about being able to tell afterwards what the agent did.
 | Key secret        | 256 bits random, only a SHA-256 digest stored, constant-time compare, shown once, `wrhse_agent_` prefix, strict format and 160-char cap before any DB read.                                               |
 | Gate order        | IP limiter, key check, per-key limiter, all before the 8 MB / 5 MB body parsers. Anonymous callers never make the server buffer a body.                                                                   |
 | Tenant binding    | Each key carries `tenantSlug`; every tool filters on `agent.tenantSlug`. Key dies if payment setup is removed or rebound.                                                                                 |
-| Least privilege   | 11 scopes, per key; buyer data (`orders:read`, `messages:read`) off by default and separate from catalog. Every tool calls `assertScope` first.                                                           |
+| Least privilege   | 12 scopes, per key; buyer data (`orders:read`, `messages:read`) and buyer checkout (`checkout:purchase`) are opt-in. Every tool calls `assertScope` first.                                                |
 | Plan enforcement  | Tier is recomputed on every request; Pro scopes on a Free or expired key are filtered out, not just refused at creation.                                                                                  |
 | Lifecycle         | Max 10 keys, 90 idle days, rotate and revoke are transactional, password reset and admin email change revoke all keys in the same transaction.                                                            |
 | Safe defaults     | Agent-created listings are private drafts; publishing is its own Pro scope; agents cannot touch visibility, publication payments, payments or IVANA credentials. Archive never deletes financial records. |
@@ -87,17 +87,17 @@ about being able to tell afterwards what the agent did.
 7. **Idle expiry can be kept alive indefinitely** by a stolen key, because use
    resets the clock (`lastUsedAt`, written at most every 15 minutes). There is no
    absolute lifetime. Consider a 1-year hard expiry with a rotate prompt.
-8. **Key issuance has no step-up.** A stolen session (not a password) can mint a
-   key with `orders:read`. Mitigated by the 10-key cap and recovery revocation;
-   consider re-entering the password, or an email notice ("a new AI agent key
-   was created"), when a key is created or granted buyer-data scopes.
+8. **Resolved 2026-11-02 — key issuance now has password step-up.** Creating
+   or rotating a key rechecks the current account password inside a transaction
+   that serializes issuance with concurrent creates and account recovery.
+   Email notification when a key is created or granted buyer-data scopes
+   remains a possible accountability improvement.
 9. **No usage visibility for merchants.** The key list shows `lastUsedAt` only:
    no call counts, no per-tool history, no alert on unusual volume. Pairs with
    gap 1.
-10. **Documentation drift.** `ARCHITECTURE.md` lists 7 scopes and omits
-    `catalog:draft`, `catalog:direct_publish`, `orders:manage`; `MERCHANT-MCP.md`
-    is correct. `assertScope` also lets `catalog:write` satisfy `catalog:draft`,
-    which is undocumented.
+10. **Resolved 2026-11-02 — scope documentation drift.** `ARCHITECTURE.md`
+    now lists all 12 scopes and documents that `catalog:write` also satisfies
+    `catalog:draft`.
 11. **`merchantMcpTools.ts` is 2,523 lines** with ~31 tools in one file. Not a
     vulnerability, but it raises the chance that a new tool ships without an
     `assertScope` call. A test that enumerates every registered tool and asserts
@@ -110,7 +110,8 @@ about being able to tell afterwards what the agent did.
 3. Merchant-facing warning on buyer-data scopes plus untrusted-text marking
    (item 3).
 4. Attribute agent actions: migration, then API (item 1).
-5. Separate, lower write limit; email on key creation (items 4 and 8).
+5. Separate, lower write limit (item 4); consider email notification on key
+   creation as an additional accountability measure (item 8).
 
 Items 5, 6, 7 and 9 can wait. Nothing found lets an unauthenticated caller or a
 key from one merchant reach another merchant's data.

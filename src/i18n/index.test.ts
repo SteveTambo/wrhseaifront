@@ -25,7 +25,7 @@ describe("client translations", () => {
   });
 
   it("falls back to English when a translation is requested for an unsupported locale", () => {
-    expect(i18n.t("nav.shop", { lng: "fr" })).toBe("Shop");
+    expect(i18n.t("nav.shop", { lng: "it" })).toBe("Shop");
   });
 
   it("loads Brazilian Portuguese messages and persists the language choice", async () => {
@@ -53,12 +53,33 @@ describe("client translations", () => {
     expect(i18n.t("nav.shop")).toBe("Shop");
   });
 
+  it.each(["fr", "de"] as const)(
+    "loads %s messages and persists the language choice",
+    async (language) => {
+      await setAppLanguage(language);
+
+      expect(i18n.t("auth.loginTitle")).not.toBe("Log in");
+      expect(i18n.getResourceBundle(language, "translation")).toHaveProperty(
+        "pagesText",
+      );
+      expect(document.documentElement.lang).toBe(language);
+      expect(localStorage.getItem("wrhse-language")).toBe(language);
+
+      await setAppLanguage("en");
+      expect(i18n.t("nav.shop")).toBe("Shop");
+    },
+  );
+
   it("reads the saved language through safe storage and never throws", () => {
     localStorage.setItem("wrhse-language", "pt-BR");
     expect(savedLanguage()).toBe("pt-BR");
     expect(() => preloadSavedLanguage()).not.toThrow();
     localStorage.setItem("wrhse-language", "sw");
     expect(savedLanguage()).toBe("sw");
+    localStorage.setItem("wrhse-language", "fr");
+    expect(savedLanguage()).toBe("fr");
+    localStorage.setItem("wrhse-language", "de");
+    expect(savedLanguage()).toBe("de");
     localStorage.setItem("wrhse-language", "en");
     expect(savedLanguage()).toBeNull();
 

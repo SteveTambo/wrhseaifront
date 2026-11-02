@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { queryClient } from "../../lib/queryClient";
 
 const mocks = vi.hoisted(() => ({
   fetchAccount: vi.fn(),
@@ -67,6 +68,7 @@ const renderProfile = () =>
   );
 beforeEach(() => {
   cleanup();
+  queryClient.clear();
   vi.clearAllMocks();
   mocks.fetchAccount.mockResolvedValue(userAccount);
   mocks.removeTeamMember.mockResolvedValue({ message: "Team member removed." });

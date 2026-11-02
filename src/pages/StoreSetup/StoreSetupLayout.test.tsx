@@ -3,6 +3,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
+import { queryClient } from "../../lib/queryClient";
 
 import StoreSetupLayout from "./StoreSetupLayout";
 import {
@@ -108,6 +109,7 @@ describe("StoreSessionContext", () => {
 describe("StoreSetupLayout", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    queryClient.clear();
     localStorage.clear();
     accountScope.current = null;
   });

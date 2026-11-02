@@ -14,7 +14,7 @@ if (!i18n.isInitialized) {
   void i18n.use(initReactI18next).init({
     lng: "en",
     fallbackLng: "en",
-    supportedLngs: ["en", "pt-BR", "sw"],
+    supportedLngs: ["en", "pt-BR", "sw", "fr", "de"],
     resources: { en: { translation: en } },
     interpolation: { escapeValue: false },
     initAsync: false,
@@ -24,7 +24,7 @@ if (!i18n.isInitialized) {
 
 export const useTranslation = useReactTranslation;
 
-export type AppLanguage = "en" | "pt-BR" | "sw";
+export type AppLanguage = "en" | "pt-BR" | "sw" | "fr" | "de";
 
 const loadPortuguese = () =>
   Promise.all([
@@ -38,17 +38,33 @@ const loadSwahili = () =>
     import("./messages/sw.lazy.json"),
   ]);
 
+const loadFrench = () =>
+  Promise.all([
+    import("./messages/fr.json"),
+    import("./messages/fr.lazy.json"),
+  ]);
+
+const loadGerman = () =>
+  Promise.all([
+    import("./messages/de.json"),
+    import("./messages/de.lazy.json"),
+  ]);
+
 type TranslatedLanguage = Exclude<AppLanguage, "en">;
 
 const loaders: Record<TranslatedLanguage, typeof loadPortuguese> = {
   "pt-BR": loadPortuguese,
   sw: loadSwahili,
+  fr: loadFrench,
+  de: loadGerman,
 };
 
 /** The language saved by the selector, if it is not the default English. */
 export function savedLanguage(): TranslatedLanguage | null {
   const saved = localStore.get(LANGUAGE_KEY);
-  return saved === "pt-BR" || saved === "sw" ? saved : null;
+  return saved === "pt-BR" || saved === "sw" || saved === "fr" || saved === "de"
+    ? saved
+    : null;
 }
 
 /**

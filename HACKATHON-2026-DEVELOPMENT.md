@@ -1,16 +1,39 @@
 # Crypto World's Fair 2026: development disclosure
 
 This record for the WRHSE submission was prepared on September 28, 2026 and
-last updated on October 22, 2026. It separates the product foundation that
+last updated on November 2, 2026. It separates the product foundation that
 preceded the hackathon from the features and improvements committed during the
 contest, and complements the pre-existing-work disclosure in the Colosseum
 submission form.
 
 The contest began September 14, 2026 at 6:00 a.m. Pacific Daylight Time
-(13:00 UTC; 16:00 East Africa Time). The comparisons below use that instant,
-not the whole calendar day of September 14. Dates in the milestone table are
-East Africa Time (UTC+3), matching the local Git history. This is an interim
-record; the contest continues until October 12.
+(13:00 UTC; 16:00 East Africa Time) and ended on October 12. The submission
+record does not specify an end time. For reproducible Git counts, the contest
+window below ends at 23:59:59 EAT on October 12; this is a counting assumption,
+not a claim about the official closing time. Dates in the milestone table are
+East Africa Time (UTC+3), matching the local Git history.
+
+### How much of the stack was built during the contest?
+
+**By a line-level measure, 73.6% of the source code present at the contest's
+close was last changed by a commit made during the contest:** 129,699 of
+176,320 source lines across the seven core repositories. This estimates the
+share of the contest-end codebase touched into its then-current form during
+the contest; it is not a claim that 73.6% of features or wholly new code
+originated then. Git attributes each surviving line to its last-changing
+commit, so a contest edit to a line that existed before the contest counts as
+contest-attributed. The seven-repository boundary follows the production
+components and cross-repository contracts in
+[LOCAL-REPOSITORIES.md](docs/LOCAL-REPOSITORIES.md) and
+[WORK-SEPARATION.md](docs/WORK-SEPARATION.md); post-contest auxiliary tools
+and scratch harnesses are not part of this contest-end stack.
+
+As a separate activity measure, 1,048 of the 2,134 commits reachable from
+those repositories' `main` histories (49.1%) have timestamps in the contest
+window. Those commits record 170,667 lines added and 53,997 removed (net
++116,670), using the `git log --numstat` method described below. Commit share
+and line attribution answer different questions; neither measures feature
+size.
 
 ## System architecture
 
@@ -163,21 +186,35 @@ deployment to Solana devnet, and an open-source EVM checkout SDK
 
 ### Repositories
 
-| Layer                           | Repository                                                    | Role                                                                                                                                                                                                                                                                                                          | Commits after the cutoff | Lines added / removed after the cutoff |
-| ------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------- |
-| Storefront and merchant console | `wrhseclient` (GitHub `wrhseaifront`)                         | Buyer storefront, marketplace areas, private store links, product search, checkout, receipts and tickets, and the newsletter signup; the merchant workspace for products, categories, orders, ticket admission, analytics, messages and store onboarding; the Android app (Capacitor).                        | 1,080 of 1,221           | +236,189 / −94,144                     |
-| Commerce API                    | `wrhseapi` (GitHub `wrhseaiback`)                             | Stores, catalog and product search, stock, orders, event tickets and scanner devices, teams and shared products, VAT and supplier records, rewards, buyer and merchant assistants, support chat, newsletter subscribers, reports, store audit trail, account security events and order email outbox.          | 384 of 437               | +105,483 / −21,657                     |
-| Operator admin                  | `wrhseadmin`                                                  | Store review and history, payment resolution, accounts, reports, product reviews, rewards, contact messages, the mailing list and live support.                                                                                                                                                               | 50 of 55                 | +5,828 / −639                          |
-| Payments service                | `ivanaservertenant` (IVANA)                                   | Tenant registration and API keys, payment intents, transaction building, wallet AML screening, on-chain verification, reconciliation and settlement delivery. Serves WRHSE and other tenant platforms.                                                                                                        | 124 of 203               | +23,341 / −7,186                       |
-| IVANA merchant dashboard        | `ivanaueyetenantdashboard` (live at ivanabeta.habixgroup.top) | IVANA UEye: sign-up and login, API keys with the SDK integration guide, wallets and mints, orders, VAT-payment and supplier-payout breakdowns, request logs, full transaction history for the API key, account-level performance analytics, transaction error logs and tax-reporting export.                  | 28 of 87                 | +3,088 / −3,020                        |
-| Checkout SDK (public)           | `ivana-checkout-sdk` (Apache-2.0)                             | Open-source client for IVANA checkout: server-side payment intents and a settlement consumer, browser build, sign, broadcast, confirm and verify, a drop-in React pay button with mobile wallet links, and Solana Pay QR payments. The IVANA engine itself stays private.                                     | 18 of 18                 | +4,361 / −148                          |
-| EVM checkout SDK (public)       | `ivana-evm-checkout-sdk` (Apache-2.0)                         | Open-source client for IVANA's USDC payments on Base and Polygon: server-side intents, status and settlement feed with the tenant key; browser wallet discovery (Phantom first), network switching, a funds check and payment that sends only unpaid transfers and never pays twice. No runtime dependencies. | 3 of 3                   | +1,782 / −3                            |
+| Layer                           | Repository                                                    | Role                                                                                                                                                                                                                                                                                                          | Contest-window commits | Lines added / removed in window | Contest-attributed source lines at close |
+| ------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------- | ---------------------------------------- |
+| Storefront and merchant console | `wrhseclient` (GitHub `wrhseaifront`)                         | Buyer storefront, marketplace areas, private store links, product search, checkout, receipts and tickets, and the newsletter signup; the merchant workspace for products, categories, orders, ticket admission, analytics, messages and store onboarding; the Android app (Capacitor).                        | 633                    | +102,907 / −34,672              | 74,605 / 88,935 (83.9%)                  |
+| Commerce API                    | `wrhseapi` (GitHub `wrhseaiback`)                             | Stores, catalog and product search, stock, orders, event tickets and scanner devices, teams and shared products, VAT and supplier records, rewards, buyer and merchant assistants, support chat, newsletter subscribers, reports, store audit trail, account security events and order email outbox.          | 246                    | +37,970 / −10,984               | 29,215 / 37,078 (78.8%)                  |
+| Operator admin                  | `wrhseadmin`                                                  | Store review and history, payment resolution, accounts, reports, product reviews, rewards, contact messages, the mailing list and live support.                                                                                                                                                               | 39                     | +5,173 / −537                   | 4,537 / 4,702 (96.5%)                    |
+| Payments service                | `ivanaservertenant` (IVANA)                                   | Tenant registration and API keys, payment intents, transaction building, wallet AML screening, on-chain verification, reconciliation and settlement delivery. Serves WRHSE and other tenant platforms.                                                                                                        | 84                     | +15,804 / −4,659                | 14,018 / 24,639 (56.9%)                  |
+| IVANA merchant dashboard        | `ivanaueyetenantdashboard` (live at ivanabeta.habixgroup.top) | IVANA UEye: sign-up and login, API keys with the SDK integration guide, wallets and mints, orders, VAT-payment and supplier-payout breakdowns, request logs, full transaction history for the API key, account-level performance analytics, transaction error logs and tax-reporting export.                  | 25                     | +2,670 / −2,994                 | 2,445 / 16,087 (15.2%)                   |
+| Checkout SDK (public)           | `ivana-checkout-sdk` (Apache-2.0)                             | Open-source client for IVANA checkout: server-side payment intents and a settlement consumer, browser build, sign, broadcast, confirm and verify, a drop-in React pay button with mobile wallet links, and Solana Pay QR payments. The IVANA engine itself stays private.                                     | 18                     | +4,361 / −148                   | 3,511 / 3,511 (100%)                     |
+| EVM checkout SDK (public)       | `ivana-evm-checkout-sdk` (Apache-2.0)                         | Open-source client for IVANA's USDC payments on Base and Polygon: server-side intents, status and settlement feed with the tenant key; browser wallet discovery (Phantom first), network switching, a funds check and payment that sends only unpaid transfers and never pays twice. No runtime dependencies. | 3                      | +1,782 / −3                     | 1,368 / 1,368 (100%)                     |
+| **Total**                       | **7 core repositories**                                       |                                                                                                                                                                                                                                                                                                               | **1,048**              | **+170,667 / −53,997**          | **129,699 / 176,320 (73.6%)**            |
 
-Counts use the 13:00 UTC cutoff and exclude the Android APK, lockfiles, archives
-and coverage output. Line counts are `git log --numstat` totals with Git's default
-rename detection, binary files skipped; the storefront's figures were recounted
-this way on October 2. They measure repository activity, not feature size.
-IVANA's figures exclude both of its lockfiles, `package-lock.json` and `evm/package-lock.json`; counts before October 27 included the second by mistake. The dashboard's figures exclude its build output (`dist`). Its contest-period
+Counts are for commits reachable from each repository's `main` branch whose
+commit timestamps fall within 16:00 EAT September 14 through 23:59:59 EAT
+October 12, 2026 (inclusive). Line counts are `git log --numstat` totals with
+Git's default rename detection; binary files are skipped. The counts exclude
+the Android APK, lockfiles, archives and coverage output; IVANA excludes
+`package-lock.json` and `evm/package-lock.json`, and the dashboard excludes
+`dist`. They measure repository activity, not feature size or retained code.
+For the source-line measure, each repository is sampled at its last first-parent
+`main` commit before October 13. `git blame` counts tracked JavaScript,
+TypeScript, CSS, HTML, SQL/Prisma, Java/Kotlin, Gradle/XML, shell and other
+source files in the included extensions, including tests; it excludes
+documentation, generated and build output, lockfiles and binary assets. The
+numerator is lines whose last-changing commit timestamp falls within the
+contest window; the denominator is all included source lines at those
+snapshots. The overall percentage is
+weighted by source-line count across repositories, not an average of the seven
+repository percentages.
+The dashboard's
 work: a 10-minute refresh instead of 30 seconds, a review clean-up,
 server-side aggregates, maturity and UI fixes (September 14–24), and the
 SDK integration guide (October 2), sessions no longer needing the API's
@@ -224,7 +261,11 @@ store publication and review gates, team product sharing, payment
 reconciliation, reward claims, security and session hardening, and database and
 deployment reliability improvements.
 
-## Work committed during the contest, through October 21
+## Contest work and post-contest milestones, through October 21
+
+The contest ended October 12. This milestone table retains the October 13–21
+entries as follow-up history, but only commits dated through October 12 are
+included in the contest-window counts above.
 
 | Date (EAT) | Development on the existing stack                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Representative commits                                                                                                                                                                                     |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -367,7 +408,7 @@ the services are deployed.
 ## IVANA contest-period work
 
 IVANA predates the contest (first commit July 19, 2026; pre-contest cutoff
-`59d3bc8`). Its 92 contest-period commits, through October 12, extended that
+`59d3bc8`). Its 84 contest-period commits, through October 12, extended that
 foundation:
 
 | Area                                   | Work                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | IVANA commits                                                               |
@@ -420,6 +461,49 @@ private-link actions and QR generation, layout bounds, long category titles,
 stacked versus side-by-side category panels, and decorative graphics hidden
 from assistive technology. All three viewport tests passed before commit, as did full client ESLint and
 style lint. These tests validate browser layout and behavior.
+
+## Unregistered work outside the contest (October 18–November 2)
+
+The following work was not in the October 22 tracker. It is post-contest and
+does not contribute to the contest totals. From October 22 through November 2,
+the five existing core repositories recorded 276 additional commits:
+storefront 175, API 57, admin 6, IVANA dashboard 12, and IVANA payment service 26. The new buyer MCP recorded another 13, for 289 combined. These are
+activity counts, not counts of new features.
+
+- **Storefront, API and admin:** Added agent buyer-checkout authorization and
+  merchant controls (`f7d9085`, `417aea1`); Fashion waist-size stock support
+  (`f61b083`); subscription receipt history and fee/VAT receipt corrections
+  (`50032db`, `859a107`); supported-country sharing (`759da37`); audit and
+  checkout hardening; and French/German localization in the storefront
+  (`24f517e`). On November 2, follow-up fixes serialized Agent Pro intent
+  creation to reuse active payments and refuse replacement while an earlier
+  attempt may still settle, made agent-key issuance and rotation
+  password-verified and transactional against concurrent recovery, and
+  refreshed receipt history after subscription activation (`a6c75c0`,
+  `05ece08`). Admin updates
+  improved visibility for unfinished payments, product types and Agent Pro
+  settlements, safer store suspension, and retryable reward claims
+  (`a7d2cc4`, `a977212`, `aedcde4`, `f8dd591`, `8c35f23`).
+- **IVANA payment service:** Continued the TypeScript migration and improved
+  Agent Pro/advertising fee and VAT handling, retry-safe reward payouts,
+  cancelled Solana Pay recovery, buyer-checkout RPC relay and settlement
+  webhook recovery (`7262812`, `4d4c2c7`, `5c89298`, `74c4885`, `8adf9b6`,
+  `e579721`).
+- **IVANA dashboard:** Addressed wallet, session and authentication security
+  findings, improved error/loading states and page polish, and added French
+  and German language support (`4e8554a`, `c94e4cd`, `c02d416`, `f74eac3`).
+- **`wrhsebuyermcp` (created October 29):** Added a separately installed,
+  customer-operated devnet buyer MCP for product and cinema-ticket checkout,
+  seat availability, automatic receipts and payment recovery (`2d749cb`,
+  `3b83986`, `db655b3`, `eaf88f0`, `7301688`); 13 commits through November 2.
+- **`wrhseimageskill` (omitted from the repository inventory):** Eight commits
+  on October 18 added a Codex product-photo styling skill, WRHSE style
+  reference cards and guidance, testing documentation, and an npm installer.
+  It runs in the merchant's own Codex and requires the merchant to review and
+  upload the approved image; it is not an image-processing service
+  (`7f144ae`, `d0bce0a`, `045bf47`, `6c54d1f`, `8cb943e`). Although this work
+  predates the previous October 22 update, it is after the contest and is not
+  included in the seven-repository contest totals.
 
 ## Other repository work
 

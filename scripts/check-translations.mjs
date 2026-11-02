@@ -17,6 +17,16 @@ const swahiliLazyUrl = new URL(
   "../src/i18n/messages/sw.lazy.json",
   import.meta.url,
 );
+const frenchUrl = new URL("../src/i18n/messages/fr.json", import.meta.url);
+const frenchLazyUrl = new URL(
+  "../src/i18n/messages/fr.lazy.json",
+  import.meta.url,
+);
+const germanUrl = new URL("../src/i18n/messages/de.json", import.meta.url);
+const germanLazyUrl = new URL(
+  "../src/i18n/messages/de.lazy.json",
+  import.meta.url,
+);
 const eagerDictionary = JSON.parse(await readFile(dictionaryUrl, "utf8"));
 // Route-only messages load separately (src/i18n/lazy.ts); the guard checks
 // both files as one dictionary.
@@ -29,6 +39,10 @@ const swahiliDictionary = JSON.parse(await readFile(swahiliUrl, "utf8"));
 const swahiliLazyDictionary = JSON.parse(
   await readFile(swahiliLazyUrl, "utf8"),
 );
+const frenchDictionary = JSON.parse(await readFile(frenchUrl, "utf8"));
+const frenchLazyDictionary = JSON.parse(await readFile(frenchLazyUrl, "utf8"));
+const germanDictionary = JSON.parse(await readFile(germanUrl, "utf8"));
+const germanLazyDictionary = JSON.parse(await readFile(germanLazyUrl, "utf8"));
 const dictionary = { ...eagerDictionary, ...lazyDictionary };
 const lazySections = Object.keys(lazyDictionary);
 const requiredMessages = [
@@ -239,12 +253,13 @@ const lostPlaceholders = Object.entries(requiredPlaceholders).flatMap(
 );
 
 function compareLocale(source, target, label, prefix = "") {
-  return Object.entries(source).flatMap(([key, value]) => {
+  const problems = Object.entries(source).flatMap(([key, value]) => {
     const messageKey = prefix ? `${prefix}.${key}` : key;
     const translated = target?.[key];
     if (typeof value === "string") {
       if (typeof translated !== "string")
         return [`${messageKey} (missing ${label})`];
+      if (!translated.trim()) return [`${messageKey} (empty in ${label})`];
       const tokens = (text) =>
         text.match(/\{\{[^}]+\}\}|<\/?[A-Za-z][^>]*>/g)?.sort() ?? [];
       return JSON.stringify(tokens(value)) ===
@@ -256,6 +271,16 @@ function compareLocale(source, target, label, prefix = "") {
       return [`${messageKey} (missing ${label} section)`];
     return compareLocale(value, translated, label, messageKey);
   });
+  if (target && typeof target === "object") {
+    for (const key of Object.keys(target)) {
+      if (!(key in source)) {
+        problems.push(
+          `${prefix ? `${prefix}.` : ""}${key} (extra in ${label})`,
+        );
+      }
+    }
+  }
+  return problems;
 }
 const missingPortuguese = [
   ...compareLocale(eagerDictionary, portugueseDictionary, "pt-BR"),
@@ -264,6 +289,14 @@ const missingPortuguese = [
 const missingSwahili = [
   ...compareLocale(eagerDictionary, swahiliDictionary, "sw"),
   ...compareLocale(lazyDictionary, swahiliLazyDictionary, "sw"),
+];
+const missingFrench = [
+  ...compareLocale(eagerDictionary, frenchDictionary, "fr"),
+  ...compareLocale(lazyDictionary, frenchLazyDictionary, "fr"),
+];
+const missingGerman = [
+  ...compareLocale(eagerDictionary, germanDictionary, "de"),
+  ...compareLocale(lazyDictionary, germanLazyDictionary, "de"),
 ];
 
 // Every literal key used in source must exist (plural keys resolve through
@@ -311,6 +344,8 @@ if (
   lostPlaceholders.length > 0 ||
   missingPortuguese.length > 0 ||
   missingSwahili.length > 0 ||
+  missingFrench.length > 0 ||
+  missingGerman.length > 0 ||
   unknownKeys.length > 0 ||
   missingLazyImport.length > 0
 ) {
@@ -338,6 +373,14 @@ if (
     console.error(
       `Swahili messages are incomplete or changed placeholders:\n- ${missingSwahili.join("\n- ")}`,
     );
+  if (missingFrench.length > 0)
+    console.error(
+      `French messages are incomplete or changed placeholders:\n- ${missingFrench.join("\n- ")}`,
+    );
+  if (missingGerman.length > 0)
+    console.error(
+      `German messages are incomplete or changed placeholders:\n- ${missingGerman.join("\n- ")}`,
+    );
   if (unknownKeys.length > 0)
     console.error(
       `Source uses messages missing from en.json:\n- ${unknownKeys.join("\n- ")}`,
@@ -349,6 +392,6 @@ if (
   process.exitCode = 1;
 } else {
   console.log(
-    `English, Brazilian Portuguese and Swahili dictionaries are valid (${requiredMessages.length} required messages).`,
+    `English, Brazilian Portuguese, Swahili, French and German dictionaries are valid (${requiredMessages.length} required messages).`,
   );
 }

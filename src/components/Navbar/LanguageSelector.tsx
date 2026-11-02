@@ -18,7 +18,10 @@ export default function LanguageSelector() {
   }, []);
 
   const language: AppLanguage =
-    i18n.resolvedLanguage === "pt-BR" || i18n.resolvedLanguage === "sw"
+    i18n.resolvedLanguage === "pt-BR" ||
+    i18n.resolvedLanguage === "sw" ||
+    i18n.resolvedLanguage === "fr" ||
+    i18n.resolvedLanguage === "de"
       ? i18n.resolvedLanguage
       : "en";
 
@@ -37,6 +40,8 @@ export default function LanguageSelector() {
         <option value="en">EN</option>
         <option value="pt-BR">PT-BR</option>
         <option value="sw">SW</option>
+        <option value="fr">FR</option>
+        <option value="de">DE</option>
       </select>
     </label>
   );

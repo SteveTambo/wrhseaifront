@@ -47,7 +47,10 @@ export const LIMITS = {
   // 2026-10-29: the opt-in agent buyer checkout guide adds about 8 KB across
   // the locale bundles. It is loaded on the agent-integration route, not the
   // initial storefront; keep the same 10 KB of headroom in the aggregate cap.
-  jsTotal: 4.48 * KB * KB,
+  // 2026-11-02: French and German add about 470 KB across their eager and
+  // route-only locale chunks. They load only when selected, so English's
+  // initial route is unchanged; keep 100 KB of aggregate headroom.
+  jsTotal: 5.05 * KB * KB,
   largestJs: 600 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.

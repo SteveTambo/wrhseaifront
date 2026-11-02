@@ -13,7 +13,9 @@ localized pages hydrate without text mismatches. Add UI copy to
 `src/i18n/messages/<locale>.json`; merchant-entered product and store content
 remains data rather than interface copy. `npm run check:i18n` validates the
 required messages and rejects empty or malformed dictionary entries. The
-current migration covers the storefront and merchant console; Languages are English (bundled), Brazilian Portuguese and Swahili. A translated
+current migration covers the storefront and merchant console; supported
+languages are English (bundled), Brazilian Portuguese, Swahili, French and
+German. A translated
 language is a pair of files, `<locale>.json` (eager) and `<locale>.lazy.json`
 (route-only), downloaded on demand by `setAppLanguage` so English pages carry
 nothing extra; adding one means a loader in `src/i18n/index.ts`, an option in

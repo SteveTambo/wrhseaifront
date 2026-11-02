@@ -62,7 +62,11 @@ function ReceiptRow({ receipt }: { receipt: MerchantAgentProReceipt }) {
   );
 }
 
-export default function AgentSubscriptionReceipts() {
+export default function AgentSubscriptionReceipts({
+  refreshKey,
+}: {
+  refreshKey: number;
+}) {
   const { t } = useTranslation();
   const [receipts, setReceipts] = useState<MerchantAgentProReceipt[]>([]);
   const [loading, setLoading] = useState(true);
@@ -70,6 +74,8 @@ export default function AgentSubscriptionReceipts() {
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setError("");
     fetchMerchantAgentProReceipts()
       .then((payments) => {
         if (active) setReceipts(payments);
@@ -87,7 +93,7 @@ export default function AgentSubscriptionReceipts() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [refreshKey]);
 
   return (
     <Box

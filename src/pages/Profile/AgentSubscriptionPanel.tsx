@@ -92,11 +92,13 @@ function AgentProPaymentDialog({
   fee,
   onClose,
   refresh,
+  refreshReceipts,
 }: {
   open: boolean;
   fee: number;
   onClose: () => void;
   refresh: () => Promise<void>;
+  refreshReceipts: () => void;
 }) {
   const { t } = useTranslation();
   const userId = useSelector(
@@ -116,6 +118,7 @@ function AgentProPaymentDialog({
       if (!paid.intentId) throw new Error(t("fees.agentPro.intentMissing"));
       await activateMerchantAgentPro(paid.intentId);
       await refresh();
+      refreshReceipts();
     },
     onClose,
     messages: {
@@ -196,6 +199,7 @@ export default function AgentSubscriptionPanel() {
   const [open, setOpen] = useState(false);
   const [subscription, setSubscription] =
     useState<MerchantAgentSubscription | null>(null);
+  const [receiptRefreshKey, setReceiptRefreshKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const refresh = useCallback(async () => {
@@ -271,7 +275,9 @@ export default function AgentSubscriptionPanel() {
             </Box>
           </Box>
         )}
-        {!loading && <AgentSubscriptionReceipts />}
+        {!loading && (
+          <AgentSubscriptionReceipts refreshKey={receiptRefreshKey} />
+        )}
       </Box>
       {open && (
         <AgentProPaymentDialog
@@ -279,6 +285,7 @@ export default function AgentSubscriptionPanel() {
           fee={fee}
           onClose={() => setOpen(false)}
           refresh={refresh}
+          refreshReceipts={() => setReceiptRefreshKey((key) => key + 1)}
         />
       )}
     </>

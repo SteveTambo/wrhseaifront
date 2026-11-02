@@ -1,6 +1,6 @@
 import React from "react";
 import { configureStore } from "@reduxjs/toolkit";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,14 +10,19 @@ import walletReducer, { setWalletAddress } from "../../redux/walletSlice";
 const mocks = vi.hoisted(() => ({
   fetchSubscription: vi.fn(),
   fetchReceipts: vi.fn(),
+  activate: vi.fn(),
   downloadReceipt: vi.fn(),
+  paymentOptions: null as null | {
+    onPaid: (paid: { intentId?: string | null }) => Promise<void>;
+    onClose: () => void;
+  },
 }));
 
 vi.mock("../../api/merchantAgentApi", () => ({
   fetchMerchantAgentSubscription: mocks.fetchSubscription,
   fetchMerchantAgentProReceipts: mocks.fetchReceipts,
   createMerchantAgentProIntent: vi.fn(),
-  activateMerchantAgentPro: vi.fn(),
+  activateMerchantAgentPro: mocks.activate,
 }));
 vi.mock("../../lib/agentProReceipt", () => ({
   downloadAgentProReceipt: mocks.downloadReceipt,
@@ -30,6 +35,33 @@ vi.mock("../../hooks/payment/useIntentPayment", () => ({
     recovered: null,
     staleIntent: null,
   }),
+}));
+vi.mock("../../hooks/payment/useFeePayment", () => ({
+  default: (options: (typeof mocks)["paymentOptions"]) => {
+    mocks.paymentOptions = options;
+    return {
+      step: "PAY",
+      scanFlow: {
+        scan: null,
+        scanWaiting: false,
+        loading: false,
+        error: null,
+        resumeScan: vi.fn(),
+      },
+      error: null,
+      busy: false,
+      paidFee: null,
+      close: () => options?.onClose(),
+      newCode: vi.fn(),
+      cancelScanPayment: vi.fn(),
+      retryUpdate: vi.fn(),
+      paymentMode: "USDC",
+      setPaymentMode: vi.fn(),
+      paymentFlow: { error: null },
+      processing: null,
+      pay: vi.fn(),
+    };
+  },
 }));
 
 const subscription = (overrides = {}) => ({
@@ -56,6 +88,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
   mocks.fetchReceipts.mockResolvedValue([]);
+  mocks.activate.mockResolvedValue(undefined);
+  mocks.paymentOptions = null;
   mocks.downloadReceipt.mockResolvedValue(undefined);
 });
 
@@ -151,5 +185,37 @@ describe("AgentSubscriptionPanel", () => {
         "Could not create the receipt. Please try again.",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("reloads receipt history after a Pro payment is activated", async () => {
+    mocks.fetchSubscription.mockResolvedValue(subscription());
+    const receipt = {
+      intentId: "intent-paid",
+      paidAt: "2026-10-27T10:00:00.000Z",
+      paymentMethod: "USDC",
+      walletAddress: null,
+      txSignature: null,
+      netAmount: 5,
+      vatAmount: 0.8,
+      transactionFee: 0.08,
+      total: 5.88,
+    };
+    mocks.fetchReceipts
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([receipt]);
+    const user = userEvent.setup();
+    renderPanel();
+    await user.click(
+      await screen.findByRole("button", { name: "Upgrade to Pro" }),
+    );
+
+    await act(async () => {
+      await mocks.paymentOptions?.onPaid({ intentId: "intent-paid" });
+    });
+
+    await waitFor(() => expect(mocks.fetchReceipts).toHaveBeenCalledTimes(2));
+    expect(mocks.activate).toHaveBeenCalledWith("intent-paid");
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    expect(await screen.findByText("5.88 USDC")).toBeInTheDocument();
   });
 });

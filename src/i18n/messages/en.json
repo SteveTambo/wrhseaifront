@@ -765,6 +765,7 @@
   },
   "slider": {
     "editorPick": "Editor's pick",
+    "learnMore": "Learn more",
     "previous": "Previous slide",
     "next": "Next slide"
   },
@@ -865,6 +866,12 @@
     "draftBody": "Your photos are saved. Pay {{fee}} USDC to send them for review.",
     "deleteDraft": "Delete draft",
     "photosHeading": "Photos ({{count}}/{{max}})",
+    "linkForPhoto": "Photo {{index}} destination link (optional)",
+    "linkHelp": "When this photo is clicked, visitors can open this page.",
+    "saveLink": "Save link",
+    "linkSaved": "Link saved.",
+    "linkSaveFailed": "Could not save this link. Please try again.",
+    "invalidLink": "Enter a valid HTTP or HTTPS link.",
     "photoLimit": "Photo limit reached",
     "addPhoto": "Add a photo",
     "photoFormats": "JPEG, PNG or WebP · you will crop it to {{width}} × {{height}}",

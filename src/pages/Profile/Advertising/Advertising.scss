@@ -252,6 +252,16 @@
       display: none;
     }
   }
+  .adPhotoLinkEditor {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    .MuiButton-root {
+      align-self: flex-start;
+      min-height: 36px;
+      text-transform: none;
+    }
+  }
 
   .adPreviews {
     display: flex;

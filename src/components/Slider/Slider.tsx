@@ -9,6 +9,7 @@ import type { CarouselSlide } from "../../api/advertisingApi";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { readCarouselCache, writeCarouselCache } from "../../lib/carouselCache";
 import { takeCarouselPrefetch } from "../../lib/carouselPrefetch";
+import { isSafeAdLink, isSafeStorefrontPath } from "../../lib/adLink";
 
 // Homepage hero. The hero-* images in public/img are 1600w and 800w WebP
 // with a 1600w JPEG fallback. Only the first slide loads up front (58KB
@@ -135,6 +136,19 @@ const Slider = () => {
     setArmed(true);
     setCurrentSlide((prev) => (prev === SLIDES.length - 1 ? 0 : prev + 1));
   };
+  const activeAd = ads[SLIDES[currentSlide]];
+  const activeExternalLink =
+    activeAd?.link && isSafeAdLink(activeAd.link) ? activeAd.link : null;
+  const activeStorePath =
+    activeAd?.storePath && isSafeStorefrontPath(activeAd.storePath)
+      ? activeAd.storePath
+      : null;
+  const activeLearnMoreHref =
+    activeExternalLink ??
+    activeStorePath ??
+    (activeAd?.storeSlug
+      ? `/store/${encodeURIComponent(activeAd.storeSlug)}`
+      : null);
 
   return (
     <div className={`slider${armed ? " slider--armed" : ""}`}>
@@ -142,6 +156,24 @@ const Slider = () => {
       <div className={`container container--slide-${currentSlide}`}>
         {SLIDES.map((n, i) => {
           const ad = ads[n];
+          const adImage = ad && (
+            <img
+              key={`ad-${ad.url}`}
+              className={`slider__ad${loadedAds[n] ? " isLoaded" : ""}${instantAds[n] ? " isInstant" : ""}`}
+              src={cloudinaryUrl(ad.url, 1600)}
+              srcSet={`${cloudinaryUrl(ad.url, 800)} 800w, ${cloudinaryUrl(ad.url, 1600)} 1600w`}
+              sizes="100vw"
+              alt={ad.alt || ""}
+              loading={i === 0 ? "eager" : "lazy"}
+              decoding={i === 0 ? "sync" : "async"}
+              ref={(el) => {
+                if (!loadedAds[n] && el?.complete && el.naturalWidth > 0)
+                  markLoaded(n, true);
+              }}
+              onLoad={() => markLoaded(n, false)}
+              onError={() => dropAd(n)}
+            />
+          );
           // The first slide keeps its default photo under the advertisement
           // for good; the others, off screen, swap it outright.
           const showDefault = i === 0 || !ad;
@@ -165,30 +197,21 @@ const Slider = () => {
                   />
                 </picture>
               )}
-              {ad && (
-                <img
-                  key={`ad-${ad.url}`}
-                  className={`slider__ad${loadedAds[n] ? " isLoaded" : ""}${instantAds[n] ? " isInstant" : ""}`}
-                  src={cloudinaryUrl(ad.url, 1600)}
-                  srcSet={`${cloudinaryUrl(ad.url, 800)} 800w, ${cloudinaryUrl(ad.url, 1600)} 1600w`}
-                  sizes="100vw"
-                  alt={ad.alt || ""}
-                  loading={i === 0 ? "eager" : "lazy"}
-                  decoding={i === 0 ? "sync" : "async"}
-                  // Already in the browser's cache: it can show with the very
-                  // first paint, with no fade.
-                  ref={(el) => {
-                    if (!loadedAds[n] && el?.complete && el.naturalWidth > 0)
-                      markLoaded(n, true);
-                  }}
-                  onLoad={() => markLoaded(n, false)}
-                  onError={() => dropAd(n)}
-                />
-              )}
+              {adImage}
             </div>
           );
         })}
       </div>
+      {activeAd && activeLearnMoreHref && (
+        <a
+          className="slider__learnMore"
+          href={activeLearnMoreHref}
+          target={activeExternalLink ? "_blank" : undefined}
+          rel={activeExternalLink ? "noopener noreferrer" : undefined}
+        >
+          {t("slider.learnMore")}
+        </a>
+      )}
       <div className="icons">
         <div
           className="icon"

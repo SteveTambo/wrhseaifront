@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   fetchAdvertisingConfig: vi.fn(),
   fetchMyAdSubmissions: vi.fn(),
   createAdDraft: vi.fn(),
+  updateAdPhotoLink: vi.fn(),
   deleteAdDraft: vi.fn(),
   createAdvertisingFeeIntent: vi.fn(),
   submitAdSubmission: vi.fn(),
@@ -24,6 +25,7 @@ vi.mock("../../../api/advertisingApi", () => ({
   fetchAdvertisingConfig: mocks.fetchAdvertisingConfig,
   fetchMyAdSubmissions: mocks.fetchMyAdSubmissions,
   createAdDraft: mocks.createAdDraft,
+  updateAdPhotoLink: mocks.updateAdPhotoLink,
   deleteAdDraft: mocks.deleteAdDraft,
   createAdvertisingFeeIntent: mocks.createAdvertisingFeeIntent,
   submitAdSubmission: mocks.submitAdSubmission,
@@ -104,6 +106,7 @@ const photo = (over = {}) => ({
   status: "PENDING",
   reviewNote: null,
   placement: null,
+  link: null,
   ...over,
 });
 const submission = (over = {}) => ({
@@ -183,6 +186,33 @@ describe("Advertising tab", () => {
     expect(pay).toBeEnabled();
   });
 
+  it("saves a photo's destination link with its draft", async () => {
+    const user = userEvent.setup();
+    mocks.createAdDraft.mockResolvedValue(submission());
+    renderTab();
+    await addPhoto(user);
+    await user.type(
+      screen.getByRole("textbox", {
+        name: "Photo 1 destination link (optional)",
+      }),
+      "https://shop.example/collection",
+    );
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", SUBMIT));
+    await waitFor(() =>
+      expect(mocks.createAdDraft).toHaveBeenCalledWith({
+        month: "2026-11",
+        photos: [
+          {
+            url: "https://res.cloudinary.com/demo/image/upload/v1/a.jpg",
+            link: "https://shop.example/collection",
+          },
+        ],
+        termsAccepted: true,
+      }),
+    );
+  });
+
   it("saves the draft, pays 5 USDC, submits with the receipt, and lands on Submitted", async () => {
     const user = userEvent.setup();
     mocks.createAdDraft.mockResolvedValue(submission());
@@ -209,7 +239,12 @@ describe("Advertising tab", () => {
     await user.click(screen.getByRole("button", SUBMIT));
     expect(mocks.createAdDraft).toHaveBeenCalledWith({
       month: "2026-11",
-      photoUrls: ["https://res.cloudinary.com/demo/image/upload/v1/a.jpg"],
+      photos: [
+        {
+          url: "https://res.cloudinary.com/demo/image/upload/v1/a.jpg",
+          link: null,
+        },
+      ],
       termsAccepted: true,
     });
     await user.click(await screen.findByRole("button", PAY));
@@ -357,6 +392,43 @@ describe("Advertising tab", () => {
       await screen.findByText("Image too dark to read"),
     ).toBeInTheDocument();
     expect(screen.getByText(/non-refundable/)).toBeInTheDocument();
+  });
+
+  it("lets a merchant edit an accepted photo's destination link", async () => {
+    const user = userEvent.setup();
+    mocks.fetchMyAdSubmissions.mockResolvedValue([
+      submission({
+        status: "ACCEPTED",
+        photos: [photo({ id: "accepted-photo", status: "ACCEPTED" })],
+      }),
+    ]);
+    mocks.updateAdPhotoLink.mockResolvedValue(
+      submission({
+        status: "ACCEPTED",
+        photos: [
+          photo({
+            id: "accepted-photo",
+            status: "ACCEPTED",
+            link: "https://shop.example/collection",
+          }),
+        ],
+      }),
+    );
+    renderTab();
+    await user.click(await screen.findByRole("tab", { name: /Accepted/ }));
+    const input = await screen.findByRole("textbox", {
+      name: "Photo 1 destination link (optional)",
+    });
+    await user.type(input, "https://shop.example/collection");
+    await user.click(screen.getByRole("button", { name: "Save link" }));
+    await waitFor(() =>
+      expect(mocks.updateAdPhotoLink).toHaveBeenCalledWith(
+        "s1",
+        "accepted-photo",
+        "https://shop.example/collection",
+      ),
+    );
+    expect(await screen.findByText("Link saved.")).toBeInTheDocument();
   });
 
   it("says so when submissions are closed", async () => {

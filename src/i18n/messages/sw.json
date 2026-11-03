@@ -765,6 +765,7 @@
   },
   "slider": {
     "editorPick": "Chaguo la mhariri",
+    "learnMore": "Jifunze zaidi",
     "previous": "Slaidi iliyotangulia",
     "next": "Slaidi inayofuata"
   },
@@ -865,6 +866,12 @@
     "draftBody": "Picha zako zimehifadhiwa. Lipa USDC {{fee}} ili zitumwe kupitiwa.",
     "deleteDraft": "Futa rasimu",
     "photosHeading": "Picha ({{count}}/{{max}})",
+    "linkForPhoto": "Kiungo cha picha {{index}} (si lazima)",
+    "linkHelp": "Wageni wanaweza kufungua ukurasa huu wanapobofya picha.",
+    "saveLink": "Hifadhi kiungo",
+    "linkSaved": "Kiungo kimehifadhiwa.",
+    "linkSaveFailed": "Kiungo hiki hakikuweza kuhifadhiwa. Tafadhali jaribu tena.",
+    "invalidLink": "Weka kiungo halali cha HTTP au HTTPS.",
     "photoLimit": "Kikomo cha picha kimefikiwa",
     "addPhoto": "Ongeza picha",
     "photoFormats": "JPEG, PNG au WebP · utaikata iwe {{width}} × {{height}}",

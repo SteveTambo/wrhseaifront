@@ -466,6 +466,12 @@ by the API, and the form only mirrors them.
   taken down it shows the dates it ran. The panel styling (`Advertising.scss`)
   follows the other profile panels: rounded cards, the raised-tab look for the
   subtabs, the red gradient on the main action.
+- **Photo destination links.** Each photo can have an optional HTTP(S) link.
+  Merchants can set it before paying and edit or clear it from Draft, Submitted,
+  Accepted or Rejected history; saving a link does not change the review or
+  placement. A live photo with a link opens that destination in a new tab when
+  clicked on the homepage. The API validates the URL and scopes edits to the
+  owning merchant (`PATCH /advertising/submissions/:id/photos/:photoId/link`).
 - **Crop before paying.** `PhotoCropper` lets the merchant move and zoom an
   original inside a frame with the 1600 × 1896 proportions and uploads exactly
   that crop (`src/lib/adImage.ts`: `cropGeometry` is the tested maths,
@@ -485,7 +491,9 @@ by the API, and the form only mirrors them.
   `GET /advertising/carousel` after mount and swaps the live photos into
   their slots (1 to 5), through `cloudinaryUrl` at 800 and 1600 wide. A slot
   without one, an empty or failed response, and a photo that errors, all keep
-  the default `hero-N` photo.
+  the default `hero-N` photo. **Learn more** at the top right follows the
+  selected slide, opens its optional destination link in a new tab, or falls
+  back to that merchant's storefront when no destination was provided.
 
 ## Store profile
 

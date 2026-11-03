@@ -24,6 +24,35 @@
     pointer-events: none;
   }
 
+  .slider__learnMore {
+    position: absolute;
+    z-index: 3;
+    top: 24px;
+    right: 24px;
+    padding: 10px 16px;
+    border: 1px solid color-mix(in srgb, var(--color-paper) 55%, transparent);
+    border-radius: 999px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--color-ink) 24%, transparent);
+    transition:
+      background-color var(--motion-duration-fast) var(--motion-ease-standard),
+      color var(--motion-duration-fast) var(--motion-ease-standard);
+
+    &:hover {
+      background: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-paper);
+      outline-offset: 3px;
+    }
+  }
+
   .container {
     width: 500vw;
     height: 100%;
@@ -93,6 +122,13 @@
       left: 16px;
       padding: 7px 10px;
       font-size: 11px;
+    }
+
+    .slider__learnMore {
+      top: 16px;
+      right: 16px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
     }
 
     .icons {

@@ -165,6 +165,7 @@ export default function AddSubmission({
           busy={actions.busy}
           onDelete={() => void actions.removeDraft(draft)}
           onPay={() => actions.setPayDraft(draft)}
+          onChanged={onChanged}
         />
       ) : !canUploadAdPhotos() ? (
         <Alert severity="warning">{t("ads.uploadUnavailable")}</Alert>
@@ -181,12 +182,19 @@ export default function AddSubmission({
             }}
             onCancelCrop={() => setCropFile(null)}
             onCropDone={(photo) => {
-              setPhotos((current) => [...current, photo]);
+              setPhotos((current) => [...current, { ...photo, link: "" }]);
               setCropFile(null);
             }}
             onRemove={(index) =>
               setPhotos((current) =>
                 current.filter((_, item) => item !== index),
+              )
+            }
+            onLinkChange={(index, link) =>
+              setPhotos((current) =>
+                current.map((photo, item) =>
+                  item === index ? { ...photo, link } : photo,
+                ),
               )
             }
           />

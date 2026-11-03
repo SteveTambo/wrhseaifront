@@ -104,7 +104,11 @@ export default function AdvertisingTab() {
         />
       )}
       {config && sub !== "add" && (
-        <SubmissionList kind={sub} submissions={submissions} />
+        <SubmissionList
+          kind={sub}
+          submissions={submissions}
+          onChanged={() => void load()}
+        />
       )}
     </section>
   );

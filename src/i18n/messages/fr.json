@@ -765,6 +765,7 @@
   },
   "slider": {
     "editorPick": "Sélection de la rédaction",
+    "learnMore": "En savoir plus",
     "previous": "Diapositive précédente",
     "next": "Diapositive suivante"
   },
@@ -865,6 +866,12 @@
     "draftBody": "Vos photos sont enregistrées. Payez {{fee}} USDC pour les envoyer à l'examen.",
     "deleteDraft": "Supprimer le brouillon",
     "photosHeading": "Photos ({{count}}/{{max}})",
+    "linkForPhoto": "Lien de destination de la photo {{index}} (facultatif)",
+    "linkHelp": "Les visiteurs peuvent ouvrir cette page en cliquant sur la photo.",
+    "saveLink": "Enregistrer le lien",
+    "linkSaved": "Lien enregistré.",
+    "linkSaveFailed": "Impossible d'enregistrer ce lien. Veuillez réessayer.",
+    "invalidLink": "Saisissez un lien HTTP ou HTTPS valide.",
     "photoLimit": "Nombre maximum de photos atteint",
     "addPhoto": "Ajouter une photo",
     "photoFormats": "JPEG, PNG ou WebP · vous la recadrerez en {{width}} × {{height}}",

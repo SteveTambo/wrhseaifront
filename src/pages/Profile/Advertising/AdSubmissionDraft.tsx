@@ -4,6 +4,7 @@ import { advertisingAmountToPay } from "./adFeeTotals";
 import { cloudinaryUrl } from "../../../lib/cloudinaryImage";
 import { monthLabel } from "../../../lib/adMonths";
 import type { AdSubmission } from "../../../api/advertisingApi";
+import AdPhotoLinkEditor from "./AdPhotoLinkEditor";
 
 interface Props {
   draft: AdSubmission;
@@ -11,6 +12,7 @@ interface Props {
   busy: boolean;
   onDelete: () => void;
   onPay: () => void;
+  onChanged: () => void;
 }
 
 export default function AdSubmissionDraft({
@@ -19,6 +21,7 @@ export default function AdSubmissionDraft({
   busy,
   onDelete,
   onPay,
+  onChanged,
 }: Props) {
   const { t } = useTranslation();
   return (
@@ -31,6 +34,15 @@ export default function AdSubmissionDraft({
         {draft.photos.map((photo) => (
           <figure key={photo.id} className="adPhotoCard">
             <img src={cloudinaryUrl(photo.url, 400)} alt="" />
+            <figcaption>
+              <AdPhotoLinkEditor
+                submissionId={draft.id}
+                photoId={photo.id}
+                photoPosition={photo.position}
+                link={photo.link ?? null}
+                onSaved={onChanged}
+              />
+            </figcaption>
           </figure>
         ))}
       </div>

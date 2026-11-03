@@ -21,6 +21,31 @@ describe("carousel cache", () => {
     expect(readCarouselCache()).toEqual([]);
   });
 
+  it("remembers a safe destination link and drops an unsafe cached link", () => {
+    const withLink = { ...slide, link: "https://shop.example/collection" };
+    const withStore = {
+      ...slide,
+      storeSlug: "shop-a",
+      storePath: "/store/private/share-token",
+    };
+    writeCarouselCache([withLink, withStore]);
+    expect(readCarouselCache()).toEqual([withLink, withStore]);
+    localStorage.setItem(
+      "wrhse_carousel",
+      JSON.stringify({
+        at: Date.now(),
+        slides: [
+          {
+            ...slide,
+            link: "javascript:alert(1)",
+            storePath: "//evil.example/store/shop-a",
+          },
+        ],
+      }),
+    );
+    expect(readCarouselCache()).toEqual([slide]);
+  });
+
   it("treats an old answer as unknown", () => {
     writeCarouselCache([slide], 1_000);
     expect(readCarouselCache(1_000 + 6 * 60 * 60 * 1000 + 1)).toBeNull();

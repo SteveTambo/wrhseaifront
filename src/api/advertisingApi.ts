@@ -10,6 +10,7 @@ const photoSchema = z.looseObject({
   id: z.string(),
   position: z.number(),
   url: z.string(),
+  link: z.optional(z.nullable(z.string())),
   width: z.number(),
   height: z.number(),
   status: z.enum(["PENDING", "ACCEPTED", "REJECTED"]),
@@ -73,6 +74,9 @@ const slidesSchema = z.object({
     z.object({
       slot: z.number(),
       url: z.string(),
+      link: z.optional(z.nullable(z.string())),
+      storeSlug: z.optional(z.string()),
+      storePath: z.optional(z.nullable(z.string())),
       alt: z.optional(z.string()),
     }),
   ),
@@ -95,14 +99,29 @@ export async function fetchMyAdSubmissions(): Promise<AdSubmission[]> {
 
 export async function createAdDraft(input: {
   month: string;
-  photoUrls: string[];
+  photos: Array<{ url: string; link?: string | null }>;
   termsAccepted: true;
 }): Promise<AdSubmission> {
   const { data } = await client.post("/advertising/submissions", {
     month: input.month,
-    photos: input.photoUrls.map((url) => ({ url })),
+    photos: input.photos.map(({ url, link }) => ({
+      url,
+      link: link?.trim() || null,
+    })),
     termsAccepted: input.termsAccepted,
   });
+  return submissionSchema.parse(data.submission);
+}
+
+export async function updateAdPhotoLink(
+  submissionId: string,
+  photoId: string,
+  link: string | null,
+): Promise<AdSubmission> {
+  const { data } = await client.patch(
+    `/advertising/submissions/${encodeURIComponent(submissionId)}/photos/${encodeURIComponent(photoId)}/link`,
+    { link },
+  );
   return submissionSchema.parse(data.submission);
 }
 

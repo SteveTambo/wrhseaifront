@@ -8,10 +8,12 @@ import {
 import type { AdSubmission } from "../../../api/advertisingApi";
 import type { HeldFee } from "../../../hooks/payment/feePaymentTypes";
 import { asApiError } from "../../../lib/apiErrorMessage";
+import { isSafeAdLink } from "../../../lib/adLink";
 
 export interface AdSubmissionPhoto {
   url: string;
   preview?: string;
+  link?: string | null;
 }
 
 interface Options {
@@ -37,12 +39,24 @@ export function useAdSubmissionActions({
   const [payDraft, setPayDraft] = useState<AdSubmission | null>(null);
 
   const startPayment = async (month: string, photos: AdSubmissionPhoto[]) => {
-    setBusy(true);
     setError(null);
+    if (
+      photos.some((photo) => {
+        const link = photo.link?.trim();
+        return Boolean(link && !isSafeAdLink(link));
+      })
+    ) {
+      setError(i18n.t("ads.invalidLink"));
+      return;
+    }
+    setBusy(true);
     try {
       const created = await createAdDraft({
         month,
-        photoUrls: photos.map((photo) => photo.url),
+        photos: photos.map(({ url, link }) => ({
+          url,
+          link: link?.trim() || null,
+        })),
         termsAccepted: true,
       });
       onChanged();

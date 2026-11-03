@@ -765,6 +765,7 @@
   },
   "slider": {
     "editorPick": "Wahl des Herausgebers",
+    "learnMore": "Mehr erfahren",
     "previous": "Vorherige Folie",
     "next": "Nächste Folie"
   },
@@ -865,6 +866,12 @@
     "draftBody": "Ihre Fotos werden gespeichert. Bezahlen Sie {{fee}} USDC, um sie zur Überprüfung einzusenden.",
     "deleteDraft": "Entwurf löschen",
     "photosHeading": "Fotos ({{count}}/{{max}})",
+    "linkForPhoto": "Ziel-Link für Foto {{index}} (optional)",
+    "linkHelp": "Wenn dieses Foto angeklickt wird, können Besucher diese Seite öffnen.",
+    "saveLink": "Link speichern",
+    "linkSaved": "Link gespeichert.",
+    "linkSaveFailed": "Der Link konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+    "invalidLink": "Geben Sie einen gültigen HTTP- oder HTTPS-Link ein.",
     "photoLimit": "Fotolimit erreicht",
     "addPhoto": "Fügen Sie ein Foto hinzu",
     "photoFormats": "JPEG, PNG oder WebP · Sie werden es auf {{width}} × {{height}} zuschneiden",

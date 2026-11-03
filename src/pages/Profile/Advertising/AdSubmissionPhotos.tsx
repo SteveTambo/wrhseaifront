@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { TextField } from "@mui/material";
 import { useTranslation } from "../../../i18n";
 import { cloudinaryUrl } from "../../../lib/cloudinaryImage";
 import PhotoCropper from "./PhotoCropper";
@@ -15,6 +16,7 @@ interface Props {
   onCancelCrop: () => void;
   onCropDone: (photo: AdSubmissionPhoto) => void;
   onRemove: (index: number) => void;
+  onLinkChange: (index: number, link: string) => void;
 }
 
 export default function AdSubmissionPhotos(props: Props) {
@@ -28,6 +30,7 @@ export default function AdSubmissionPhotos(props: Props) {
     onCancelCrop,
     onCropDone,
     onRemove,
+    onLinkChange,
   } = props;
   const { t } = useTranslation();
   const full = photos.length >= maxPhotos;
@@ -85,6 +88,15 @@ export default function AdSubmissionPhotos(props: Props) {
                 })}
               />
               <figcaption>
+                <TextField
+                  size="small"
+                  type="url"
+                  label={t("ads.linkForPhoto", { index: index + 1 })}
+                  value={photo.link ?? ""}
+                  onChange={(event) => onLinkChange(index, event.target.value)}
+                  slotProps={{ htmlInput: { maxLength: 2048 } }}
+                  helperText={t("ads.linkHelp")}
+                />
                 <button
                   type="button"
                   className="adLink"

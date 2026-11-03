@@ -2,8 +2,9 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 const submit = vi.hoisted(() => vi.fn(async () => ({})));
+const createDraft = vi.hoisted(() => vi.fn(async () => ({ id: "s1" })));
 vi.mock("../../../api/advertisingApi", () => ({
-  createAdDraft: vi.fn(),
+  createAdDraft: createDraft,
   deleteAdDraft: vi.fn(),
   submitAdSubmission: submit,
 }));
@@ -44,5 +45,36 @@ describe("useAdSubmissionActions after a payment", () => {
     act(() => result.current.closePayment(true));
     expect(options.onSubmitted).toHaveBeenCalledOnce();
     expect(result.current.payDraft).toBeNull();
+  });
+});
+
+describe("useAdSubmissionActions with photo links", () => {
+  it("saves each photo destination with the draft", async () => {
+    const options = {
+      onChanged: vi.fn(),
+      onSubmitted: vi.fn(),
+      setPhotos: vi.fn(),
+      setAgreed: vi.fn(),
+    };
+    const { result } = renderHook(() => useAdSubmissionActions(options));
+    const photos = [
+      {
+        url: "https://res.cloudinary.com/demo/image/upload/v1/a.jpg",
+        link: " https://shop.example/collection ",
+      },
+    ];
+
+    await act(() => result.current.startPayment("2026-11", photos));
+
+    expect(createDraft).toHaveBeenCalledWith({
+      month: "2026-11",
+      photos: [
+        {
+          url: "https://res.cloudinary.com/demo/image/upload/v1/a.jpg",
+          link: "https://shop.example/collection",
+        },
+      ],
+      termsAccepted: true,
+    });
   });
 });

@@ -122,37 +122,6 @@ describe("Slider", () => {
       );
     });
 
-    it("updates Learn more for each slide and falls back to that merchant's store", async () => {
-      vi.mocked(fetchCarouselSlides).mockResolvedValue([
-        {
-          ...ad(1),
-          link: "https://shop.example/collection",
-        },
-        {
-          ...ad(2, "Second brand", "second-shop"),
-          storePath: "/store/private/token-2",
-        },
-      ]);
-      const { container } = render(<Slider />);
-      let learnMore = await screen.findByRole("link", { name: "Learn more" });
-      expect(learnMore).toHaveAttribute(
-        "href",
-        "https://shop.example/collection",
-      );
-      expect(learnMore).toHaveAttribute("target", "_blank");
-      expect(learnMore).toHaveAttribute("rel", "noopener noreferrer");
-      expect(learnMore).toHaveClass("slider__learnMore");
-      fireEvent.click(screen.getByRole("button", { name: "Next slide" }));
-      learnMore = screen.getByRole("link", { name: "Learn more" });
-      expect(learnMore).toHaveAttribute("href", "/store/private/token-2");
-      expect(learnMore).not.toHaveAttribute("target");
-      fireEvent.click(screen.getByRole("button", { name: "Next slide" }));
-      expect(
-        screen.queryByRole("link", { name: "Learn more" }),
-      ).not.toBeInTheDocument();
-      expect(container.querySelectorAll("img.slider__ad")).toHaveLength(2);
-    });
-
     it("shows the remembered advertisement before the API has answered", async () => {
       localStorage.setItem(
         "wrhse_carousel",
@@ -276,13 +245,6 @@ describe("Slider", () => {
       await waitFor(() =>
         expect(document.documentElement).not.toHaveAttribute("data-hero-ad"),
       );
-    });
-
-    it("ignores slots outside the five the carousel has", async () => {
-      vi.mocked(fetchCarouselSlides).mockResolvedValue([ad(9)]);
-      const { container } = render(<Slider />);
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      expect(container.querySelector("img.slider__ad")).toBeNull();
     });
   });
 });

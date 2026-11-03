@@ -9,7 +9,7 @@ import type { CarouselSlide } from "../../api/advertisingApi";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { readCarouselCache, writeCarouselCache } from "../../lib/carouselCache";
 import { takeCarouselPrefetch } from "../../lib/carouselPrefetch";
-import { isSafeAdLink, isSafeStorefrontPath } from "../../lib/adLink";
+import AdvertisingLearnMoreLink from "./AdvertisingLearnMoreLink";
 
 // Homepage hero. The hero-* images in public/img are 1600w and 800w WebP
 // with a 1600w JPEG fallback. Only the first slide loads up front (58KB
@@ -137,18 +137,6 @@ const Slider = () => {
     setCurrentSlide((prev) => (prev === SLIDES.length - 1 ? 0 : prev + 1));
   };
   const activeAd = ads[SLIDES[currentSlide]];
-  const activeExternalLink =
-    activeAd?.link && isSafeAdLink(activeAd.link) ? activeAd.link : null;
-  const activeStorePath =
-    activeAd?.storePath && isSafeStorefrontPath(activeAd.storePath)
-      ? activeAd.storePath
-      : null;
-  const activeLearnMoreHref =
-    activeExternalLink ??
-    activeStorePath ??
-    (activeAd?.storeSlug
-      ? `/store/${encodeURIComponent(activeAd.storeSlug)}`
-      : null);
 
   return (
     <div className={`slider${armed ? " slider--armed" : ""}`}>
@@ -202,16 +190,7 @@ const Slider = () => {
           );
         })}
       </div>
-      {activeAd && activeLearnMoreHref && (
-        <a
-          className="slider__learnMore"
-          href={activeLearnMoreHref}
-          target={activeExternalLink ? "_blank" : undefined}
-          rel={activeExternalLink ? "noopener noreferrer" : undefined}
-        >
-          {t("slider.learnMore")}
-        </a>
-      )}
+      <AdvertisingLearnMoreLink slide={activeAd} />
       <div className="icons">
         <div
           className="icon"

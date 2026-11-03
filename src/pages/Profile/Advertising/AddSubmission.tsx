@@ -74,6 +74,52 @@ function Previews({ src }: { src?: string }) {
   );
 }
 
+type AdvertisingMonth = AdvertisingConfig["months"][number];
+
+function SubmissionMonthPicker({
+  month,
+  months,
+  period,
+  onChange,
+}: {
+  month: string;
+  months: AdvertisingMonth[];
+  period?: AdvertisingMonth;
+  onChange: (month: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <TextField
+        select
+        size="small"
+        label={t("ads.month")}
+        value={month}
+        onChange={(event) => onChange(event.target.value)}
+        sx={{ maxWidth: 320 }}
+      >
+        {months.map((entry) => (
+          <MenuItem key={entry.month} value={entry.month}>
+            {monthLabel(entry.month)}
+          </MenuItem>
+        ))}
+      </TextField>
+      {period && (
+        <p className="adMeta">
+          {new Date(period.startsAt) <= new Date()
+            ? t("ads.underWay")
+            : t("ads.goesUp", { date: nairobiDate(period.startsAt) })}{" "}
+          {t("ads.stays", {
+            date: nairobiDate(
+              new Date(new Date(period.deadline).getTime() - 1),
+            ),
+          })}
+        </p>
+      )}
+    </>
+  );
+}
+
 export default function AddSubmission({
   config,
   submissions,
@@ -116,32 +162,12 @@ export default function AddSubmission({
         </p>
       </section>
 
-      <TextField
-        select
-        size="small"
-        label={t("ads.month")}
-        value={month}
-        onChange={(event) => setMonth(event.target.value)}
-        sx={{ maxWidth: 320 }}
-      >
-        {openMonths.map((entry) => (
-          <MenuItem key={entry.month} value={entry.month}>
-            {monthLabel(entry.month)}
-          </MenuItem>
-        ))}
-      </TextField>
-      {period && (
-        <p className="adMeta">
-          {new Date(period.startsAt) <= new Date()
-            ? t("ads.underWay")
-            : t("ads.goesUp", { date: nairobiDate(period.startsAt) })}{" "}
-          {t("ads.stays", {
-            date: nairobiDate(
-              new Date(new Date(period.deadline).getTime() - 1),
-            ),
-          })}
-        </p>
-      )}
+      <SubmissionMonthPicker
+        month={month}
+        months={openMonths}
+        period={period}
+        onChange={setMonth}
+      />
 
       {actions.error && <Alert severity="error">{actions.error}</Alert>}
       {taken && forMonth ? (

@@ -45,4 +45,17 @@ describe("renderSsrDocument route styles", () => {
     });
     expect(none.html).not.toContain("stylesheet");
   });
+
+  it("marks rendered 404 responses as not indexable", async () => {
+    const { status, headers } = await renderSsrDocument({
+      url: "https://www.wrhse.top/no-such-page",
+      template,
+      render: async () => ({ html: "<main>not found</main>", status: 404 }),
+    });
+    expect(status).toBe(404);
+    expect(headers).toMatchObject({
+      "X-Robots-Tag": "noindex, nofollow",
+    });
+    expect(headers).not.toHaveProperty("Cache-Control");
+  });
 });

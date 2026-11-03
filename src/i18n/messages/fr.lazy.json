@@ -305,6 +305,7 @@
       "checkedAt": "Vérifiée",
       "everyStep": "à chaque étape.",
       "whatIsIvana": "Qu'est-ce qu'IVANA ?",
+      "seoDescription": "IVANA gère les paiements non dépositaires de WRHSE. Payez directement en USDC sur Solana, Base et Polygon.",
       "ivanaIsTheNonCustodial": "IVANA est le moteur de paiement non dépositaire derrière le checkout WRHSE : Solana en priorité, avec aussi les USDC sur Base et Polygon. Il calcule, vérifie, prépare et valide chaque paiement, puis verse directement chaque part sur son propre wallet."
     },
     "agenticAiCapabilities": {
@@ -452,7 +453,7 @@
     },
     "whatIsAgenticAi": {
       "agenticAiIntegration": "Intégration d'IA agentique",
-      "connectCodexClaudeCodeGithub": "Connectez Codex, Claude Code, GitHub Copilot, OpenCode et d'autres agents compatibles MCP à WRHSE. Consultez les données commerçant et les vitrines publiques, gérez les annonces et contrôlez les autorisations de publication.",
+      "connectCodexClaudeCodeGithub": "Connectez Codex, Claude Code, GitHub Copilot ou d'autres agents IA MCP pour gérer les produits, boutiques, commandes et messages WRHSE avec des autorisations limitées.",
       "yourToolsYourChoice": "Vos outils, votre choix",
       "makeStoreAdmin": "Donnez-lui le rôle d'administrateur de la boutique,",
       "lessRepetitive": "pour moins de tâches répétitives.",
@@ -567,6 +568,7 @@
     },
     "whatIsWrhse": {
       "whatIsWrhse": "Qu'est-ce que WRHSE ?",
+      "seoDescription": "WRHSE est une marketplace et une plateforme marchande pour vendre des produits, gérer boutiques et commandes, et recevoir des paiements USDC sur Solana.",
       "wrhseIsAGlobalWeb3": "WRHSE est une plateforme mondiale de commerce de détail Web3 bâtie sur Solana et reposant sur notre propre système de paiement, le moteur IVANA. Les commerçants vendent en avance, les acheteurs paient directement et scannent un reçu QR pour retirer leur commande, se faire livrer ou accéder à un événement. Les paiements sont réglés instantanément en stablecoins grâce à l'intégration native des wallets blockchain.",
       "theFloorIsOpen": "Les portes sont ouvertes",
       "rightNow": "dès maintenant.",

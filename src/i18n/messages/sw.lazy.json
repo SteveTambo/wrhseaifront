@@ -305,6 +305,7 @@
       "checkedAt": "Hukaguliwa kwenye",
       "everyStep": "kila hatua.",
       "whatIsIvana": "IVANA ni nini",
+      "seoDescription": "IVANA huwezesha malipo yasiyoshikiliwa ya WRHSE. Lipa moja kwa moja kwa USDC kwenye Solana, Base na Polygon.",
       "ivanaIsTheNonCustodial": "IVANA ni injini ya malipo isiyoshikilia fedha iliyo nyuma ya malipo ya WRHSE: Solana kwanza, pamoja na USDC kwenye Base na Polygon pia. Huweka bei, hukagua, hujenga na huthibitisha kila malipo, na humlipa kila mhusika moja kwa moja kwenye wallet yake."
     },
     "agenticAiCapabilities": {
@@ -452,7 +453,7 @@
     },
     "whatIsAgenticAi": {
       "agenticAiIntegration": "Muunganisho wa Agentic AI",
-      "connectCodexClaudeCodeGithub": "Unganisha Codex, Claude Code, GitHub Copilot, OpenCode, na mawakala wengine wanaoendana na MCP kwenye WRHSE. Soma data ya mfanyabiashara na maduka ya umma, simamia orodha, na dhibiti ruhusa za kuchapisha.",
+      "connectCodexClaudeCodeGithub": "Unganisha Codex, Claude Code, GitHub Copilot au mawakala wengine wa AI wa MCP ili kudhibiti bidhaa, duka, oda na ujumbe wa WRHSE kwa ruhusa maalum.",
       "yourToolsYourChoice": "Zana zako, chaguo lako",
       "makeStoreAdmin": "Fanya usimamizi wa duka",
       "lessRepetitive": "usiwe wa kurudia-rudia.",
@@ -567,6 +568,7 @@
     },
     "whatIsWrhse": {
       "whatIsWrhse": "WRHSE ni nini",
+      "seoDescription": "WRHSE ni soko na jukwaa la wafanyabiashara kuuza bidhaa, kudhibiti maduka na oda, na kupokea malipo ya USDC kwenye Solana.",
       "wrhseIsAGlobalWeb3": "WRHSE ni jukwaa la kimataifa la biashara ya rejareja la Web3 lililojengwa kwenye Solana kwa kutumia safu yetu ya malipo, injini ya IVANA. Wafanyabiashara huuza mapema, wanunuzi hulipa moja kwa moja, na risiti ya QR huskaniwa ili kuchukua, kuwasilisha au kuingiza, huku malipo yakikamilika papo hapo kwa stablecoin kupitia muunganisho wa wallet za blockchain.",
       "theFloorIsOpen": "Sakafu iko wazi",
       "rightNow": "sasa hivi.",

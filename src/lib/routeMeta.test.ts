@@ -13,12 +13,12 @@ describe("getRouteMeta", () => {
     for (const [path, title] of [
       ["/store/vipwc", "Store · WRHSE"],
       ["/product/42", "Product · WRHSE"],
-      ["/area/food", "Area · WRHSE"],
+      ["/area/food", "Food · WRHSE"],
       ["/area/books-and-comics", "Books and Comics · WRHSE"],
       ["/area/wholesale-and-supplies", "Wholesale and Supplies · WRHSE"],
       ["/what-is-wrhse", "What is WRHSE · WRHSE"],
       ["/what-is-ivana", "What is IVANA · WRHSE"],
-      ["/agentic-ai-integration", "Agentic AI Integration · WRHSE"],
+      ["/agentic-ai-integration", "Agentic AI for Merchants · WRHSE"],
     ]) {
       const meta = getRouteMeta(path);
       expect(meta.title).toBe(title);
@@ -65,12 +65,18 @@ describe("getRouteMeta", () => {
   it("titles the legal pages individually", () => {
     expect(getRouteMeta("/terms").title).toBe("Terms of Service · WRHSE");
     expect(getRouteMeta("/privacy").title).toBe("Privacy Policy · WRHSE");
-    expect(getRouteMeta("/eula").title).toBe("EULA · WRHSE");
+    expect(getRouteMeta("/eula").title).toBe(
+      "End User License Agreement · WRHSE",
+    );
   });
 
   it("covers account sub-pages and falls back to not found", () => {
     expect(getRouteMeta("/account/orders").title).toBe("Account · WRHSE");
-    expect(getRouteMeta("/no-such-page").title).toBe("Page not found · WRHSE");
+    expect(getRouteMeta("/no-such-page")).toMatchObject({
+      title: "Page not found · WRHSE",
+      noindex: true,
+      robots: "noindex, nofollow",
+    });
   });
 });
 
@@ -81,10 +87,13 @@ describe("injectRouteMetaIntoHtml", () => {
   <link rel="canonical" href="https://www.wrhse.top/">
   <meta property="og:url" content="https://www.wrhse.top/">
   <meta property="og:title" content="old">
+  <meta property="og:description" content="old">
+  <meta name="twitter:title" content="old">
+  <meta name="twitter:description" content="old">
   <meta name="robots" content="index,follow">
 </head><body></body></html>`;
 
-  it("rewrites the title, description, canonical, Open Graph and robots tags", () => {
+  it("rewrites the title, description, canonical, social and robots tags", () => {
     const html = injectRouteMetaIntoHtml(shell, "/store/private/abc");
     expect(html).toContain("<title>Private Store · WRHSE</title>");
     expect(html).toContain(
@@ -98,6 +107,15 @@ describe("injectRouteMetaIntoHtml", () => {
     );
     expect(html).toContain(
       '<meta property="og:title" content="Private Store · WRHSE"',
+    );
+    expect(html).toContain(
+      '<meta property="og:description" content="Private storefront on WRHSE, reachable only by the share link."',
+    );
+    expect(html).toContain(
+      '<meta name="twitter:title" content="Private Store · WRHSE"',
+    );
+    expect(html).toContain(
+      '<meta name="twitter:description" content="Private storefront on WRHSE, reachable only by the share link."',
     );
     expect(html).toContain('<meta name="robots" content="noindex, nofollow"');
   });

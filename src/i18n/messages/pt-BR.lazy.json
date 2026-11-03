@@ -305,6 +305,7 @@
       "checkedAt": "Verificado em",
       "everyStep": "cada passo.",
       "whatIsIvana": "O que é IVANA",
+      "seoDescription": "IVANA processa pagamentos sem custódia no WRHSE. Pague diretamente em USDC na Solana, Base e Polygon.",
       "ivanaIsTheNonCustodial": "IVANA é o mecanismo de pagamentos sem custódia por trás do checkout WRHSE: Solana primeiro, com USDC na Base e Polygon também. Ele precifica, analisa, cria e verifica cada pagamento e paga cada parte diretamente em sua própria carteira."
     },
     "agenticAiCapabilities": {
@@ -452,7 +453,7 @@
     },
     "whatIsAgenticAi": {
       "agenticAiIntegration": "Integração Agentic AI",
-      "connectCodexClaudeCodeGithub": "Conecte Codex, Claude Code, GitHub Copilot, OpenCode e outros agentes compatíveis com MCP ao WRHSE. Leia dados de comerciantes e vitrines públicas, gerencie listagens e controle permissões de publicação.",
+      "connectCodexClaudeCodeGithub": "Conecte Codex, Claude Code, GitHub Copilot ou outros agentes de IA via MCP para gerenciar produtos, lojas, pedidos e mensagens do WRHSE com permissões específicas.",
       "yourToolsYourChoice": "Suas ferramentas, sua escolha",
       "makeStoreAdmin": "Tornar administrador da loja",
       "lessRepetitive": "menos repetitivo.",
@@ -567,6 +568,7 @@
     },
     "whatIsWrhse": {
       "whatIsWrhse": "O que é WRHS",
+      "seoDescription": "WRHSE é um marketplace e plataforma para lojistas venderem produtos, gerenciarem lojas e pedidos e receberem pagamentos diretos em USDC na Solana.",
       "wrhseIsAGlobalWeb3": "WRHSE é uma plataforma global de negócios de varejo Web3 construída em Solana usando nossa própria camada de pagamentos, o mecanismo IVANA. Os comerciantes vendem antecipadamente, os compradores pagam diretamente e um recibo QR é digitalizado para coletar, entregar ou admitir com pagamentos liquidados instantaneamente em stablecoins por meio da integração nativa da carteira blockchain.",
       "theFloorIsOpen": "O chão está aberto",
       "rightNow": "agora mesmo.",

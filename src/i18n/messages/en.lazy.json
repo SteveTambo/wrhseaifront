@@ -305,7 +305,8 @@
       "checkedAt": "Checked at",
       "everyStep": "every step.",
       "whatIsIvana": "What is IVANA",
-      "ivanaIsTheNonCustodial": "IVANA is the non-custodial payments engine behind WRHSE checkout: Solana first, with USDC on Base and Polygon too. It prices, screens, builds and verifies every payment, and pays each party straight to its own wallet."
+      "ivanaIsTheNonCustodial": "IVANA is the non-custodial payments engine behind WRHSE checkout: Solana first, with USDC on Base and Polygon too. It prices, screens, builds and verifies every payment, and pays each party straight to its own wallet.",
+      "seoDescription": "IVANA powers non-custodial WRHSE payments. Pay merchants directly in USDC on Solana, Base and Polygon."
     },
     "agenticAiCapabilities": {
       "readYourStoreData": "Read your store data",
@@ -452,7 +453,7 @@
     },
     "whatIsAgenticAi": {
       "agenticAiIntegration": "Agentic AI Integration",
-      "connectCodexClaudeCodeGithub": "Connect Codex, Claude Code, GitHub Copilot, OpenCode, and other MCP-compatible agents to WRHSE. Read merchant data and public storefronts, manage listings, and control publishing permissions.",
+      "connectCodexClaudeCodeGithub": "Connect Codex, Claude Code, GitHub Copilot or other MCP AI agents to manage WRHSE products, store data, orders and messages with scoped permissions.",
       "yourToolsYourChoice": "Your tools, your choice",
       "makeStoreAdmin": "Make store admin",
       "lessRepetitive": "less repetitive.",
@@ -568,6 +569,7 @@
     "whatIsWrhse": {
       "whatIsWrhse": "What is WRHSE",
       "wrhseIsAGlobalWeb3": "WRHSE is a global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration.",
+      "seoDescription": "WRHSE is a global online marketplace and merchant platform to sell products, manage stores and orders, and accept direct USDC payments on Solana.",
       "theFloorIsOpen": "The floor is open",
       "rightNow": "right now.",
       "browseTheMarketplace": "Browse the marketplace",

@@ -319,7 +319,7 @@ const ivanaPageContent = (
 function WhatIsIvana() {
   useDocumentMeta({
     title: i18n.t("pagesText.whatIsIvana.whatIsIvana"),
-    description: i18n.t("pagesText.whatIsIvana.ivanaIsTheNonCustodial"),
+    description: i18n.t("pagesText.whatIsIvana.seoDescription"),
     path: "/what-is-ivana",
   });
 

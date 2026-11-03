@@ -34,6 +34,7 @@ const STATIC_URLS = [
   { loc: "/contact", changefreq: "yearly", priority: "0.3" },
   { loc: "/terms", changefreq: "yearly", priority: "0.1" },
   { loc: "/privacy", changefreq: "yearly", priority: "0.1" },
+  { loc: "/eula", changefreq: "yearly", priority: "0.1" },
 ];
 
 function xmlEscape(value) {

@@ -305,6 +305,7 @@
       "checkedAt": "Geprüft bei",
       "everyStep": "jeden Schritt.",
       "whatIsIvana": "Was ist IVANA",
+      "seoDescription": "IVANA ermöglicht nicht verwahrende WRHSE-Zahlungen. Zahlen Sie direkt in USDC auf Solana, Base und Polygon.",
       "ivanaIsTheNonCustodial": "IVANA ist die nicht verwahrte Zahlungsmaschine hinter dem WRHSE-Checkout: Solana zuerst, mit USDC auch auf Base und Polygon. Es berechnet, prüft, erstellt und verifiziert jede Zahlung und zahlt jede Partei direkt an ihren eigenen wallet."
     },
     "agenticAiCapabilities": {
@@ -452,7 +453,7 @@
     },
     "whatIsAgenticAi": {
       "agenticAiIntegration": "Agentische KI-Integration",
-      "connectCodexClaudeCodeGithub": "Verbinden Sie Codex, Claude Code, GitHub Copilot, OpenCode und andere MCP-kompatible Agenten mit WRHSE. Lesen Sie Händlerdaten und öffentliche Storefronts, verwalten Sie Einträge und steuern Sie Veröffentlichungsberechtigungen.",
+      "connectCodexClaudeCodeGithub": "Verbinden Sie Codex, Claude Code, GitHub Copilot oder andere MCP-KI-Agenten, um WRHSE-Produkte, Shopdaten, Bestellungen und Nachrichten mit gezielten Berechtigungen zu verwalten.",
       "yourToolsYourChoice": "Ihre Werkzeuge, Ihre Wahl",
       "makeStoreAdmin": "Machen Sie den Store zum Administrator",
       "lessRepetitive": "weniger repetitiv.",
@@ -567,6 +568,7 @@
     },
     "whatIsWrhse": {
       "whatIsWrhse": "Was ist WRHSE",
+      "seoDescription": "WRHSE ist ein globaler Marktplatz und eine Händlerplattform für Produkte, Shops, Bestellungen und direkte USDC-Zahlungen auf Solana.",
       "wrhseIsAGlobalWeb3": "WRHSE ist eine globale Web3-Einzelhandelsgeschäftsplattform, die auf Solana basiert und unsere eigene Zahlungsschicht, die IVANA-Engine, nutzt. Händler verkaufen im Voraus, Käufer zahlen direkt und ein QR-Beleg wird gescannt, um ihn abzuholen, zu liefern oder zuzulassen, wobei Zahlungen über die native Blockchain-wallet-Integration sofort in Stablecoins abgewickelt werden.",
       "theFloorIsOpen": "Der Boden ist offen",
       "rightNow": "gerade jetzt.",

@@ -79,11 +79,13 @@ describe("Slider", () => {
   });
 
   describe("advertising", () => {
-    const ad = (slot: number, name = "Brand") => ({
+    const ad = (slot: number, name = "Brand", storeSlug = `shop-${slot}`) => ({
       slot,
       url:
         "https://res.cloudinary.com/demo/image/upload/v1/ads/p" + slot + ".jpg",
       alt: name,
+      storeSlug,
+      storePath: `/store/${storeSlug}`,
     });
 
     it("puts a live advertisement in its slot and keeps the default photos elsewhere", async () => {
@@ -118,6 +120,37 @@ describe("Slider", () => {
         "src",
         "/img/hero-1-1600.jpg",
       );
+    });
+
+    it("updates Learn more for each slide and falls back to that merchant's store", async () => {
+      vi.mocked(fetchCarouselSlides).mockResolvedValue([
+        {
+          ...ad(1),
+          link: "https://shop.example/collection",
+        },
+        {
+          ...ad(2, "Second brand", "second-shop"),
+          storePath: "/store/private/token-2",
+        },
+      ]);
+      const { container } = render(<Slider />);
+      let learnMore = await screen.findByRole("link", { name: "Learn more" });
+      expect(learnMore).toHaveAttribute(
+        "href",
+        "https://shop.example/collection",
+      );
+      expect(learnMore).toHaveAttribute("target", "_blank");
+      expect(learnMore).toHaveAttribute("rel", "noopener noreferrer");
+      expect(learnMore).toHaveClass("slider__learnMore");
+      fireEvent.click(screen.getByRole("button", { name: "Next slide" }));
+      learnMore = screen.getByRole("link", { name: "Learn more" });
+      expect(learnMore).toHaveAttribute("href", "/store/private/token-2");
+      expect(learnMore).not.toHaveAttribute("target");
+      fireEvent.click(screen.getByRole("button", { name: "Next slide" }));
+      expect(
+        screen.queryByRole("link", { name: "Learn more" }),
+      ).not.toBeInTheDocument();
+      expect(container.querySelectorAll("img.slider__ad")).toHaveLength(2);
     });
 
     it("shows the remembered advertisement before the API has answered", async () => {

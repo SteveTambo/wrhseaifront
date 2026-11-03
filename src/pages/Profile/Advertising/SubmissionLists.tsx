@@ -3,6 +3,7 @@ import { useTranslation } from "../../../i18n";
 import { cloudinaryUrl } from "../../../lib/cloudinaryImage";
 import { buildSolscanTxUrl } from "../../../lib/solanaCluster";
 import type { AdPhoto, AdSubmission } from "../../../api/advertisingApi";
+import AdPhotoLinkEditor from "./AdPhotoLinkEditor";
 import {
   DISPLAY_LABEL,
   PHOTO_LABEL,
@@ -19,15 +20,28 @@ function Badge({ tone, children }: { tone: BadgeTone; children: ReactNode }) {
 
 function PhotoCard({
   photo,
+  submissionId,
+  onChanged,
   children,
 }: {
   photo: AdPhoto;
+  submissionId: string;
+  onChanged: () => void;
   children?: ReactNode;
 }) {
   return (
     <figure className="adPhotoCard">
       <img src={cloudinaryUrl(photo.url, 400)} alt="" loading="lazy" />
-      <figcaption>{children}</figcaption>
+      <figcaption>
+        {children}
+        <AdPhotoLinkEditor
+          submissionId={submissionId}
+          photoId={photo.id}
+          photoPosition={photo.position}
+          link={photo.link ?? null}
+          onSaved={onChanged}
+        />
+      </figcaption>
     </figure>
   );
 }
@@ -62,7 +76,13 @@ function Receipt({
   );
 }
 
-function SubmittedCard({ submission }: { submission: AdSubmission }) {
+function SubmittedCard({
+  submission,
+  onChanged,
+}: {
+  submission: AdSubmission;
+  onChanged: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <article className="adSubmission">
@@ -73,7 +93,12 @@ function SubmittedCard({ submission }: { submission: AdSubmission }) {
       <p className="adMeta">Submitted {nairobiDate(submission.submittedAt)}</p>
       <div className="adPhotoGrid">
         {submission.photos.map((photo) => (
-          <PhotoCard key={photo.id} photo={photo} />
+          <PhotoCard
+            key={photo.id}
+            photo={photo}
+            submissionId={submission.id}
+            onChanged={onChanged}
+          />
         ))}
       </div>
       <Receipt payment={submission.payment} />
@@ -81,7 +106,13 @@ function SubmittedCard({ submission }: { submission: AdSubmission }) {
   );
 }
 
-function AcceptedCard({ submission }: { submission: AdSubmission }) {
+function AcceptedCard({
+  submission,
+  onChanged,
+}: {
+  submission: AdSubmission;
+  onChanged: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <article className="adSubmission">
@@ -92,7 +123,12 @@ function AcceptedCard({ submission }: { submission: AdSubmission }) {
       <p className="adMeta">Added {nairobiDate(submission.reviewedAt)}</p>
       <div className="adPhotoGrid">
         {submission.photos.map((photo) => (
-          <PhotoCard key={photo.id} photo={photo}>
+          <PhotoCard
+            key={photo.id}
+            photo={photo}
+            submissionId={submission.id}
+            onChanged={onChanged}
+          >
             {photo.status === "ACCEPTED" && photo.placement ? (
               <>
                 <Badge
@@ -131,7 +167,13 @@ function AcceptedCard({ submission }: { submission: AdSubmission }) {
   );
 }
 
-function RejectedCard({ submission }: { submission: AdSubmission }) {
+function RejectedCard({
+  submission,
+  onChanged,
+}: {
+  submission: AdSubmission;
+  onChanged: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <article className="adSubmission">
@@ -144,7 +186,12 @@ function RejectedCard({ submission }: { submission: AdSubmission }) {
       </p>
       <div className="adPhotoGrid">
         {submission.photos.map((photo) => (
-          <PhotoCard key={photo.id} photo={photo}>
+          <PhotoCard
+            key={photo.id}
+            photo={photo}
+            submissionId={submission.id}
+            onChanged={onChanged}
+          >
             {photo.reviewNote && (
               <span className="adReason">{photo.reviewNote}</span>
             )}
@@ -161,7 +208,7 @@ function RejectedCard({ submission }: { submission: AdSubmission }) {
 
 const CARD: Record<
   SubmissionListKind,
-  ComponentType<{ submission: AdSubmission }>
+  ComponentType<{ submission: AdSubmission; onChanged: () => void }>
 > = {
   submitted: SubmittedCard,
   accepted: AcceptedCard,
@@ -180,9 +227,11 @@ const STATUS: Record<
 export default function SubmissionList({
   kind,
   submissions,
+  onChanged,
 }: {
   kind: SubmissionListKind;
   submissions: AdSubmission[];
+  onChanged: () => void;
 }) {
   const { t } = useTranslation();
   const empty = {
@@ -196,7 +245,7 @@ export default function SubmissionList({
   return (
     <div className="adList">
       {rows.map((row) => (
-        <Card key={row.id} submission={row} />
+        <Card key={row.id} submission={row} onChanged={onChanged} />
       ))}
     </div>
   );

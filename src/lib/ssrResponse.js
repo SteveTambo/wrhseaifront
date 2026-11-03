@@ -42,8 +42,10 @@ export async function renderSsrDocument({ url, template, render, routeHead }) {
   html = injectRouteMetaIntoHtml(html, url);
   /** @type {Record<string, string>} */
   const headers = { "Content-Type": "text/html; charset=utf-8" };
-  if (NOINDEX_ROUTE.test(pathname)) {
+  if (NOINDEX_ROUTE.test(pathname) || rendered.status === 404) {
     headers["X-Robots-Tag"] = "noindex, nofollow";
+  }
+  if (NOINDEX_ROUTE.test(pathname)) {
     // Secret-URL routes (tickets, collection codes, share tokens).
     headers["Cache-Control"] = "private, no-store";
   }

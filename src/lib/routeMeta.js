@@ -19,15 +19,55 @@ const NOINDEX_PAGES = {
   ],
 };
 
+/** @type {Record<string, [string, string]>} */
+const AREA_META = {
+  fashion: [
+    "Fashion · WRHSE",
+    "Shop fashion from independent brands and retailers on WRHSE. Pay in USDC from your own Solana wallet.",
+  ],
+  merchandise: [
+    "Merchandise · WRHSE",
+    "Browse merchandise from independent businesses on WRHSE and pay in USDC from your own Solana wallet.",
+  ],
+  accessories: [
+    "Accessories · WRHSE",
+    "Shop accessories from independent brands and retailers on WRHSE. Pay in USDC from your own Solana wallet.",
+  ],
+  beauty: [
+    "Beauty · WRHSE",
+    "Browse beauty products from independent stores on WRHSE. Pay in USDC from your own Solana wallet.",
+  ],
+  food: [
+    "Food · WRHSE",
+    "Find food and drinks from independent businesses on WRHSE. Pay in USDC from your own Solana wallet.",
+  ],
+  cinema: [
+    "Cinema Tickets · WRHSE",
+    "Find cinema screenings and buy movie tickets on WRHSE. Order snacks separately from the same cinema storefront.",
+  ],
+  events: [
+    "Events · WRHSE",
+    "Discover events and buy tickets from local promoters on WRHSE. Pay in USDC from your own Solana wallet.",
+  ],
+  "books-and-comics": [
+    "Books and Comics · WRHSE",
+    "Browse books, comics and graphic novels from independent bookshops on WRHSE.",
+  ],
+  "wholesale-and-supplies": [
+    "Wholesale and Supplies · WRHSE",
+    "Find wholesale goods and supplies from independent businesses on WRHSE. Pay in USDC from your own Solana wallet.",
+  ],
+};
+
 /** @param {string} url */
 export function getRouteMeta(url) {
   const pathname = new URL(url, "https://www.wrhse.top").pathname;
   const normalized = pathname.replace(/\/+$/, "") || "/";
 
   const meta = {
-    title: "WRHSE · Global Web3 Retail Platform on Solana",
+    title: "Marketplace & Merchant Tools on Solana · WRHSE",
     description:
-      "A global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration.",
+      "Shop independent brands and manage a WRHSE store, products and orders. Connect scoped AI agents; pay in USDC from your own Solana wallet.",
     canonical: "https://www.wrhse.top" + normalized,
     robots: "index,follow",
     noindex: false,
@@ -71,21 +111,21 @@ export function getRouteMeta(url) {
   if (normalized === "/what-is-wrhse") {
     meta.title = "What is WRHSE · WRHSE";
     meta.description =
-      "WRHSE is a global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration.";
+      "WRHSE is a global online marketplace and merchant platform to sell products, manage stores and orders, and accept direct USDC payments on Solana.";
     return meta;
   }
 
   if (normalized === "/what-is-ivana") {
     meta.title = "What is IVANA · WRHSE";
     meta.description =
-      "IVANA is the non-custodial payments engine behind WRHSE checkout: Solana first, with USDC on Base and Polygon too. It prices, screens, builds and verifies every payment, and pays each party straight to its own wallet.";
+      "IVANA powers non-custodial WRHSE payments. Pay merchants directly in USDC on Solana, Base and Polygon.";
     return meta;
   }
 
   if (normalized === "/agentic-ai-integration") {
-    meta.title = "Agentic AI Integration · WRHSE";
+    meta.title = "Agentic AI for Merchants · WRHSE";
     meta.description =
-      "Connect Codex, Claude Code, GitHub Copilot, OpenCode, and other MCP-compatible agents to WRHSE. Read merchant data and public storefronts, manage listings, and control publishing permissions.";
+      "Connect Codex, Claude Code, GitHub Copilot or other MCP AI agents to manage WRHSE products, store data, orders and messages with scoped permissions.";
     return meta;
   }
 
@@ -103,27 +143,15 @@ export function getRouteMeta(url) {
     return meta;
   }
 
-  if (normalized === "/area/cinema") {
-    meta.title = "Cinema · WRHSE";
-    meta.description =
-      "Find cinema screenings and buy movie tickets. Order snacks separately from the same cinema storefront.";
-    return meta;
-  }
-  if (normalized === "/area/books-and-comics") {
-    meta.title = "Books and Comics · WRHSE";
-    meta.description =
-      "Browse books, comics and graphic novels from independent bookshops on WRHSE.";
-    return meta;
-  }
-  if (normalized === "/area/wholesale-and-supplies") {
-    meta.title = "Wholesale and Supplies · WRHSE";
-    meta.description =
-      "Browse wholesale and supply storefronts on WRHSE. Pay in USDC (or $HBX) straight from your own Solana wallet.";
-    return meta;
-  }
   if (/^\/area\//.test(normalized)) {
-    meta.title = "Area · WRHSE";
-    meta.description = "Browse stores in this area on WRHSE.";
+    const area = AREA_META[normalized.slice("/area/".length)];
+    if (area) {
+      [meta.title, meta.description] = area;
+      return meta;
+    }
+    meta.title = "Marketplace by Category · WRHSE";
+    meta.description =
+      "Browse independent stores and products by category on WRHSE. Pay in USDC from your own Solana wallet.";
     return meta;
   }
 
@@ -137,8 +165,13 @@ export function getRouteMeta(url) {
         ? "Terms of Service · WRHSE"
         : normalized === "/privacy"
           ? "Privacy Policy · WRHSE"
-          : "EULA · WRHSE";
-    meta.description = "Legal information for using WRHSE.";
+          : "End User License Agreement · WRHSE";
+    meta.description =
+      normalized === "/terms"
+        ? "Read the terms governing use of the WRHSE marketplace, merchant tools and services."
+        : normalized === "/privacy"
+          ? "Learn how WRHSE handles account, transaction and personal information."
+          : "Read the license terms for WRHSE web services and mobile applications.";
     return meta;
   }
 
@@ -153,6 +186,8 @@ export function getRouteMeta(url) {
 
   meta.title = "Page not found · WRHSE";
   meta.description = "The page you requested could not be found on WRHSE.";
+  meta.noindex = true;
+  meta.robots = "noindex, nofollow";
   return meta;
 }
 
@@ -180,6 +215,18 @@ export function injectRouteMetaIntoHtml(html, url) {
   nextHtml = nextHtml.replace(
     /<meta\s+property="og:title"\s+content="[^"]*"/i,
     () => `<meta property="og:title" content="${meta.title}"`,
+  );
+  nextHtml = nextHtml.replace(
+    /<meta\s+property="og:description"\s+content="[^"]*"/i,
+    () => `<meta property="og:description" content="${meta.description}"`,
+  );
+  nextHtml = nextHtml.replace(
+    /<meta\s+name="twitter:title"\s+content="[^"]*"/i,
+    () => `<meta name="twitter:title" content="${meta.title}"`,
+  );
+  nextHtml = nextHtml.replace(
+    /<meta\s+name="twitter:description"\s+content="[^"]*"/i,
+    () => `<meta name="twitter:description" content="${meta.description}"`,
   );
   nextHtml = nextHtml.replace(
     /<meta\s+name="robots"\s+content="[^"]*"/i,

@@ -1,7 +1,7 @@
 # Crypto World's Fair 2026: development disclosure
 
 This record for the WRHSE submission was prepared on September 28, 2026 and
-last updated on November 2, 2026. It separates the product foundation that
+last updated on November 3, 2026. It separates the product foundation that
 preceded the hackathon from the features and improvements committed during the
 contest, and complements the pre-existing-work disclosure in the Colosseum
 submission form.
@@ -462,13 +462,21 @@ stacked versus side-by-side category panels, and decorative graphics hidden
 from assistive technology. All three viewport tests passed before commit, as did full client ESLint and
 style lint. These tests validate browser layout and behavior.
 
-## Unregistered work outside the contest (October 18–November 2)
+## Unregistered work outside the contest (October 18–November 3)
 
 The following work was not in the October 22 tracker. It is post-contest and
 does not contribute to the contest totals. From October 22 through November 2,
 the five existing core repositories recorded 276 additional commits:
 storefront 175, API 57, admin 6, IVANA dashboard 12, and IVANA payment service 26. The new buyer MCP recorded another 13, for 289 combined. These are
 activity counts, not counts of new features.
+
+On November 3, advertising submissions gained optional per-photo destination
+links that merchants can edit after submission and review. The homepage's
+**Learn more** link follows the active carousel photo and falls back to its
+merchant's public or private storefront. The change includes the API schema
+migration and admin visibility (`API` `cd07865`; storefront `2b58bdf3`,
+`4f088773`, `aeeb8d04`; admin `26432bc`). This is post-contest work and is not
+included in the contest totals above.
 
 - **Storefront, API and admin:** Added agent buyer-checkout authorization and
   merchant controls (`f7d9085`, `417aea1`); Fashion waist-size stock support

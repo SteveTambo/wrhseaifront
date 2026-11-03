@@ -23,7 +23,7 @@ function WhatIsWrhse() {
 
   useDocumentMeta({
     title: i18n.t("pagesText.whatIsWrhse.whatIsWrhse"),
-    description: i18n.t("pagesText.whatIsWrhse.wrhseIsAGlobalWeb3"),
+    description: i18n.t("pagesText.whatIsWrhse.seoDescription"),
     path: "/what-is-wrhse",
   });
 

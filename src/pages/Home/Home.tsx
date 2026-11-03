@@ -4,12 +4,18 @@ import Slider from "../../components/Slider/Slider";
 import IdleMount from "../../components/IdleMount/IdleMount";
 import { useTranslation } from "../../i18n";
 import { lazy } from "react";
+import useDocumentMeta from "../../hooks/useDocumentMeta";
 
 const HomeBelowFold = lazy(() => import("./HomeBelowFold"));
 
 const Home = () => {
   const { t } = useTranslation();
   const merchDescription = t("home.merchDescription");
+  useDocumentMeta({
+    title: t("home.seoTitle"),
+    description: t("home.seoDescription"),
+    path: "/",
+  });
   return (
     <div className="home">
       {/* The page's one h1; the cover slider has no text of its own. */}

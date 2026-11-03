@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
 
-Compiled 2026-10-30 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
+Compiled 2026-11-03 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -181,8 +181,13 @@ charges VAT and the fee on every subtotal and refuses donations. The
 storefront shows the same breakdown from `singleAmountTotals`
 (`wrhseclient/src/lib/orderTotals.ts`), which rounds like IVANA; change the
 two together. `GET /api/merchant-agent-keys/subscription/receipt` reads the
-last Pro payment from IVANA (amounts from the public intent, signature and
-`paidAt` from the settlement) for its PDF receipt; nothing is stored here.
+last Pro payment from IVANA for its PDF receipt. The receipt-history endpoint
+queries IVANA for every completed intent with the exact
+`wrhse-agent-pro:<store>:<account>` merchant reference; it does not depend on
+WRHSE's locally retained receipt ID array, which cannot contain payments made
+before that history was introduced. Both calls use the existing timestamped
+`SETTLEMENT_WEBHOOK_SECRET` signature and return stored settlement amounts,
+signature and paid time.
 
 ##### Checkout (purchase or donation)
 
@@ -608,21 +613,31 @@ the API itself (Streamable HTTP), with image uploads at
 - **A key is a bearer credential bound to one merchant.** Its secret is 256 bits
   of randomness stored only as a SHA-256 digest, shown once, and checked in
   constant time. It stops working if the merchant's payment setup is removed or
-  rebound, after 90 idle days, or when revoked. A merchant holds at most 10
-  working keys.
+  rebound, after 90 idle days, after 90 days from creation, or when revoked.
+  Creating and rotating keys requires the merchant's current password. A
+  merchant holds at most 10 working keys. Issuance and rotation lock the
+  account row and validate the password and requested scopes in the same
+  transaction as the key change; creation also checks the key limit there.
+  This serializes key changes with concurrent issuance and account recovery.
 - **Permissions are scopes, chosen per key.** `catalog:read` (store and catalog
   data and approved public marketplace storefronts, no private marketplace
   search or buyer information; includes `create_checkout_link` for a
   shareable cart built from the agent's own products or one approved public
   store), `catalog:draft`
-  (private drafts; `catalog:write`
-  also satisfies it), `catalog:direct_publish`, `orders:manage` (archive and
+  (private drafts; `catalog:write` also satisfies it), `catalog:direct_publish`,
+  `checkout:purchase` (opt-in authorization for customer-operated buyer
+  checkout intent creation), `orders:manage` (archive and
   restore, audited), `catalog:write`, `catalog:publish` (Pro-only),
   `catalog:manage` (categories), `store:write` (profile),
   `orders:read` (Free or Pro; orders and tickets carry buyer contact details),
   `messages:read` (Free or Pro) and `messages:write` (Pro) for private buyer
   conversations. Every tool checks its scope first and reads only the key's own
   tenant.
+- **Pro payment intents are serialized per merchant.** A Postgres advisory
+  transaction lock protects intent lookup, creation and reservation, so
+  concurrent tabs reuse an active pending intent. A replacement is created
+  only after the previous intent is known to be dead or retired; an attempt
+  that may still settle is not replaced.
 - **Gate before body.** The IP limiter, the key check and the per-key limiter
   run before the 8 MB MCP and 5 MB image body parsers, so a caller without a
   valid key never makes the server buffer a body.
@@ -630,6 +645,12 @@ the API itself (Streamable HTTP), with image uploads at
   revoke every key on the account in the same transaction as the session
   version bump (`recordAccountRecovery`): a key minted by whoever had taken the
   account over must not outlive the recovery.
+- **Writes are bounded and attributable.** Each key is limited to 25 agent
+  write requests per UTC day, including image uploads. Postgres enforces the counter atomically; the API
+  records each write request's key, tool and optional target ID for 90 days,
+  without retaining tool arguments. Merchants can review the latest 100
+  requests in Profile → AI agents. An admitted request may still fail in its
+  tool handler; scopes and the budget do not provide per-action approval.
 - **Listings stay private until published.** New products and events are drafts;
   publishing is its own scope; screenings are not created by agents.
 - **Checkout links use the existing client handoff.** `create_checkout_link`
@@ -643,14 +664,14 @@ the API itself (Streamable HTTP), with image uploads at
 
 Started in `app.ts` when the server starts, stopped on shutdown:
 
-| Job                       | File                               | Interval                                                                                                                      | Purpose                                                                   |
-| ------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Settlement consumer       | `lib/paymentSettlementConsumer.ts` | 1 min with events, 60 min idle, backoff on failure (max 15)                                                                   | Fallback for the settlement webhook                                       |
-| Order email worker        | `lib/orderEmailOutbox.ts`          | Woken by new orders; timer for waiting jobs                                                                                   | Sends order and ticket emails; up to 8 attempts within 23 h               |
-| Publication lapse sweep   | `lib/publicationLapse.ts`          | Daily                                                                                                                         | Makes stores whose fee lapsed private                                     |
-| Keep-alive ping           | `lib/keepAlivePing.ts`             | 5 min, around the clock                                                                                                       | Keeps Render awake; touches the database only when `KEEP_DB_WARM` is set  |
-| Database recovery         | `lib/databaseRecovery.ts`          | On connection loss, 5 s to 60 s backoff                                                                                       | Reconnects after Neon suspends or drops                                   |
-| Cinema reservation worker | `lib/cinemaReservations.ts`        | One read at startup, then only while a hold exists (sleeps to the earliest hold's next change, 1-30 min); woken by a new hold | Releases or settles held screening places; idle API makes no Cinema reads |
+| Job                       | File                               | Interval                                                                                                                      | Purpose                                                                                                 |
+| ------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Settlement consumer       | `lib/paymentSettlementConsumer.ts` | 1 min with events, 60 min idle, backoff on failure (max 15)                                                                   | Fallback for the settlement webhook                                                                     |
+| Order email worker        | `lib/orderEmailOutbox.ts`          | Woken by new orders; timer for waiting jobs                                                                                   | Sends order and ticket emails; up to 8 attempts within 23 h                                             |
+| Publication lapse sweep   | `lib/publicationLapse.ts`          | Daily                                                                                                                         | Makes stores whose fee lapsed private                                                                   |
+| Keep-alive ping           | `lib/keepAlivePing.ts`             | 5 min, except 05:00-06:00 EAT                                                                                                 | Keeps Render awake outside the daily sleep window; touches the database only when `KEEP_DB_WARM` is set |
+| Database recovery         | `lib/databaseRecovery.ts`          | On connection loss, 5 s to 60 s backoff                                                                                       | Reconnects after Neon suspends or drops                                                                 |
+| Cinema reservation worker | `lib/cinemaReservations.ts`        | One read at startup, then only while a hold exists (sleeps to the earliest hold's next change, 1-30 min); woken by a new hold | Releases or settles held screening places; idle API makes no Cinema reads                               |
 
 The email worker doesn't poll. After each run, including the one at
 startup, it sets a timer for the earliest waiting retry or leftover lease
@@ -766,12 +787,13 @@ so anything that queries the database more often than that keeps it awake.
 There is one production environment.
 
 **Built for cold starts.** Render idles the service after a quiet spell, and
-the first request then takes about a minute while it starts. A keep-alive ping
-(above) keeps it warm around the clock. That uses 744 of the 750 free
-instance hours in a 31-day month, so it must stay the only free service on
-its Render account; the old 10:00-13:00 EAT pause gave every visitor in that
-window a cold start and 503s from the draining instance. Everything that calls the
-API allows for a cold start: the storefront build wakes it first
+the first request then takes about a minute while it starts. The API's
+five-minute keep-alive pauses from 05:00 to 06:00 East Africa Time
+(`Africa/Nairobi`); Render's inactivity timeout means it may take up to 15
+minutes after the last request to sleep, and real traffic can postpone that.
+There is no scheduled wake: the first real request after the pause starts
+Render and may incur that cold start. Everything that calls the API allows
+for a cold start: the storefront build wakes it first
 (`scripts/wake-api.mjs`, up to 2 minutes) before the sitemap and prerender
 steps read the catalog, and the storefront's reads retry with a wake-up
 backoff so pages keep loading while it starts.
@@ -800,15 +822,15 @@ into a ticket, chat or commit; this document names variables, never values.
 
 #### 1. How each piece deploys
 
-| Piece                               | Trigger                                                                                                                                                                                                   | Gate before it ships                                                                                                                                                                                                                                                                      | Where to watch                                      |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Storefront (`wrhseclient`)          | Manual deploy from an authenticated checkout with `npm run deploy`. A push to `main` runs GitHub CI but does not confirm a production deploy.                                                  | `npm run deploy` runs lint, typecheck, type-suppression and style checks, translation validation, coverage tests, dependency audit, production build, catalog generation, header and bundle checks, then publishes with `wrangler deploy`. If Workers Builds fails while cloning the repository, its build command has not run; use the manual deploy path. | Cloudflare → Workers → `wrhseaifront` → Deployments |
-| Android APK                         | Manual build in Android Studio ([android/RELEASE.md](https://github.com/SteveTambo/wrhseaifront/blob/main/android/RELEASE.md)), published as `public/downloads/wrhse.apk` with the next storefront deploy | Manual checks in RELEASE.md                                                                                                                                                                                                                                                               | —                                                   |
-| API (`wrhseapi`)                    | Push to `main`; Render auto-deploys on push                                                                                                                                                               | GitHub Actions normally runs type, unit, database lifecycle and audit checks. Billing has blocked Actions since 2026-10-04; Render deploys on push, so run checks locally.                                                                                                                | Render dashboard → the API service → Events         |
-| Database schema                     | **Manual**: Render does not run migrations                                                                                                                                                                | Review the migration SQL                                                                                                                                                                                                                                                                  | `npx prisma migrate status`                         |
-| BigB (`wrhseadmin`)                 | Push to `main` (Workers Builds) or `npm run deploy`                                                                                                                                                       | `npm run deploy` only builds and deploys. GitHub CI (typecheck, tests, build) runs separately and does not block the deploy, so run `npm run typecheck` and `npm test` before pushing                                                                                                     | Cloudflare → Workers → `bigbwrhse`                  |
-| IVANA and its dashboard             | Their own repos; see IVANA's documents                                                                                                                                                                    | —                                                                                                                                                                                                                                                                                         | —                                                   |
-| Checkout SDK (`ivana-checkout-sdk`) | `npm publish` by hand (needs the npm account's two-factor code)                                                                                                                                           | `prepublishOnly` runs the tests with the coverage floor; GitHub CI runs the same on every push                                                                                                                                                                                            | npm → `@habix/ivana-checkout`                       |
+| Piece                               | Trigger                                                                                                                                                                                                   | Gate before it ships                                                                                                                                                                                                                                                                                                                                        | Where to watch                                      |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Storefront (`wrhseclient`)          | Manual deploy from an authenticated checkout with `npm run deploy`. A push to `main` runs GitHub CI but does not confirm a production deploy.                                                             | `npm run deploy` runs lint, typecheck, type-suppression and style checks, translation validation, coverage tests, dependency audit, production build, catalog generation, header and bundle checks, then publishes with `wrangler deploy`. If Workers Builds fails while cloning the repository, its build command has not run; use the manual deploy path. | Cloudflare → Workers → `wrhseaifront` → Deployments |
+| Android APK                         | Manual build in Android Studio ([android/RELEASE.md](https://github.com/SteveTambo/wrhseaifront/blob/main/android/RELEASE.md)), published as `public/downloads/wrhse.apk` with the next storefront deploy | Manual checks in RELEASE.md                                                                                                                                                                                                                                                                                                                                 | —                                                   |
+| API (`wrhseapi`)                    | Push to `main`; Render auto-deploys on push                                                                                                                                                               | GitHub Actions normally runs type, unit, database lifecycle and audit checks. Billing has blocked Actions since 2026-10-04; Render deploys on push, so run checks locally.                                                                                                                                                                                  | Render dashboard → the API service → Events         |
+| Database schema                     | **Manual**: Render does not run migrations                                                                                                                                                                | Review the migration SQL                                                                                                                                                                                                                                                                                                                                    | `npx prisma migrate status`                         |
+| BigB (`wrhseadmin`)                 | Push to `main` (Workers Builds) or `npm run deploy`                                                                                                                                                       | `npm run deploy` only builds and deploys. GitHub CI (typecheck, tests, build) runs separately and does not block the deploy, so run `npm run typecheck` and `npm test` before pushing                                                                                                                                                                       | Cloudflare → Workers → `bigbwrhse`                  |
+| IVANA and its dashboard             | Their own repos; see IVANA's documents                                                                                                                                                                    | —                                                                                                                                                                                                                                                                                                                                                           | —                                                   |
+| Checkout SDK (`ivana-checkout-sdk`) | `npm publish` by hand (needs the npm account's two-factor code)                                                                                                                                           | `prepublishOnly` runs the tests with the coverage floor; GitHub CI runs the same on every push                                                                                                                                                                                                                                                              | npm → `@habix/ivana-checkout`                       |
 
 A CI-gated deploy was built and parked after the hackathon: the job is in
 `ci.yml` at commit `939d3d7`, and the `CLOUDFLARE_API_TOKEN` /
@@ -841,6 +863,13 @@ fix is to upgrade the API to Zod 4 before the exception expires.
 Changes should be backward compatible across one release, so any one piece can
 ship or roll back without the others. When that isn't possible, the change
 must say so in its commit message and in this section.
+
+The agent-key security migration adds persistent write budgets and action
+history, and the matching API now requires the current password for key issue
+and rotation. Apply the migration before the API release. Deploy the updated
+merchant client before the API so key-management requests include the password
+field; older clients can continue other merchant operations but cannot issue
+or rotate agent keys after the API release.
 
 ##### Verify a deploy
 
@@ -875,6 +904,16 @@ connection URL, and deploy. Startup connects to the store before opening the
 HTTP listener; a bad URL or unavailable store prevents readiness. Confirm
 `/health` and exercise a rate-limited endpoint before increasing the instance
 count. Keep the store reachable only from the API service.
+
+##### Daily Render sleep window
+
+The API keep-alive pauses from **05:00 to 06:00 East Africa Time**
+(`Africa/Nairobi`). Render sleeps a free web service after 15 minutes without
+inbound requests, so traffic during the pause can delay the actual sleep.
+There is no scheduled wake. The first real request after Render sleeps starts
+the service and can experience a cold start of about a minute. Requests made
+during 05:00-06:00 EAT can likewise encounter a cold start if the instance has
+already gone idle.
 
 #### 2. Rollback
 
@@ -1294,8 +1333,8 @@ noted.
 | `/assistant`                                                         | Buyer and merchant assistants                                                                                      | Public / merchant                                  |
 | `/contact`, `/newsletter`, `/reports`                                | Contact form, mailing list, user reports                                                                           | Public, rate-limited                               |
 | `/redemptions`, `/winners`, `/supplier-payouts`, `/vat-transactions` | Payment bookkeeping written by a service                                                                           | `SERVICE_API_TOKEN`                                |
-| `/advertising`                                                       | Homepage advertising: config, submissions, the public carousel                                                     | Merchant; carousel public                          |
-| `/merchant-agent-keys`                                               | Issue, rotate, revoke and delete the merchant's AI agent keys                                                      | Account                                            |
+| `/advertising`                                                       | Homepage advertising: config, submissions, per-photo destination links, the public carousel                        | Merchant; carousel public                          |
+| `/merchant-agent-keys`                                               | Issue, rotate, revoke and delete merchant AI keys; view recent write requests                                      | Account                                            |
 | `/mcp` and `/api/merchant-agent/images` (outside `/api` for `/mcp`)  | The merchant MCP endpoint and agent image upload ([MERCHANT-MCP.md](MERCHANT-MCP.md))                              | Agent key (bearer), gated before the body is read  |
 | `/admin`                                                             | Store review, accounts, payment resolution, rewards, reviews, support, mailing list                                | `isAdmin` (some routes allow a staff role)         |
 
@@ -1406,8 +1445,8 @@ A new write route needs one of these, and a test that sends it twice.
 - **Checkout and orders:** `CheckoutSnapshot`, `Order`, `OrderEmailOutbox`,
   `Ticket`, `TicketEvent`, `PaymentEventCursor`, `TenantPaymentConfig`,
   `EvmCheckoutAttempt`, `FeeIntentReservation`
-- **Advertising:** `AdSubmission`, `AdPhoto`, `AdSubmissionPayment`,
-  `AdPlacement`
+- **Advertising:** `AdSubmission`, `AdPhoto` (optional per-photo HTTP(S)
+  destination link), `AdSubmissionPayment`, `AdPlacement`
 - **Merchant agents:** `MerchantAgentKey`
 - **Payment bookkeeping:** `Redemption`, `SupplierPayout`, `VatTransaction`,
   `Winner`
@@ -1474,7 +1513,29 @@ No additional Render service is needed.
 
 Keys are independent of IVANA payment credentials and are bound server-side to
 the merchant account and its configured tenant. Removing or changing payment
-setup disables the old key. Merchants can revoke or rotate keys in the profile.
+setup disables the old key. A key expires 90 days after creation even if it is
+used regularly; 90 days without use also expires it sooner. Creating or
+rotating a key requires the merchant's current account password. Merchants can
+revoke or rotate keys in the profile.
+
+Each key can make at most 25 agent write calls per UTC day, including image
+uploads and checkout-intent creation. The limit is stored in Postgres and
+enforced atomically; reads do not consume it. Write attempts are recorded for
+90 days with the key, tool name and a target ID when one is available. Tool
+arguments and buyer message text are not retained. The merchant profile shows
+the latest 100 write attempts; an admitted attempt is not proof that its
+operation succeeded.
+
+Creating or rotating a key locks the merchant account and rechecks the current
+password and requested scopes in the same database transaction as the key
+change. Creation also checks the 10-key limit in that transaction; rotating
+replaces an existing active key. This prevents concurrent creates from
+bypassing the limit and serializes key changes with account recovery.
+
+Buyer messages and other merchant-controlled text are untrusted input to an
+agent. Treat them as data rather than instructions, grant only the needed
+scopes, and review the write-attempt history. Scopes and the daily budget limit
+the effects of an agent but do not provide per-action merchant approval.
 
 #### Plans, payment, and permissions
 
@@ -1488,6 +1549,11 @@ only after WRHSE verifies a completed payment to WRHSE's IVANA account. Pro does
 not auto-renew: merchants extend it with another payment. When Pro expires,
 every key falls back to Free permissions immediately; existing keys do not
 need to be reissued.
+
+Subscription intent creation is serialized per merchant. Concurrent tabs reuse
+the same active pending intent rather than creating duplicate payment requests.
+If an earlier attempt may still settle, wait for its status to resolve instead
+of starting another payment.
 
 Both Free and Pro keys can be granted `orders:read` to list their tenant's
 orders and event tickets, including the buyer and fulfillment details needed to
@@ -1833,9 +1899,9 @@ fee, and is type-checked:
 | `src/hooks/useCheckoutScan.ts`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.tsx` | Desktop scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, and the wait for the phone's payment |
 | `src/hooks/payment/useDonationPayment.ts`, `useIntentPayment.ts`                                  | Typed donation and existing-intent payment flows, with donation intent, wallet, error and order-recording helpers             |
 | `src/lib/signSendConfirm.ts`                                                                      | Build, sign and broadcast; the signature is saved before broadcast, then confirmed by bounded HTTP status polling             |
-| `src/hooks/useWalletConnectionBalances.ts`                                                        | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                               |
-| `src/lib/solanaCluster.ts`                                                                        | Builds Solscan links and derives Alchemy's streaming WebSocket host for remaining subscription-based RPC calls                 |
-| `tools/wrhse-buyer-mcp/src/http-confirmation.js`                                                   | Confirms buyer-MCP transactions through HTTP status polling because IVANA's intent-scoped relay has no WebSocket              |
+| `src/hooks/useWalletConnectionBalances.ts`                                                        | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                                |
+| `src/lib/solanaCluster.ts`                                                                        | Builds Solscan links and derives Alchemy's streaming WebSocket host for remaining subscription-based RPC calls                |
+| `tools/wrhse-buyer-mcp/src/http-confirmation.js`                                                  | Confirms buyer-MCP transactions through HTTP status polling because IVANA's intent-scoped relay has no WebSocket              |
 | `src/lib/pendingPayment.ts`                                                                       | Stores a payment in progress locally (never in a URL)                                                                         |
 | `src/hooks/usePendingPaymentRecovery.ts`, `src/lib/recoverPendingPayment.ts`                      | On the next visit, re-verify a payment that was sent but not recorded                                                         |
 | `src/lib/verifyPaymentWithRetry.ts`                                                               | Retries verification while the transaction isn't indexed yet                                                                  |
@@ -2025,12 +2091,17 @@ must match what IVANA charges (`computeOrderTotalsFromLineItems` in
 ivanaservertenant), so change both together; pay buttons show the total, the
 Donate button the gift. Agent Pro receipt history is exposed by
 `GET /api/merchant-agent-keys/subscription/receipts`; its authenticated API
-route reads every payment intent recorded on the subscription and verifies its
-settlement before returning receipt details. The database migration seeds the
-history with the last intent previously retained, and successful future
-activations append each payment. The profile lists each payment and builds its
-downloadable PDF with the same order receipt layout. The single-receipt
-`/subscription/receipt` endpoint remains for the payment success screen.
+retrieves every completed intent from IVANA using the exact
+`wrhse-agent-pro:<store>:<account>` merchant reference. It does not treat the
+local `receiptIntentIds` array as the complete history, because that field was
+introduced after older payments already existed. IVANA returns the stored
+amount breakdown and settlement details through a timestamped
+`SETTLEMENT_WEBHOOK_SECRET`-signed server request. After activation, the
+profile refreshes both the subscription status and receipt history so the
+newly paid receipt appears without a page reload. The profile lists each
+payment and builds its downloadable PDF with the same order receipt layout.
+The single-receipt `/subscription/receipt` endpoint remains for the payment
+success screen.
 
 #### Checkout success, receipts and tickets
 
@@ -2061,6 +2132,17 @@ The Orders tab lists donations as well as purchases; order lines go through
 
 #### Map, search and assistant
 
+- **Country data and delivery reach:** supported country codes live in
+  `wrhseapi/lib/servedCountries.json`. The API uses that list to validate
+  country-specific store visibility and order details. The storefront's
+  `scripts/generate-delivery-locations.mjs` reads the same file and rebuilds
+  `src/lib/deliveryCountries.json` plus one province/city file per country;
+  `scripts/generate-city-map-points.mjs` then rebuilds the matching city-map
+  files. Do not edit these generated client files by hand. To add a market,
+  add it to the API list first, regenerate both client datasets, and run
+  `npm run check:country-parity` from wrhseapi. That check permits API-only
+  countries during a staged rollout, but fails if the client exposes a
+  country the API does not accept or if generated client files disagree.
 - **Store map** (`src/components/StoreMap/StoreMapDialog.tsx`): stores are
   grouped by city and region, and placed from a static per-country file of
   city points (`loadCityMapPoints`). A store saved before regions existed has
@@ -2169,6 +2251,14 @@ by the API, and the form only mirrors them.
   taken down it shows the dates it ran. The panel styling (`Advertising.scss`)
   follows the other profile panels: rounded cards, the raised-tab look for the
   subtabs, the red gradient on the main action.
+- **Photo destination links.** Each photo can have an optional HTTP(S) link.
+  Merchants can set it before paying and edit or clear it from Draft, Submitted,
+  Accepted or Rejected history; saving a link does not change the review or
+  placement. **Learn more** on the homepage carousel opens the selected photo's
+  destination in a new tab, or its merchant's storefront when no destination is
+  set (including the private storefront route for private stores). The API
+  validates the URL and scopes edits to the owning merchant
+  (`PATCH /advertising/submissions/:id/photos/:photoId/link`).
 - **Crop before paying.** `PhotoCropper` lets the merchant move and zoom an
   original inside a frame with the 1600 × 1896 proportions and uploads exactly
   that crop (`src/lib/adImage.ts`: `cropGeometry` is the tested maths,
@@ -2188,7 +2278,9 @@ by the API, and the form only mirrors them.
   `GET /advertising/carousel` after mount and swaps the live photos into
   their slots (1 to 5), through `cloudinaryUrl` at 800 and 1600 wide. A slot
   without one, an empty or failed response, and a photo that errors, all keep
-  the default `hero-N` photo.
+  the default `hero-N` photo. **Learn more** at the top right follows the
+  selected slide, opens its optional destination link in a new tab, or falls
+  back to that merchant's storefront when no destination was provided.
 
 #### Store profile
 
@@ -4211,7 +4303,12 @@ If `pay` throws an error with `error.signature` set, the payment may have been
 broadcast and may still settle. Show "don't pay again" and later call:
 
 ```js
-await checkout.verifyPayment({ intentId, signature, walletAddress, paymentMethod: "USDC" });
+await checkout.verifyPayment({
+  intentId,
+  signature,
+  walletAddress,
+  paymentMethod: "USDC",
+});
 ```
 
 When a send's outcome is unknown (the connection dropped), `error.lastValidBlockHeight`
@@ -4274,7 +4371,7 @@ import { SolanaPayQR } from "@habix/ivana-checkout/react";
 />;
 ```
 
-The QR is a Solana Pay *transaction request* on IVANA. The wallet fetches the
+The QR is a Solana Pay _transaction request_ on IVANA. The wallet fetches the
 same buyer-paid transaction as browser checkout (every leg, the AML screen,
 the intent memo), shows the merchant's name, and the buyer signs and sends it
 from their phone. The transaction carries a reference key derived from the
@@ -4286,7 +4383,10 @@ Without React:
 
 ```js
 const url = checkout.solanaPayUrl(intentId, "USDC"); // put this in a QR code
-const { signature } = await checkout.waitForSolanaPayment({ intentId, paymentMethod: "USDC" });
+const { signature } = await checkout.waitForSolanaPayment({
+  intentId,
+  paymentMethod: "USDC",
+});
 ```
 
 Each check while waiting is one Solana RPC request. The wait checks every 2 seconds for the first minute, every 5 seconds until 5 minutes, then every 10 seconds, about 140 requests if a QR is left open for the full 15 minutes. Pass `intervalMs` for a fixed interval, and `signal` to stop waiting when the QR is closed.
@@ -4298,7 +4398,10 @@ and show its QR.
 ##### Optional AML pre-check
 
 ```js
-const { eligible } = await checkout.checkEligibility({ intentId, walletAddress });
+const { eligible } = await checkout.checkEligibility({
+  intentId,
+  walletAddress,
+});
 ```
 
 IVANA screens the wallet again when building and verifying, so this is only
@@ -4311,7 +4414,11 @@ when the buyer closes the tab mid-checkout. Fulfil orders from these events
 and an order is never lost:
 
 ```js
-import { createIvanaServer, createSettlementConsumer, PermanentEventError } from "@habix/ivana-checkout/server";
+import {
+  createIvanaServer,
+  createSettlementConsumer,
+  PermanentEventError,
+} from "@habix/ivana-checkout/server";
 
 const ivana = createIvanaServer({ apiKey: process.env.IVANA_API_KEY });
 
@@ -4322,11 +4429,16 @@ const consumer = createSettlementConsumer({
   // Must be idempotent: the same event can arrive again after a crash.
   async apply(event) {
     const order = await db.findOrderByReference(event.merchantReference);
-    if (!order) throw new PermanentEventError(`No order for ${event.merchantReference}`);
+    if (!order)
+      throw new PermanentEventError(`No order for ${event.merchantReference}`);
     if (order.paidIntentId === event.intentId) return; // already fulfilled
-    await db.markPaid(order.id, { intentId: event.intentId, signature: event.signature });
+    await db.markPaid(order.id, {
+      intentId: event.intentId,
+      signature: event.signature,
+    });
   },
-  onParked: (event, error) => alertOps(`Payment ${event.intentId} needs attention: ${error.message}`),
+  onParked: (event, error) =>
+    alertOps(`Payment ${event.intentId} needs attention: ${error.message}`),
 });
 
 const stop = consumer.start(); // every minute while payments arrive, every 15 minutes when quiet
@@ -4368,21 +4480,21 @@ if (!paymentSetup.ready) console.warn("Missing:", paymentSetup.missing);
 Every failure is an `IvanaError` with `message`, optional HTTP `status`, and
 a `code` where one applies:
 
-| code | meaning |
-| --- | --- |
-| `USER_REJECTED` | The buyer cancelled the wallet prompt. Nothing was sent. |
-| `SOLANA_TRANSACTION_FAILED` | The transaction failed on chain. No payment was made. |
-| `TRANSACTION_NOT_FOUND` | Broadcast but not indexed yet. Verify again shortly. |
-| `VERIFY_FAILED` | Broadcast, but verification rejected it. `error.signature` is set. |
-| `SEND_FAILED` | The wallet didn't sign, or the node refused the transaction. Nothing was sent. |
-| `BLOCKHASH_EXPIRED` | The buyer took too long to approve, after automatic retries. |
-| `RPC_UNAVAILABLE` | The Solana RPC could not be reached (public RPCs often 403 browsers; use your own). Nothing was sent. Before the payment is built, the same intent can be paid again. |
-| `WALLET_NOT_CONNECTED` | No wallet, or one without `signTransaction`. |
-| `ATTEMPT_NOT_REGISTERED` | IVANA couldn't record the signed attempt (or your `onSignature` threw), so nothing was broadcast. The buyer can try again. There is no `error.signature`. |
-| `TIMEOUT` / `NETWORK_ERROR` | IVANA could not be reached, or stopped answering. The timeout (`timeoutMs`, 20 s by default) covers the whole response, not just the headers. `TIMEOUT` is also thrown when `waitForSolanaPayment` runs out of time. |
-| `ABORTED` | `waitForSolanaPayment` was stopped through its `signal`. |
-| `INVALID_RESPONSE` | IVANA answered 2xx with something that isn't JSON (a proxy or gateway page), or a settlement event had no id or cursor. |
-| `INVALID_INPUT` / `INVALID_CONFIG` | A missing or malformed argument, or a bad option such as `baseUrl`. These are programming errors, thrown before anything is sent. |
+| code                               | meaning                                                                                                                                                                                                              |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `USER_REJECTED`                    | The buyer cancelled the wallet prompt. Nothing was sent.                                                                                                                                                             |
+| `SOLANA_TRANSACTION_FAILED`        | The transaction failed on chain. No payment was made.                                                                                                                                                                |
+| `TRANSACTION_NOT_FOUND`            | Broadcast but not indexed yet. Verify again shortly.                                                                                                                                                                 |
+| `VERIFY_FAILED`                    | Broadcast, but verification rejected it. `error.signature` is set.                                                                                                                                                   |
+| `SEND_FAILED`                      | The wallet didn't sign, or the node refused the transaction. Nothing was sent.                                                                                                                                       |
+| `BLOCKHASH_EXPIRED`                | The buyer took too long to approve, after automatic retries.                                                                                                                                                         |
+| `RPC_UNAVAILABLE`                  | The Solana RPC could not be reached (public RPCs often 403 browsers; use your own). Nothing was sent. Before the payment is built, the same intent can be paid again.                                                |
+| `WALLET_NOT_CONNECTED`             | No wallet, or one without `signTransaction`.                                                                                                                                                                         |
+| `ATTEMPT_NOT_REGISTERED`           | IVANA couldn't record the signed attempt (or your `onSignature` threw), so nothing was broadcast. The buyer can try again. There is no `error.signature`.                                                            |
+| `TIMEOUT` / `NETWORK_ERROR`        | IVANA could not be reached, or stopped answering. The timeout (`timeoutMs`, 20 s by default) covers the whole response, not just the headers. `TIMEOUT` is also thrown when `waitForSolanaPayment` runs out of time. |
+| `ABORTED`                          | `waitForSolanaPayment` was stopped through its `signal`.                                                                                                                                                             |
+| `INVALID_RESPONSE`                 | IVANA answered 2xx with something that isn't JSON (a proxy or gateway page), or a settlement event had no id or cursor.                                                                                              |
+| `INVALID_INPUT` / `INVALID_CONFIG` | A missing or malformed argument, or a bad option such as `baseUrl`. These are programming errors, thrown before anything is sent.                                                                                    |
 
 A wallet or node error that isn't about an expired blockhash (not enough SOL
 for the fee, a program error) is reported as `SEND_FAILED` straight away

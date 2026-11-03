@@ -252,6 +252,8 @@
   },
   "home": {
     "accessibilityHeadline": "WRHSE : une plateforme mondiale de commerce de détail Web3 bâtie sur Solana. Les commerçants vendent en avance et les acheteurs paient directement en stablecoins depuis leur propre wallet.",
+    "seoTitle": "Marketplace et outils marchands sur Solana",
+    "seoDescription": "Découvrez des marques indépendantes et gérez votre boutique WRHSE, vos produits et vos commandes. Connectez des agents IA; payez en USDC.",
     "featuredProducts": "Produits à la une",
     "trendingProducts": "Produits tendance",
     "merchDescription": "Annonces des boutiques actuellement actives sur WRHSE, notamment des maisons de mode, des marques, des tailleurs, des artistes et des entreprises indépendantes. Achetez en USDC (ou en tokens $HBX) directement depuis votre wallet.",

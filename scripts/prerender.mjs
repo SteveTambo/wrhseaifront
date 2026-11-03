@@ -24,27 +24,27 @@ const DEFAULT_IMAGE = "https://www.wrhse.top/og/wrhse-og-black.png";
 const STATIC_ROUTES = [
   {
     path: "/",
-    title: "WRHSE · Global Web3 Retail Platform on Solana",
+    title: "Marketplace & Merchant Tools on Solana · WRHSE",
     description:
-      "A global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration.",
+      "Shop independent brands and manage a WRHSE store, products and orders. Connect scoped AI agents; pay in USDC from your own Solana wallet.",
   },
   {
     path: "/what-is-wrhse",
     title: "What is WRHSE · WRHSE",
     description:
-      "WRHSE is a global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration.",
+      "WRHSE is a global online marketplace and merchant platform to sell products, manage stores and orders, and accept direct USDC payments on Solana.",
   },
   {
     path: "/what-is-ivana",
     title: "What is IVANA · WRHSE",
     description:
-      "IVANA is the non-custodial Solana payments engine behind WRHSE checkout. It prices, screens, builds and verifies every payment, and pays each party straight to its own wallet.",
+      "IVANA powers non-custodial WRHSE payments. Pay merchants directly in USDC on Solana, Base and Polygon.",
   },
   {
     path: "/agentic-ai-integration",
-    title: "Agentic AI Integration · WRHSE",
+    title: "Agentic AI for Merchants · WRHSE",
     description:
-      "Connect Codex, Claude Code, and other MCP-compatible AI agents to WRHSE. Read store data, prepare product and event drafts, and choose whether to allow publishing.",
+      "Connect Codex, Claude Code, GitHub Copilot or other MCP AI agents to manage WRHSE products, store data, orders and messages with scoped permissions.",
   },
   {
     path: "/area/fashion",

@@ -14,14 +14,9 @@
   // time by Vite). That mismatch is a hydration failure on every page.
   "define": { "process.env.NODE_ENV": "\"production\"" },
 
-  // Declared, and empty, on purpose. The Worker has no runtime vars: every
-  // value the site needs is a VITE_* one baked into the bundle at build
-  // time (see .env.production), and the dashboard's own copy of this list
-  // is what a deploy overwrites -- vars set there are wiped by the next
-  // `wrangler deploy` while Secrets survive it. Spelling it out here is
-  // what makes that overwrite deliberate rather than a surprise, and gives
-  // anything genuinely runtime-only a single obvious home.
-  "vars": {},
+  // Public API origin needed by the Worker to resolve per-store embed
+  // framing policy at request time. This is not a secret.
+  "vars": { "API_BASE_URL": "https://api.wrhse.top/api" },
   "routes": [{ "pattern": "www.wrhse.top", "custom_domain": true }],
   // Off because the whole site would otherwise also be reachable at
   // <worker>.<subdomain>.workers.dev — a second public origin serving the

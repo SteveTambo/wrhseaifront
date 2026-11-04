@@ -256,6 +256,11 @@ route metadata injection and private/no-store headers for secret URLs aligned
 across the Express and Fetch API adapters.
 `src/lib/securityHeaders.js` owns the shared Express and Worker response
 headers; keep its CSP and transport policy aligned with `public/_headers`.
+Ordinary pages and prerendered content remain frame-denied. Only dedicated
+Worker-rendered embed pages can use verified exact HTTPS origins returned by
+the API; policy failures retain the default denial. The `API_BASE_URL` Worker
+variable is public configuration, not a secret. The embed demo route exists
+only in Vite development.
 `src/lib/storeManifest.js` validates store install-link parameters and builds
 the per-store manifest and Cloudinary icons.
 Playwright serves the built client to Chromium rather than transforming lazy

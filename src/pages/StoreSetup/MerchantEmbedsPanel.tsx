@@ -8,6 +8,7 @@ import {
   removeStoreEmbedOrigin,
   verifyStoreEmbedOrigin,
 } from "../../api/storeEmbedApi";
+import type { StoreEmbedOrigin } from "../../api/storeEmbedApi";
 import type { StoreProfile } from "../../api/storeProfileApi";
 import { apiErrorMessage } from "../../lib/apiErrorMessage";
 import { storeEmbedCode } from "../../lib/embedCode";
@@ -19,11 +20,13 @@ import MerchantEmbedOriginList from "./MerchantEmbedOriginList";
 import "./MerchantEmbedsPanel.scss";
 
 interface MerchantEmbedsPanelProps {
-  store: StoreProfile | null;
+  store: Pick<StoreProfile, "tenantSlug" | "isPublic" | "status"> | null;
+  demoOrigins?: StoreEmbedOrigin[];
 }
 
 export default function MerchantEmbedsPanel({
   store,
+  demoOrigins,
 }: MerchantEmbedsPanelProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -33,9 +36,11 @@ export default function MerchantEmbedsPanel({
   const originsQuery = useQuery({
     queryKey,
     queryFn: fetchStoreEmbedOrigins,
-    enabled: Boolean(store?.tenantSlug),
+    enabled: Boolean(store?.tenantSlug) && demoOrigins === undefined,
     retry: false,
   });
+  const origins = demoOrigins ?? originsQuery.data ?? [];
+  const isDemo = demoOrigins !== undefined;
   const refreshOrigins = () => queryClient.invalidateQueries({ queryKey });
   const addMutation = useMutation({
     mutationFn: createStoreEmbedOrigin,
@@ -103,7 +108,7 @@ export default function MerchantEmbedsPanel({
         <Alert severity="info">{t("merchant.embeds.publicOnly")}</Alert>
       )}
       {actionError && <Alert severity="error">{actionError}</Alert>}
-      {originsQuery.isError && (
+      {!isDemo && originsQuery.isError && (
         <Alert severity="error">
           {apiErrorMessage(
             originsQuery.error,
@@ -118,7 +123,7 @@ export default function MerchantEmbedsPanel({
           </Button>
         </Alert>
       )}
-      {originsQuery.isPending ? (
+      {!isDemo && originsQuery.isPending ? (
         <CircularProgress size={24} aria-label={t("merchant.embeds.loading")} />
       ) : (
         <>
@@ -135,7 +140,7 @@ export default function MerchantEmbedsPanel({
             <Button
               type="button"
               variant="contained"
-              disabled={!origin.trim() || addMutation.isPending}
+              disabled={isDemo || !origin.trim() || addMutation.isPending}
               onClick={() => addMutation.mutate(origin)}
             >
               {addMutation.isPending
@@ -143,17 +148,16 @@ export default function MerchantEmbedsPanel({
                 : t("merchant.embeds.addOrigin")}
             </Button>
           </div>
-          {originsQuery.data?.length === 0 && (
-            <p>{t("merchant.embeds.noOrigins")}</p>
-          )}
+          {origins.length === 0 && <p>{t("merchant.embeds.noOrigins")}</p>}
           <MerchantEmbedOriginList
-            origins={originsQuery.data ?? []}
+            origins={origins}
             verifyPending={verifyMutation.isPending}
             removePending={removeMutation.isPending}
+            actionsDisabled={isDemo}
             onVerify={(id) => verifyMutation.mutate(id)}
             onRemove={(id) => removeMutation.mutate(id)}
           />
-          {code && originsQuery.data?.some((item) => item.verifiedAt) && (
+          {code && origins.some((item) => item.verifiedAt) && (
             <div className="merchantEmbedSnippet">
               <h3>{t("merchant.embeds.storeCodeTitle")}</h3>
               <pre>

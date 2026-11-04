@@ -15,6 +15,7 @@ import { config } from "../../config";
 import { showToast } from "../../lib/toastStore";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
+import MerchantEmbedOriginList from "./MerchantEmbedOriginList";
 import "./MerchantEmbedsPanel.scss";
 
 interface MerchantEmbedsPanelProps {
@@ -145,48 +146,13 @@ export default function MerchantEmbedsPanel({
           {originsQuery.data?.length === 0 && (
             <p>{t("merchant.embeds.noOrigins")}</p>
           )}
-          <ul className="merchantEmbedOriginList">
-            {originsQuery.data?.map((item) => (
-              <li key={item.id}>
-                <div>
-                  <strong>{item.origin}</strong>
-                  {item.verifiedAt ? (
-                    <p>{t("merchant.embeds.verified")}</p>
-                  ) : (
-                    <>
-                      <p>{t("merchant.embeds.dnsInstructions")}</p>
-                      <code>
-                        {t("merchant.embeds.txtName")}:{" "}
-                        _wrhse-embed-verification.{item.hostname}
-                      </code>
-                      <code>
-                        {t("merchant.embeds.txtValue")}: wrhse-embed=
-                        {item.challenge}
-                      </code>
-                      <Button
-                        type="button"
-                        size="small"
-                        disabled={verifyMutation.isPending}
-                        onClick={() => verifyMutation.mutate(item.id)}
-                      >
-                        {verifyMutation.isPending
-                          ? t("merchant.embeds.verifying")
-                          : t("merchant.embeds.verify")}
-                      </Button>
-                    </>
-                  )}
-                </div>
-                <Button
-                  type="button"
-                  color="error"
-                  disabled={removeMutation.isPending}
-                  onClick={() => removeMutation.mutate(item.id)}
-                >
-                  {t("merchant.embeds.remove")}
-                </Button>
-              </li>
-            ))}
-          </ul>
+          <MerchantEmbedOriginList
+            origins={originsQuery.data ?? []}
+            verifyPending={verifyMutation.isPending}
+            removePending={removeMutation.isPending}
+            onVerify={(id) => verifyMutation.mutate(id)}
+            onRemove={(id) => removeMutation.mutate(id)}
+          />
           {code && originsQuery.data?.some((item) => item.verifiedAt) && (
             <div className="merchantEmbedSnippet">
               <h3>{t("merchant.embeds.storeCodeTitle")}</h3>

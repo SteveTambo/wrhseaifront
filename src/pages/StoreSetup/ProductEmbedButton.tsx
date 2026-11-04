@@ -3,6 +3,7 @@ import { useTranslation } from "../../i18n";
 import { config } from "../../config";
 import { productEmbedCode } from "../../lib/embedCode";
 import { showToast } from "../../lib/toastStore";
+import "../../i18n/lazy";
 
 export default function ProductEmbedButton({
   productId,

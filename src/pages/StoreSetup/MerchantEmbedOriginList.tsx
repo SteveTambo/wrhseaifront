@@ -1,6 +1,7 @@
 import { Button } from "@mui/material";
 import { useTranslation } from "../../i18n";
 import type { StoreEmbedOrigin } from "../../api/storeEmbedApi";
+import "../../i18n/lazy";
 
 interface MerchantEmbedOriginListProps {
   origins: StoreEmbedOrigin[];

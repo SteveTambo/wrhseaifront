@@ -74,6 +74,12 @@ const EmbedProductPage = lazyRoute(
   () => import("./pages/Embed/EmbedProductPage"),
 );
 const EmbedDemoPage = lazyRoute(() => import("./pages/Embed/EmbedDemoPage"));
+const StoreProfileEmbedDemoPage = lazyRoute(
+  () => import("./pages/StoreSetup/StoreProfileEmbedDemoPage"),
+);
+const ProductEmbedDemoPage = lazyRoute(
+  () => import("./pages/StoreSetup/ProductEmbedDemoPage"),
+);
 
 export const Layout = () => {
   const location = useLocation();
@@ -324,6 +330,14 @@ const clientChildren = createSharedChildren({
 });
 if (import.meta.env.DEV) {
   clientChildren.push({ path: "/embed-demo", element: <EmbedDemoPage /> });
+  clientChildren.push({
+    path: "/store-profile-embed-demo",
+    element: <StoreProfileEmbedDemoPage />,
+  });
+  clientChildren.push({
+    path: "/product-embed-demo",
+    element: <ProductEmbedDemoPage />,
+  });
 }
 
 export const routes: RouteObject[] = [

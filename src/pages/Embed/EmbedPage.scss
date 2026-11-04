@@ -139,16 +139,58 @@
 
 .embedApp {
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--color-paper);
 
   .routeView {
     min-height: 100vh;
+    min-height: 100dvh;
     margin: 0;
+  }
+}
+
+.app.embedApp {
+  padding: 0;
+}
+
+.wrhseEmbedSkeleton {
+  .wrhseEmbedStoreHeader > .wrhseEmbedSkeletonAvatar {
+    flex: 0 0 56px;
+  }
+
+  .wrhseEmbedSkeletonMedia {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    background: var(--color-surface-muted);
+
+    .react-loading-skeleton {
+      display: block;
+      height: 100%;
+      vertical-align: top;
+    }
+  }
+
+  .wrhseEmbedProductDetail .wrhseEmbedSkeletonMedia {
+    max-height: 480px;
+  }
+
+  .wrhseEmbedSkeletonDetails {
+    display: grid;
+    align-content: center;
+    gap: 10px;
+    min-width: 0;
   }
 }
 
 @media (max-width: 600px) {
   .wrhseEmbed.wrhseEmbedProductDetail {
     grid-template-columns: 1fr;
+
+    > img,
+    .wrhseEmbedSkeletonMedia {
+      max-height: 260px;
+    }
   }
 }

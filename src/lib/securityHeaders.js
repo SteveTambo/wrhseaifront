@@ -58,12 +58,36 @@ export function securityHeadersMiddleware({ isProd = true } = {}) {
  * Applies SECURITY_HEADERS and HSTS to a Response in the Worker, which only
  * runs production builds.
  * @param {Response} response
- * @param {{ request?: Request }} [options]
+ * @param {{ request?: Request, frameAncestors?: string[] }} [options]
  * @returns {Response}
  */
-export function applySecurityHeaders(response, { request } = {}) {
+export function applySecurityHeaders(
+  response,
+  { request, frameAncestors } = {},
+) {
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     response.headers.set(name, value);
+  }
+  if (frameAncestors?.length) {
+    const origins = frameAncestors.map((origin) => {
+      const url = new URL(origin);
+      if (url.protocol !== "https:" || url.origin !== origin) {
+        throw new TypeError("Invalid embed frame ancestor origin.");
+      }
+      return url.origin;
+    });
+    const directives = SECURITY_HEADERS["Content-Security-Policy"]
+      .split(";")
+      .map((directive) => directive.trim());
+    const frameDirective = directives.findIndex((directive) =>
+      directive.startsWith("frame-ancestors "),
+    );
+    if (frameDirective < 0) {
+      throw new Error("The shared CSP must define frame-ancestors.");
+    }
+    directives[frameDirective] = `frame-ancestors ${origins.join(" ")}`;
+    response.headers.set("Content-Security-Policy", directives.join("; "));
+    response.headers.delete("X-Frame-Options");
   }
   const isHttps = !request || new URL(request.url).protocol === "https:";
   if (isHttps) {

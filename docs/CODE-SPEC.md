@@ -38,9 +38,12 @@ TanStack Query (server data). Deployed as the Cloudflare Worker
    (assets, pre-rendered pages, sitemap) without running code. Everything
    else reaches `worker/index.js`, which renders it with
    `src/entry-server.tsx`: new products and stores, `/verify/:code`,
-   `/collect/:code`, `/account/*`. The Worker also answers `/api/country`,
-   per-store app manifests and the MUSE connector (`/muse/v1/`,
-   [MUSE_CONNECTOR.md](MUSE_CONNECTOR.md)), each with its own rate limit
+   `/collect/:code`, `/account/*`, and `/embed/store/:tenantSlug` or
+   `/embed/product/:id`. Embed requests resolve verified exact HTTPS ancestor
+   origins through the API using the public `API_BASE_URL` Wrangler variable;
+   missing, malformed or failed policy responses retain the default deny
+   headers. The Worker also answers `/api/country`, per-store app manifests
+   and the MUSE connector (`/muse/v1/`), each with its own rate limit
    (`src/lib/rateLimit.js`).
 3. **In the browser:** React hydrates the page and takes over routing.
 
@@ -575,6 +578,12 @@ bottom border (the generic list rule used to remove it from the last row).
   are `private, no-store`; `/account` is `noindex`. Cloudflare's
   `Response.redirect()` has immutable headers, so a redirect is copied before
   the security headers are set.
+- **Embedding:** ordinary pages and prerendered content remain
+  `frame-ancestors 'none'` with `X-Frame-Options: DENY`. Only Worker-rendered
+  `/embed/*` responses may replace those directives, and only with the API's
+  verified exact HTTPS origins. Embed pages are noindex and private/no-store.
+  Private listings and share-token embeds are not supported; checkout hands
+  off to a top-level WRHSE page.
 - **`npm run serve`** runs production unless `NODE_ENV=development`; an unset
   `NODE_ENV` must never mean no CSP or HSTS. Build scripts catch their own
   failures and skip bad rows (unparseable `lastmod`, unsafe slugs) rather than

@@ -66,6 +66,63 @@ describe("Cloudflare worker", () => {
     expect(injectRouteMetaIntoHtml).toHaveBeenCalled();
   });
 
+  it("uses verified API origins only for dedicated embed routes", async () => {
+    const originalFetch = globalThis.fetch;
+    const apiFetch = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            data: { origins: ["https://merchant.example"] },
+          }),
+          { headers: { "Content-Type": "application/json" } },
+        ),
+    );
+    globalThis.fetch = apiFetch;
+    try {
+      const { default: worker } = await import("./index.js");
+      const request = new Request("https://www.wrhse.top/embed/store/shop-a");
+      await worker.fetch(request, {
+        API_BASE_URL: "https://api.wrhse.top/api/",
+      });
+      expect(apiFetch).toHaveBeenCalledWith(
+        "https://api.wrhse.top/api/stores/embed-policy/store/shop-a",
+        { headers: { Accept: "application/json" } },
+      );
+      expect(applySecurityHeaders).toHaveBeenLastCalledWith(
+        expect.any(Response),
+        {
+          request,
+          frameAncestors: ["https://merchant.example"],
+        },
+      );
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("fails closed when the embed policy endpoint is unavailable", async () => {
+    const originalFetch = globalThis.fetch;
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    globalThis.fetch = vi.fn(async () => new Response(null, { status: 503 }));
+    try {
+      const { default: worker } = await import("./index.js");
+      const request = new Request("https://www.wrhse.top/embed/product/42");
+      await worker.fetch(request, {
+        API_BASE_URL: "https://api.wrhse.top/api",
+      });
+      expect(applySecurityHeaders).toHaveBeenLastCalledWith(
+        expect.any(Response),
+        { request, frameAncestors: [] },
+      );
+      expect(log).toHaveBeenCalledWith(
+        expect.stringContaining('"event":"embed_policy_failed"'),
+      );
+    } finally {
+      globalThis.fetch = originalFetch;
+      log.mockRestore();
+    }
+  });
+
   it("returns 404 SSR responses and noindex for verification routes", async () => {
     render.mockResolvedValueOnce({
       status: 404,

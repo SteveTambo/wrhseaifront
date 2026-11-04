@@ -107,6 +107,11 @@ const MerchantDocs = lazyRoute(() => import("./pages/StoreSetup/MerchantDocs"));
 const MerchantAgentAccessTab = lazyRoute(
   () => import("./pages/Profile/MerchantAgentAccessTab"),
 );
+const EmbedStorePage = lazyRoute(() => import("./pages/Embed/EmbedStorePage"));
+const EmbedProductPage = lazyRoute(
+  () => import("./pages/Embed/EmbedProductPage"),
+);
+const EmbedDemoPage = lazyRoute(() => import("./pages/Embed/EmbedDemoPage"));
 
 const skipToContent = (event: MouseEvent<HTMLAnchorElement>) => {
   const main = document.getElementById("main-content");
@@ -120,32 +125,43 @@ const LayoutShell = ({
   routeViewRef,
 }: {
   routeViewRef?: RefObject<HTMLElement>;
-}) => (
-  <div className="app">
-    <a className="skipLink" href="#main-content" onClick={skipToContent}>
-      Skip to main content
-    </a>
-    <Navbar />
-    <Suspense fallback={<RouteSkeleton />}>
-      <main
-        className="routeView"
-        id="main-content"
-        tabIndex={-1}
-        ref={routeViewRef}
-      >
-        <Outlet />
-      </main>
-      <Footer />
-    </Suspense>
-    <IdleMount>
-      <NewsletterDialog />
-      <AssistantWidget />
-    </IdleMount>
-    <StoreMap />
-    <Toast />
-    <ServerWakingNotice />
-  </div>
-);
+}) => {
+  const isEmbed = useLocation().pathname.startsWith("/embed/");
+  return (
+    <div className={isEmbed ? "app embedApp" : "app"}>
+      {!isEmbed && (
+        <>
+          <a className="skipLink" href="#main-content" onClick={skipToContent}>
+            Skip to main content
+          </a>
+          <Navbar />
+        </>
+      )}
+      <Suspense fallback={<RouteSkeleton />}>
+        <main
+          className="routeView"
+          id="main-content"
+          tabIndex={-1}
+          ref={routeViewRef}
+        >
+          <Outlet />
+        </main>
+        {!isEmbed && <Footer />}
+      </Suspense>
+      {!isEmbed && (
+        <>
+          <IdleMount>
+            <NewsletterDialog />
+            <AssistantWidget />
+          </IdleMount>
+          <StoreMap />
+          <Toast />
+          <ServerWakingNotice />
+        </>
+      )}
+    </div>
+  );
+};
 
 export const Layout = () => {
   const location = useLocation();
@@ -265,6 +281,8 @@ interface SharedPageComponents {
   PrivacyPage: ComponentType;
   EulaPage: ComponentType;
   VerifyPage: ComponentType<{ variant?: "ticket" | "order" }>;
+  EmbedStorePage: ComponentType;
+  EmbedProductPage: ComponentType;
 }
 
 export const createSharedChildren = ({
@@ -281,8 +299,12 @@ export const createSharedChildren = ({
   PrivacyPage,
   EulaPage,
   VerifyPage,
+  EmbedStorePage,
+  EmbedProductPage,
 }: SharedPageComponents): RouteObject[] => [
   { path: "/", element: <HomePage /> },
+  { path: "/embed/store/:tenantSlug", element: <EmbedStorePage /> },
+  { path: "/embed/product/:id", element: <EmbedProductPage /> },
   { path: "/area/:slug", element: <AreaPage /> },
   { path: "/store/private/:shareToken", element: <StorePage /> },
   { path: "/store/:tenantSlug", element: <StorePage /> },
@@ -385,7 +407,12 @@ const clientChildren = createSharedChildren({
   PrivacyPage: ClientPrivacy,
   EulaPage: ClientEula,
   VerifyPage: ClientVerify,
+  EmbedStorePage,
+  EmbedProductPage,
 });
+if (import.meta.env.DEV) {
+  clientChildren.push({ path: "/embed-demo", element: <EmbedDemoPage /> });
+}
 
 export const routes: RouteObject[] = [
   {

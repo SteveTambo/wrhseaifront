@@ -7,6 +7,7 @@ interface MerchantEmbedOriginListProps {
   origins: StoreEmbedOrigin[];
   verifyPending: boolean;
   removePending: boolean;
+  actionsDisabled?: boolean;
   onVerify: (id: string) => void;
   onRemove: (id: string) => void;
 }
@@ -15,6 +16,7 @@ export default function MerchantEmbedOriginList({
   origins,
   verifyPending,
   removePending,
+  actionsDisabled = false,
   onVerify,
   onRemove,
 }: MerchantEmbedOriginListProps) {
@@ -40,7 +42,7 @@ export default function MerchantEmbedOriginList({
                 <Button
                   type="button"
                   size="small"
-                  disabled={verifyPending}
+                  disabled={actionsDisabled || verifyPending}
                   onClick={() => onVerify(item.id)}
                 >
                   {verifyPending
@@ -53,7 +55,7 @@ export default function MerchantEmbedOriginList({
           <Button
             type="button"
             color="error"
-            disabled={removePending}
+            disabled={actionsDisabled || removePending}
             onClick={() => onRemove(item.id)}
           >
             {t("merchant.embeds.remove")}

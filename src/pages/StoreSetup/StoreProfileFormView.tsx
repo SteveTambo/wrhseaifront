@@ -139,96 +139,100 @@ export default function StoreProfileFormView({
     dialogs,
   } = props;
   return (
-    <div className="storeSetupPanel storeProfileEditor">
-      <UnsavedChangesGuard dirty={dirty} />
-      <h2 className="storeProfileTitle">
-        {t("merchant.storeProfileFormView.storeProfile")}
-      </h2>
-      <p>{t("merchant.storeProfileFormView.thisIsHowYourStore")}</p>
+    <>
+      <div className="storeSetupPanel storeProfileEditor">
+        <UnsavedChangesGuard dirty={dirty} />
+        <h2 className="storeProfileTitle">
+          {t("merchant.storeProfileFormView.storeProfile")}
+        </h2>
+        <p>{t("merchant.storeProfileFormView.thisIsHowYourStore")}</p>
 
-      <StoreReviewStatus store={store} />
+        <StoreReviewStatus store={store} />
 
-      <StoreProfileStatusNotices
-        props={{
-          renewalDue,
-          openRenewal,
-          paidUntil,
-          formatFeeDate,
-          lapsedListing,
-          store,
-          uploadPresetConfigured,
-        }}
-      />
-
-      <StoreProfileTabs profileTab={profileTab} setProfileTab={setProfileTab} />
-
-      <form onSubmit={handleSubmit} className="storeSetupForm" noValidate>
-        <StoreProfileIdentitySection
-          form={form}
-          setField={setField}
-          setValue={setValue}
-          hidden={profileTab !== "details"}
+        <StoreProfileStatusNotices
+          props={{
+            renewalDue,
+            openRenewal,
+            paidUntil,
+            formatFeeDate,
+            lapsedListing,
+            store,
+            uploadPresetConfigured,
+          }}
         />
 
-        <StoreLocationAreasSection
+        <StoreProfileTabs
           profileTab={profileTab}
-          form={form}
-          dispatchForm={dispatchForm}
-          locationStates={locationStates}
-          areas={areas}
-          store={store}
-          handleSaveAreas={handleSaveAreas}
-          savingAreas={savingAreas}
-          saving={saving}
-          areaRemovalWarning={areaRemovalWarning}
-          setAreaRemovalWarning={setAreaRemovalWarning}
-          supportedCountries={supportedCountries}
-          getCountryName={getCountryName}
-        />
-        <StoreProfileDetailsSettings
-          profileTab={profileTab}
-          form={form}
-          dispatchForm={dispatchForm}
-          setField={setField}
-          store={store}
-          visibilityHint={visibilityHint}
-          storeLink={storeLink}
-          showQrCode={showQrCode}
-          supportedCountries={supportedCountries}
-          getCountryName={getCountryName}
+          setProfileTab={setProfileTab}
         />
 
-        {error && (
-          <Alert severity="error" sx={{ mt: 3, mb: 1 }}>
-            {error}
-          </Alert>
-        )}
-        {success && (
-          <Alert severity="success" sx={{ mt: 3, mb: 1 }}>
-            {success}
-          </Alert>
-        )}
+        <form onSubmit={handleSubmit} className="storeSetupForm" noValidate>
+          <StoreProfileIdentitySection
+            form={form}
+            setField={setField}
+            setValue={setValue}
+            hidden={profileTab !== "details"}
+          />
 
-        {!awaitingReview && (
-          <Button
-            type="submit"
-            className="storeProfileSave"
-            variant="contained"
-            sx={{ mt: success || error ? 1 : 3 }}
-            disabled={saving}
-          >
-            {saving ? (
-              <CircularProgress size={22} />
-            ) : (
-              t("merchant.storeProfileFormView.saveChanges")
-            )}
-          </Button>
-        )}
-      </form>
+          <StoreLocationAreasSection
+            profileTab={profileTab}
+            form={form}
+            dispatchForm={dispatchForm}
+            locationStates={locationStates}
+            areas={areas}
+            store={store}
+            handleSaveAreas={handleSaveAreas}
+            savingAreas={savingAreas}
+            saving={saving}
+            areaRemovalWarning={areaRemovalWarning}
+            setAreaRemovalWarning={setAreaRemovalWarning}
+            supportedCountries={supportedCountries}
+            getCountryName={getCountryName}
+          />
+          <StoreProfileDetailsSettings
+            profileTab={profileTab}
+            form={form}
+            dispatchForm={dispatchForm}
+            setField={setField}
+            store={store}
+            visibilityHint={visibilityHint}
+            storeLink={storeLink}
+            showQrCode={showQrCode}
+            supportedCountries={supportedCountries}
+            getCountryName={getCountryName}
+          />
+
+          {error && (
+            <Alert severity="error" sx={{ mt: 3, mb: 1 }}>
+              {error}
+            </Alert>
+          )}
+          {success && (
+            <Alert severity="success" sx={{ mt: 3, mb: 1 }}>
+              {success}
+            </Alert>
+          )}
+
+          {!awaitingReview && (
+            <Button
+              type="submit"
+              className="storeProfileSave"
+              variant="contained"
+              sx={{ mt: success || error ? 1 : 3 }}
+              disabled={saving}
+            >
+              {saving ? (
+                <CircularProgress size={22} />
+              ) : (
+                t("merchant.storeProfileFormView.saveChanges")
+              )}
+            </Button>
+          )}
+        </form>
+      </div>
       <MerchantEmbedsPanel store={store} />
-
       <StoreProfileDialogs props={dialogs} />
-    </div>
+    </>
   );
 }
 

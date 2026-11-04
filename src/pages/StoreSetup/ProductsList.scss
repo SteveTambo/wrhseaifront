@@ -571,6 +571,10 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
       color: $danger;
     }
 
+    .storeSetupProductEmbedButton {
+      color: $ink;
+    }
+
     @media (hover: hover) {
       a:hover,
       button:hover:not(:disabled) {
@@ -845,19 +849,19 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 
     .storeSetupProductActions {
       width: 100%;
-      // Share group grows; Edit/Delete stay right.
-      flex-direction: row;
-      align-items: center;
-      gap: 8px;
+      align-items: stretch;
+      gap: 10px;
     }
 
     .storeSetupRowActions {
-      gap: 0;
-      margin: 0 -10px 0 0;
+      justify-content: flex-end;
+      gap: 12px;
+      margin: 0;
     }
 
     .storeSetupProductShare {
-      flex: 1 1 auto;
+      flex: 0 0 36px;
+      width: 100%;
       max-width: none;
       height: 36px;
     }

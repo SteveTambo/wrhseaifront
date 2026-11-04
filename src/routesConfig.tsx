@@ -1,51 +1,13 @@
+import { useEffect, useLayoutEffect, useRef, type ComponentType } from "react";
 import {
-  Suspense,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  type ComponentType,
-  type MouseEvent,
-  type RefObject,
-} from "react";
-import {
-  Outlet,
   useLocation,
   useNavigationType,
   type RouteObject,
 } from "react-router-dom";
-import Skeleton from "react-loading-skeleton";
-import Footer from "./components/Footer/Footer";
-import IdleMount from "./components/IdleMount/IdleMount";
-import Navbar from "./components/Navbar/Navbar";
-import StoreMap from "./components/StoreMap/StoreMap";
-import Toast from "./components/Toast/Toast";
-import ServerWakingNotice from "./components/ServerWakingNotice/ServerWakingNotice";
+import LayoutShell from "./components/LayoutShell/LayoutShell";
 import ProtectedRoute from "./components/Auth/ProtectedRoute";
 import RouteError from "./components/RouteError/RouteError";
 import { lazyRoute } from "./lib/lazyRoute";
-
-const RouteSkeleton = () => (
-  <div className="routeFallback routeSkeleton" role="status" aria-live="polite">
-    <div className="routeSkeletonCard" aria-busy="true">
-      <Skeleton width="180px" height={24} />
-      <Skeleton width="220px" height={18} />
-      <Skeleton height={50} />
-      <Skeleton height={50} />
-      <div className="routeSkeletonActions">
-        <Skeleton width="128px" height={42} />
-        <Skeleton width="176px" height={42} />
-      </div>
-    </div>
-  </div>
-);
-
-// Neither is needed for first paint, so both load after the page is idle.
-const NewsletterDialog = lazyRoute(
-  () => import("./components/NewsletterDialog/NewsletterDialog"),
-);
-const AssistantWidget = lazyRoute(
-  () => import("./components/AssistantWidget/AssistantWidget"),
-);
 
 const ClientHome = lazyRoute(() => import("./pages/Home/Home"));
 const ClientArea = lazyRoute(() => import("./pages/Area/Area"));
@@ -112,56 +74,6 @@ const EmbedProductPage = lazyRoute(
   () => import("./pages/Embed/EmbedProductPage"),
 );
 const EmbedDemoPage = lazyRoute(() => import("./pages/Embed/EmbedDemoPage"));
-
-const skipToContent = (event: MouseEvent<HTMLAnchorElement>) => {
-  const main = document.getElementById("main-content");
-  if (!main) return;
-  event.preventDefault();
-  main.focus();
-  main.scrollIntoView();
-};
-
-const LayoutShell = ({
-  routeViewRef,
-}: {
-  routeViewRef?: RefObject<HTMLElement>;
-}) => {
-  const isEmbed = useLocation().pathname.startsWith("/embed/");
-  return (
-    <div className={isEmbed ? "app embedApp" : "app"}>
-      {!isEmbed && (
-        <>
-          <a className="skipLink" href="#main-content" onClick={skipToContent}>
-            Skip to main content
-          </a>
-          <Navbar />
-        </>
-      )}
-      <Suspense fallback={<RouteSkeleton />}>
-        <main
-          className="routeView"
-          id="main-content"
-          tabIndex={-1}
-          ref={routeViewRef}
-        >
-          <Outlet />
-        </main>
-        {!isEmbed && <Footer />}
-      </Suspense>
-      {!isEmbed && (
-        <>
-          <IdleMount>
-            <NewsletterDialog />
-            <AssistantWidget />
-          </IdleMount>
-          <StoreMap />
-          <Toast />
-          <ServerWakingNotice />
-        </>
-      )}
-    </div>
-  );
-};
 
 export const Layout = () => {
   const location = useLocation();

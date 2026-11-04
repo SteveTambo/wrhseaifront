@@ -6,6 +6,7 @@ import { formatUsdc } from "../../lib/money";
 import { detectCountry } from "../../lib/detectCountry";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
+import { EmbedProductSkeleton } from "./EmbedSkeleton";
 import "./EmbedPage.scss";
 
 export default function EmbedProductPage() {
@@ -38,11 +39,7 @@ export default function EmbedProductPage() {
   });
 
   if (productQuery.isPending || (product && storeQuery.isPending)) {
-    return (
-      <section className="wrhseEmbed" role="status">
-        {t("merchant.embeds.loadingProduct")}
-      </section>
-    );
+    return <EmbedProductSkeleton label={t("merchant.embeds.loadingProduct")} />;
   }
   if (
     productQuery.isError ||

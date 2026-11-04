@@ -6,6 +6,7 @@ import { formatUsdc } from "../../lib/money";
 import { detectCountry } from "../../lib/detectCountry";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
+import { EmbedStoreSkeleton } from "./EmbedSkeleton";
 import "./EmbedPage.scss";
 
 export default function EmbedStorePage() {
@@ -49,7 +50,7 @@ export default function EmbedStorePage() {
       aria-label={t("merchant.embeds.storeEmbed")}
     >
       {storeQuery.isPending ? (
-        <p role="status">{t("merchant.embeds.loadingStore")}</p>
+        <EmbedStoreSkeleton label={t("merchant.embeds.loadingStore")} />
       ) : storeQuery.isError || !store ? (
         <p role="alert">{t("merchant.embeds.storeUnavailable")}</p>
       ) : (
@@ -72,7 +73,10 @@ export default function EmbedStorePage() {
           {productsQuery.isError ? (
             <p role="alert">{t("merchant.embeds.productsUnavailable")}</p>
           ) : productsQuery.isPending ? (
-            <p role="status">{t("merchant.embeds.loadingProducts")}</p>
+            <EmbedStoreSkeleton
+              label={t("merchant.embeds.loadingProducts")}
+              showHeader={false}
+            />
           ) : productsQuery.data.length === 0 ? (
             <p>{t("merchant.embeds.noProducts")}</p>
           ) : (

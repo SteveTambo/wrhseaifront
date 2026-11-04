@@ -22,11 +22,19 @@ export const storeSchema = z.looseObject({
   locationCountry: z.optional(z.nullable(z.string())),
   locationCity: z.optional(z.nullable(z.string())),
   locationRegion: z.optional(z.nullable(z.string())),
+  shippingScope: z.optional(z.enum(["LOCAL", "GLOBAL"])),
+  country: z.optional(z.nullable(z.string())),
+  isPublic: z.optional(z.boolean()),
+  status: z.optional(z.string()),
 });
 
 export const productSchema = z.looseObject({
   id: identifierSchema,
   title: z.string().check(z.minLength(1)),
+  description: z.optional(z.nullable(z.string())),
+  img: z.optional(z.nullable(z.string())),
+  img2: z.optional(z.nullable(z.string())),
+  vendor: z.optional(z.nullable(z.string())),
   price: finiteNumberSchema,
   quantity: z.optional(finiteNumberSchema),
   sizes: z.optional(

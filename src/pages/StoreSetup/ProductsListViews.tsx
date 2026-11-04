@@ -6,6 +6,9 @@ import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { formatUsdc } from "../../lib/money";
 import { archiveBlockedReason } from "../../lib/archiveEligibility";
+import { config } from "../../config";
+import { productEmbedCode } from "../../lib/embedCode";
+import { showToast } from "../../lib/toastStore";
 import type { ProductItem, ProductTab, TeamMember } from "./productListTypes";
 
 type ProductTableMode = "owned" | "shared" | "sharedByMe";
@@ -192,6 +195,35 @@ function ProductActions({
           <Link to={`/account/store/products/${product.id}/edit`}>
             {t("merchant.productsListViews.edit")}
           </Link>
+          {!product.isDraft && (
+            <button
+              type="button"
+              onClick={() =>
+                Promise.resolve()
+                  .then(() =>
+                    navigator.clipboard.writeText(
+                      productEmbedCode(
+                        config.publicSiteUrl ||
+                          (typeof window === "undefined"
+                            ? "https://www.wrhse.top"
+                            : window.location.origin),
+                        product.id,
+                      ),
+                    ),
+                  )
+                  .then(
+                    () =>
+                      showToast(
+                        t("merchant.embeds.productCodeCopied"),
+                        "success",
+                      ),
+                    () => showToast(t("merchant.embeds.copyFailed"), "error"),
+                  )
+              }
+            >
+              {t("merchant.embeds.copyCode")}
+            </button>
+          )}
           <button
             type="button"
             onClick={() =>

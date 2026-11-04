@@ -23,6 +23,40 @@ import { handleMuseConnector } from "./museConnector.js";
 const manifestLimiter = createRateLimiter({ windowMs: 60_000, max: 120 });
 const ssrLimiter = createRateLimiter({ windowMs: 60_000, max: 300 });
 const museLimiter = createRateLimiter({ windowMs: 60_000, max: 60 });
+const embedPolicyPath = /^\/embed\/(store|product)\/([^/]+)$/;
+
+async function loadEmbedFrameAncestors(url, apiBaseUrl) {
+  const match = url.pathname.match(embedPolicyPath);
+  if (!match) return undefined;
+  const [, kind, rawId] = match;
+  const identifier = decodeURIComponent(rawId);
+  if (!apiBaseUrl) throw new Error("Missing API_BASE_URL Worker binding");
+  const policyUrl = `${apiBaseUrl.replace(/\/+$/, "")}/stores/embed-policy/${kind}/${encodeURIComponent(identifier)}`;
+  const response = await fetch(policyUrl, {
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) {
+    throw new Error(`Embed policy returned HTTP ${response.status}`);
+  }
+  const body = await response.json();
+  const origins = body?.data?.origins;
+  if (
+    !Array.isArray(origins) ||
+    !origins.every((origin) => typeof origin === "string")
+  ) {
+    throw new TypeError("Embed policy response has invalid origins");
+  }
+  return origins;
+}
+
+function logEmbedPolicyFailure(error) {
+  console.error(
+    JSON.stringify({
+      event: "embed_policy_failed",
+      errorType: error?.name || "Error",
+    }),
+  );
+}
 
 function tooManyRequests(retryAfterSeconds, request) {
   return applySecurityHeaders(
@@ -38,7 +72,7 @@ function tooManyRequests(retryAfterSeconds, request) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const requestId = crypto.randomUUID();
     // Set by Cloudflare itself, so more reliable than X-Forwarded-For.
     const clientIp = request.headers.get("cf-connecting-ip") || "unknown";
@@ -86,6 +120,14 @@ export default {
       if (!ssrLimit.allowed)
         return tooManyRequests(ssrLimit.retryAfterSeconds, request);
 
+      let frameAncestors;
+      try {
+        frameAncestors = await loadEmbedFrameAncestors(url, env?.API_BASE_URL);
+      } catch (error) {
+        logEmbedPolicyFailure(error);
+        frameAncestors = [];
+      }
+
       const document = await renderSsrDocument({
         url: request.url,
         template: ssrTemplate,
@@ -104,7 +146,7 @@ export default {
               document.redirect.status,
             ),
           ),
-          { request },
+          { request, frameAncestors },
         );
       }
 
@@ -113,7 +155,7 @@ export default {
           status: document.status,
           headers: document.headers,
         }),
-        { request },
+        { request, frameAncestors },
       );
     } catch (err) {
       // Unlike server.js (a local dev server), don't leak the stack trace to
@@ -125,7 +167,9 @@ export default {
           ? "manifest"
           : pathname === "/api/country"
             ? "country"
-            : "ssr";
+            : embedPolicyPath.test(pathname)
+              ? "embed"
+              : "ssr";
       // No raw URL, IP, wallet, ticket or reset token leaves the request boundary.
       console.error(
         JSON.stringify({

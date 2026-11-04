@@ -58,4 +58,16 @@ describe("renderSsrDocument route styles", () => {
     });
     expect(headers).not.toHaveProperty("Cache-Control");
   });
+
+  it("keeps embed HTML out of search indexes and caches", async () => {
+    const { headers } = await renderSsrDocument({
+      url: "https://www.wrhse.top/embed/store/shop-a",
+      template,
+      render,
+    });
+    expect(headers).toMatchObject({
+      "X-Robots-Tag": "noindex, nofollow",
+      "Cache-Control": "private, no-store",
+    });
+  });
 });

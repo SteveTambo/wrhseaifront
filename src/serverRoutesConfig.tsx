@@ -1,4 +1,6 @@
 import Area from "./pages/Area/Area";
+import EmbedProductPage from "./pages/Embed/EmbedProductPage";
+import EmbedStorePage from "./pages/Embed/EmbedStorePage";
 import Contact from "./pages/Contact/Contact";
 import Eula from "./pages/Legal/Eula";
 import Home from "./pages/Home/Home";
@@ -28,6 +30,8 @@ const serverChildren = createSharedChildren({
   PrivacyPage: Privacy,
   EulaPage: Eula,
   VerifyPage: Verify,
+  EmbedStorePage,
+  EmbedProductPage,
 });
 
 export const serverRoutes = [

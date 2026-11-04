@@ -8,6 +8,7 @@ import StoreProfileStatusNotices from "./StoreProfileStatusNotices";
 import StoreLocationAreasSection from "./StoreLocationAreasSection";
 import StoreProfileDetailsSettings from "./StoreProfileDetailsSettings";
 import StoreSetupQuickFields from "./StoreSetupQuickFields";
+import MerchantEmbedsPanel from "./MerchantEmbedsPanel";
 import UnsavedChangesGuard from "../../components/UnsavedChangesGuard/UnsavedChangesGuard";
 import type { FormEventHandler } from "react";
 import type { StoreProfile } from "../../api/storeProfileApi";
@@ -224,6 +225,7 @@ export default function StoreProfileFormView({
           </Button>
         )}
       </form>
+      <MerchantEmbedsPanel store={store} />
 
       <StoreProfileDialogs props={dialogs} />
     </div>

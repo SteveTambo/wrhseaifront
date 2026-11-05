@@ -29,7 +29,7 @@ p{color:#555}.price{color:#171717;font-size:20px;font-weight:bold}
 a{display:inline-flex;min-height:44px;align-items:center;margin-top:10px;border-radius:30px;padding:0 18px;background:#171717;color:white;font-weight:bold;text-decoration:none}
 @media(max-width:600px){body{grid-template-columns:1fr}}
 </style>
-<div class="photo"></div><div><p>Sample WRHSE Store</p><h1>Everyday Tote</h1><p class="price">18.00 USDC</p><p>Room for the things you carry every day.</p><a href="https://www.wrhse.top/product/101" target="_top">Continue on WRHSE to buy</a></div>`;
+<div class="photo"></div><div><p>Sample WRHSE Store</p><h1>Everyday Tote</h1><p class="price">18.00 USDC</p><p>Made for busy days and everything you carry along the way, this everyday tote combines a clean, versatile look with practical room for your essentials. Its spacious main compartment fits a notebook, water bottle, light sweater, and the small items you want close at hand, without feeling bulky when you are on the move. Reinforced stitching and durable handles are designed for regular use, whether you are commuting, running errands, heading to class, or packing for a relaxed weekend. The open-top shape keeps your belongings easy to reach, while the simple silhouette pairs naturally with workwear and casual outfits alike. Keep it by the door for daily trips or fold it into your luggage as a dependable extra bag. Thoughtful, uncomplicated, and ready to go wherever the day takes you.</p><a href="https://www.wrhse.top/product/101" target="_top">Continue on WRHSE to buy</a></div>`;
 
 function Preview({
   title,

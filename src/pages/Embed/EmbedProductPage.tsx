@@ -60,11 +60,13 @@ export default function EmbedProductPage() {
       aria-label={t("merchant.embeds.productEmbed")}
     >
       {product.img && <img src={product.img} alt="" />}
-      <div>
+      <div className="wrhseEmbedProductDetails">
         <p className="wrhseEmbedEyebrow">{storeQuery.data.name}</p>
         <h1>{product.title}</h1>
         <p className="wrhseEmbedPrice">{formatUsdc(product.price)} USDC</p>
-        {product.description && <p>{product.description}</p>}
+        {product.description && (
+          <p className="wrhseEmbedDescription">{product.description}</p>
+        )}
         <a
           className="wrhseEmbedPrimary"
           href={`/product/${encodeURIComponent(String(product.id))}`}

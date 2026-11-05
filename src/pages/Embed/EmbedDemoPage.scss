@@ -67,6 +67,10 @@
     }
   }
 
+  .embedDemoProductCard {
+    grid-column: 1 / -1;
+  }
+
   .embedDemoStoreCard iframe {
     height: 480px;
   }

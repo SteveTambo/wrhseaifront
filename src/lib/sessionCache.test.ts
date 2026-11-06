@@ -11,13 +11,19 @@ describe("account cache isolation", () => {
     const store = createAppStore({ queryCache: client });
     store.dispatch(setCredentials({ user }));
     client.setQueryData(["account-profile", { accountId: "a" }], user);
-    client.setQueryData(["merchant-products-overview"], [{ id: 1 }]);
+    client.setQueryData(
+      ["merchant-products-overview", { accountId: "a" }],
+      [{ id: 1 }],
+    );
     client.setQueryData(["areas"], [{ slug: "food" }]);
-    client.setQueryData(["merchant-product-drafts", "x"], [{ id: 2 }]);
+    client.setQueryData(
+      ["merchant-product-drafts", "x", { accountId: "a" }],
+      [{ id: 2 }],
+    );
     client.setQueryData(["merchantSidebar", "a", "orders"], 3);
     store.dispatch(logout());
     expect(
-      client.getQueryData(["merchant-product-drafts", "x"]),
+      client.getQueryData(["merchant-product-drafts", "x", { accountId: "a" }]),
     ).toBeUndefined();
     expect(
       client.getQueryData(["merchantSidebar", "a", "orders"]),
@@ -25,7 +31,9 @@ describe("account cache isolation", () => {
     expect(
       client.getQueryCache().findAll({ queryKey: ["account-profile"] }),
     ).toHaveLength(0);
-    expect(client.getQueryData(["merchant-products-overview"])).toBeUndefined();
+    expect(
+      client.getQueryData(["merchant-products-overview", { accountId: "a" }]),
+    ).toBeUndefined();
     expect(client.getQueryData(["areas"])).toEqual([{ slug: "food" }]);
   });
 

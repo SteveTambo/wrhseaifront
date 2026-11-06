@@ -23,6 +23,18 @@ export function useAccountQueryKey(key: readonly unknown[]) {
   }, [accountId, serialized]);
 }
 
+// Same key shape as useAccountQueryKey for invalidations outside React (e.g. hooks
+// that use the module queryClient). Mirrors AccountQueryProvider: scoped only
+// when user is non-null; accountId is String(user.id) (including "undefined"
+// when id is missing on a persisted legacy user).
+export function accountScopedQueryKey(
+  user: { id?: string | number } | null | undefined,
+  key: readonly unknown[],
+): readonly unknown[] {
+  if (user == null) return [...key];
+  return [...key, { accountId: String(user.id) }];
+}
+
 // The signed-in account's id as the query scope sees it (null when signed
 // out or outside the provider).
 export function useAccountScope() {

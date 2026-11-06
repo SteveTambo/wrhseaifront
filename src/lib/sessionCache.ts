@@ -1,24 +1,24 @@
 import type { Middleware } from "@reduxjs/toolkit";
 import type { QueryClient, Query } from "@tanstack/react-query";
 
+// First segment of every account-scoped React Query key (useAccountQueryKey /
+// accountScopedQueryKey). Keep in sync with CODE-SPEC "private caches" rule.
 const PRIVATE_KEYS = new Set([
   "account-profile",
-  "team-members",
-  "team-products",
-  "saved-store-session",
-  "store-onboarding",
-  "merchant-store-profile-data",
-  "merchant-products-overview",
-  "product-form-reference",
+  "merchant-archived-products",
+  "merchant-orders",
   "merchant-product",
   "merchant-product-drafts",
+  "merchant-products-overview",
+  "merchant-store-profile-data",
   "merchantSidebar",
-  "merchant-orders",
-  "merchant-tickets",
-  "ticket-reference-data",
   "my-store-profile-for-store-owner-check",
-  "team-workspaces",
+  "product-form-reference",
+  "saved-store-session",
+  "store-embed-origins",
+  "store-onboarding",
   "team-ticket-context",
+  "team-workspaces",
 ]);
 
 export const isPrivateQuery = (query: Query) =>

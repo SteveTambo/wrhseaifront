@@ -8,6 +8,7 @@ import {
 import { apiErrorMessage } from "../../../lib/apiErrorMessage";
 import {
   useAccountQueryKey,
+  accountScopedPrefixPredicate,
   accountScopedQueryKey,
 } from "../../../lib/accountQueryScope";
 import { useSelector } from "react-redux";
@@ -48,10 +49,14 @@ export default function useDraftProducts(search: string) {
   useEffect(() => setItems((query.data ?? []) as DraftProduct[]), [query.data]);
 
   const refreshRelatedLists = async () => {
+    const merchantOverviewPredicate = accountScopedPrefixPredicate(
+      "merchant-products-overview",
+      currentUser,
+    );
     await Promise.all([
       query.refetch(),
       queryClient.invalidateQueries({
-        queryKey: ["merchant-products-overview"],
+        predicate: merchantOverviewPredicate,
       }),
       queryClient.invalidateQueries({ queryKey: ["products"] }),
     ]);

@@ -1,5 +1,5 @@
 import ErrorState from "../../components/ErrorState/ErrorState";
-import React from "react";
+import React, { memo } from "react";
 import type { Ref } from "react";
 import { Link } from "react-router-dom";
 import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
@@ -46,7 +46,7 @@ const getStoreInitials = (name: string) => {
   return initials.join("").toUpperCase();
 };
 
-export default function AreaStoreShelf({
+function AreaStoreShelf({
   buyerCountry,
   storesQuery,
   stores,
@@ -145,3 +145,5 @@ export default function AreaStoreShelf({
     </section>
   );
 }
+
+export default memo(AreaStoreShelf);

@@ -33,6 +33,16 @@ const exactRoutes: Record<string, RouteLoader> = {
 
 const warmed = new Set<RouteLoader>();
 
+/** Same handler object per path so grids of Links do not get new props every render. */
+const intentPrefetchByPath = new Map<
+  string,
+  {
+    onMouseEnter: () => void;
+    onFocus: () => void;
+    onTouchStart: () => void;
+  }
+>();
+
 const publicRoutes: Array<[RegExp, RouteLoader]> = [
   [/^\/$/, () => import("../pages/Home/Home")],
   [/^\/area\/[^/]+$/, () => import("../pages/Area/Area")],
@@ -62,10 +72,15 @@ export function prefetchRoute(path: string): void {
 }
 
 export function prefetchRouteOnIntent(path: string) {
-  const prefetch = () => prefetchRoute(path);
-  return {
-    onMouseEnter: prefetch,
-    onFocus: prefetch,
-    onTouchStart: prefetch,
-  };
+  let handlers = intentPrefetchByPath.get(path);
+  if (!handlers) {
+    const prefetch = () => prefetchRoute(path);
+    handlers = {
+      onMouseEnter: prefetch,
+      onFocus: prefetch,
+      onTouchStart: prefetch,
+    };
+    intentPrefetchByPath.set(path, handlers);
+  }
+  return handlers;
 }

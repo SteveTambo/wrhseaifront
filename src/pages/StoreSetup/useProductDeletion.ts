@@ -1,6 +1,9 @@
 import { deleteProduct } from "../../api/storeApi";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
+import { accountScopedQueryKey } from "../../lib/accountQueryScope";
 import { queryClient } from "../../lib/queryClient";
+import { store } from "../../redux/store";
+import { selectCurrentUser } from "../../redux/authSlice";
 import { ARCHIVED_PRODUCTS_KEY } from "./ArchivedProducts";
 import type {
   Product,
@@ -31,7 +34,10 @@ export default function useProductDeletion(options: ProductListActionOptions) {
       await queryClient.invalidateQueries({
         queryKey: ["merchant-products-overview"],
       });
-      queryClient.invalidateQueries({ queryKey: [ARCHIVED_PRODUCTS_KEY] });
+      const currentUser = selectCurrentUser(store.getState());
+      await queryClient.invalidateQueries({
+        queryKey: accountScopedQueryKey(currentUser, [ARCHIVED_PRODUCTS_KEY]),
+      });
       options.setProducts((previous) =>
         (previous || []).filter((product) => product.id !== id),
       );

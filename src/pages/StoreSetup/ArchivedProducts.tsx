@@ -8,7 +8,13 @@ import { fetchArchivedProducts, restoreProduct } from "../../api/storeApi";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { formatUsdc } from "../../lib/money";
 import { showToast } from "../../lib/toastStore";
-import { useAccountQueryKey } from "../../lib/accountQueryScope";
+import {
+  useAccountQueryKey,
+  accountScopedQueryKey,
+} from "../../lib/accountQueryScope";
+import { useSelector } from "react-redux";
+import { selectCurrentUser } from "../../redux/authSlice";
+import type { RootState } from "../../redux/store";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
 
 type ArchivedProduct = Awaited<
@@ -21,6 +27,9 @@ export const ARCHIVED_PRODUCTS_KEY = "merchant-archived-products";
 // keep their orders and tickets; Restore puts one back on sale.
 export default function ArchivedProducts() {
   const { t } = useTranslation();
+  const currentUser = useSelector((state: RootState) =>
+    selectCurrentUser(state),
+  );
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: useAccountQueryKey([ARCHIVED_PRODUCTS_KEY]),
@@ -41,7 +50,9 @@ export default function ArchivedProducts() {
         setRestoringId(null);
       }
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: [ARCHIVED_PRODUCTS_KEY] }),
+        queryClient.invalidateQueries({
+          queryKey: accountScopedQueryKey(currentUser, [ARCHIVED_PRODUCTS_KEY]),
+        }),
         queryClient.invalidateQueries({
           queryKey: ["merchant-products-overview"],
         }),

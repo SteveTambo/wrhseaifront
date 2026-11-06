@@ -77,7 +77,9 @@ export function ProductImageGallery({
                   300,
                 )}
                 alt={data?.title || ""}
-                loading="lazy"
+                loading={index === 0 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : "low"}
+                decoding="async"
                 width={150}
                 height={150}
               />

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import type { Product } from "../../api/marketplaceApi";
 import { useTranslation } from "../../i18n";
 import { cloudinarySrcSet, cloudinaryUrl } from "../../lib/cloudinaryImage";
@@ -41,7 +41,7 @@ const CARD_IMAGE_WIDTH = 400;
 const CARD_IMAGE_SRCSET = [240, CARD_IMAGE_WIDTH];
 const APPAREL_SIZE_OPTIONS = LETTER_SIZES;
 
-const Card = ({
+const CardComponent = ({
   item,
   storeName,
   shareToken,
@@ -142,6 +142,9 @@ const Card = ({
     </div>
   );
 };
+
+const Card = memo(CardComponent);
+Card.displayName = "Card";
 
 const QuickAddButton = ({
   item,

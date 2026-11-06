@@ -39,6 +39,7 @@ export default function StoreBanner({
           sizes="100vw"
           alt=""
           aria-hidden="true"
+          loading="eager"
           fetchPriority="high"
           decoding="async"
         />
@@ -50,6 +51,7 @@ export default function StoreBanner({
             src={cloudinaryUrl(store.logoUrl, 128)}
             alt={store.name || ""}
             loading="eager"
+            fetchPriority={store?.bannerUrl ? "auto" : "high"}
             width={64}
             height={64}
           />

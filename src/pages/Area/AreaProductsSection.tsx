@@ -1,4 +1,4 @@
-import React from "react";
+import React, { memo } from "react";
 import Card from "../../components/Card/Card";
 import CardSkeleton from "../../components/Card/CardSkeleton";
 import ErrorState from "../../components/ErrorState/ErrorState";
@@ -38,15 +38,15 @@ interface AreaProductsSectionProps {
   showApparelSizePicker: boolean;
 }
 
-const AreaProductCards = ({
+const AreaProductCards = memo(function AreaProductCards({
   products,
   storeNameByTenant,
   showApparelSizePicker,
 }: Pick<
   AreaProductsSectionProps,
   "products" | "storeNameByTenant" | "showApparelSizePicker"
->) =>
-  products?.map((item, index) => (
+>) {
+  return products?.map((item, index) => (
     <Card
       item={item}
       storeName={
@@ -59,6 +59,7 @@ const AreaProductCards = ({
       showApparelSizePicker={showApparelSizePicker}
     />
   ));
+});
 
 export default function AreaProductsSection({
   visibleCategories,

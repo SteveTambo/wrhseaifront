@@ -18,6 +18,8 @@ const ProductHeroImage = ({
         loading="eager"
         fetchPriority="high"
         decoding="async"
+        width={800}
+        height={948}
       />
     </div>
   );

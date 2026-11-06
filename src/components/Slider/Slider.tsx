@@ -153,7 +153,7 @@ const Slider = () => {
               sizes="100vw"
               alt={ad.alt || ""}
               loading={i === 0 ? "eager" : "lazy"}
-              decoding={i === 0 ? "sync" : "async"}
+              decoding="async"
               ref={(el) => {
                 if (!loadedAds[n] && el?.complete && el.naturalWidth > 0)
                   markLoaded(n, true);
@@ -181,7 +181,7 @@ const Slider = () => {
                     // the rest are behind an arrow tap that may never come.
                     loading={i === 0 ? "eager" : "lazy"}
                     fetchPriority={i === 0 ? "high" : "low"}
-                    decoding={i === 0 ? "sync" : "async"}
+                    decoding="async"
                   />
                 </picture>
               )}

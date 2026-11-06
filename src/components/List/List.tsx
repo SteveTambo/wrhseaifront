@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, memo } from "react";
 import { useTranslation } from "../../i18n";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import useAfterHydration from "../../hooks/useAfterHydration";
@@ -7,6 +7,7 @@ import Card from "../Card/Card";
 import CardSkeleton from "../Card/CardSkeleton";
 import ErrorState from "../ErrorState/ErrorState";
 import { fetchProducts, parseProducts } from "../../api/marketplaceApi";
+import type { Product } from "../../api/marketplaceApi";
 import { keepFilteredResults } from "../../lib/keepFilteredResults";
 
 declare global {
@@ -31,6 +32,28 @@ interface ListProps {
   maxPrice?: number | null;
   sort?: string | null;
 }
+
+const ListProductCards = memo(function ListProductCards({
+  data,
+  shareToken,
+}: {
+  data: Product[] | undefined;
+  shareToken?: string;
+}) {
+  return (
+    <>
+      {data?.map((item, index) => (
+        <Card
+          item={item}
+          shareToken={shareToken}
+          key={item.id}
+          priority={index < 2}
+          quickAdd
+        />
+      ))}
+    </>
+  );
+});
 
 const List = ({
   tenantSlug,
@@ -112,7 +135,7 @@ const List = ({
         ? { pages: [initialPage], pageParams: [null] }
         : undefined,
     initialDataUpdatedAt: initialPage ? earlyProducts?.at : undefined,
-    staleTime: initialPage ? 5_000 : undefined,
+    staleTime: earlyProducts ? 5_000 : 60_000,
     getNextPageParam: (lastPage) =>
       lastPage.length === pageSize ? lastPage.at(-1)?.id : undefined,
     // A new filter keeps the current products on screen, dimmed, instead of
@@ -126,7 +149,7 @@ const List = ({
   });
   const data = useMemo(
     () => productsQuery.data?.pages.flat(),
-    [productsQuery.data],
+    [productsQuery.data?.pages],
   );
   const loading = productsQuery.isPending;
   const error = productsQuery.isError && !data;
@@ -149,15 +172,7 @@ const List = ({
         <p>{t("list.noMatch")}</p>
       ) : (
         <>
-          {data?.map((item, index) => (
-            <Card
-              item={item}
-              shareToken={shareToken}
-              key={item.id}
-              priority={index < 2}
-              quickAdd
-            />
-          ))}
+          <ListProductCards data={data} shareToken={shareToken} />
           {!updating &&
             (productsQuery.hasNextPage ||
               productsQuery.isFetchNextPageError) && (

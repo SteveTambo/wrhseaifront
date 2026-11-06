@@ -6,7 +6,13 @@ import {
   publishProductDraft,
 } from "../../../api/storeApi";
 import { apiErrorMessage } from "../../../lib/apiErrorMessage";
-import { useAccountQueryKey } from "../../../lib/accountQueryScope";
+import {
+  useAccountQueryKey,
+  accountScopedQueryKey,
+} from "../../../lib/accountQueryScope";
+import { useSelector } from "react-redux";
+import { selectCurrentUser } from "../../../redux/authSlice";
+import type { RootState } from "../../../redux/store";
 import { PRODUCTS_PAGE_SIZE } from "./useProductsListData";
 import { ARCHIVED_PRODUCTS_KEY } from "../ArchivedProducts";
 import type { ProductItem } from "../productListTypes";
@@ -14,6 +20,9 @@ import type { ProductItem } from "../productListTypes";
 export type DraftProduct = ProductItem & { title?: string };
 
 export default function useDraftProducts(search: string) {
+  const currentUser = useSelector((state: RootState) =>
+    selectCurrentUser(state),
+  );
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: useAccountQueryKey(["merchant-product-drafts", search]),
@@ -76,7 +85,9 @@ export default function useDraftProducts(search: string) {
       setPendingArchive(null);
       await Promise.all([
         refreshRelatedLists(),
-        queryClient.invalidateQueries({ queryKey: [ARCHIVED_PRODUCTS_KEY] }),
+        queryClient.invalidateQueries({
+          queryKey: accountScopedQueryKey(currentUser, [ARCHIVED_PRODUCTS_KEY]),
+        }),
       ]);
     } catch (caught) {
       setError(apiErrorMessage(caught, "Could not archive this draft."));

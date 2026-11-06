@@ -10,17 +10,21 @@ describe("updateProductPriceAndQuantityCaches", () => {
   it("updates merchant, catalog, and product detail figures immediately", async () => {
     client = new QueryClient();
     const queryClient = client;
+    const owner = { id: "1" as const };
     const oldProduct = { id: 7, title: "Bandana", price: 12, quantity: 8 };
-    client.setQueryData(["merchant-products-overview"], {
+    client.setQueryData(["merchant-products-overview", { accountId: "1" }], {
       products: [oldProduct],
       sharedProducts: [{ id: 9, price: 4, quantity: 2 }],
       productsSharedByMe: [oldProduct],
     });
-    client.setQueryData(["merchant-products-overview", "bandana"], {
-      products: [oldProduct],
-      sharedProducts: [],
-      productsSharedByMe: [],
-    });
+    client.setQueryData(
+      ["merchant-products-overview", "bandana", { accountId: "1" }],
+      {
+        products: [oldProduct],
+        sharedProducts: [],
+        productsSharedByMe: [],
+      },
+    );
     client.setQueryData(
       ["products", "featured", { tenantSlug: "store-a" }],
       [oldProduct],
@@ -31,10 +35,15 @@ describe("updateProductPriceAndQuantityCaches", () => {
     });
     client.setQueryData(["product", "7", {}], oldProduct);
 
-    await updateProductPriceAndQuantityCaches(client, 7, {
-      price: 18.5,
-      quantity: 3,
-    });
+    await updateProductPriceAndQuantityCaches(
+      client,
+      7,
+      {
+        price: 18.5,
+        quantity: 3,
+      },
+      owner,
+    );
 
     const expected = { ...oldProduct, price: 18.5, quantity: 3 };
     const getOverview = (key: readonly unknown[]): Record<string, unknown> => {
@@ -50,14 +59,16 @@ describe("updateProductPriceAndQuantityCaches", () => {
       if (!data) throw new Error("Expected product query data");
       return data;
     };
-    expect(getOverview(["merchant-products-overview"]).products).toEqual([
-      expected,
-    ]);
     expect(
-      getOverview(["merchant-products-overview"]).productsSharedByMe,
+      getOverview(["merchant-products-overview", { accountId: "1" }]).products,
     ).toEqual([expected]);
     expect(
-      getOverview(["merchant-products-overview", "bandana"]).products,
+      getOverview(["merchant-products-overview", { accountId: "1" }])
+        .productsSharedByMe,
+    ).toEqual([expected]);
+    expect(
+      getOverview(["merchant-products-overview", "bandana", { accountId: "1" }])
+        .products,
     ).toEqual([expected]);
     expect(
       getProducts(["products", "featured", { tenantSlug: "store-a" }]),
@@ -66,8 +77,9 @@ describe("updateProductPriceAndQuantityCaches", () => {
     expect(
       getOverview(["products", "infinite", { areaSlug: "fashion" }]).pages,
     ).toEqual([[expected]]);
-    expect(getOverview(["merchant-products-overview"]).sharedProducts).toEqual([
-      { id: 9, price: 4, quantity: 2 },
-    ]);
+    expect(
+      getOverview(["merchant-products-overview", { accountId: "1" }])
+        .sharedProducts,
+    ).toEqual([{ id: 9, price: 4, quantity: 2 }]);
   });
 });

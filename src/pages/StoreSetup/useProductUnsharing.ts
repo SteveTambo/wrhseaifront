@@ -1,7 +1,10 @@
 import { unshareProduct } from "../../api/storeApi";
 import i18n from "../../i18n";
 import "../../i18n/lazy";
+import { accountScopedPrefixPredicate } from "../../lib/accountQueryScope";
 import { queryClient } from "../../lib/queryClient";
+import { selectCurrentUser } from "../../redux/authSlice";
+import { store } from "../../redux/store";
 import { showToast } from "../../lib/toastStore";
 import { asApiError } from "../../lib/apiErrorMessage";
 import type {
@@ -15,13 +18,18 @@ export default function useProductUnsharing(options: ProductListActionOptions) {
     product: Product,
     recipient: { id?: string | number; username?: string },
   ) => {
+    const currentUser = selectCurrentUser(store.getState());
+    const merchantOverviewPredicate = accountScopedPrefixPredicate(
+      "merchant-products-overview",
+      currentUser,
+    );
     if (!recipient.id) return;
     const key = `${product.id}:${recipient.id}`;
     options.setUnsharingKeys((previous) => [...previous, key]);
     try {
       await unshareProduct(product.id, String(recipient.id));
       queryClient.setQueriesData<ProductsOverview>(
-        { queryKey: ["merchant-products-overview"] },
+        { predicate: merchantOverviewPredicate },
         (overview) =>
           overview
             ? {
@@ -67,7 +75,7 @@ export default function useProductUnsharing(options: ProductListActionOptions) {
         "success",
       );
       await queryClient.invalidateQueries({
-        queryKey: ["merchant-products-overview"],
+        predicate: merchantOverviewPredicate,
       });
     } catch (caught) {
       const error = asApiError(caught);

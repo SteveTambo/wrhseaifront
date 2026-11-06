@@ -123,3 +123,23 @@ export function findMissingProductFields({
   }
   return missing;
 }
+
+/** Memoised missing-field checker for the product create/edit form. */
+export function createProductFormMissingFieldsFinder(
+  form: MissingFieldsOptions["form"],
+  isEditMode: boolean,
+  isCinemaListing: boolean,
+  isSneakerListing: boolean,
+  isEventListing: MissingFieldsOptions["isEventListing"],
+  storeAreas: MissingFieldsOptions["storeAreas"],
+) {
+  return () =>
+    findMissingProductFields({
+      form,
+      isEditMode,
+      isCinemaListing,
+      isSneakerListing,
+      isEventListing,
+      storeAreas,
+    });
+}

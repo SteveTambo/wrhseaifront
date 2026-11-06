@@ -10,6 +10,7 @@ import { formatUsdc } from "../../lib/money";
 import { showToast } from "../../lib/toastStore";
 import {
   useAccountQueryKey,
+  accountScopedPrefixPredicate,
   accountScopedQueryKey,
 } from "../../lib/accountQueryScope";
 import { useSelector } from "react-redux";
@@ -54,7 +55,10 @@ export default function ArchivedProducts() {
           queryKey: accountScopedQueryKey(currentUser, [ARCHIVED_PRODUCTS_KEY]),
         }),
         queryClient.invalidateQueries({
-          queryKey: ["merchant-products-overview"],
+          predicate: accountScopedPrefixPredicate(
+            "merchant-products-overview",
+            currentUser,
+          ),
         }),
         queryClient.invalidateQueries({ queryKey: ["products"] }),
       ]);

@@ -1,7 +1,10 @@
 import { shareProduct } from "../../api/storeApi";
 import i18n from "../../i18n";
 import "../../i18n/lazy";
+import { accountScopedPrefixPredicate } from "../../lib/accountQueryScope";
 import { queryClient } from "../../lib/queryClient";
+import { selectCurrentUser } from "../../redux/authSlice";
+import { store } from "../../redux/store";
 import { showToast } from "../../lib/toastStore";
 import { asApiError } from "../../lib/apiErrorMessage";
 import type {
@@ -13,6 +16,11 @@ import type {
 export default function useProductSharing(options: ProductListActionOptions) {
   /** @param {string|number} productId */
   const handleShare = async (productId: string | number) => {
+    const currentUser = selectCurrentUser(store.getState());
+    const merchantOverviewPredicate = accountScopedPrefixPredicate(
+      "merchant-products-overview",
+      currentUser,
+    );
     const userId = options.shareTarget[productId];
     if (!userId || options.sharingId !== null) return;
     const product = (options.products || []).find(
@@ -45,7 +53,7 @@ export default function useProductSharing(options: ProductListActionOptions) {
         ]);
         queryClient
           .getQueryCache()
-          .findAll({ queryKey: ["merchant-products-overview"] })
+          .findAll({ predicate: merchantOverviewPredicate })
           .forEach(({ queryKey }) => {
             const term =
               typeof queryKey[1] === "string" ? queryKey[1].toLowerCase() : "";
@@ -67,7 +75,7 @@ export default function useProductSharing(options: ProductListActionOptions) {
           });
       }
       await queryClient.invalidateQueries({
-        queryKey: ["merchant-products-overview"],
+        predicate: merchantOverviewPredicate,
       });
       options.setShareTarget((previous) => ({ ...previous, [productId]: "" }));
       options.setShareSuccessId(productId);

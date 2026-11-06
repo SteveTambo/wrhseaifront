@@ -1,4 +1,5 @@
 import type { Query, QueryClient } from "@tanstack/react-query";
+import { accountScopedPrefixPredicate } from "./accountQueryScope";
 
 type CacheRecord = Record<string, unknown>;
 
@@ -42,33 +43,37 @@ export async function updateProductPriceAndQuantityCaches(
   client: QueryClient,
   productId: string | number,
   { price, quantity }: ProductChanges,
+  /** When set, only overview keys for this account (see useAccountQueryKey). */
+  currentUser?: { id?: string | number } | null,
 ) {
   const isProductDetail = (query: Query) =>
     query.queryKey[0] === "product" &&
     String(query.queryKey[1]) === String(productId);
 
+  const overviewPredicate = accountScopedPrefixPredicate(
+    "merchant-products-overview",
+    currentUser ?? null,
+  );
+
   await Promise.all([
-    client.cancelQueries({ queryKey: ["merchant-products-overview"] }),
+    client.cancelQueries({ predicate: overviewPredicate }),
     client.cancelQueries({ queryKey: ["products"] }),
     client.cancelQueries({ predicate: isProductDetail }),
   ]);
 
   const changes = { price, quantity };
-  client.setQueriesData(
-    { queryKey: ["merchant-products-overview"] },
-    (overview) => {
-      if (!isRecord(overview)) return overview;
-      return {
-        ...overview,
-        products: patchProductList(overview.products, productId, changes),
-        productsSharedByMe: patchProductList(
-          overview.productsSharedByMe,
-          productId,
-          changes,
-        ),
-      };
-    },
-  );
+  client.setQueriesData({ predicate: overviewPredicate }, (overview) => {
+    if (!isRecord(overview)) return overview;
+    return {
+      ...overview,
+      products: patchProductList(overview.products, productId, changes),
+      productsSharedByMe: patchProductList(
+        overview.productsSharedByMe,
+        productId,
+        changes,
+      ),
+    };
+  });
   client.setQueriesData({ queryKey: ["products"] }, (products) =>
     patchProductList(products, productId, changes),
   );

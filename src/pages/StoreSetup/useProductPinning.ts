@@ -1,7 +1,10 @@
 import { setProductPinned } from "../../api/storeApi";
 import i18n from "../../i18n";
 import "../../i18n/lazy";
+import { accountScopedPrefixPredicate } from "../../lib/accountQueryScope";
 import { queryClient } from "../../lib/queryClient";
+import { selectCurrentUser } from "../../redux/authSlice";
+import { store } from "../../redux/store";
 import { showToast } from "../../lib/toastStore";
 import { asApiError } from "../../lib/apiErrorMessage";
 import type {
@@ -12,6 +15,11 @@ import type {
 
 export default function useProductPinning(options: ProductListActionOptions) {
   const handleTogglePin = async (product: Product) => {
+    const currentUser = selectCurrentUser(store.getState());
+    const merchantOverviewPredicate = accountScopedPrefixPredicate(
+      "merchant-products-overview",
+      currentUser,
+    );
     if (options.pinningId !== null) return;
     const nextIsPinned = product.isPinned !== true;
     /** @param {Product[]} items @param {boolean} isPinned */
@@ -32,7 +40,7 @@ export default function useProductPinning(options: ProductListActionOptions) {
         replacePinnedState(current, isPinned),
       );
       queryClient.setQueriesData<ProductsOverview>(
-        { queryKey: ["merchant-products-overview"] },
+        { predicate: merchantOverviewPredicate },
         (overview) =>
           overview
             ? {
@@ -71,7 +79,7 @@ export default function useProductPinning(options: ProductListActionOptions) {
         "success",
       );
       await queryClient.invalidateQueries({
-        queryKey: ["merchant-products-overview"],
+        predicate: merchantOverviewPredicate,
       });
       await queryClient.invalidateQueries({ queryKey: ["products"] });
     } catch (caught) {

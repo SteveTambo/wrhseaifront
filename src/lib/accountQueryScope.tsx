@@ -1,3 +1,4 @@
+import type { Query } from "@tanstack/react-query";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { useSelector } from "react-redux";
 import { selectCurrentUser } from "../redux/authSlice";
@@ -33,6 +34,30 @@ export function accountScopedQueryKey(
 ): readonly unknown[] {
   if (user == null) return [...key];
   return [...key, { accountId: String(user.id) }];
+}
+
+// Match every query for this domain that belongs to the same account (all search
+// variants end with { accountId }). When user is null, only keys with no
+// account segment match (legacy tests / unsigned routes).
+export function accountScopedPrefixPredicate(
+  prefix: string,
+  user: { id?: string | number } | null | undefined,
+): (query: Query) => boolean {
+  const expected = user == null ? null : String(user.id);
+  return (query: Query) => {
+    const key = query.queryKey;
+    if (String(key[0]) !== prefix) return false;
+    const last = key[key.length - 1];
+    const scope =
+      last &&
+      typeof last === "object" &&
+      !Array.isArray(last) &&
+      "accountId" in (last as object)
+        ? String((last as { accountId: unknown }).accountId)
+        : null;
+    if (expected === null) return scope === null;
+    return scope === expected;
+  };
 }
 
 // The signed-in account's id as the query scope sees it (null when signed

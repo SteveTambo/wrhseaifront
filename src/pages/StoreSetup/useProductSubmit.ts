@@ -8,7 +8,9 @@ import {
   validateProductSubmission,
 } from "./productSubmitHelpers";
 import type { QueryClient } from "@tanstack/react-query";
+import { accountScopedPrefixPredicate } from "../../lib/accountQueryScope";
 import { asApiError } from "../../lib/apiErrorMessage";
+import type { AuthUser } from "../../redux/authSlice";
 import type {
   ProductFieldsContext,
   ProductValidationContext,
@@ -28,6 +30,8 @@ export interface ProductSubmitOptions
   setIsSubmitting: (value: boolean) => void;
   setError: (value: string) => void;
   queryCache: QueryClient;
+  /** When set, merchant overview cache reads/writes stay account-scoped. */
+  currentUser?: AuthUser | null;
   leavingRef: { current: boolean };
   navigate: (to: string) => void;
 }
@@ -62,6 +66,7 @@ export default function useProductSubmit(options: ProductSubmitOptions) {
       setIsSubmitting,
       setError,
       queryCache,
+      currentUser,
       leavingRef,
       navigate,
     } = options;
@@ -111,10 +116,15 @@ export default function useProductSubmit(options: ProductSubmitOptions) {
         const productId = id as string;
         const savedProduct =
           (await updateProduct(productId, fields as ProductUpdateInput)) || {};
-        await updateProductPriceAndQuantityCaches(queryCache, productId, {
-          price: savedProduct.price ?? fields.price,
-          quantity: savedProduct.quantity ?? fields.quantity,
-        });
+        await updateProductPriceAndQuantityCaches(
+          queryCache,
+          productId,
+          {
+            price: savedProduct.price ?? fields.price,
+            quantity: savedProduct.quantity ?? fields.quantity,
+          },
+          currentUser ?? null,
+        );
       } else {
         const fingerprint = JSON.stringify(fields);
         await createProduct(
@@ -124,7 +134,10 @@ export default function useProductSubmit(options: ProductSubmitOptions) {
       }
       await queryCache.invalidateQueries({ queryKey: ["products"] });
       await queryCache.invalidateQueries({
-        queryKey: ["merchant-products-overview"],
+        predicate: accountScopedPrefixPredicate(
+          "merchant-products-overview",
+          currentUser ?? null,
+        ),
       });
       await queryCache.invalidateQueries({ queryKey: ["product", id] });
       leavingRef.current = true;

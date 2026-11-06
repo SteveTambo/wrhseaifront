@@ -129,12 +129,14 @@ export default function useStorePageData({
     queryKey: ["categories", { tenantSlug: storeTenantSlug, shareToken }],
     queryFn: () => fetchCatalog("/categories", catalogParams),
     enabled: !!storeTenantSlug,
+    staleTime: 5 * 60 * 1000,
     retry: false,
   });
   const subCategoriesQuery = useQuery({
     queryKey: ["subCategories", { tenantSlug: storeTenantSlug, shareToken }],
     queryFn: () => fetchCatalog("/sub-categories", catalogParams),
     enabled: !!storeTenantSlug,
+    staleTime: 5 * 60 * 1000,
     retry: false,
   });
   const categories = categoriesQuery.data?.flatMap((item) => {

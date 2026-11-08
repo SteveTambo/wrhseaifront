@@ -12,7 +12,8 @@ export type MerchantAgentScope =
   | "orders:read"
   | "orders:manage"
   | "messages:read"
-  | "messages:write";
+  | "messages:write"
+  | "agent-chat:worker";
 
 export interface MerchantAgentKey {
   id: string;

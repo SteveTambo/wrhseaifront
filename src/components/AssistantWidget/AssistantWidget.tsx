@@ -11,6 +11,7 @@ const AssistantWidget = () => {
   const { t } = useTranslation();
   const widget = useAssistantWidget();
   const support = widget.support;
+  const agent = widget.agent;
   return (
     <div className="assistantWidget">
       {widget.open && (
@@ -30,6 +31,14 @@ const AssistantWidget = () => {
             messageEndRef={widget.messageEndRef}
             supportAvailable={support.supportAvailable}
             merchantMode={widget.merchantMode}
+            agentChat={agent.agentChat}
+            inAgent={agent.inAgent}
+            composingAgent={agent.composingAgent}
+            setComposingAgent={agent.setComposingAgent}
+            showAgentEntry={agent.showEntry}
+            agentOnline={Boolean(agent.presence?.online)}
+            handleEndAgentChat={agent.handleEndChat}
+            confirmingEndAgent={agent.confirmingEnd}
             scanSupported={widget.scanSupported}
             setScannerOpen={widget.setScannerOpen}
             draft={widget.draft}

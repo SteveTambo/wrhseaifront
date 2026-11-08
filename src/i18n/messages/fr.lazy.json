@@ -2164,6 +2164,10 @@
       "messagesWrite": {
         "title": "Répondre aux acheteurs",
         "description": "Pro : envoyer des messages aux acheteurs dans les conversations de votre boutique, en son nom."
+      },
+      "agentChatWorker": {
+        "title": "Parler à mon agent",
+        "description": "Pro : un worker Codex local peut traiter les messages du chat WRHSE de cette boutique. Cela n'accorde pas les outils catalogue ou messages."
       }
     },
     "requestFailed": "Impossible de traiter la demande.",
@@ -2205,6 +2209,11 @@
     "mcpCopy": "Utilisez ce point de terminaison de serveur et la clé d'agent WRHSE comme ****** dans votre client MCP.",
     "mcpEndpoint": "Point de terminaison MCP",
     "copyEndpoint": "Copier le point de terminaison",
+    "workerHeading": "Worker de chat local",
+    "workerCopy": "Exécutez Codex CLI sur un ordinateur que vous contrôlez. Le worker appelle WRHSE en HTTPS ; WRHSE n'établit aucune connexion entrante.",
+    "workerOnline": "Un worker est en ligne pour cette boutique.",
+    "workerOffline": "Aucun battement de worker pour le moment. L'entrée Talk to my agent reste masquée jusqu'à ce qu'un worker soit en ligne.",
+    "workerCommand": "Démarrez avec {{command}}. Définissez WRHSE_API_URL sur {{apiUrl}} et WRHSE_AGENT_KEY sur une clé Pro incluant Parler à mon agent.",
     "workspace": "ESPACE DE TRAVAIL DU COMMERÇANT",
     "title": "Agents IA",
     "tierLabel": "Niveau d'abonnement : {{tier}}",

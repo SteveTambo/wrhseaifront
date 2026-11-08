@@ -308,6 +308,61 @@
     margin-top: 7px;
     font-size: 10px;
   }
+
+  .merchantAgentDocsAccordion {
+    margin-top: 10px;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 12px !important;
+    background: var(--color-paper);
+    box-shadow: none;
+
+    &::before {
+      display: none;
+    }
+
+    .MuiAccordionSummary-root {
+      min-height: 44px;
+      padding: 0 13px;
+    }
+
+    .MuiAccordionSummary-content {
+      margin: 10px 0;
+    }
+
+    .MuiAccordionDetails-root {
+      padding: 0 13px 14px;
+    }
+  }
+
+  .merchantAgentDocsTitle {
+    color: var(--color-ink);
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .merchantAgentDocsSubheading {
+    margin-top: 17px;
+    color: var(--color-ink);
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .merchantAgentCode {
+    overflow-x: auto;
+    margin: 10px 0;
+    padding: 12px;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 9px;
+    background: var(--color-profile-tone-09);
+    color: var(--color-ink);
+    font-size: 10px;
+    line-height: 1.55;
+    white-space: pre;
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+  }
 }
 
 @media (max-width: 600px) {

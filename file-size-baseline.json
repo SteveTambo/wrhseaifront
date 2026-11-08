@@ -1,5 +1,5 @@
 {
-  "src/components/AssistantWidget/AssistantWidget.test.tsx": 603,
+  "src/components/AssistantWidget/AssistantWidget.test.tsx": 468,
   "src/components/StorePublicationPaymentDialog/StorePublicationPaymentDialog.test.tsx": 422,
   "src/hooks/useEvmPaymentFlow.test.tsx": 540,
   "src/hooks/usePaymentFlow.test.tsx": 1316,

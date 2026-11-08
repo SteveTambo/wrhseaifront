@@ -1261,7 +1261,14 @@
       "waitingForASupportAgent": "Waiting for a support agent. You can keep browsing.",
       "conversation": "Conversation",
       "tellUsWhatYouNeed": "Tell us what you need help with and a support agent will pick it up here. The chat is deleted as soon as it ends.",
-      "talkToAPerson": "Talk to a person"
+      "talkToAPerson": "Talk to a person",
+      "talkToMyAgent": "Talk to my agent",
+      "myAgentOffline": "My agent is offline",
+      "wrhseAgentChat": "WRHSE agent chat",
+      "myAgent": "My agent",
+      "tellYourLocalAgent": "Tell your local agent what to do. Messages stay in this lane until you end the chat.",
+      "yourLocalAgentIsConnected": "Your local agent is connected.",
+      "waitingForYourLocalAgent": "Waiting for your local agent. The message stays in this chat."
     },
     "assistantProductResults": {
       "untitledProduct": "Untitled product"
@@ -1280,6 +1287,11 @@
     },
     "useAssistantSupport": {
       "supportClosedThisChatAnd": "Support closed this chat, and it's been deleted."
+    },
+    "useAssistantAgentChat": {
+      "thisChatHasEnded": "This agent chat has ended, and it's been deleted.",
+      "couldNotReachYourAgent": "Couldn't reach your agent. Try again shortly.",
+      "couldNotEndTheChat": "Couldn't end the chat. Try again."
     },
     "useAssistantWidget": {},
     "accountMenu": {},

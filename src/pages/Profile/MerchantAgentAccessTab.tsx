@@ -23,6 +23,7 @@ import {
   AgentActivity,
   AgentKeyList,
   McpConnectionPanel,
+  WorkerChatPanel,
 } from "./MerchantAgentAccessSections";
 import "../StoreSetup/MerchantDocs.scss";
 import "./MerchantAgentAccess.scss";
@@ -255,6 +256,7 @@ export default function MerchantAgentAccessTab() {
         <AgentKeyList access={access} />
         <AgentActivity access={access} />
         <McpConnectionPanel access={access} />
+        <WorkerChatPanel />
       </section>
       <ConfirmDialog
         open={Boolean(access.confirmation)}

@@ -93,6 +93,10 @@ export const scopeOptions: ScopeOption[] = [
     title: () => i18n.t("agentAccess.scopes.messagesWrite.title"),
     description: () => i18n.t("agentAccess.scopes.messagesWrite.description"),
   }),
+  scope("agent-chat:worker", {
+    title: () => i18n.t("agentAccess.scopes.agentChatWorker.title"),
+    description: () => i18n.t("agentAccess.scopes.agentChatWorker.description"),
+  }),
 ];
 
 export function getAgentErrorMessage(error: unknown): string {

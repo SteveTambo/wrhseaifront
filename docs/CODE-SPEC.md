@@ -319,7 +319,10 @@ profile refreshes both the subscription status and receipt history so the
 newly paid receipt appears without a page reload. The profile lists each
 payment and builds its downloadable PDF with the same order receipt layout.
 The single-receipt `/subscription/receipt` endpoint remains for the payment
-success screen.
+success screen. Agent Pro belongs to the merchant account even if its payment
+setup is later linked to another store: WRHSE retains the original payment
+tenant for IVANA reconciliation and receipts, while keys use the account's
+currently linked store and receive the account's active Pro permissions.
 
 ## Checkout success, receipts and tickets
 

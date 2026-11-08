@@ -2164,6 +2164,10 @@
       "messagesWrite": {
         "title": "Reply to buyers",
         "description": "Pro: send messages to buyers in your store's conversations, as your store."
+      },
+      "agentChatWorker": {
+        "title": "Talk to my agent",
+        "description": "Pro: let a local Codex worker claim WRHSE chat jobs for this store. This does not grant catalog or message tools by itself."
       }
     },
     "requestFailed": "Could not complete the request.",
@@ -2205,6 +2209,11 @@
     "mcpCopy": "Use this server endpoint and the WRHSE agent key as a Bearer credential in your MCP client.",
     "mcpEndpoint": "MCP endpoint",
     "copyEndpoint": "Copy endpoint",
+    "workerHeading": "Local chat worker",
+    "workerCopy": "Run Codex CLI on a computer you control. The worker calls WRHSE over HTTPS; WRHSE never connects inbound. Grant Talk to my agent on a Pro key, then start the worker with WRHSE_API_URL and WRHSE_AGENT_KEY.",
+    "workerOnline": "A worker is online for this store.",
+    "workerOffline": "No worker heartbeat yet. The in-app Talk to my agent entry stays hidden until one is online.",
+    "workerCommand": "Start with {{command}}. Set WRHSE_API_URL to {{apiUrl}} and WRHSE_AGENT_KEY to a Pro key that includes Talk to my agent.",
     "workspace": "MERCHANT WORKSPACE",
     "title": "AI agents",
     "tierLabel": "Subscription tier: {{tier}}",

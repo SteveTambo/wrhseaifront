@@ -126,4 +126,24 @@ describe("MerchantAgentAccessTab", () => {
     expect(screen.getByLabelText(/Manage categories/)).toBeInTheDocument();
     expect(screen.queryByText(/unlock with Pro/i)).toBeNull();
   });
+
+  it("shows MCP setup instructions for each supported local agent CLI", async () => {
+    api.fetchMerchantAgentKeys.mockResolvedValue([]);
+    const user = userEvent.setup();
+    render(<MerchantAgentAccessTab />);
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: /Setup instructions for Codex, Claude Code, and Copilot CLI/,
+      }),
+    );
+
+    expect(
+      screen.getByText(/Create a Pro key with Talk to my agent/),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Codex CLI")).toBeInTheDocument();
+    expect(screen.getByText("Claude Code")).toBeInTheDocument();
+    expect(screen.getByText("GitHub Copilot CLI")).toBeInTheDocument();
+    expect(screen.getByText("copilot mcp")).toBeInTheDocument();
+  });
 });

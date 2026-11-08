@@ -1153,7 +1153,14 @@
       "waitingForASupportAgent": "En attente d'un agent d'assistance. Vous pouvez continuer à parcourir le site.",
       "conversation": "Conversation",
       "tellUsWhatYouNeed": "Indiquez-nous ce dont vous avez besoin et un agent d'assistance vous répondra ici. Le chat est supprimé dès qu'il prend fin.",
-      "talkToAPerson": "Parler à une personne"
+      "talkToAPerson": "Parler à une personne",
+      "talkToMyAgent": "Parler à mon agent",
+      "myAgentOffline": "Mon agent est hors ligne",
+      "wrhseAgentChat": "Chat agent WRHSE",
+      "myAgent": "Mon agent",
+      "tellYourLocalAgent": "Dites à votre agent local ce qu'il doit faire. Les messages restent dans cette conversation jusqu'à ce que vous la terminiez.",
+      "yourLocalAgentIsConnected": "Votre agent local est connecté.",
+      "waitingForYourLocalAgent": "En attente de votre agent local. Le message reste dans ce chat."
     },
     "assistantProductResults": {
       "untitledProduct": "Produit sans titre"
@@ -1304,6 +1311,11 @@
     "useCheckoutSteps": {},
     "assistantScanner": {},
     "assistantSupportSession": {},
+    "useAssistantAgentChat": {
+      "thisChatHasEnded": "Ce chat agent est terminé et a été supprimé.",
+      "couldNotReachYourAgent": "Impossible de joindre votre agent. Réessayez bientôt.",
+      "couldNotEndTheChat": "Impossible de terminer le chat. Veuillez réessayer."
+    },
     "useAssistantWidget": {},
     "accountMenu": {},
     "desktopNavLinks": {},

@@ -5,21 +5,8 @@ import {
   useRef,
   useState,
 } from "react";
-import type {
-  Dispatch,
-  FormEvent,
-  KeyboardEvent,
-  MutableRefObject,
-  RefObject,
-  SetStateAction,
-} from "react";
+import type { MutableRefObject, RefObject } from "react";
 import { useSelector } from "react-redux";
-import {
-  askAssistant,
-  askMerchantAssistant,
-  type AssistantContextMessage,
-  type AssistantReply,
-} from "../../api/assistantApi";
 import { fetchMySavedTenantApiKey } from "../../api/storeApi";
 import {
   selectCurrentUser,
@@ -30,113 +17,9 @@ import { fetchShared } from "../../lib/sharedFetch";
 import useBackButton from "../../hooks/useBackButton";
 import { isScanSupported } from "../TicketScanner/TicketScanner";
 import { useAssistantSupport } from "./useAssistantSupport";
+import { useAssistantAgentChat } from "./useAssistantAgentChat";
 import type { AssistantMessage } from "./assistantSupportSession";
-
-function getErrorMessage(error: unknown, fallback: string) {
-  const message = (error as { response?: { data?: { message?: string } } })
-    ?.response?.data?.message;
-  return message || fallback;
-}
-
-function getStatus(error: unknown) {
-  return (error as { response?: { status?: number } })?.response?.status;
-}
-
-function getContext(messages: AssistantMessage[]): AssistantContextMessage[] {
-  return messages
-    .filter((item) => item.role === "buyer" || item.role === "assistant")
-    .slice(-6)
-    .map((item) => ({
-      role: item.role === "buyer" ? "user" : "assistant",
-      content: String(item.text).slice(0, 500),
-    }));
-}
-
-interface SendAssistantQuestionOptions {
-  raw: string;
-  isSending: boolean;
-  inSupport: boolean;
-  sendSupportText: (text: string) => Promise<void>;
-  messages: AssistantMessage[];
-  merchantMode: boolean;
-  accountId: string;
-  identityRef: MutableRefObject<string>;
-  requestGenerationRef: MutableRefObject<number>;
-  setMessages: Dispatch<SetStateAction<AssistantMessage[]>>;
-  setDraft: Dispatch<SetStateAction<string>>;
-  setError: Dispatch<SetStateAction<string | null>>;
-  setIsSending: Dispatch<SetStateAction<boolean>>;
-}
-
-async function sendAssistantQuestion(options: SendAssistantQuestionOptions) {
-  const text = options.raw.trim();
-  if (!text || options.isSending) return;
-  if (options.inSupport) {
-    await options.sendSupportText(text);
-    return;
-  }
-  const question: AssistantMessage = {
-    id: crypto.randomUUID(),
-    role: "buyer",
-    text,
-  };
-  const generation = options.requestGenerationRef.current;
-  const sendAccountId = options.accountId;
-  const context = getContext(options.messages);
-  options.setMessages((prev) => [...prev, question]);
-  options.setDraft("");
-  options.setError(null);
-  options.setIsSending(true);
-  try {
-    let answer: AssistantReply;
-    if (options.merchantMode) {
-      try {
-        answer = await askMerchantAssistant(text, context);
-      } catch (requestError) {
-        if (getStatus(requestError) !== 403) throw requestError;
-        answer = await askAssistant(text, context);
-      }
-    } else {
-      answer = await askAssistant(text, context);
-    }
-    if (
-      generation !== options.requestGenerationRef.current ||
-      sendAccountId !== options.identityRef.current
-    )
-      return;
-    options.setMessages((prev) => [
-      ...prev,
-      {
-        id: crypto.randomUUID(),
-        role: "assistant",
-        text: answer.reply,
-        products: answer.products,
-      },
-    ]);
-  } catch (requestError) {
-    if (
-      generation !== options.requestGenerationRef.current ||
-      sendAccountId !== options.identityRef.current
-    )
-      return;
-    options.setMessages((prev) =>
-      prev.filter((item) => item.id !== question.id),
-    );
-    options.setDraft(text);
-    options.setError(
-      getErrorMessage(
-        requestError,
-        "Couldn't reach the assistant. Try again shortly.",
-      ),
-    );
-  } finally {
-    if (
-      generation === options.requestGenerationRef.current &&
-      sendAccountId === options.identityRef.current
-    )
-      options.setIsSending(false);
-  }
-}
+import { useAssistantSend } from "./useAssistantSend";
 
 function useMerchantMode(
   isAuthenticated: boolean,
@@ -270,11 +153,25 @@ export function useAssistantWidget() {
     setDraft,
   });
   const resetSupportForIdentity = support.resetForIdentity;
+  const agent = useAssistantAgentChat({
+    accountId,
+    identityRef,
+    requestGenerationRef,
+    open,
+    openRef,
+    merchantMode,
+    inSupport: support.inSupport,
+    onNotice: addNotice,
+    setIsSending,
+    setError,
+    setDraft,
+  });
+  const resetAgentForIdentity = agent.resetForIdentity;
   const launcherRef = useAssistantUiEffects(
     open,
     messages,
-    support.support?.messages,
-    support.composingSupport,
+    support.support?.messages || agent.agentChat?.messages,
+    support.composingSupport || agent.composingAgent,
     messageEndRef,
     setOpen,
     openRef,
@@ -286,6 +183,7 @@ export function useAssistantWidget() {
     identityRef.current = accountId;
     requestGenerationRef.current += 1;
     resetSupportForIdentity();
+    resetAgentForIdentity();
     setMessages([
       {
         id: "greeting",
@@ -297,7 +195,7 @@ export function useAssistantWidget() {
     setIsSending(false);
     setError(null);
     setScannerOpen(false);
-  }, [accountId, resetSupportForIdentity]);
+  }, [accountId, resetSupportForIdentity, resetAgentForIdentity]);
 
   useEffect(() => {
     if (!merchantMode) return;
@@ -314,12 +212,11 @@ export function useAssistantWidget() {
     );
   }, [merchantMode]);
 
-  const sendText = (raw: string) =>
-    sendAssistantQuestion({
-      raw,
+  const { handleSend, handleKeyDown, handleScanned, placeholder } =
+    useAssistantSend({
+      agent,
+      support,
       isSending,
-      inSupport: support.inSupport,
-      sendSupportText: support.sendSupportText,
       messages,
       merchantMode,
       accountId,
@@ -329,29 +226,9 @@ export function useAssistantWidget() {
       setDraft,
       setError,
       setIsSending,
+      setScannerOpen,
+      draft,
     });
-
-  const handleSend = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    void sendText(draft);
-  };
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter" && !event.shiftKey)
-      handleSend(event as unknown as React.FormEvent<HTMLFormElement>);
-  };
-  const handleScanned = (value: string) => {
-    setScannerOpen(false);
-    const match = value.trim().match(/\/verify\/([^/?#\s]+)/);
-    const code = match ? match[1] : value.trim();
-    if (code) void sendText(`Has ticket ${code} been used?`);
-  };
-  const placeholder = support.support
-    ? "Message support…"
-    : support.composingSupport
-      ? "Describe what you need help with…"
-      : merchantMode
-        ? "Ask about your store…"
-        : "Ask a question…";
 
   return {
     open,
@@ -368,6 +245,7 @@ export function useAssistantWidget() {
     messageEndRef,
     launcherRef,
     support,
+    agent,
     merchantMode,
     placeholder,
     handleSend,

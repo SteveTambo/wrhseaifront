@@ -2164,6 +2164,10 @@
       "messagesWrite": {
         "title": "Antwort an Käufer",
         "description": "Vorteil: Senden Sie Nachrichten an Käufer in den Gesprächen Ihres Shops, da Ihr Shop."
+      },
+      "agentChatWorker": {
+        "title": "Mit meinem Agenten sprechen",
+        "description": "Pro: Ein lokaler Codex-Worker darf WRHSE-Chat-Jobs für diesen Shop übernehmen. Das gewährt keine Katalog- oder Nachrichtentools."
       }
     },
     "requestFailed": "Die Anfrage konnte nicht abgeschlossen werden.",
@@ -2205,6 +2209,11 @@
     "mcpCopy": "Verwenden Sie diesen Serverendpunkt und den Agentenschlüssel WRHSE als Bearer-Anmeldeinformationen in Ihrem MCP-Client.",
     "mcpEndpoint": "MCP-Endpunkt",
     "copyEndpoint": "Endpunkt kopieren",
+    "workerHeading": "Lokaler Chat-Worker",
+    "workerCopy": "Führen Sie die Codex-CLI auf einem Computer aus, den Sie kontrollieren. Der Worker ruft WRHSE über HTTPS auf; WRHSE verbindet sich nicht eingehend. Gewähren Sie „Mit meinem Agenten sprechen“ auf einem Pro-Schlüssel.",
+    "workerOnline": "Ein Worker ist für diesen Shop online.",
+    "workerOffline": "Noch kein Worker-Heartbeat. Der Eintrag in der Assistenz bleibt ausgeblendet, bis einer online ist.",
+    "workerCommand": "Starten mit {{command}}. Setzen Sie WRHSE_API_URL auf {{apiUrl}} und WRHSE_AGENT_KEY auf einen Pro-Schlüssel mit Chat-Berechtigung.",
     "workspace": "ARBEITSBEREICH FÜR HÄNDLER",
     "title": "KI-Agenten",
     "tierLabel": "Abonnementstufe: {{tier}}",

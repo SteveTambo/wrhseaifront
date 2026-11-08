@@ -2164,6 +2164,10 @@
       "messagesWrite": {
         "title": "Jibu wanunuzi",
         "description": "Pro: tuma jumbe kwa wanunuzi kwenye mazungumzo ya duka lako, kama duka lako."
+      },
+      "agentChatWorker": {
+        "title": "Zungumza na ajenti yangu",
+        "description": "Pro: worker wa Codex kwenye kompyuta yako anaweza kuchukua kazi za soga ya WRHSE. Hii haitoi zana za katalogi au jumbe peke yake."
       }
     },
     "requestFailed": "Imeshindwa kukamilisha ombi.",
@@ -2205,6 +2209,11 @@
     "mcpCopy": "Tumia anwani hii ya seva na agent key ya WRHSE kama Bearer credential kwenye MCP client yako.",
     "mcpEndpoint": "MCP endpoint",
     "copyEndpoint": "Nakili endpoint",
+    "workerHeading": "Worker wa soga ya kompyuta",
+    "workerCopy": "Endesha Codex CLI kwenye kompyuta unayomiliki. Worker huita WRHSE kwa HTTPS; WRHSE haiunganishi kuingia.",
+    "workerOnline": "Worker yupo mtandaoni kwa duka hili.",
+    "workerOffline": "Bado hakuna heartbeat ya worker. Kitufe cha Talk to my agent kitajitokeza worker atakapokuwa mtandaoni.",
+    "workerCommand": "Anza na {{command}}. Weka WRHSE_API_URL kuwa {{apiUrl}} na WRHSE_AGENT_KEY kuwa ufunguo wa Pro wenye ruhusa ya soga.",
     "workspace": "ENEO LA KAZI LA MFANYABIASHARA",
     "title": "Mawakala wa AI",
     "tierLabel": "Kiwango cha usajili: {{tier}}",

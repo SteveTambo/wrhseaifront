@@ -1261,7 +1261,14 @@
       "waitingForASupportAgent": "Warten auf einen Supportmitarbeiter. Sie können weiterstöbern.",
       "conversation": "Gespräch",
       "tellUsWhatYouNeed": "Teilen Sie uns mit, wofür Sie Hilfe benötigen, und ein Support-Mitarbeiter wird sich hier um Ihre Hilfe kümmern. Der Chat wird gelöscht, sobald er beendet ist.",
-      "talkToAPerson": "Sprich mit einer Person"
+      "talkToAPerson": "Sprich mit einer Person",
+      "talkToMyAgent": "Mit meinem Agenten sprechen",
+      "myAgentOffline": "Mein Agent ist offline",
+      "wrhseAgentChat": "WRHSE-Agenten-Chat",
+      "myAgent": "Mein Agent",
+      "tellYourLocalAgent": "Sagen Sie Ihrem lokalen Agenten, was zu tun ist. Nachrichten bleiben in diesem Chat, bis Sie ihn beenden.",
+      "yourLocalAgentIsConnected": "Ihr lokaler Agent ist verbunden.",
+      "waitingForYourLocalAgent": "Warten auf Ihren lokalen Agenten. Die Nachricht bleibt in diesem Chat."
     },
     "assistantProductResults": {
       "untitledProduct": "Produkt ohne Titel"
@@ -1280,6 +1287,11 @@
     },
     "useAssistantSupport": {
       "supportClosedThisChatAnd": "Der Support hat diesen Chat geschlossen und er wurde gelöscht."
+    },
+    "useAssistantAgentChat": {
+      "thisChatHasEnded": "Dieser Agenten-Chat wurde beendet und gelöscht.",
+      "couldNotReachYourAgent": "Ihr Agent war nicht erreichbar. Versuchen Sie es in Kürze erneut.",
+      "couldNotEndTheChat": "Der Chat konnte nicht beendet werden. Versuchen Sie es erneut."
     },
     "useAssistantWidget": {},
     "accountMenu": {},

@@ -1261,7 +1261,14 @@
       "waitingForASupportAgent": "Inasubiri mhudumu wa msaada. Unaweza kuendelea kuvinjari.",
       "conversation": "Mazungumzo",
       "tellUsWhatYouNeed": "Tuambie unahitaji msaada gani na mhudumu wa msaada atakuhudumia hapa. Gumzo hufutwa mara tu linapoisha.",
-      "talkToAPerson": "Zungumza na mtu"
+      "talkToAPerson": "Zungumza na mtu",
+      "talkToMyAgent": "Zungumza na ajenti yangu",
+      "myAgentOffline": "Ajenti yangu hayupo mtandaoni",
+      "wrhseAgentChat": "Soga ya ajenti ya WRHSE",
+      "myAgent": "Ajenti yangu",
+      "tellYourLocalAgent": "Mwambie ajenti yako ya kompyuta unachotaka. Ujumbe unabaki hapa hadi uisitishe soga.",
+      "yourLocalAgentIsConnected": "Ajenti yako ya kompyuta imeunganishwa.",
+      "waitingForYourLocalAgent": "Inasubiri ajenti yako. Ujumbe unabaki katika soga hii."
     },
     "assistantProductResults": {
       "untitledProduct": "Bidhaa isiyo na jina"
@@ -1280,6 +1287,11 @@
     },
     "useAssistantSupport": {
       "supportClosedThisChatAnd": "Msaada umefunga gumzo hili, na limefutwa."
+    },
+    "useAssistantAgentChat": {
+      "thisChatHasEnded": "Soga hii ya ajenti imeisha na imefutwa.",
+      "couldNotReachYourAgent": "Ajenti yako haikufikiwa. Jaribu tena baadaye.",
+      "couldNotEndTheChat": "Soga haikuweza kukamilika. Jaribu tena."
     },
     "useAssistantWidget": {},
     "accountMenu": {},

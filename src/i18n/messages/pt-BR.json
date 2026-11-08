@@ -1261,7 +1261,14 @@
       "waitingForASupportAgent": "Esperando por um agente de suporte. Você pode continuar navegando.",
       "conversation": "Conversa",
       "tellUsWhatYouNeed": "Diga-nos com o que você precisa de ajuda e um agente de suporte irá buscá-la aqui. O bate-papo é excluído assim que termina.",
-      "talkToAPerson": "Fale com uma pessoa"
+      "talkToAPerson": "Fale com uma pessoa",
+      "talkToMyAgent": "Falar com meu agente",
+      "myAgentOffline": "Meu agente está offline",
+      "wrhseAgentChat": "Chat do agente WRHSE",
+      "myAgent": "Meu agente",
+      "tellYourLocalAgent": "Diga ao seu agente local o que fazer. As mensagens ficam nesta conversa até você encerrar.",
+      "yourLocalAgentIsConnected": "Seu agente local está conectado.",
+      "waitingForYourLocalAgent": "Aguardando seu agente local. A mensagem permanece neste chat."
     },
     "assistantProductResults": {
       "untitledProduct": "Produto sem título"
@@ -1280,6 +1287,11 @@
     },
     "useAssistantSupport": {
       "supportClosedThisChatAnd": "O suporte encerrou este chat e ele foi excluído."
+    },
+    "useAssistantAgentChat": {
+      "thisChatHasEnded": "Este chat do agente terminou e foi excluído.",
+      "couldNotReachYourAgent": "Não foi possível alcançar seu agente. Tente novamente em instantes.",
+      "couldNotEndTheChat": "Não foi possível encerrar o chat. Tente novamente."
     },
     "useAssistantWidget": {},
     "accountMenu": {},

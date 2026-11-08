@@ -2,6 +2,10 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Alert,
   Box,
   Button,
   Chip,
@@ -12,6 +16,7 @@ import {
   Typography,
 } from "@mui/material";
 import ContentCopyRounded from "@mui/icons-material/ContentCopyRounded";
+import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
 import RefreshRounded from "@mui/icons-material/RefreshRounded";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import { config } from "../../config";
@@ -213,8 +218,66 @@ export function WorkerChatPanel() {
   );
 }
 
+function McpRuntimeGuide({
+  access,
+  title,
+  description,
+  snippet,
+  href,
+}: {
+  access: AgentAccess;
+  title: string;
+  description: string;
+  snippet: string;
+  href: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Accordion className="merchantAgentDocsAccordion">
+      <AccordionSummary expandIcon={<ExpandMoreRounded />}>
+        <Typography className="merchantAgentDocsTitle">{title}</Typography>
+      </AccordionSummary>
+      <AccordionDetails>
+        <Typography variant="body2" className="merchantAgentConnectionCopy">
+          {description}
+        </Typography>
+        <pre className="merchantAgentCode">
+          <code>{snippet}</code>
+        </pre>
+        <Stack direction="row" spacing={1} flexWrap="wrap">
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<ContentCopyRounded />}
+            onClick={() => access.copy(snippet)}
+          >
+            {access.copied
+              ? t("agentAccess.copied")
+              : t("agentAccess.mcpSetupCopy")}
+          </Button>
+          <Button
+            size="small"
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("agentAccess.mcpSetupOfficialDocs")}
+          </Button>
+        </Stack>
+      </AccordionDetails>
+    </Accordion>
+  );
+}
+
 export function McpConnectionPanel({ access }: { access: AgentAccess }) {
   const { t } = useTranslation();
+  const snippets = {
+    codex: `[mcp_servers.wrhse]\nurl = "${access.endpoint}"\nbearer_token_env_var = "WRHSE_MCP_AUTH_TOKEN"`,
+    claude: `claude mcp add --transport http --scope user wrhse "${access.endpoint}" --header "Authorization: Bearer $env:WRHSE_MCP_AUTH_TOKEN"`,
+    copilot: "copilot mcp",
+    worker: `$env:WRHSE_API_URL = "${String(config.apiUrl || "").replace(/\/api\/?$/, "")}"\n$env:WRHSE_AGENT_KEY = "<your WRHSE agent key>"\n$env:WRHSE_MCP_AUTH_TOKEN = $env:WRHSE_AGENT_KEY\n$env:WRHSE_AGENT_RUNTIME = "codex" # codex, claude-code, or copilot-cli\nnpx wrhse-merchant-agent start`,
+  };
+
   return (
     <>
       <Divider className="merchantAgentDivider" />
@@ -244,6 +307,73 @@ export function McpConnectionPanel({ access }: { access: AgentAccess }) {
           {t("agentAccess.copyEndpoint")}
         </Button>
       </Stack>
+      <Accordion className="merchantAgentDocsAccordion">
+        <AccordionSummary expandIcon={<ExpandMoreRounded />}>
+          <Typography className="merchantAgentDocsTitle">
+            {t("agentAccess.mcpSetupHeading")}
+          </Typography>
+        </AccordionSummary>
+        <AccordionDetails>
+          <Typography variant="body2" className="merchantAgentConnectionCopy">
+            {t("agentAccess.mcpSetupIntro")}
+          </Typography>
+          <Alert severity="info" className="merchantAgentAlert">
+            {t("agentAccess.mcpSetupAccess")}
+          </Alert>
+          <Typography
+            variant="subtitle2"
+            className="merchantAgentDocsSubheading"
+          >
+            {t("agentAccess.mcpSetupWorkerTitle")}
+          </Typography>
+          <Typography variant="body2" className="merchantAgentConnectionCopy">
+            {t("agentAccess.mcpSetupWorkerCopy")}
+          </Typography>
+          <pre className="merchantAgentCode">
+            <code>{snippets.worker}</code>
+          </pre>
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<ContentCopyRounded />}
+            onClick={() => access.copy(snippets.worker)}
+          >
+            {access.copied
+              ? t("agentAccess.copied")
+              : t("agentAccess.mcpSetupCopy")}
+          </Button>
+          <Typography
+            variant="subtitle2"
+            className="merchantAgentDocsSubheading"
+          >
+            {t("agentAccess.mcpSetupRuntimeTitle")}
+          </Typography>
+          <McpRuntimeGuide
+            access={access}
+            title={t("agentAccess.mcpSetupCodexTitle")}
+            description={t("agentAccess.mcpSetupCodexCopy")}
+            snippet={snippets.codex}
+            href="https://developers.openai.com/codex/mcp"
+          />
+          <McpRuntimeGuide
+            access={access}
+            title={t("agentAccess.mcpSetupClaudeTitle")}
+            description={t("agentAccess.mcpSetupClaudeCopy")}
+            snippet={snippets.claude}
+            href="https://code.claude.com/docs/en/mcp"
+          />
+          <McpRuntimeGuide
+            access={access}
+            title={t("agentAccess.mcpSetupCopilotTitle")}
+            description={t("agentAccess.mcpSetupCopilotCopy")}
+            snippet={snippets.copilot}
+            href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#using-copilot-mcp"
+          />
+          <Alert severity="warning" className="merchantAgentAlert">
+            {t("agentAccess.mcpSetupSecurity")}
+          </Alert>
+        </AccordionDetails>
+      </Accordion>
     </>
   );
 }

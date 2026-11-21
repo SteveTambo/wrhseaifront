@@ -22,8 +22,10 @@ import "react-loading-skeleton/dist/skeleton.css";
 import { startCarouselPrefetch } from "./lib/carouselPrefetch";
 import { onRecoverableError } from "./lib/hydrationErrors";
 import i18n, { preloadSavedLanguage } from "./i18n";
+import { installPreloadErrorRecovery } from "./lib/lazyRoute";
 
 validateConfig();
+installPreloadErrorRecovery();
 
 // The homepage slider needs the live advertisements; ask for them now rather
 // than after React has hydrated (lib/carouselPrefetch.js).

@@ -19,6 +19,27 @@ function clearFlag() {
   sessionStore.remove(RELOAD_KEY);
 }
 
+function reloadOnce() {
+  if (typeof window === "undefined" || readFlag()) return false;
+
+  // Do not reload if private mode rejected the write: there would be no
+  // marker to stop the next failed asset load from looping forever.
+  if (!writeFlag()) return false;
+  window.location.reload();
+  return true;
+}
+
+// Vite emits this event when a CSS or JS dependency of a dynamic import fails
+// to preload. Some imports are nested inside components rather than route
+// lazy() calls, so they need the same stale-deploy recovery as lazyRoute.
+export function installPreloadErrorRecovery() {
+  if (typeof window === "undefined") return;
+
+  window.addEventListener("vite:preloadError", (event) => {
+    if (reloadOnce()) event.preventDefault();
+  });
+}
+
 export function lazyRoute<T extends ComponentType>(
   factory: () => Promise<{ default: T }>,
 ): LazyExoticComponent<T> {
@@ -29,13 +50,7 @@ export function lazyRoute<T extends ComponentType>(
       clearFlag();
       return mod;
     } catch (err) {
-      if (typeof window === "undefined") throw err;
-      if (readFlag()) throw err;
-
-      // Do not reload if private mode rejected the write: there would be no
-      // marker to stop the next failed route load from looping forever.
-      if (!writeFlag()) throw err;
-      window.location.reload();
+      if (!reloadOnce()) throw err;
 
       // Never settles, so nothing renders while the page reloads.
       return new Promise<never>(() => {});

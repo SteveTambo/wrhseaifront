@@ -1,17 +1,18 @@
-import { renderWithQueryClient as render } from "../../test/renderWithQueryClient";
+import { renderWithQueryClient } from "../../test/renderWithQueryClient";
 import React from "react";
-import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { render as plainRender, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter } from "react-router-dom";
-import { render as plainRender } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient as appQueryClient } from "../../lib/queryClient";
-import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "../../redux/authSlice";
-import { AccountQueryProvider } from "../../lib/accountQueryScope";
+import StoreTestProviders from "../../test/StoreTestProviders";
 import ProductsList from "./ProductsList";
+
+const render = (ui: React.ReactElement) =>
+  renderWithQueryClient(<StoreTestProviders>{ui}</StoreTestProviders>);
 
 const mockFetchMyProducts = vi.fn();
 const mockFetchSharedProducts = vi.fn();
@@ -264,9 +265,11 @@ describe("ProductsList", () => {
     appQueryClient.clear();
     plainRender(
       <QueryClientProvider client={appQueryClient}>
-        <MemoryRouter>
-          <ProductsList />
-        </MemoryRouter>
+        <StoreTestProviders>
+          <MemoryRouter>
+            <ProductsList />
+          </MemoryRouter>
+        </StoreTestProviders>
       </QueryClientProvider>,
     );
 
@@ -317,13 +320,11 @@ describe("ProductsList", () => {
     appQueryClient.clear();
     const view = plainRender(
       <QueryClientProvider client={appQueryClient}>
-        <Provider store={store}>
-          <AccountQueryProvider>
-            <MemoryRouter>
-              <ProductsList />
-            </MemoryRouter>
-          </AccountQueryProvider>
-        </Provider>
+        <StoreTestProviders store={store}>
+          <MemoryRouter>
+            <ProductsList />
+          </MemoryRouter>
+        </StoreTestProviders>
       </QueryClientProvider>,
     );
 
@@ -335,8 +336,7 @@ describe("ProductsList", () => {
       screen.getByRole("option", { name: "legacy teammate" }),
     );
 
-    // Keep the follow-up read pending so the assertion observes the confirmed
-    // mutation's immediate update of the account-scoped, unfiltered cache.
+    // Keep the follow-up read pending to observe the immediate cache update.
     mockFetchMyProducts.mockImplementationOnce(() => new Promise(() => {}));
 
     await userEvent.click(screen.getByRole("button", { name: "Share" }));

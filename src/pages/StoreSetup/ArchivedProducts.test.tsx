@@ -1,8 +1,9 @@
-import { renderWithQueryClient as render } from "../../test/renderWithQueryClient";
+import { renderWithQueryClient } from "../../test/renderWithQueryClient";
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import StoreTestProviders from "../../test/StoreTestProviders";
 
 const mocks = vi.hoisted(() => ({
   fetchArchivedProducts: vi.fn(),
@@ -15,6 +16,9 @@ vi.mock("../../api/storeApi", () => ({
 }));
 
 import ArchivedProducts from "./ArchivedProducts";
+
+const render = (ui: React.ReactElement) =>
+  renderWithQueryClient(<StoreTestProviders>{ui}</StoreTestProviders>);
 
 const archived = {
   id: 7,

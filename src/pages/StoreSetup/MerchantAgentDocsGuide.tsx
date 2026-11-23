@@ -1,9 +1,10 @@
-import { useState } from "react";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
 import { Link } from "react-router-dom";
 import OpenCodeSetup from "./MerchantOpenCodeDocsGuide";
+import BuyerCodexCheckoutDocs from "./BuyerCodexCheckoutDocs";
 import CodexWindowsKeySetup from "./CodexWindowsKeySetup";
+import MerchantAgentCodeSnippet from "./MerchantAgentCodeSnippet";
 
 type AgentPlatform = "codex" | "claude-code" | "github-copilot" | "opencode";
 
@@ -38,37 +39,6 @@ const COPILOT_CONFIG = `{
     }
   }
 }`;
-
-function CodeSnippet({ label, code }: { label: string; code: string }) {
-  const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
-
-  async function copyCode() {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
-  }
-
-  return (
-    <div className="merchantDocsAgentCode">
-      <div className="merchantDocsAgentCodeBar">
-        <span>{label}</span>
-        <button type="button" onClick={copyCode}>
-          {copied
-            ? t("merchant.merchantAgentDocsGuide.copied")
-            : t("merchant.merchantAgentDocsGuide.copy")}
-        </button>
-      </div>
-      <pre>
-        <code>{code}</code>
-      </pre>
-    </div>
-  );
-}
 
 function SharedAgentSetup() {
   const { t } = useTranslation();
@@ -124,7 +94,7 @@ function SharedAgentSetup() {
           <code>store_banner</code>
           {t("merchant.merchantAgentDocsGuide.theExampleBelowUploadsA")}
         </p>
-        <CodeSnippet
+        <MerchantAgentCodeSnippet
           label={t("merchant.merchantAgentDocsGuide.powershellLocalImageFile")}
           code={POWERSHELL_IMAGE_UPLOAD}
         />
@@ -154,7 +124,7 @@ function CodexSetup() {
           </div>
         </div>
         <p>{t("merchant.merchantAgentDocsGuide.inPowershellRunTheCommand")}</p>
-        <CodeSnippet
+        <MerchantAgentCodeSnippet
           label={t("merchant.merchantAgentDocsGuide.powershell")}
           code={CODEX_COMMAND}
         />
@@ -168,7 +138,7 @@ function CodexSetup() {
             <code>%USERPROFILE%\.codex\config.toml</code>
             {t("merchant.merchantAgentDocsGuide.createTheFileIfIt")}
           </p>
-          <CodeSnippet label="config.toml" code={CODEX_CONFIG} />
+          <MerchantAgentCodeSnippet label="config.toml" code={CODEX_CONFIG} />
         </details>
         <p className="merchantDocsAgentRestart">
           {t("merchant.merchantAgentDocsGuide.fullyCloseAndReopenCodex")}
@@ -200,41 +170,7 @@ function CodexSetup() {
           </p>
         </div>
       </div>
-      <section
-        className="merchantDocsAgentInstructions"
-        aria-labelledby="codex-buyer-checkout-title"
-      >
-        <div className="merchantDocsAgentSectionHeading">
-          <span>03</span>
-          <div>
-            <span className="merchantDocsAgentKicker">
-              {t("merchant.merchantAgentDocsGuide.buyerCheckoutForCodex")}
-            </span>
-            <h3 id="codex-buyer-checkout-title">
-              {t("merchant.merchantAgentDocsGuide.setUpTheBuyerCheckoutMcp")}
-            </h3>
-          </div>
-        </div>
-        <p>{t("merchant.merchantAgentDocsGuide.buyerCheckoutIntro")}</p>
-        <ol>
-          <li>{t("merchant.merchantAgentDocsGuide.buyerCheckoutStepOne")}</li>
-          <li>{t("merchant.merchantAgentDocsGuide.buyerCheckoutStepTwo")}</li>
-          <li>{t("merchant.merchantAgentDocsGuide.buyerCheckoutStepThree")}</li>
-        </ol>
-        <CodeSnippet
-          label={t("merchant.merchantAgentDocsGuide.powershell")}
-          code="npx --yes wrhse-buyer-mcp@0.1.13 setup codex"
-        />
-        <p className="merchantDocsAgentRestart">
-          {t("merchant.merchantAgentDocsGuide.buyerCheckoutRestartCodex")}
-        </p>
-        <aside className="merchantDocsAgentSafety" role="note">
-          <strong>
-            {t("merchant.merchantAgentDocsGuide.buyerCheckoutSafetyTitle")}
-          </strong>{" "}
-          {t("merchant.merchantAgentDocsGuide.buyerCheckoutSafetyCopy")}
-        </aside>
-      </section>
+      <BuyerCodexCheckoutDocs />
     </>
   );
 }
@@ -263,7 +199,7 @@ function ClaudeCodeSetup() {
           <code>.mcp.json</code>{" "}
           {t("merchant.merchantAgentDocsGuide.fileWithTheConfigurationBelow")}
         </p>
-        <CodeSnippet label=".mcp.json" code={CLAUDE_CONFIG} />
+        <MerchantAgentCodeSnippet label=".mcp.json" code={CLAUDE_CONFIG} />
         <p className="merchantDocsAgentRestart">
           {t("merchant.merchantAgentDocsGuide.startClaudeCodeFromA")}{" "}
           <code>WRHSE_AGENT_KEY</code>
@@ -329,7 +265,10 @@ function GitHubCopilotSetup() {
           <code>.vscode/mcp.json</code>{" "}
           {t("merchant.merchantAgentDocsGuide.setupWithAnInteractiveKey")}
         </p>
-        <CodeSnippet label="mcp-config.json" code={COPILOT_CONFIG} />
+        <MerchantAgentCodeSnippet
+          label="mcp-config.json"
+          code={COPILOT_CONFIG}
+        />
         <div className="merchantDocsAgentEnvHelp">
           <strong>
             {t("merchant.merchantAgentDocsGuide.setTheKeyBeforeStarting")}

@@ -641,6 +641,21 @@
 .merchantDocsAgentInstructions {
   padding: 19px;
 
+  > ol {
+    display: grid;
+    gap: 9px;
+    margin: 12px 0;
+    padding-left: 22px;
+    color: var(--color-ink-muted);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  > ol li::marker {
+    color: var(--color-accent);
+    font-weight: 800;
+  }
+
   > p {
     margin: 12px 0;
     color: var(--color-ink-muted);

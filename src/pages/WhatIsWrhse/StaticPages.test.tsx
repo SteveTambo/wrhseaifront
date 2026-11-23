@@ -76,12 +76,12 @@ describe("static pages", () => {
     expect(section).toHaveTextContent(/WRHSE_BUYER_AGENT_KEY/);
     expect(section).toHaveTextContent(/WRHSE_BUYER_SOLANA_SECRET_KEY/);
     expect(section).toHaveTextContent(
-      /npx --yes wrhse-buyer-mcp@0\.1\.12 setup/,
+      /npx --yes wrhse-buyer-mcp@0\.1\.13 setup codex/,
     );
     expect(section).toHaveTextContent(/check availability first/i);
     expect(section).toHaveTextContent(/exact available seat IDs/i);
-    expect(section).toHaveTextContent(/answer Y\./i);
-    expect(section).toHaveTextContent(/restart VS Code/i);
+    expect(section).toHaveTextContent(/both approvals are required/i);
+    expect(section).toHaveTextContent(/restart Codex/i);
     expect(section).toHaveTextContent(/Tests use mock services/);
     expect(section).toHaveTextContent(
       /never pay again by retrying the purchase/i,

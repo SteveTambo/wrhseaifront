@@ -200,6 +200,41 @@ function CodexSetup() {
           </p>
         </div>
       </div>
+      <section
+        className="merchantDocsAgentInstructions"
+        aria-labelledby="codex-buyer-checkout-title"
+      >
+        <div className="merchantDocsAgentSectionHeading">
+          <span>03</span>
+          <div>
+            <span className="merchantDocsAgentKicker">
+              {t("merchant.merchantAgentDocsGuide.buyerCheckoutForCodex")}
+            </span>
+            <h3 id="codex-buyer-checkout-title">
+              {t("merchant.merchantAgentDocsGuide.setUpTheBuyerCheckoutMcp")}
+            </h3>
+          </div>
+        </div>
+        <p>{t("merchant.merchantAgentDocsGuide.buyerCheckoutIntro")}</p>
+        <ol>
+          <li>{t("merchant.merchantAgentDocsGuide.buyerCheckoutStepOne")}</li>
+          <li>{t("merchant.merchantAgentDocsGuide.buyerCheckoutStepTwo")}</li>
+          <li>{t("merchant.merchantAgentDocsGuide.buyerCheckoutStepThree")}</li>
+        </ol>
+        <CodeSnippet
+          label={t("merchant.merchantAgentDocsGuide.powershell")}
+          code="npx --yes wrhse-buyer-mcp@0.1.13 setup codex"
+        />
+        <p className="merchantDocsAgentRestart">
+          {t("merchant.merchantAgentDocsGuide.buyerCheckoutRestartCodex")}
+        </p>
+        <aside className="merchantDocsAgentSafety" role="note">
+          <strong>
+            {t("merchant.merchantAgentDocsGuide.buyerCheckoutSafetyTitle")}
+          </strong>{" "}
+          {t("merchant.merchantAgentDocsGuide.buyerCheckoutSafetyCopy")}
+        </aside>
+      </section>
     </>
   );
 }

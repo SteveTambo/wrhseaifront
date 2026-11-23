@@ -8,7 +8,7 @@ export default function BuyerCodexCheckoutDocs() {
   return (
     <section
       className="merchantDocsAgentInstructions"
-      aria-labelledby="codex-buyer-checkout-title"
+      aria-labelledby="buyer-checkout-title"
     >
       <div className="merchantDocsAgentSectionHeading">
         <span>03</span>
@@ -16,7 +16,7 @@ export default function BuyerCodexCheckoutDocs() {
           <span className="merchantDocsAgentKicker">
             {t("merchant.merchantAgentDocsGuide.buyerCheckoutForCodex")}
           </span>
-          <h3 id="codex-buyer-checkout-title">
+          <h3 id="buyer-checkout-title">
             {t("merchant.merchantAgentDocsGuide.setUpTheBuyerCheckoutMcp")}
           </h3>
         </div>
@@ -28,8 +28,12 @@ export default function BuyerCodexCheckoutDocs() {
         <li>{t("merchant.merchantAgentDocsGuide.buyerCheckoutStepThree")}</li>
       </ol>
       <MerchantAgentCodeSnippet
-        label={t("merchant.merchantAgentDocsGuide.powershell")}
-        code="npx --yes wrhse-buyer-mcp@0.1.13 setup codex"
+        label="Codex"
+        code="npx --yes wrhse-buyer-mcp@0.1.14 setup codex"
+      />
+      <MerchantAgentCodeSnippet
+        label="GitHub Copilot CLI"
+        code="npx --yes wrhse-buyer-mcp@0.1.14 setup copilot"
       />
       <p className="merchantDocsAgentRestart">
         {t("merchant.merchantAgentDocsGuide.buyerCheckoutRestartCodex")}

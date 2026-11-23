@@ -95,8 +95,13 @@ export default function AgentBuyerCheckoutSection() {
                   <code>WRHSE_BUYER_SOLANA_SECRET_KEY</code>.{" "}
                   {t("pagesText.agenticAiSections.runBuyerMcpSetup")}
                 </small>
+                <small>Codex</small>
                 <pre className="waiSkillCommand waiBuyerMcpCommand">
-                  <code>npx --yes wrhse-buyer-mcp@0.1.13 setup codex</code>
+                  <code>npx --yes wrhse-buyer-mcp@0.1.14 setup codex</code>
+                </pre>
+                <small>GitHub Copilot CLI</small>
+                <pre className="waiSkillCommand waiBuyerMcpCommand">
+                  <code>npx --yes wrhse-buyer-mcp@0.1.14 setup copilot</code>
                 </pre>
                 <small>
                   {t("pagesText.agenticAiSections.restartCopilotAfterSetup")}

@@ -1,10 +1,11 @@
 import { shareProduct } from "../../api/storeApi";
 import i18n from "../../i18n";
 import "../../i18n/lazy";
-import { accountScopedPrefixPredicate } from "../../lib/accountQueryScope";
+import {
+  accountScopedPrefixPredicate,
+  useAccountScope,
+} from "../../lib/accountQueryScope";
 import { queryClient } from "../../lib/queryClient";
-import { selectCurrentUser } from "../../redux/authSlice";
-import { store } from "../../redux/store";
 import { showToast } from "../../lib/toastStore";
 import { asApiError } from "../../lib/apiErrorMessage";
 import type {
@@ -14,9 +15,11 @@ import type {
 } from "./productListActionTypes";
 
 export default function useProductSharing(options: ProductListActionOptions) {
+  const accountId = useAccountScope();
+  const currentUser = accountId === null ? null : { id: accountId };
+
   /** @param {string|number} productId */
   const handleShare = async (productId: string | number) => {
-    const currentUser = selectCurrentUser(store.getState());
     const merchantOverviewPredicate = accountScopedPrefixPredicate(
       "merchant-products-overview",
       currentUser,

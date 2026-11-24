@@ -10,6 +10,7 @@ machine. Use these paths when a change spans more than one repository (see
 | WRHSE API              | `C:\merchantwrhse\wrhseapi`                  | `SteveTambo/wrhseaiback`              | Express + Prisma API                                  |
 | WRHSE admin            | `C:\merchantwrhse\wrhseadmin`                | `SteveTambo/bigbwrhse`                | Operator admin                                        |
 | WRHSE image skill      | `C:\merchantwrhse\wrhseimageskill`           | `SteveTambo/wrhseimageskill`          | Product image skill                                   |
+| WRHSE buyer MCP        | `C:\merchantwrhse\wrhsebuyermcp`             | `SteveTambo/wrhsebuyermcp`            | Local devnet buyer checkout MCP (`wrhse-buyer-mcp`)   |
 | IVANA payments server  | `C:\Projects\ivanaservertenant`              | `SteveTambo/ivanaservertenant`        | Payment intents, Solana Pay, settlement (production)  |
 | IVANA checkout SDK     | `C:\Projects\ivana-checkout-sdk`             | `SteveTambo/ivana-checkout-sdk`       | `@habix/ivana-checkout`, Solana                       |
 | IVANA EVM checkout SDK | `C:\Projects\ivana-evm-checkout-sdk`         | `SteveTambo/ivana-evm-checkout-sdk`   | EVM checkout SDK                                      |
@@ -18,6 +19,10 @@ machine. Use these paths when a change spans more than one repository (see
 
 In short: WRHSE is under `C:\merchantwrhse`, the IVANA server and SDKs are
 under `C:\Projects`, and the IVANA dashboard is under `C:\DASHBOARDIVANA`.
+
+`wrhsebuyermcp` `main` is package `0.1.14`. The storefront's buyer setup copy
+on `main` names `wrhse-buyer-mcp@0.1.15`. That package version is not the
+buyer repository's `main` yet.
 
 `C:\merchantwrhse\wrhseclient-deploy-accessories` and
 `C:\merchantwrhse\wrhseclient.worktrees` are extra checkouts of this repository,

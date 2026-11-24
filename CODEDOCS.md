@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
 
-Compiled 2026-11-03 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
+Compiled 2026-11-24 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -100,6 +100,7 @@ approval and buyer-country visibility. The endpoint details are in
 | IVANA payments service          | `ivanaservertenant`             | `C:\Projects\ivanaservertenant`              | Render web service                                     | https://ivanaservertenant.onrender.com/api |
 | IVANA merchant dashboard        | `ivanaueyetenantdashboard`      | `C:\DASHBOARDIVANA\ivanaueyetenantdashboard` | Cloudflare Worker (static SPA)                         | https://ivanabeta.habixgroup.top           |
 | IVANA Checkout SDK              | `SteveTambo/ivana-checkout-sdk` | `C:\Projects\ivana-checkout-sdk`             | npm `@habix/ivana-checkout`                            | —                                          |
+| Buyer checkout MCP              | `SteveTambo/wrhsebuyermcp`      | `C:\merchantwrhse\wrhsebuyermcp`             | Local stdio MCP (`wrhse-buyer-mcp`, `main` is 0.1.14)  | The customer's machine                     |
 
 IVANA is a separate product with its own database. WRHSE depends on it for
 every payment but owns none of its data; its own operating documents live in
@@ -187,7 +188,11 @@ queries IVANA for every completed intent with the exact
 WRHSE's locally retained receipt ID array, which cannot contain payments made
 before that history was introduced. Both calls use the existing timestamped
 `SETTLEMENT_WEBHOOK_SECRET` signature and return stored settlement amounts,
-signature and paid time.
+signature and paid time. Agent Pro is owned by the account, while the reference
+keeps the tenant that created the intent. Subscription status, renewal,
+activation and Pro scope checks follow the account if its linked payment setup
+changes; IVANA reconciliation and receipt lookups continue to use that saved
+payment tenant. Keys remain bound to the account's current linked store.
 
 ##### Checkout (purchase or donation)
 
@@ -323,6 +328,14 @@ everywhere: for a store or an area, and for a marketplace-wide read (the
 homepage rows) through `getApprovedSlugsForCountry`, which keeps GLOBAL stores
 and LOCAL stores in that country. A feed that skips it shows listings checkout
 then refuses. The storefront's homepage rows send the detected country.
+
+**Catalog search.** `GET /api/products/search` and the assistant use
+`searchCatalog` (`lib/productSearch.ts`, `lib/catalogSearch.ts`). The index
+matches title, category, description, and the seller's store name, city,
+region, country, and area names. Each hit returns `id`, `tenantSlug`,
+`title`, `price`, `img`, and a `store` summary (`name`, location, and areas),
+or `store: null` when that store row is missing. Archived products stay out
+of the index.
 
 **Location.** Country, region and city are all or none. The profile schema
 accepts `""` for any of them, because the form sends that for "no location";
@@ -553,7 +566,10 @@ Accounts earn points from sign-up (`lib/signupRewards.ts`), joining the
 mailing list (`lib/newsletter.ts`) and operator awards in BigB. A claim
 converts points to HBX through IVANA's rewards service
 (`IVANA_REWARDS_URL`, `IVANA_REWARDS_SERVICE_KEY`); claims are keyed by
-signature and claim ID so a retry can't pay twice.
+signature and claim ID so a retry can't pay twice. IVANA computes the HBX
+amount from points and its configured conversion rate, enforces per-claim,
+per-wallet daily, and global daily caps, and returns the settled amount that
+WRHSE stores; WRHSE does not send an amount as payout authority.
 
 The 1,000-point sign-up bonus is given once per inbox, not once per address.
 `normalizeEmailAlias` folds `+tag` suffixes and, for Gmail and Googlemail, dots,
@@ -608,7 +624,13 @@ the API itself (Streamable HTTP), with image uploads at
 `POST /api/merchant-agent/images`; keys are managed in Profile → AI agents
 (`/api/merchant-agent-keys`). Code: `lib/merchantAgentKeys.ts`,
 `lib/merchantMcpTools.ts`, `lib/agentGate.ts`; reference in
-[MERCHANT-MCP.md](MERCHANT-MCP.md).
+[MERCHANT-MCP.md](MERCHANT-MCP.md). Merchants with Pro can also grant
+`agent-chat:worker` so a local Codex process (`wrhse-merchant-agent`) heartbeats
+and claims **Talk to my agent** jobs at `/api/merchant-agent-chat`. WRHSE stores
+the thread; the worker runs the model and calls `/mcp` itself. Presence is
+`lastSeenAt` on `MerchantAgentWorkerPresence`, not in-memory. Chats are
+disposable like live support. Code: `lib/merchantAgentChat.ts`. Set
+`MERCHANT_AGENT_CHAT_ENABLED=false` to disable the lane.
 
 - **A key is a bearer credential bound to one merchant.** Its secret is 256 bits
   of randomness stored only as a SHA-256 digest, shown once, and checked in
@@ -619,6 +641,9 @@ the API itself (Streamable HTTP), with image uploads at
   account row and validate the password and requested scopes in the same
   transaction as the key change; creation also checks the key limit there.
   This serializes key changes with concurrent issuance and account recovery.
+  The key form submits the password exactly as entered; a rejected password
+  must be corrected or reset through account recovery before key issuance can
+  continue.
 - **Permissions are scopes, chosen per key.** `catalog:read` (store and catalog
   data and approved public marketplace storefronts, no private marketplace
   search or buyer information; includes `create_checkout_link` for a
@@ -631,8 +656,8 @@ the API itself (Streamable HTTP), with image uploads at
   `catalog:manage` (categories), `store:write` (profile),
   `orders:read` (Free or Pro; orders and tickets carry buyer contact details),
   `messages:read` (Free or Pro) and `messages:write` (Pro) for private buyer
-  conversations. Every tool checks its scope first and reads only the key's own
-  tenant.
+  conversations, and `agent-chat:worker` (Pro) for the local chat worker.
+  Every MCP tool checks its scope first and reads only the key's own tenant.
 - **Pro payment intents are serialized per merchant.** A Postgres advisory
   transaction lock protects intent lookup, creation and reservation, so
   concurrent tabs reuse an active pending intent. A replacement is created
@@ -678,6 +703,16 @@ startup, it sets a timer for the earliest waiting retry or leftover lease
 (`nextEmailJobDelay`), so jobs from before a restart are still sent; with
 nothing waiting it sets none.
 
+The settlement consumer allows 120 seconds for that tenant lookup, so an IVANA
+cold start can finish before the backstop gives up. Interactive tenant lookups
+keep the 10-second deadline. The Solana feed request itself times out at 10
+seconds. The EVM feed times out at 20 seconds, above the IVANA EVM gateway's
+15-second engine deadline. A key IVANA rejects with 401 or 403 is recorded in
+`PaymentKeyFailure` and skipped for that sweep (`lib/paymentKeyFailure.ts`);
+BigB lists those rows from `GET /api/admin/payment-key-errors`. A later
+successful poll for the same tenant clears the row. One rejected key does not
+fail the other tenants.
+
 The settlement consumer keeps its place in each IVANA feed per **IVANA
 tenant**, not per API key (`PaymentEventCursor.tenantKeyHash` holds a hash of
 the engine and tenant slug, which `GET /tenants/me` resolves once per key).
@@ -697,6 +732,12 @@ so anything that queries the database more often than that keeps it awake.
 
 - **Browser → API:** cookie session for accounts; public routes are
   rate-limited (`lib/rateLimit.ts`); CORS accepts exact origins only.
+  Store and product embeds are a separate frame exception: the Worker may
+  allow only verified exact HTTPS origins from
+  `GET /api/stores/embed-policy/store/:tenantSlug` or
+  `GET /api/stores/embed-policy/product/:id`. A missing or failed policy
+  keeps the page frame-denied. Merchants prove an origin with a DNS TXT
+  challenge on `/api/stores/me/embed-origins`.
 - **Browser → IVANA:** intent-scoped, no credentials. The intent ID is the
   only thing the browser holds.
 - **API → IVANA:** the merchant's tenant key (per store) or WRHSE's own key
@@ -849,6 +890,11 @@ GHSA-mrhx-c7xc-m3w5, expiring **2026-11-27**. Until then, the API rejects
 request arrays over 1,000 items before Zod parses them (no current schema
 accepts more than 500), and JSON request bodies are capped at 1 MB. The lasting
 fix is to upgrade the API to Zod 4 before the exception expires.
+
+Prisma 7.10.1 pins `effect` 3.20.0, which is affected by GHSA-7589-6fvf-x4pw.
+The root `effect` override keeps Prisma on its current major version while
+forcing the patched 3.22.1 release. Remove the override once Prisma publishes
+a version that pins `effect` 3.22.1 or newer.
 
 ##### Release order
 
@@ -1131,9 +1177,10 @@ them means a redeploy or restart.
 | `PAYMENT_KEY_ENCRYPTION_KEYS`, `PAYMENT_KEY_ACTIVE_KEY_ID` | Losing a key loses access to every merchant key encrypted with it                                                                        | Add a new key to the keyring, switch the active ID, rerun `scripts/encrypt-payment-keys.ts`; keep old keys while any backup holds old ciphertext |
 | `REWARD_EMAIL_HASH_SECRET`                                 | Must stay stable: the reward ledger finds accounts by this hash                                                                          | Don't rotate without re-keying (`npm run rewards:rehash-identities`); read that script first                                                     |
 | `SETTLEMENT_WEBHOOK_SECRET`                                | Must match IVANA's value                                                                                                                 | Change both services together; in between, pushes fail and the poll covers                                                                       |
+| `IVANA_OPERATOR_SIGNING_SECRET`                            | Signs WRHSE operator requests to IVANA; separate from webhook authentication                                                             | Configure the same strong random value as IVANA's `WRHSE_OPERATOR_SIGNING_SECRET`; rotate both deployments together                              |
 | `SERVICE_API_TOKEN`                                        | Service-to-service routes                                                                                                                | Change here and in the calling service together                                                                                                  |
 | `WRHSE_IVANA_TENANT_API_KEY`                               | WRHSE's own IVANA tenant, used for publication and advertising fees                                                                      | Rotate in the IVANA dashboard, then update here                                                                                                  |
-| `IVANA_REWARDS_SERVICE_KEY`                                | Reward claims                                                                                                                            | Change on both services together                                                                                                                 |
+| `IVANA_REWARDS_SERVICE_KEY`                                | HMAC-authenticated reward claims                                                                                                         | Change on both services together                                                                                                                 |
 | `RESEND_API_KEY`                                           | Email delivery                                                                                                                           | Create a new key in Resend, replace, revoke the old one                                                                                          |
 | `DATABASE_URL`, `DIRECT_DATABASE_URL`                      | Database access                                                                                                                          | Reset the role's password in Neon, update both                                                                                                   |
 | `SENTRY_DSN`                                               | Error reporting only                                                                                                                     | Replace                                                                                                                                          |
@@ -1291,6 +1338,7 @@ stack see [ARCHITECTURE.md](ARCHITECTURE.md); for running it in production see
 - `POST /products/:id/cinema-cancel` is owner/tenant scoped. It cancels an unstarted/unadmitted screening, preserves paid orders, queues cancellation notices and returns the refund list. Repeats are safe.
 - `POST /orders/:id/cinema-refund` accepts `{ signature }` for an owned cancelled Cinema order. It records an owner-confirmed refund reference; it neither sends funds nor independently verifies the transfer. `cinemaCancelledAt`, `cinemaRefundedAt` and `cinemaRefundSignature` retain resolution state.
 - Cinema door scans use the existing ticket redeem route with `{ scanId, productId }`; productId identifies the selected screening. Wrong screening, closed admission window and cancelled screenings return explicit `CINEMA_*` errors. Legacy Events scans do not require this extra selection.
+- A ticket lookup by scanned code omits the scanner replay token; only the scanning device retains that token for retrying the same admission.
 - `cinemaCheckout: true` on create-payment-intent allows retries to use the original reservation draft rather than edited catalog terms. Classification and pricing always come from server data. `CINEMA_SALES_ENABLED` gates new reservations only; paid order fulfilment does not depend on it.
 - EVM attempt fingerprints bind seats to their product IDs; pre-upgrade drafts recover only their original snapshot seats. A changed selection requires a new attempt after resolving the original.
 - `CINEMA_ATTEMPT_CONFLICT` carries `details.inventoryReleased: true` only when the original reservation is already RELEASED by authoritative reconciliation. Clients may then discard that creation key. A mismatched or still-held draft has no such verdict; neither nominal expiry nor a provider outage permits release.
@@ -1318,25 +1366,31 @@ Node 22. No build step: `npm start` runs `app.ts`.
 Everything is under `/api`. Write routes need a signed-in account unless
 noted.
 
-| Prefix                                                               | Purpose                                                                                                            | Access                                             |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| `/auth`                                                              | Sign-up, OTP login, password reset, admin login                                                                    | Public, rate-limited                               |
-| `/account`                                                           | Profile, password, rewards check and claim, team members                                                           | Account                                            |
-| `/products`, `/categories`, `/sub-categories`, `/areas`              | Catalog. Reads public; writes scoped to the merchant's tenant                                                      | Public reads; merchant writes                      |
-| `/stores`                                                            | Store directory and pages; the merchant's own store, publication renewal                                           | Public reads; merchant writes                      |
-| `/webthree`                                                          | Payment intents, publication-fee intents, the merchant's IVANA key, the settlement webhook                         | Public intent creation; merchant key; HMAC webhook |
-| `/orders`                                                            | Record a paid order (public, needs proof of payment), merchant order list, delivery, collection, oversold handling | Mixed                                              |
-| `/tickets`                                                           | Ticket lists, door scanning (redeem, admit, undo), archiving                                                       | Merchant and staff                                 |
-| `/analytics`                                                         | Merchant sales and journey analytics                                                                               | Merchant                                           |
-| `/merchant-messages`                                                 | Buyer–merchant conversations                                                                                       | Account                                            |
-| `/support`                                                           | Live support chat for visitors                                                                                     | Public, rate-limited                               |
-| `/assistant`                                                         | Buyer and merchant assistants                                                                                      | Public / merchant                                  |
-| `/contact`, `/newsletter`, `/reports`                                | Contact form, mailing list, user reports                                                                           | Public, rate-limited                               |
-| `/redemptions`, `/winners`, `/supplier-payouts`, `/vat-transactions` | Payment bookkeeping written by a service                                                                           | `SERVICE_API_TOKEN`                                |
-| `/advertising`                                                       | Homepage advertising: config, submissions, per-photo destination links, the public carousel                        | Merchant; carousel public                          |
-| `/merchant-agent-keys`                                               | Issue, rotate, revoke and delete merchant AI keys; view recent write requests                                      | Account                                            |
-| `/mcp` and `/api/merchant-agent/images` (outside `/api` for `/mcp`)  | The merchant MCP endpoint and agent image upload ([MERCHANT-MCP.md](MERCHANT-MCP.md))                              | Agent key (bearer), gated before the body is read  |
-| `/admin`                                                             | Store review, accounts, payment resolution, rewards, reviews, support, mailing list                                | `isAdmin` (some routes allow a staff role)         |
+| Prefix                                                               | Purpose                                                                                                            | Access                                                                  |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `/auth`                                                              | Sign-up, OTP login, password reset, admin login                                                                    | Public, rate-limited                                                    |
+| `/account`                                                           | Profile, password, rewards check and claim, team members                                                           | Account                                                                 |
+| `/products`, `/categories`, `/sub-categories`, `/areas`              | Catalog. Reads public; writes scoped to the merchant's tenant                                                      | Public reads; merchant writes                                           |
+| `/stores`                                                            | Store directory and pages; the merchant's own store, publication renewal                                           | Public reads; merchant writes                                           |
+| `/webthree`                                                          | Payment intents, publication-fee intents, the merchant's IVANA key, the settlement webhook                         | Public intent creation; merchant key; HMAC webhook                      |
+| `/orders`                                                            | Record a paid order (public, needs proof of payment), merchant order list, delivery, collection, oversold handling | Mixed                                                                   |
+| `/tickets`                                                           | Ticket lists, door scanning (redeem, admit, undo), archiving                                                       | Merchant and staff                                                      |
+| `/analytics`                                                         | Merchant sales and journey analytics                                                                               | Merchant                                                                |
+| `/merchant-messages`                                                 | Buyer–merchant conversations                                                                                       | Account                                                                 |
+| `/support`                                                           | Live support chat for visitors                                                                                     | Public, rate-limited                                                    |
+| `/assistant`                                                         | Buyer and merchant assistants                                                                                      | Public / merchant                                                       |
+| `/contact`, `/newsletter`, `/reports`                                | Contact form, mailing list, user reports                                                                           | Public, rate-limited                                                    |
+| `/redemptions`, `/winners`, `/supplier-payouts`, `/vat-transactions` | Payment bookkeeping written by a service                                                                           | `SERVICE_API_TOKEN`                                                     |
+| `/advertising`                                                       | Homepage advertising: config, submissions, per-photo destination links, the public carousel                        | Merchant; carousel public                                               |
+| `/merchant-agent-keys`                                               | Issue, rotate, revoke and delete merchant AI keys; view recent write requests                                      | Account                                                                 |
+| `/merchant-agent-chat`                                               | Optional **Talk to my agent** lane: presence, sessions, poll, local-worker heartbeat/claim/complete                | Account cookie for chat; agent key + `agent-chat:worker` for the worker |
+| `/mcp` and `/api/merchant-agent/images` (outside `/api` for `/mcp`)  | The merchant MCP endpoint and agent image upload ([MERCHANT-MCP.md](MERCHANT-MCP.md))                              | Agent key (bearer), gated before the body is read                       |
+| `/admin`                                                             | Store review, accounts, payment resolution, rewards, reviews, support, mailing list                                | `isAdmin` (some routes allow a staff role)                              |
+
+Service bookkeeping write schemas allow optional numeric values only as JSON
+numbers and optional dates only as ISO 8601 date-time strings. Omitted fields
+are accepted; `null` and empty strings are not coerced into zero or the Unix
+epoch.
 
 Public catalog reads list approved public stores only; pass `shareToken` to
 include the private store it names. The merchant's own products, categories
@@ -1550,10 +1604,16 @@ not auto-renew: merchants extend it with another payment. When Pro expires,
 every key falls back to Free permissions immediately; existing keys do not
 need to be reissued.
 
-Subscription intent creation is serialized per merchant. Concurrent tabs reuse
+Subscription intent creation is serialized per account. Concurrent tabs reuse
 the same active pending intent rather than creating duplicate payment requests.
 If an earlier attempt may still settle, wait for its status to resolve instead
-of starting another payment.
+of starting another payment. Agent Pro belongs to the account when its payment
+setup is linked to a different store. Its original payment tenant stays on the
+subscription so IVANA settlement reconciliation and receipts continue to use
+the reference under which the payment was created; agent keys use the account's
+current linked store and inherit the account's Pro permissions. A completed
+settlement is applied once to the account in its reference even if cancellation
+or a newer attempt changed the pending intent; a newer pending payment is kept.
 
 Both Free and Pro keys can be granted `orders:read` to list their tenant's
 orders and event tickets, including the buyer and fulfillment details needed to
@@ -1605,6 +1665,9 @@ authentication.
 - `messages:read` (Free or Pro, per-key opt-in): `list_conversations` and
   `get_conversation_messages`.
 - `messages:write` (Pro): `reply_to_conversation`.
+- `agent-chat:worker` (Pro): authorize the local Codex worker to heartbeat,
+  claim, and complete **Talk to my agent** chat jobs. This is not an MCP tool
+  scope. The worker still needs separate catalog/order/message scopes for `/mcp`.
 
 Image uploads use the same destination permission as the image field being
 changed: `catalog:draft` for draft product images, `catalog:write` for live
@@ -1823,9 +1886,12 @@ TanStack Query (server data). Deployed as the Cloudflare Worker
    (assets, pre-rendered pages, sitemap) without running code. Everything
    else reaches `worker/index.js`, which renders it with
    `src/entry-server.tsx`: new products and stores, `/verify/:code`,
-   `/collect/:code`, `/account/*`. The Worker also answers `/api/country`,
-   per-store app manifests and the MUSE connector (`/muse/v1/`,
-   [MUSE_CONNECTOR.md](MUSE_CONNECTOR.md)), each with its own rate limit
+   `/collect/:code`, `/account/*`, and `/embed/store/:tenantSlug` or
+   `/embed/product/:id`. Embed requests resolve verified exact HTTPS ancestor
+   origins through the API using the public `API_BASE_URL` Wrangler variable;
+   missing, malformed or failed policy responses retain the default deny
+   headers. The Worker also answers `/api/country`, per-store app manifests
+   and the MUSE connector (`/muse/v1/`), each with its own rate limit
    (`src/lib/rateLimit.js`).
 3. **In the browser:** React hydrates the page and takes over routing.
 
@@ -1901,7 +1967,6 @@ fee, and is type-checked:
 | `src/lib/signSendConfirm.ts`                                                                      | Build, sign and broadcast; the signature is saved before broadcast, then confirmed by bounded HTTP status polling             |
 | `src/hooks/useWalletConnectionBalances.ts`                                                        | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                                |
 | `src/lib/solanaCluster.ts`                                                                        | Builds Solscan links and derives Alchemy's streaming WebSocket host for remaining subscription-based RPC calls                |
-| `tools/wrhse-buyer-mcp/src/http-confirmation.js`                                                  | Confirms buyer-MCP transactions through HTTP status polling because IVANA's intent-scoped relay has no WebSocket              |
 | `src/lib/pendingPayment.ts`                                                                       | Stores a payment in progress locally (never in a URL)                                                                         |
 | `src/hooks/usePendingPaymentRecovery.ts`, `src/lib/recoverPendingPayment.ts`                      | On the next visit, re-verify a payment that was sent but not recorded                                                         |
 | `src/lib/verifyPaymentWithRetry.ts`                                                               | Retries verification while the transaction isn't indexed yet                                                                  |
@@ -2101,7 +2166,10 @@ profile refreshes both the subscription status and receipt history so the
 newly paid receipt appears without a page reload. The profile lists each
 payment and builds its downloadable PDF with the same order receipt layout.
 The single-receipt `/subscription/receipt` endpoint remains for the payment
-success screen.
+success screen. Agent Pro belongs to the merchant account even if its payment
+setup is later linked to another store: WRHSE retains the original payment
+tenant for IVANA reconciliation and receipts, while keys use the account's
+currently linked store and receive the account's active Pro permissions.
 
 #### Checkout success, receipts and tickets
 
@@ -2360,6 +2428,12 @@ bottom border (the generic list rule used to remove it from the last row).
   are `private, no-store`; `/account` is `noindex`. Cloudflare's
   `Response.redirect()` has immutable headers, so a redirect is copied before
   the security headers are set.
+- **Embedding:** ordinary pages and prerendered content remain
+  `frame-ancestors 'none'` with `X-Frame-Options: DENY`. Only Worker-rendered
+  `/embed/*` responses may replace those directives, and only with the API's
+  verified exact HTTPS origins. Embed pages are noindex and private/no-store.
+  Private listings and share-token embeds are not supported; checkout hands
+  off to a top-level WRHSE page.
 - **`npm run serve`** runs production unless `NODE_ENV=development`; an unset
   `NODE_ENV` must never mean no CSP or HSTS. Build scripts catch their own
   failures and skip bad rows (unparseable `lastmod`, unsafe slugs) rather than
@@ -2584,6 +2658,32 @@ bottom border (the generic list rule used to remove it from the last row).
   harmless growth in pages most visitors never open, so it was replaced.
   Raise a limit with a written reason, as the JS one was for the EVM chunk.
 
+#### Local buyer MCP
+
+Agent buyer checkout does not live in this repository. The package is
+`wrhse-buyer-mcp` in `C:\merchantwrhse\wrhsebuyermcp`
+(`SteveTambo/wrhsebuyermcp`). `main` there is `0.1.14`. The storefront setup
+copy (`BuyerCodexCheckoutDocs.tsx` and `AgentBuyerCheckoutSection.tsx`)
+currently tells Codex and Copilot to install `wrhse-buyer-mcp@0.1.15`.
+
+The customer runs the server locally. A WRHSE agent key with
+`checkout:purchase` authorizes intent creation. The burner wallet secret stays
+in that process. `purchase_checkout` signs only after MCP form approval:
+`elicitInput` must return `action === "accept"` and `content.approve === true`.
+A declined or unavailable approval returns `approval_declined` or
+`payment_failed` and broadcasts nothing.
+
+Codex setup enables only MCP elicitation and prompts before
+`purchase_checkout`. A Codex thread in Full access still records
+`approval_policy: "never"`, and that policy declines the form immediately.
+Turn Full access off and restart Codex before a checkout so the form can
+appear. The checkbox defaults to off, so accepting the form without checking
+it is also a decline.
+
+Storefront Solana confirmation stays in `src/lib/signSendConfirm.ts`: bounded
+HTTP `getSignatureStatuses` polling, because IVANA's intent-scoped relay has
+no WebSocket. The old `tools/wrhse-buyer-mcp` path in this repository is gone.
+
 #### Configuration
 
 Build-time only. `.env.production` holds every production value (all public:
@@ -2725,19 +2825,20 @@ protection reject its requests.
 
 #### Screens
 
-| File                        | Screen                                                                                                                                                                                                    | Writes                                                                                                                                                                      |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/StoreReview.tsx`       | Approve or reject stores applying to go public                                                                                                                                                            | Store status, with an audit event                                                                                                                                           |
-| `src/StoreHistory.jsx`      | A store's audit trail                                                                                                                                                                                     | —                                                                                                                                                                           |
-| `src/PaymentResolution.tsx` | Unacknowledged settlements, hanging intents and late payments, on Solana and on Base and Polygon (EVM); EVM payments held for a refund under Refunds owed                                                 | Retry a settlement, create an order from it, abandon an intent, mark a late payment reviewed; for EVM: acknowledge, create order, mark refunded (moves no funds), check now |
-| `src/Advertising.tsx`       | Homepage advertising: review paid photo submissions (full-size, desktop and mobile crop inspection), select one photo per submission for one of the carousel's five slots, a monthly schedule, take-downs | Review (one selected photo and its slot; a reason per photo only when none is selected) and placement removal; admin only                                                   |
-| `src/Accounts.tsx`          | Find accounts, change an email on request                                                                                                                                                                 | Account email                                                                                                                                                               |
-| `src/Rewards.jsx`           | Award points, award audit, claim history                                                                                                                                                                  | Points, with an idempotency key per award                                                                                                                                   |
-| `src/Reviews.jsx`           | Product review moderation                                                                                                                                                                                 | Deletes with a reason                                                                                                                                                       |
-| `src/Reports.jsx`           | User reports                                                                                                                                                                                              | Report status                                                                                                                                                               |
-| `src/Support.jsx`           | Live support chat                                                                                                                                                                                         | Messages, with a client ID per message                                                                                                                                      |
-| `src/ContactMessages.jsx`   | Contact form inbox                                                                                                                                                                                        | Deletes                                                                                                                                                                     |
-| `src/MailingList.jsx`       | Mailing list search and CSV export                                                                                                                                                                        | —                                                                                                                                                                           |
+| File                        | Screen                                                                                                                                                                                                                                   | Writes                                                                                                                                                                      |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/StoreReview.tsx`       | Approve or reject stores applying to go public                                                                                                                                                                                           | Store status, with an audit event                                                                                                                                           |
+| `src/StoreHistory.jsx`      | A store's audit trail                                                                                                                                                                                                                    | —                                                                                                                                                                           |
+| `src/PaymentResolution.tsx` | Unacknowledged settlements, hanging intents and late payments, on Solana and on Base and Polygon (EVM); EVM payments held for a refund under Refunds owed                                                                                | Retry a settlement, create an order from it, abandon an intent, mark a late payment reviewed; for EVM: acknowledge, create order, mark refunded (moves no funds), check now |
+| `src/PaymentErrors.tsx`     | Tenants and stores whose payment API key IVANA rejected (`GET /api/admin/payment-key-errors`)                                                                                                                                            | —                                                                                                                                                                           |
+| `src/Advertising.tsx`       | Homepage advertising: review paid photo submissions (full-size, desktop and mobile crop inspection, and the merchant's photo link), select one photo per submission for one of the carousel's five slots, a monthly schedule, take-downs | Review (one selected photo and its slot; a reason per photo only when none is selected) and placement removal; admin only                                                   |
+| `src/Accounts.tsx`          | Find accounts, change an email on request                                                                                                                                                                                                | Account email                                                                                                                                                               |
+| `src/Rewards.jsx`           | Award points, award audit, claim history                                                                                                                                                                                                 | Points, with an idempotency key per award                                                                                                                                   |
+| `src/Reviews.jsx`           | Product review moderation                                                                                                                                                                                                                | Deletes with a reason                                                                                                                                                       |
+| `src/Reports.jsx`           | User reports                                                                                                                                                                                                                             | Report status                                                                                                                                                               |
+| `src/Support.jsx`           | Live support chat                                                                                                                                                                                                                        | Messages, with a client ID per message                                                                                                                                      |
+| `src/ContactMessages.jsx`   | Contact form inbox                                                                                                                                                                                                                       | Deletes                                                                                                                                                                     |
+| `src/MailingList.jsx`       | Mailing list search and CSV export                                                                                                                                                                                                       | —                                                                                                                                                                           |
 
 `src/api.ts` holds every API call on one axios client.
 
@@ -2822,7 +2923,7 @@ lists the modules that can be worked on separately, what each module exposes
 to the rest of the stack (the part that must not change on its own), and what
 it is free to change.
 
-The boundaries below come from the code as of 2026-10-28: directory layout,
+The boundaries below come from `main` as of 2026-11-24: directory layout,
 which Prisma models each file touches, which modules import which, and the
 stack's existing documents. They are a proposal for ownership, not something
 the repositories enforce today (every repository's `CODEOWNERS` names one
@@ -2844,6 +2945,7 @@ repository or deployed client depends on:
 | IVANA payment API and settlement feed | `ivanaservertenant/scripts/PAYMENT_CONTRACT_V2.md`; `/api/v2/webthree` and `/api/webthree` | WRHSE API, storefront, both checkout SDKs, dashboard |
 | Database schema                       | `wrhseapi/prisma/schema.prisma` and migrations; IVANA's own database                       | Every API module                                     |
 | Merchant agent (MCP) tools and scopes | `wrhseapi/docs/MERCHANT-MCP.md`, `lib/merchantMcpTools.ts`                                 | Merchants' AI agents, Free and Pro plan rules        |
+| Buyer checkout MCP                    | `wrhsebuyermcp` (npm `wrhse-buyer-mcp`)                                                    | Codex and Copilot local buyer checkout               |
 | Published SDKs                        | `@habix/ivana-checkout`, `@habix/ivana-evm-checkout` (semver on npm)                       | Any merchant integrating IVANA                       |
 
 Two mechanical checks already guard the first surface and should be the
@@ -2872,15 +2974,15 @@ back alone, and the oldest Android build still installed must keep working.
 Seven teams cover the stack. Each owns modules in more than one repository
 only where the feature genuinely spans them.
 
-| Team                        | Owns                                                                                                                                                                             | Main contract it keeps                        |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| **Payments**                | IVANA server and EVM gateway; the API's checkout, settlement and order-creation path; the storefront's checkout and wallet code; both SDKs                                       | IVANA payment contract v2                     |
-| **Commerce**                | Catalog, stores, products, categories, search, trending, reviews, store review; storefront discovery and merchant workspace                                                      | WRHSE API (catalog and orders reads/writes)   |
-| **Events and Cinema**       | Ticketing, door scanning, Cinema screenings, seats, reservations                                                                                                                 | Ticket and Cinema API routes                  |
-| **Agents and monetisation** | MCP endpoint, agent keys, Pro subscription, advertising, publication fee                                                                                                         | MCP tool list and scopes; fee line-item types |
-| **Accounts and engagement** | Sign-in, accounts, teams, rewards, messages, support chat, assistants, mailing list, email                                                                                       | Auth cookie session; account routes           |
-| **Operator tools**          | BigB and the `/api/admin/*` endpoints; IVANA dashboard                                                                                                                           | Admin routes; IVANA dashboard routes          |
-| **Platform and mobile**     | API core (database client, config, errors, rate limits, health), CI, deploy, Cloudflare Worker, SSR, Android shell, static and explainer pages, performance, accessibility, i18n | Build and deploy pipeline; shared headers     |
+| Team                        | Owns                                                                                                                                                                             | Main contract it keeps                                            |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **Payments**                | IVANA server and EVM gateway; the API's checkout, settlement and order-creation path; the storefront's checkout and wallet code; both SDKs                                       | IVANA payment contract v2                                         |
+| **Commerce**                | Catalog, stores, products, categories, search, trending, reviews, store review; storefront discovery and merchant workspace                                                      | WRHSE API (catalog and orders reads/writes)                       |
+| **Events and Cinema**       | Ticketing, door scanning, Cinema screenings, seats, reservations                                                                                                                 | Ticket and Cinema API routes                                      |
+| **Agents and monetisation** | Merchant MCP endpoint, agent keys, Pro subscription, Talk to my agent, the local buyer MCP, advertising, publication fee                                                         | MCP tool list and scopes; buyer MCP approval; fee line-item types |
+| **Accounts and engagement** | Sign-in, accounts, teams, rewards, messages, support chat, assistants, mailing list, email                                                                                       | Auth cookie session; account routes                               |
+| **Operator tools**          | BigB and the `/api/admin/*` endpoints; IVANA dashboard                                                                                                                           | Admin routes; IVANA dashboard routes                              |
+| **Platform and mobile**     | API core (database client, config, errors, rate limits, health), CI, deploy, Cloudflare Worker, SSR, Android shell, static and explainer pages, performance, accessibility, i18n | Build and deploy pipeline; shared headers                         |
 
 Payments is the highest-risk team: a mistake there can mis-price, double-charge
 or lose an order. Keep its changes behind the focused payment suites, and keep
@@ -2893,19 +2995,19 @@ shell. The storefront talks to the outside world only through `src/api/*`
 (WRHSE API, typed from the OpenAPI file) and the wallet and IVANA calls in the
 payment code, so most UI modules can change without touching a contract.
 
-| Module                            | Paths                                                                                                                                                                                                     | Public surface (do not change alone)                                                                                            | Free to change on its own                                                                                     |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Checkout and payments**         | `src/components/Cart/`, `src/hooks/payment/`, `src/lib/checkout/`, `evm*`, `walletProviders.ts`, `signSendConfirm.ts`, `PaymentChains/`, `Donate/`, `FeePaymentDialog/`, `StorePublicationPaymentDialog/` | The `PaymentFlow` interface in `src/hooks/payment/types.ts`; IVANA and `POST /orders` calls; the persisted-state hydration gate | Internals behind the interface, as long as the focused payment tests (intent, scan, recovery, EVM) stay green |
-| **Discovery and catalog (buyer)** | `src/pages/Home`, `Area`, `Store`, `Product`; `AreaTiles`, `FeaturedProducts`, `Slider`, `CatalogFilters`, `CategoryCarousel`, `SearchPanel`, `StoreMap`, `ProductReviews`                                | Catalog read endpoints and their response schemas (`src/api/marketplaceApi.ts`, `storeCatalogSchemas.ts`)                       | Layout, styling, filtering UI, artwork, copy                                                                  |
-| **Merchant workspace**            | `src/pages/StoreSetup/`, `MerchantSidebar`, product editor, categories, orders, tickets, analytics and messages screens, `MerchantDocsContent.ts`                                                         | Merchant routes on the API; the store-setup gates (`StoreSetupGates.jsx`); `Order.scannedBy` attribution for Assigned Work      | Screen composition, forms, tables, merchant guides (keep guides aligned with the screens)                     |
-| **Cinema**                        | `src/components/CinemaScreening/`, `SeatPicker/`, `src/lib/cinema*.ts`, `docs/CINEMA.md`                                                                                                                  | Cinema API routes and the seat identifiers in the checkout snapshot                                                             | Seat map visuals, screening cards, merchant setup UI                                                          |
-| **Account, auth and profile**     | `src/pages/Login`, `Signup`, `Verify`, `ForgotPassword`, `ResetPassword`, `Profile` (account and team tabs), `src/components/Auth`, `src/redux/authSlice.js`                                              | Auth cookie session behaviour; `/auth` and `/account` routes                                                                    | Forms, validation messages, team management UI                                                                |
-| **Agents and subscriptions UI**   | `src/pages/Profile/MerchantAgentAccessTab.jsx`, `AgentSubscriptionPanel.jsx`, `useMerchantAgentAccess.js`, `src/api/merchantAgentApi.ts`                                                                  | `/merchant-agent-keys` and subscription routes; scope names                                                                     | Tab layout, plan badge, copy                                                                                  |
-| **Advertising UI**                | `src/pages/Profile/Advertising/`, `src/lib/adImage.ts`, `adMonths.ts`, `carousel*.js`                                                                                                                     | `/advertising` routes; the 5 USDC fee dialog contract                                                                           | Cropper, previews, schedule labels                                                                            |
-| **Assistant and support widget**  | `src/components/AssistantWidget/`, `src/api/assistantApi.ts`, `supportApi.ts`                                                                                                                             | `/assistant` and `/support` routes; the per-IP support rate limits                                                              | Widget UI (check any new poll interval against those limits)                                                  |
-| **Static and explainer pages**    | `src/pages/WhatIsWrhse`, `WhatIsIvana`, `WhatIsAgenticAi`, `Legal`, `Contact`, `Footer`, `src/lib/seoText.js`, `routeMeta.js`                                                                             | None; keep explainers route-split (no shared manual chunk)                                                                      | Everything here, including copy and illustrations; the Terms must match the API's fee rules                   |
-| **Shell, theme and performance**  | `Navbar`, `LayoutShell`, `Toast`, `src/styles/`, `muiTheme.js`, `src/i18n/`, `vite.config.js`                                                                                                             | Hydration gate (server and first browser render must agree); CSP in `securityHeaders.js` and `public/_headers`                  | Visual design, i18n copy under `src/i18n/messages/`                                                           |
-| **Distribution and mobile**       | `android/`, `capacitor.config.ts`, `worker/`, `server.js`, `wrangler.jsonc`, `scripts/` (sitemap, catalog), `src/lib/native.js`, `mwaBridge.ts`                                                           | Worker routes and SSR pipeline (`ssrResponse.js`); APK compatibility with the API                                               | Native build and release, SEO generation, install prompts                                                     |
+| Module                            | Paths                                                                                                                                                                                                                   | Public surface (do not change alone)                                                                                                            | Free to change on its own                                                                                     |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Checkout and payments**         | `src/components/Cart/`, `src/hooks/payment/`, `src/lib/checkout/`, `evm*`, `walletProviders.ts`, `signSendConfirm.ts`, `PaymentChains/`, `Donate/`, `FeePaymentDialog/`, `StorePublicationPaymentDialog/`               | The `PaymentFlow` interface in `src/hooks/payment/types.ts`; IVANA and `POST /orders` calls; the persisted-state hydration gate                 | Internals behind the interface, as long as the focused payment tests (intent, scan, recovery, EVM) stay green |
+| **Discovery and catalog (buyer)** | `src/pages/Home`, `Area`, `Store`, `Product`; `AreaTiles`, `FeaturedProducts`, `Slider`, `CatalogFilters`, `CategoryCarousel`, `SearchPanel`, `StoreMap`, `ProductReviews`                                              | Catalog read endpoints and their response schemas (`src/api/marketplaceApi.ts`, `storeCatalogSchemas.ts`)                                       | Layout, styling, filtering UI, artwork, copy                                                                  |
+| **Merchant workspace**            | `src/pages/StoreSetup/`, `MerchantSidebar`, product editor, categories, orders, tickets, analytics and messages screens, `MerchantDocsContent.ts`, embed origin management                                              | Merchant routes on the API; the store-setup gates (`StoreSetupGates.jsx`); `Order.scannedBy` attribution for Assigned Work; embed-origin routes | Screen composition, forms, tables, merchant guides (keep guides aligned with the screens)                     |
+| **Cinema**                        | `src/components/CinemaScreening/`, `SeatPicker/`, `src/lib/cinema*.ts`, `docs/CINEMA.md`                                                                                                                                | Cinema API routes and the seat identifiers in the checkout snapshot                                                                             | Seat map visuals, screening cards, merchant setup UI                                                          |
+| **Account, auth and profile**     | `src/pages/Login`, `Signup`, `Verify`, `ForgotPassword`, `ResetPassword`, `Profile` (account and team tabs), `src/components/Auth`, `src/redux/authSlice.js`                                                            | Auth cookie session behaviour; `/auth` and `/account` routes                                                                                    | Forms, validation messages, team management UI                                                                |
+| **Agents and subscriptions UI**   | `src/pages/Profile/MerchantAgentAccessTab.jsx`, `AgentSubscriptionPanel.jsx`, `useMerchantAgentAccess.js`, `src/api/merchantAgentApi.ts`, `BuyerCodexCheckoutDocs.tsx`, `WhatIsAgenticAi/AgentBuyerCheckoutSection.tsx` | `/merchant-agent-keys` and subscription routes; scope names; the buyer MCP package version named in setup copy                                  | Tab layout, plan badge, copy                                                                                  |
+| **Advertising UI**                | `src/pages/Profile/Advertising/`, `src/lib/adImage.ts`, `adMonths.ts`, `carousel*.js`                                                                                                                                   | `/advertising` routes; the 5 USDC fee dialog contract                                                                                           | Cropper, previews, schedule labels                                                                            |
+| **Assistant and support widget**  | `src/components/AssistantWidget/`, `src/api/assistantApi.ts`, `supportApi.ts`, `merchantAgentChatApi.ts`                                                                                                                | `/assistant`, `/support`, and `/merchant-agent-chat` routes; the per-IP support rate limits                                                     | Widget UI (check any new poll interval against those limits)                                                  |
+| **Static and explainer pages**    | `src/pages/WhatIsWrhse`, `WhatIsIvana`, `WhatIsAgenticAi`, `Legal`, `Contact`, `Footer`, `src/lib/seoText.js`, `routeMeta.js`                                                                                           | None; keep explainers route-split (no shared manual chunk)                                                                                      | Everything here, including copy and illustrations; the Terms must match the API's fee rules                   |
+| **Shell, theme and performance**  | `Navbar`, `LayoutShell`, `Toast`, `src/styles/`, `muiTheme.js`, `src/i18n/`, `vite.config.js`                                                                                                                           | Hydration gate (server and first browser render must agree); CSP in `securityHeaders.js` and `public/_headers`                                  | Visual design, i18n copy under `src/i18n/messages/`                                                           |
+| **Distribution and mobile**       | `android/`, `capacitor.config.ts`, `worker/`, `server.js`, `wrangler.jsonc`, `scripts/` (sitemap, catalog), `src/lib/native.js`, `mwaBridge.ts`                                                                         | Worker routes and SSR pipeline (`ssrResponse.js`); APK compatibility with the API                                                               | Native build and release, SEO generation, install prompts                                                     |
 
 Shared storefront files that no single team should change alone: `src/App.jsx`,
 `src/routesConfig.tsx` and `src/serverRoutesConfig.tsx`, `src/redux/store.ts`,
@@ -2937,23 +3039,24 @@ each file with the models it actually touches. The tables in the middle column
 are the real coupling points; two modules that share a model need to agree on
 that model's meaning.
 
-| Module                              | Files                                                                                                                                                                                                                                                 | Models                                                                                                                                                                                       | Public surface                                                                                                     | Free to change on its own                                                            |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| **Catalog and stores**              | `store`, `product`, `category`, `subCategory`, `area` controllers and routes; `catalogSearch`, `productSearch`, `productUpdate`, `trendingProducts`, `categoryArea`, `marketplaceAreas`, `storeReview`, `storeVisibility`, `approvedStores`           | `Store`, `Product`, `Category`, `SubCategory`, `Area`, `ProductShare`, `ProductReview`                                                                                                       | `/products`, `/categories`, `/stores`, `/areas`                                                                    | Search ranking, homepage feeds, store review rules (update the Terms with the rules) |
-| **Checkout, orders and settlement** | `webthree`, `order`, `redemption` controllers; `checkoutLineItems`, `checkoutSnapshot`, `verifyPaidIntent`, `resolveOrderTenant`, `paymentSettlementConsumer`, `paymentResolution`, `orderEmailOutbox`, `evmCheckoutAttempt`, `paymentChain`, `stock` | `Order`, `CheckoutSnapshot`, `EvmCheckoutAttempt`, `PaymentEventCursor`, `OrderEmailOutbox`, `Redemption`, `SupplierPayout`, `VatTransaction`                                                | `POST /orders`, `/webthree`, IVANA calls, settlement webhook                                                       | Email templates, reconciliation timing (within the Neon compute budget)              |
-| **Tickets and Cinema**              | `ticket` controller; `tickets`, `codes`, `scanReplay`, `scanSecrets`, `scannerDevice`, `cinema`, `cinemaReservations`, `cinemaOperations`, `demoSeating`                                                                                              | `Ticket`, `TicketEvent`, `CinemaScreening`, `CinemaReservation`, `ScannerDevice` (reads `Order`)                                                                                             | `/tickets`, scan idempotency, `CINEMA_*` error codes                                                               | Screening and seat rules behind the same routes; demo seeds                          |
-| **Fees and monetisation**           | `advertising` controller and lib; `publicationFee`, `publicationLapse`, `feeIntentReservation`, `scanCancel` controller; `merchantAgentSubscription` controller                                                                                       | `AdSubmission`, `AdPhoto`, `AdPlacement`, `AdSubmissionPayment`, `StorePublicationPayment`, `FeeIntentReservation`, `MerchantAgentSubscription`                                              | Fee line-item types (`applicationFee`, `advertisingFee`, `agentProFee`) and their exact amounts, agreed with IVANA | Carousel selection, lapse emails, subscription UI data                               |
-| **Merchant agents (MCP)**           | `merchantMcpTools`, `merchantAgentKeys`, `agentGate`, `merchantImageUpload`; `merchantAgentKey` controller; the MCP and agent-image routes                                                                                                            | `MerchantAgentKey` (reads catalog, order and message models through shared helpers)                                                                                                          | The tool list, scope names and Free/Pro rules                                                                      | New read-only tools; rate limits; key lifecycle details                              |
-| **Messaging and support**           | `merchantMessage`, `support`, `assistant`, `contact`, `newsletter` controllers; `supportChat`, `assistantConversation`, `merchantAssistant`, `knowledgeMatch`, `mailer`, `newsletter`                                                                 | `MerchantConversation`, `MerchantMessage`, `MerchantConversationRead`, `SupportChat`, `SupportMessage`, `AssistantKnowledgeEntry`, `AssistantMiss`, `ContactMessage`, `NewsletterSubscriber` | `/merchant-messages`, `/support`, `/assistant`                                                                     | Assistant knowledge and matching; email copy                                         |
-| **Accounts and rewards**            | `auth`, `account`, `accountRewards` controllers; `session`, `emailChange`, `accountPurge`, `accountSecurityAudit`, `teamAccess`, `signupRewards`, `rewardIdentity`                                                                                    | `User`, `TeamMember`, `AccountSecurityEvent`, `RewardAccount`, `RewardClaim`, `RewardPayoutCampaign`                                                                                         | `/auth`, `/account`; `tokenVersion` session rule                                                                   | Reward amounts, email wording                                                        |
-| **Operator endpoints**              | `admin`, `adminAccount`, `adminRewardsReviews`, `operations`, `report` controllers                                                                                                                                                                    | `AdminAuditEvent`, plus reads across stores, products and users                                                                                                                              | `/admin/*`, consumed by BigB                                                                                       | New admin views and filters                                                          |
-| **Platform core**                   | `lib/prisma`, `config`, `errors`, `logger`, `schemas`, `rateLimit`, `rateLimitStore`, `healthCheck`, `databaseRecovery`, `keepAlivePing`, `shutdown`, `openapi`; `middleware/*`; `prisma/`                                                            | All (owns migrations)                                                                                                                                                                        | Error shape, auth middleware, tenant scoping                                                                       | Performance and observability work that keeps the contracts                          |
+| Module                              | Files                                                                                                                                                                                                                                                                                          | Models                                                                                                                                                                                       | Public surface                                                                                                     | Free to change on its own                                                            |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| **Catalog and stores**              | `store`, `product`, `category`, `subCategory`, `area`, `storeEmbed` controllers and routes; `catalogSearch`, `productSearch`, `productUpdate`, `trendingProducts`, `categoryArea`, `marketplaceAreas`, `storeReview`, `storeVisibility`, `approvedStores`                                      | `Store`, `Product`, `Category`, `SubCategory`, `Area`, `ProductShare`, `ProductReview`, `StoreEmbedOrigin`                                                                                   | `/products`, `/categories`, `/stores`, `/areas`, embed-origin and embed-policy routes                              | Search ranking, homepage feeds, store review rules (update the Terms with the rules) |
+| **Checkout, orders and settlement** | `webthree`, `order`, `redemption`, `paymentKeyErrors` controllers; `checkoutLineItems`, `checkoutSnapshot`, `verifyPaidIntent`, `resolveOrderTenant`, `paymentSettlementConsumer`, `paymentResolution`, `paymentKeyFailure`, `orderEmailOutbox`, `evmCheckoutAttempt`, `paymentChain`, `stock` | `Order`, `CheckoutSnapshot`, `EvmCheckoutAttempt`, `PaymentEventCursor`, `PaymentKeyFailure`, `OrderEmailOutbox`, `Redemption`, `SupplierPayout`, `VatTransaction`                           | `POST /orders`, `/webthree`, IVANA calls, settlement webhook, `/admin/payment-key-errors`                          | Email templates, reconciliation timing (within the Neon compute budget)              |
+| **Tickets and Cinema**              | `ticket` controller; `tickets`, `codes`, `scanReplay`, `scanSecrets`, `scannerDevice`, `cinema`, `cinemaReservations`, `cinemaOperations`, `demoSeating`                                                                                                                                       | `Ticket`, `TicketEvent`, `CinemaScreening`, `CinemaReservation`, `ScannerDevice` (reads `Order`)                                                                                             | `/tickets`, scan idempotency, `CINEMA_*` error codes                                                               | Screening and seat rules behind the same routes; demo seeds                          |
+| **Fees and monetisation**           | `advertising` controller and lib; `publicationFee`, `publicationLapse`, `feeIntentReservation`, `scanCancel` controller; `merchantAgentSubscription` controller                                                                                                                                | `AdSubmission`, `AdPhoto`, `AdPlacement`, `AdSubmissionPayment`, `StorePublicationPayment`, `FeeIntentReservation`, `MerchantAgentSubscription`                                              | Fee line-item types (`applicationFee`, `advertisingFee`, `agentProFee`) and their exact amounts, agreed with IVANA | Carousel selection, lapse emails, subscription UI data                               |
+| **Merchant agents (MCP)**           | `merchantMcpTools`, `merchantAgentKeys`, `agentGate`, `merchantImageUpload`, `merchantAgentChat`; `merchantAgentKey` and `merchantAgentChat` controllers; the MCP, agent-image and agent-chat routes                                                                                           | `MerchantAgentKey`, `MerchantAgentChat`, `MerchantAgentChatMessage`, `MerchantAgentChatJob`, `MerchantAgentWorkerPresence`                                                                   | The tool list, scope names and Free/Pro rules; `/merchant-agent-chat` worker protocol                              | New read-only tools; rate limits; key lifecycle details; chat worker adapter         |
+| **Messaging and support**           | `merchantMessage`, `support`, `assistant`, `contact`, `newsletter` controllers; `supportChat`, `assistantConversation`, `merchantAssistant`, `knowledgeMatch`, `mailer`, `newsletter`                                                                                                          | `MerchantConversation`, `MerchantMessage`, `MerchantConversationRead`, `SupportChat`, `SupportMessage`, `AssistantKnowledgeEntry`, `AssistantMiss`, `ContactMessage`, `NewsletterSubscriber` | `/merchant-messages`, `/support`, `/assistant`                                                                     | Assistant knowledge and matching; email copy                                         |
+| **Accounts and rewards**            | `auth`, `account`, `accountRewards` controllers; `session`, `emailChange`, `accountPurge`, `accountSecurityAudit`, `teamAccess`, `signupRewards`, `rewardIdentity`                                                                                                                             | `User`, `TeamMember`, `AccountSecurityEvent`, `RewardAccount`, `RewardClaim`, `RewardPayoutCampaign`                                                                                         | `/auth`, `/account`; `tokenVersion` session rule                                                                   | Reward amounts, email wording                                                        |
+| **Operator endpoints**              | `admin`, `adminAccount`, `adminRewardsReviews`, `operations`, `report` controllers                                                                                                                                                                                                             | `AdminAuditEvent`, plus reads across stores, products and users                                                                                                                              | `/admin/*`, consumed by BigB                                                                                       | New admin views and filters                                                          |
+| **Platform core**                   | `lib/prisma`, `config`, `errors`, `logger`, `schemas`, `rateLimit`, `rateLimitStore`, `healthCheck`, `databaseRecovery`, `keepAlivePing`, `shutdown`, `openapi`; `middleware/*`; `prisma/`                                                                                                     | All (owns migrations)                                                                                                                                                                        | Error shape, auth middleware, tenant scoping                                                                       | Performance and observability work that keeps the contracts                          |
 
-Fan-in shows what is shared: across controllers, routes, lib and middleware,
-`prisma` is imported 68 times, `errors` 50, `logger` and `config` 30 each,
-`schemas` 22, `validate` 19, `rateLimit` 18 and `verifyToken` 16. Treat those
-as Platform core. A change to any of them can affect every other module, so it
-needs Platform review and the full test run, not just the owning team's tests.
+Fan-in shows what is shared. On 2026-11-24, across controllers, routes, lib
+and middleware, and excluding tests, 80 files import `prisma`. `errors`,
+`logger`, `config`, `schemas`, `validate`, `rateLimit` and `verifyToken` remain
+the other shared platform modules. Treat those as Platform core. A change to
+any of them can affect every other module, so it needs Platform review and the
+full test run, not just the owning team's tests.
 
 Rules every API team follows:
 
@@ -2979,6 +3082,7 @@ separate module, so screens can be split between people freely.
 | ------------------- | ---------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------------- |
 | Store review        | `StoreReview.tsx`, `StoreHistory.jsx`                                  | `/admin` store review routes | Pairs with Catalog and stores in the API             |
 | Payment resolution  | `PaymentResolution.tsx`, `explorer.ts`                                 | `/admin` payment routes      | High risk: moves money states. Payments team reviews |
+| Payment key errors  | `PaymentErrors.tsx`                                                    | `/admin/payment-key-errors`  | Lists keys IVANA rejected. Payments team reviews     |
 | Advertising         | `Advertising.tsx`                                                      | `/admin` advertising routes  | Pairs with Fees and monetisation                     |
 | Accounts            | `Accounts.tsx`                                                         | `/admin` account routes      | Pairs with Accounts and rewards                      |
 | Rewards and reviews | `Rewards.jsx`, `Reviews.jsx`                                           | `/admin` rewards and reviews | Independent                                          |
@@ -2991,24 +3095,44 @@ Its own repository and database. WRHSE depends on it for every payment but owns
 none of its data. The payment contract is the single most important interface in
 the stack.
 
-| Module                             | Files                                                                                                                                                                                            | Public surface                                                               | Free to change on its own                                             |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| **Payment intents and settlement** | `lib/webthree/paymentIntent`, `paymentVerification`, `paymentSubmission`, `paymentAttemptLease`, `retireIntent`, `settlementEvents`, `settlementWebhook`, `transactionBuilder`, `intentContract` | `/api/webthree` and `/api/v2/webthree`; the HMAC settlement webhook and feed | Nothing unreviewed: Payments team only, behind `payment:gate`         |
-| **Compliance**                     | `amlChecks`, `amlBlacklistLoader`, `amlFlag` controller and route                                                                                                                                | Screening verdicts the payment build depends on                              | Blocklist sources and flagging workflow                               |
-| **Reconciliation and alerts**      | `reconcilePaymentIntents`, `paymentAlerts`, `alertSink`, `paymentResolution`, `intentActivity`                                                                                                   | Resolution states shown in BigB and the dashboard                            | Timers (mind Neon compute), alert delivery                            |
-| **EVM gateway**                    | `evm/`, `evmGateway`, `evmRecorder`, `evmResolution`, `embeddedEvmStarter`, `chainWorkspaces` route                                                                                              | EVM intent, quote and refund rules in the contract                           | Per-chain configuration; contract details only with the Payments team |
-| **Bookkeeping and rewards**        | `supplierPayouts`, `vatTransaction`, `paymentTransaction` controllers; `loyaltyRewards`                                                                                                          | Rows written for WRHSE's service routes                                      | Reports and exports                                                   |
-| **Tenants and dashboard API**      | `tenantAuth/`, `tenant`, `tenantAuth`, `tenantConfig`, `account` controllers; `dashboard`, `dashboardSummary`, `apiRequestLog`; `merchantAssistant`                                              | `/tenants/me`; the dashboard's data routes                                   | Dashboard-only endpoints and analytics                                |
-| **Inventory release**              | `lib/webthree/inventoryRelease.js`                                                                                                                                                               | Tenant-scoped release verdict used by Cinema recovery                        | Payments and Events teams together                                    |
+| Module                             | Files                                                                                                                                                                                                                | Public surface                                                                                                     | Free to change on its own                                             |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| **Payment intents and settlement** | `lib/webthree/paymentIntent`, `paymentVerification`, `paymentSubmission`, `paymentAttemptLease`, `retireIntent`, `settlementEvents`, `settlementWebhook`, `transactionBuilder`, `intentContract`, `checkoutRpcRelay` | `/api/webthree` and `/api/v2/webthree`; the HMAC settlement webhook and feed; the intent-scoped checkout RPC relay | Nothing unreviewed: Payments team only, behind `payment:gate`         |
+| **Compliance**                     | `amlChecks`, `amlBlacklistLoader`, `amlFlag` controller and route                                                                                                                                                    | Screening verdicts the payment build depends on                                                                    | Blocklist sources and flagging workflow                               |
+| **Reconciliation and alerts**      | `reconcilePaymentIntents`, `paymentAlerts`, `alertSink`, `paymentResolution`, `intentActivity`                                                                                                                       | Resolution states shown in BigB and the dashboard                                                                  | Timers (mind Neon compute), alert delivery                            |
+| **EVM gateway**                    | `evm/`, `evmGateway`, `evmRecorder`, `evmResolution`, `embeddedEvmStarter`, `chainWorkspaces` route                                                                                                                  | EVM intent, quote and refund rules in the contract                                                                 | Per-chain configuration; contract details only with the Payments team |
+| **Bookkeeping and rewards**        | `supplierPayouts`, `vatTransaction`, `paymentTransaction` controllers; `loyaltyRewards`                                                                                                                              | Rows written for WRHSE's service routes                                                                            | Reports and exports                                                   |
+| **Tenants and dashboard API**      | `tenantAuth/`, `tenant`, `tenantAuth`, `tenantConfig`, `account` controllers; `dashboard`, `dashboardSummary`, `apiRequestLog`; `merchantAssistant`                                                                  | `/tenants/me`; the dashboard's data routes                                                                         | Dashboard-only endpoints and analytics                                |
+| **Inventory release**              | `lib/webthree/inventoryRelease.js`                                                                                                                                                                                   | Tenant-scoped release verdict used by Cinema recovery                                                              | Payments and Events teams together                                    |
 
 #### ivanaueyetenantdashboard (IVANA dashboard)
 
-A separate static app on the IVANA tenant API. Pages are independent:
+A separate static app on the IVANA tenant API. `main` includes French and
+German interface copy under `src/i18n/messages`. Pages are independent:
 `apikeys`, `walletsMints`, `orders` and `order`, `vatPayments`, `supplierPayouts`,
 `logs`, `home`, `user` and the login and verification pages. Only the data
 routes it calls are shared with the IVANA server. Wallets and mints holds
 revenue-redirecting settings (the account password is required to change them),
 so treat that page as Payments-owned.
+
+#### wrhsebuyermcp (local buyer checkout)
+
+A separately installed npm package, `wrhse-buyer-mcp`. `main` is `0.1.14`.
+The customer runs it beside Codex or Copilot. It creates checkout intents
+with a WRHSE agent key that has `checkout:purchase`, then signs only from the
+local devnet burner wallet after MCP form approval.
+
+| Module             | Files                                                                              | Public surface                                                                                                                     | Free to change on its own                                                  |
+| ------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Buyer checkout** | `src/buyer-checkout.js`, `src/transaction-guard.js`, `src/main.js`, `src/tools.js` | Tool names and the rule that a declined or unavailable approval signs nothing                                                      | Receipt layout, logging, recovery copy                                     |
+| **Client setup**   | `src/codex-config.js`, `src/copilot-config.js`, `src/cli.js`                       | `setup codex` and `setup copilot`; Codex `purchase_checkout` stays `approval_mode = "prompt"` and `mcp_elicitations` stays enabled | Prompt wording, as long as setup still refuses to copy secrets into config |
+
+Codex Full access records the thread as `approval_policy: "never"`. That
+policy answers the buyer form immediately as a decline, so `purchase_checkout`
+returns `approval_declined` and sends no payment. The form also requires
+`action === "accept"` and the `approve` checkbox to be true. Agents and
+monetisation owns this package; Payments reviews any change to signing,
+transaction checks, or the IVANA checkout call.
 
 #### SDKs (ivana-checkout-sdk, ivana-evm-checkout-sdk)
 
@@ -3027,6 +3151,7 @@ These involve more than one team and need a named lead and a release order:
 | New database table or column                | The owning team and Platform      | Migration applied, then API, then clients                                       |
 | New API field a screen needs                | Owning API team, then the UI team | API (additive) first; regenerate types; then the screen                         |
 | New MCP tool or scope                       | Agents and monetisation, Commerce | Tool and scope together; update MERCHANT-MCP.md and the Free/Pro table          |
+| Buyer MCP checkout or approval change       | Agents and monetisation, Payments | Buyer package, then the storefront setup copy that names its version            |
 | Cinema or ticket change that affects orders | Events and Cinema, Payments       | Reservation and recovery rules agreed first; flag stays off until done          |
 | Payment-path change of any kind             | Payments only                     | `payment:gate` green before the coordinated release                             |
 
@@ -3829,10 +3954,9 @@ deployed on Render at `https://ivanaservertenant.onrender.com`.
    suppliers. There are two fee modes:
    - `buyer`: the transaction comes back **unsigned**, with the buyer as
      fee payer. This is the mode WRHSE uses.
-   - `sponsored`: available only when a deployment configures
-     `FEE_PAYER_WALLET_SECRET`. That key pays the network fee and
-     co-signs, but it can't move the buyer's tokens, because only the
-     buyer's signature can authorise that.
+   - `sponsored`: disabled until per-tenant daily spending budgets and
+     atomic reservation are implemented. Setting
+     `FEE_PAYER_WALLET_SECRET` alone does not enable it.
 4. **Verify.** The buyer's wallet signs and broadcasts the transaction.
    `POST /api/webthree/verify-payment` then re-reads the confirmed
    transaction and checks the real on-chain balance change for each leg,
@@ -3842,6 +3966,10 @@ deployed on Render at `https://ivanaservertenant.onrender.com`.
    open and verify answers `TRANSACTION_NOT_FINALIZED` ("being finalized, do
    not pay again"), which callers retry (about 15 seconds). Reconcile treats
    that answer as "wait", not as a declined payment.
+   After signing, the buyer registers the exact signature and blockhash
+   validity with `POST /api/webthree/register-payment-attempt` before broadcast;
+   this permits narrowly bounded late-payment recovery without trusting a
+   client-provided expiry.
 5. **Reconcile.** `lib/reconcilePaymentIntents.ts` catches payments that
    confirmed on-chain but never got a verify call, for example because the
    buyer closed the tab. It only runs while there are intents still
@@ -4035,11 +4163,19 @@ test/             Vitest suite and fixtures
 
 #### HBX reward claims
 
-`POST /api/rewards/claim` is an internal server-to-server endpoint used by WRHSE to convert its off-chain reward points into HBX. It is protected by `x-ivana-rewards-key`; never expose `IVANA_REWARDS_SERVICE_KEY` to a browser.
+`POST /api/rewards/claim` is an internal server-to-server endpoint used by WRHSE to convert its off-chain reward points into HBX. It requires a five-minute timestamped HMAC over the method, path, and request-body hash; never expose `IVANA_REWARDS_SERVICE_KEY` to a browser.
 
-Before enabling claims, run `node scripts/create-hbx-reward-redemptions.mjs` with `DB_OWNER_URL` set to the owner connection, then configure `IVANA_REWARDS_SERVICE_KEY`, `HBX_REWARDS_MINT_ADDRESS`, and `HBX_REWARDS_WALLET_SECRET`. The rewards wallet must hold HBX and enough SOL for transaction fees. Recipients must create their own HBX associated token account before claiming; IVANA does not sponsor ATA rent.
+Before enabling claims, apply the targeted migration (or run `node scripts/create-hbx-reward-redemptions.mjs` with `DB_OWNER_URL` set to the owner connection), then configure `IVANA_REWARDS_SERVICE_KEY`, `HBX_REWARDS_MINT_ADDRESS`, `HBX_REWARDS_WALLET_SECRET`, `HBX_REWARD_POINTS_PER_TOKEN`, `HBX_REWARD_MAX_PER_CLAIM`, `HBX_REWARD_WALLET_DAILY_CAP`, and `HBX_REWARD_DAILY_BUDGET`. Amounts are computed from points on IVANA; caller-supplied token amounts are ignored. The rewards wallet must hold HBX and enough SOL for transaction fees. Recipients must create their own HBX associated token account before claiming; IVANA does not sponsor ATA rent.
 
-A claim is paid at most once. Its payout is signed and recorded before it is sent, and confirmed by polling the signature (`lib/solanaConfirm.ts`). A retry of an unsettled claim settles it if the recorded payout landed, re-sends only once that payout provably cannot land, and otherwise answers 409 for review. The re-send first claims the row with a conditional update on its `status` and `updatedAt`, so two concurrent retries cannot both send: the loser gets 409 `REWARD_CLAIM_IN_PROGRESS`.
+A claim is paid at most once. Per-claim, wallet-daily, and global-daily limits are reserved under a database transaction lock. Its payout signature and last-valid block height are recorded before sending; retries settle it if the recorded payout landed, re-send only once the chain proves its blockhash expired, and otherwise answer 409 for review. The payout amount returned by IVANA is the authoritative value WRHSE records.
+
+WRHSE's reserved merchant-reference prefixes identify its payment and
+settlement events across all IVANA tenants connected to the open platform; no
+static tenant-ID allowlist is required. Each tenant's regular API key still
+scopes payment creation and settlement-feed access to that tenant. Operator
+calls use the separate `WRHSE_OPERATOR_SIGNING_SECRET`, sign the request body,
+and reject replays through a database-backed nonce; configure the same secret
+as `IVANA_OPERATOR_SIGNING_SECRET` in WRHSE.
 
 ### IVANA: testing
 

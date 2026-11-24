@@ -119,7 +119,6 @@ fee, and is type-checked:
 | `src/lib/signSendConfirm.ts`                                                                      | Build, sign and broadcast; the signature is saved before broadcast, then confirmed by bounded HTTP status polling             |
 | `src/hooks/useWalletConnectionBalances.ts`                                                        | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                                |
 | `src/lib/solanaCluster.ts`                                                                        | Builds Solscan links and derives Alchemy's streaming WebSocket host for remaining subscription-based RPC calls                |
-| `tools/wrhse-buyer-mcp/src/http-confirmation.js`                                                  | Confirms buyer-MCP transactions through HTTP status polling because IVANA's intent-scoped relay has no WebSocket              |
 | `src/lib/pendingPayment.ts`                                                                       | Stores a payment in progress locally (never in a URL)                                                                         |
 | `src/hooks/usePendingPaymentRecovery.ts`, `src/lib/recoverPendingPayment.ts`                      | On the next visit, re-verify a payment that was sent but not recorded                                                         |
 | `src/lib/verifyPaymentWithRetry.ts`                                                               | Retries verification while the transaction isn't indexed yet                                                                  |
@@ -810,6 +809,32 @@ bottom border (the generic list rule used to remove it from the last row).
   raw CSS across all routes used to be the gate; it blocked a deploy over
   harmless growth in pages most visitors never open, so it was replaced.
   Raise a limit with a written reason, as the JS one was for the EVM chunk.
+
+## Local buyer MCP
+
+Agent buyer checkout does not live in this repository. The package is
+`wrhse-buyer-mcp` in `C:\merchantwrhse\wrhsebuyermcp`
+(`SteveTambo/wrhsebuyermcp`). `main` there is `0.1.14`. The storefront setup
+copy (`BuyerCodexCheckoutDocs.tsx` and `AgentBuyerCheckoutSection.tsx`)
+currently tells Codex and Copilot to install `wrhse-buyer-mcp@0.1.15`.
+
+The customer runs the server locally. A WRHSE agent key with
+`checkout:purchase` authorizes intent creation. The burner wallet secret stays
+in that process. `purchase_checkout` signs only after MCP form approval:
+`elicitInput` must return `action === "accept"` and `content.approve === true`.
+A declined or unavailable approval returns `approval_declined` or
+`payment_failed` and broadcasts nothing.
+
+Codex setup enables only MCP elicitation and prompts before
+`purchase_checkout`. A Codex thread in Full access still records
+`approval_policy: "never"`, and that policy declines the form immediately.
+Turn Full access off and restart Codex before a checkout so the form can
+appear. The checkbox defaults to off, so accepting the form without checking
+it is also a decline.
+
+Storefront Solana confirmation stays in `src/lib/signSendConfirm.ts`: bounded
+HTTP `getSignatureStatuses` polling, because IVANA's intent-scoped relay has
+no WebSocket. The old `tools/wrhse-buyer-mcp` path in this repository is gone.
 
 ## Configuration
 

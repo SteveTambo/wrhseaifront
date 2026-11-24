@@ -15,8 +15,10 @@ access to the customer's wallet secret.
 
 ## Implementation status
 
-The initial devnet prototype is implemented in
-[`tools/wrhse-buyer-mcp`](../tools/wrhse-buyer-mcp/). It runs as a separate
+The devnet buyer MCP now lives in its own repository,
+`C:\merchantwrhse\wrhsebuyermcp` (`SteveTambo/wrhsebuyermcp`, npm
+`wrhse-buyer-mcp`). `main` is `0.1.14`. The old `tools/wrhse-buyer-mcp`
+directory in this repository is gone. It runs as a separate
 stdio MCP server, requires a customer-operated burner wallet, checks devnet
 RPC identity and balances through IVANA's intent-scoped relay, presents a
 separate approval form, and persists local payment-recovery state without

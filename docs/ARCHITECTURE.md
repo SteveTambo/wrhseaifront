@@ -92,6 +92,10 @@ already succeeded returns the original result; any wait on a wallet or chain
 needs a deadline that hands over to background recovery; user-facing payment
 and session messages go through `i18n.t`.
 
+Agent-funded devnet checkout is the separate `wrhsebuyermcp` package, not a
+route in this client. Current package and approval rules are in
+[CODE-SPEC.md](CODE-SPEC.md).
+
 No payment form requires buyer or donor details: name, email, phone and
 address are all optional, only an email that was typed is checked, and consent
 is the only thing that must be ticked (`useDeliveryForm.ts`,

@@ -175,9 +175,11 @@ try {
     { cwd: api, env: { ...process.env, ...env }, windowsHide: true },
   );
   console.log(migrate.stdout);
-  start([path.join(ivana, "evm/scripts/local.js")], path.join(ivana, "evm"), {
-    NODE_ENV: "development",
-  });
+  start(
+    ["--import", "tsx", path.join(ivana, "evm/scripts/local.js")],
+    path.join(ivana, "evm"),
+    { NODE_ENV: "development" },
+  );
   await waitFor("http://127.0.0.1:1338/health");
   start(
     [
@@ -200,6 +202,8 @@ try {
     VITE_SENTRY_DSN: "",
     VITE_LOCAL_EVM_WALLET: "true",
     VITE_EVM_CHECKOUT: "true",
+    VITE_ARC_CHECKOUT: "true",
+    VITE_LOCAL_ARC_PREVIEW: "true",
   };
   start(
     [

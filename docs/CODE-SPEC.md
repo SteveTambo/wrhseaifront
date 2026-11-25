@@ -131,8 +131,10 @@ bearer credential and is never logged, put in a URL or sent to analytics.
 
 Arc Testnet also supports a public phone page at `/pay/arc/:token`. The
 desktop creates the scan session before any IVANA quote exists; opening the QR
-in MetaMask connects the payer and creates the quote for that address. The
-session token is an unguessable bearer credential carried only in the
+in MetaMask automatically requests account access, binds the payer, creates the
+quote for that address, and opens the atomic payment confirmation. The page
+keeps a retry action if wallet access or payment setup fails. The session token
+is an unguessable bearer credential carried only in the
 MetaMask deep link/QR and the session API calls. The first connected wallet
 remains bound after transient failures, and the same wallet can reopen the
 page to resume its saved intent. Arc checkout stays USDC-only, MetaMask-only,

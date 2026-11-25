@@ -46,8 +46,9 @@ Supported networks: Base (8453), Polygon (137), Base Sepolia (84532), Polygon Am
 
 Arc Testnet also supports desktop scan-to-pay: the desktop creates an unbound
 session and shows a MetaMask deep-link QR; the phone connects MetaMask, binds
-that payer, and creates the Arc quote before making one atomic payment. A
-session can be resumed only by the payer it first recorded. The local Arc mock
+that payer, and creates the Arc quote automatically when the page opens before
+showing MetaMask's one atomic payment confirmation. A session can be resumed
+only by the payer it first recorded. The local Arc mock
 cannot exercise this payment path; API session tests and client unit tests
 cover the bind, resume, desktop-only scan option, expiry and settlement UI.
 

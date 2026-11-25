@@ -90,9 +90,10 @@ Arc uses a separate router payment mode; Base and Polygon continue using their e
 
 The buyer path is MetaMask only. Desktop checkout offers an Arc scan mode;
 the API creates a short-lived session without calling IVANA or reserving cinema
-seats. Opening the QR page on the phone connects MetaMask and binds the first
-wallet address before creating its payer-specific quote. The same wallet can
-resume the saved intent; a different wallet is refused. Once bound, the session
+seats. Opening the QR page on the phone automatically requests MetaMask access,
+binds the first wallet address, creates its payer-specific quote, and opens its
+single atomic payment confirmation. The same wallet can resume the saved
+intent; a different wallet is refused. Once bound, the session
 expiry follows the quote expiry. The phone shows the server-priced USDC total
 and requires one atomic payment; the desktop polls for the settled order and
 shows its receipt. Closing the desktop dialog does not cancel the phone

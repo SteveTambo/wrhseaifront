@@ -36,6 +36,8 @@ const DOT_COLOURS: Record<string, string> = {
   "evm:84532": "#0052ff",
   "evm:137": "#8247e5",
   "evm:80002": "#8247e5",
+  "evm:5042": "#171717",
+  "evm:5042002": "#171717",
 };
 const ChainDot = ({ chain }: { chain: string }) => (
   <span
@@ -126,6 +128,9 @@ export default function EvmMethodPanel({
               components={{ strong: <strong /> }}
             />
           </p>
+          {evmChain?.paymentMode === "arc-router" && (
+            <p className="evmArcNotice">{t("cart.evm.arcAtomicNotice")}</p>
+          )}
           <div className="evmWalletButtons">
             {wallets.length === 0 ? (
               <>
@@ -134,6 +139,8 @@ export default function EvmMethodPanel({
                 </Button>
                 <p className="evmHint">
                   {t("cart.evm.noWalletDetected")}{" "}
+                  <a href="https://metamask.io/download/">MetaMask</a>{" "}
+                  {t("cart.evm.walletOr")}{" "}
                   <a
                     href={`https://phantom.app/ul/browse/${encodeURIComponent(window.location.href)}?ref=${encodeURIComponent(window.location.origin)}`}
                   >

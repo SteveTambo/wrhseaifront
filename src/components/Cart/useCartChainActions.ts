@@ -1,6 +1,10 @@
 import type { PaymentChain } from "../../api/multichainApi";
 import i18n from "../../i18n";
-import { connectEvmWallet, discoverEvmWallets } from "../../lib/evmWallet";
+import {
+  connectEvmWallet,
+  discoverEvmWallets,
+  supportsAtomicBatch,
+} from "../../lib/evmWallet";
 import type { EvmWallet } from "../../lib/evmWallet";
 import { readPendingPayment } from "../../lib/pendingPayment";
 import { isMobileBrowser } from "../../walletProviders";
@@ -32,13 +36,12 @@ export default function useCartChainActions(options: Options) {
     ),
   ) => {
     if (!target) return;
+    if (target.paymentMode === "arc-router") options.setEvmWalletAddress(null);
     try {
       const selectedWallet =
         wallet ||
         (target.paymentMode === "arc-router"
-          ? (await discoverEvmWallets()).find(
-              (item) => item.brand === "metamask",
-            )
+          ? (await discoverEvmWallets())[0]
           : undefined);
       if (!selectedWallet) {
         options.paymentFlow.showError(
@@ -46,9 +49,18 @@ export default function useCartChainActions(options: Options) {
         );
         return;
       }
-      options.setEvmWalletAddress(
-        await connectEvmWallet(target, selectedWallet),
-      );
+      const address = await connectEvmWallet(target, selectedWallet);
+      if (
+        target.paymentMode === "arc-router" &&
+        (!target.chainId ||
+          !(await supportsAtomicBatch(
+            selectedWallet.provider,
+            address,
+            target.chainId,
+          )))
+      )
+        throw new Error(i18n.t("ui.evmWallet.arcNeedsAtomicWallet"));
+      options.setEvmWalletAddress(address);
     } catch (error) {
       options.paymentFlow.showError(
         error instanceof Error
@@ -83,12 +95,11 @@ export default function useCartChainActions(options: Options) {
     options.setPaymentMethod("USDC");
     if (chain.startsWith("evm:")) {
       const target = options.chains.find((item) => item.chain === chain);
+      if (target?.paymentMode === "arc-router") return;
       const wallets = await discoverEvmWallets();
       const preferred =
-        target?.paymentMode === "arc-router"
-          ? wallets.find((wallet) => wallet.brand === "metamask")
-          : wallets.find((wallet) => wallet.recommended) ||
-            wallets.find((wallet) => wallet.brand === "metamask");
+        wallets.find((wallet) => wallet.recommended) ||
+        wallets.find((wallet) => wallet.brand === "metamask");
       if (target && preferred) await connectEvm(preferred, target);
     }
   };

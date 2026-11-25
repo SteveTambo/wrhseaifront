@@ -6,23 +6,32 @@
 export const EVM_CHECKOUT_ENABLED =
   import.meta.env.VITE_EVM_CHECKOUT === "true";
 
+/** Arc's contract-backed atomic checkout can be rolled out independently. */
+export const ARC_CHECKOUT_ENABLED =
+  EVM_CHECKOUT_ENABLED && import.meta.env.VITE_ARC_CHECKOUT === "true";
+
 /**
  * Whether checkout offers a choice of payment network. Solana is the default and the only
- * network for Solflare and the mobile wallet. Other networks are offered to a buyer whose
- * connected wallet is Phantom (it holds Solana and EVM accounts together), and stay offered
- * to a buyer already on an EVM network so they can always switch back.
+ * network for Solflare and the mobile wallet. EVM networks are offered to buyers with a
+ * supported EVM wallet installed, to Phantom-connected buyers, or to buyers already on EVM.
  */
 export function showChainPicker({
   evmAvailable,
   solanaAddress,
   walletId,
   onEvm,
+  evmWalletAvailable = false,
 }: {
   evmAvailable: boolean;
   solanaAddress: string | null;
   walletId: string | null | undefined;
   onEvm: boolean;
+  evmWalletAvailable?: boolean;
 }): boolean {
   if (!evmAvailable) return false;
-  return onEvm || (Boolean(solanaAddress) && walletId === "phantom");
+  return (
+    onEvm ||
+    evmWalletAvailable ||
+    (Boolean(solanaAddress) && walletId === "phantom")
+  );
 }

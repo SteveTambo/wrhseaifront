@@ -140,11 +140,13 @@
       "testNetwork": "Test network",
       "defaultNetwork": "Default",
       "networkLabel": "Payment network",
-      "paymentNotice": "Pay in <strong>USDC</strong> on {{network}}. You pay a small {{feeSymbol}} network fee, and your wallet asks you to confirm each transfer.",
+      "paymentNotice": "Pay in <strong>USDC</strong> on {{network}}. You pay a small {{feeSymbol}} network fee, and your wallet asks you to confirm the payment.",
+      "arcAtomicNotice": "Confirm once in a wallet that supports atomic batches. The merchant, supplier, tax and platform payouts execute together or not at all. Keep extra USDC for the network fee.",
       "connectWallet": "Connect wallet",
       "reconnectWallet": "Reconnect",
-      "noWalletDetected": "No wallet detected. On mobile, open this page in",
-      "phantom": "Phantom"
+      "noWalletDetected": "No compatible wallet detected. Install or open",
+      "phantom": "Phantom",
+      "walletOr": "or"
     },
     "updateBanner": "WRHSE was updated. Reload before paying so your receipt and tickets can be saved. Your cart is kept.",
     "reload": "Reload"
@@ -1105,7 +1107,8 @@
       "walletNetworkOrPaymentTerms": "Wallet, network or payment terms changed. Reconnect the original account before continuing.",
       "thisPaymentIntentHasExpired": "This payment intent has expired. Recheck it before starting another payment.",
       "waitingForPaymentOfTo": "Waiting for payment {{position}} of {{count}} to confirm",
-      "confirmPaymentOfInYour": "Confirm payment {{position}} of {{count}} in your wallet"
+      "confirmPaymentOfInYour": "Confirm payment {{position}} of {{count}} in your wallet",
+      "arcNeedsAtomicWallet": "Arc checkout needs a wallet that can approve and execute one atomic payment. Choose an atomic-batch wallet; no payment was sent."
     },
     "evmWalletProvider": {
       "openThisCheckoutInAn": "Open this checkout in an EVM wallet browser or install an EVM wallet extension.",

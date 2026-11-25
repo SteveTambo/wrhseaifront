@@ -10,17 +10,23 @@ export type EvmWallet = {
   icon?: string;
   provider: InjectedProvider;
   recommended?: boolean;
+  brand?: "phantom" | "metamask" | "local-test" | "other";
 };
 
 // Base, Polygon, their testnets and the two local test chains. The server only
 // offers chains a merchant has enabled; this is a second, client-side guard.
-export const SUPPORTED_EVM_CHAIN_IDS = [8453, 137, 84532, 80002, 31337, 31338];
+export const SUPPORTED_EVM_CHAIN_IDS = [
+  8453, 137, 84532, 80002, 5042, 5042002, 31337, 31338,
+];
 const PHANTOM_RDNS = "app.phantom";
+const METAMASK_RDNS = "io.metamask";
 const NETWORK_NAMES: Record<number, string> = {
   8453: "Base",
   137: "Polygon",
   84532: "Base Sepolia",
   80002: "Polygon Amoy",
+  5042: "Arc",
+  5042002: "Arc Testnet",
 };
 
 const LOCAL_WALLET_ID = "local-test";
@@ -51,6 +57,12 @@ export function discoverEvmWallets(waitMs = 300): Promise<EvmWallet[]> {
           icon: info.icon,
           provider,
           recommended: info.rdns === PHANTOM_RDNS,
+          brand:
+            info.rdns === PHANTOM_RDNS
+              ? "phantom"
+              : info.rdns === METAMASK_RDNS
+                ? "metamask"
+                : "other",
         });
     };
     window.addEventListener("eip6963:announceProvider", onAnnounce);
@@ -72,22 +84,29 @@ export function discoverEvmWallets(waitMs = 300): Promise<EvmWallet[]> {
           name: "Phantom",
           provider: phantom,
           recommended: true,
+          brand: "phantom",
         });
       // Wallets that predate EIP-6963 only expose window.ethereum.
       if (
         legacy?.request &&
         ![...found.values()].some((w) => w.provider === legacy)
-      )
-        found.set("window.ethereum", {
-          id: "window.ethereum",
-          name: "Browser wallet",
+      ) {
+        const isMetaMask = Boolean(
+          (legacy as InjectedProvider & { isMetaMask?: boolean }).isMetaMask,
+        );
+        found.set(isMetaMask ? "metamask" : "window.ethereum", {
+          id: isMetaMask ? "metamask" : "window.ethereum",
+          name: isMetaMask ? "MetaMask" : "Browser wallet",
           provider: legacy,
+          brand: isMetaMask ? "metamask" : "other",
         });
+      }
       if (localWalletEnabled() && found.size === 0)
         found.set(LOCAL_WALLET_ID, {
           id: LOCAL_WALLET_ID,
           name: "Local test account",
           provider: localTestProvider(),
+          brand: "local-test",
         });
       // Phantom first: it is the recommended wallet for WRHSE.
       resolve(

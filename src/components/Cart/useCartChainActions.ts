@@ -24,6 +24,8 @@ type Options = {
   solanaPaymentFlow: PaymentFlow & { hasPendingScan: () => boolean };
   solanaWalletAddress: string | null;
   setEvmWalletAddress: (address: string | null) => void;
+  setEvmConnecting?: (connecting: boolean) => void;
+  isEvmConnecting?: () => boolean;
   setPaymentMode: (mode: "scan" | "wallet") => void;
   setPaymentMethod: (method: "USDC" | "HBX") => void;
 };
@@ -35,8 +37,8 @@ export default function useCartChainActions(options: Options) {
       (chain) => chain.chain === options.paymentChain,
     ),
   ) => {
-    if (!target) return;
-    if (target.paymentMode === "arc-router") options.setEvmWalletAddress(null);
+    if (!target || options.isEvmConnecting?.()) return;
+    options.setEvmConnecting?.(true);
     try {
       const selectedWallet =
         wallet ||
@@ -60,8 +62,10 @@ export default function useCartChainActions(options: Options) {
             address,
             target.chainId,
           )))
-      )
+      ) {
+        options.setEvmWalletAddress(null);
         throw new Error(i18n.t("ui.evmWallet.arcNeedsAtomicWallet"));
+      }
       options.setEvmWalletAddress(address);
     } catch (error) {
       options.paymentFlow.showError(
@@ -69,6 +73,8 @@ export default function useCartChainActions(options: Options) {
           ? error.message
           : i18n.t("ui.useCartChainActions.couldNotConnectThisWallet"),
       );
+    } finally {
+      options.setEvmConnecting?.(false);
     }
   };
 
@@ -97,11 +103,12 @@ export default function useCartChainActions(options: Options) {
     options.setPaymentMethod("USDC");
     if (chain.startsWith("evm:")) {
       const target = options.chains.find((item) => item.chain === chain);
-      if (target?.paymentMode === "arc-router") return;
       const wallets = await discoverEvmWallets();
       const preferred =
-        wallets.find((wallet) => wallet.recommended) ||
-        wallets.find((wallet) => wallet.brand === "metamask");
+        target?.paymentMode === "arc-router"
+          ? wallets.find((wallet) => wallet.brand === "metamask")
+          : wallets.find((wallet) => wallet.recommended) ||
+            wallets.find((wallet) => wallet.brand === "metamask");
       if (target && preferred) await connectEvm(preferred, target);
     }
   };

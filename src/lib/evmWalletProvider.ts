@@ -221,8 +221,38 @@ export async function checkEvmFunds(
     );
   if (gas === 0n)
     throw new NothingSentError(
-      i18n.t("ui.evmWalletProvider.yourWalletHasNoGasOn", { place }),
+      i18n.t(
+        chain.chainId === 5042 || chain.chainId === 5042002
+          ? "ui.evmWalletProvider.yourWalletHasNoArcGas"
+          : "ui.evmWalletProvider.yourWalletHasNoGasOn",
+        { place },
+      ),
     );
+}
+
+/** True when this site already has `address` selected on `chain`, without a wallet prompt. */
+export async function evmAccountOnChain(
+  chain: { chainId?: number },
+  address: string,
+) {
+  if (!chain.chainId || !/^0x[0-9a-fA-F]{40}$/.test(address)) return false;
+  try {
+    const provider = injected();
+    const [accounts, reported] = await Promise.all([
+      provider.request({ method: "eth_accounts" }),
+      provider.request({ method: "eth_chainId" }),
+    ]);
+    const connected =
+      Array.isArray(accounts) &&
+      accounts.some(
+        (item) =>
+          typeof item === "string" &&
+          item.toLowerCase() === address.toLowerCase(),
+      );
+    return connected && Number(reported) === chain.chainId;
+  } catch {
+    return false;
+  }
 }
 
 export async function restoreEvmAccount(wallet: EvmWallet) {

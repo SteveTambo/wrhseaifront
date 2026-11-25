@@ -66,7 +66,7 @@ describe("EIP-5792 atomic wallet support", () => {
         vi.fn(),
         vi.fn(),
       ),
-    ).rejects.toThrow(/atomic-batch wallet/);
+    ).rejects.toThrow(/Update MetaMask/);
     expect(rpc.calls.map((call) => call.method)).toEqual([
       "wallet_getCapabilities",
     ]);

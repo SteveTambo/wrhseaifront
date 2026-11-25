@@ -141,7 +141,13 @@
       "defaultNetwork": "Chaguomsingi",
       "networkLabel": "Mtandao wa malipo",
       "paymentNotice": "Lipa kwa <strong>USDC</strong> kwenye {{network}}. Utalipa ada ndogo ya mtandao ya {{feeSymbol}}, na wallet yako itakuomba uthibitishe malipo.",
-      "arcAtomicNotice": "Thibitisha mara moja kwa wallet inayounga mkono atomic batches. Malipo ya mfanyabiashara, wasambazaji, kodi na jukwaa yanatekelezwa pamoja au hayatekelezwi kabisa. Weka USDC ya ziada kwa ada ya mtandao.",
+      "arcPayNotice": "Unganisha MetaMask na uidhinishe Arc Testnet, kisha thibitisha malipo moja ya USDC. Kiasi cha mfanyabiashara, wasambazaji, kodi na jukwaa kinalipwa pamoja. Ada ya mtandao ni USDC.",
+      "connectMetaMask": "Unganisha MetaMask",
+      "installMetaMask": "Sakinisha MetaMask",
+      "waitingForMetaMask": "Inasubiri MetaMask",
+      "openMetaMaskPrompt": "Ikiwa huoni dirisha, fungua kiendelezi cha MetaMask.",
+      "connected": "Imeunganishwa",
+      "useAnotherAccount": "Tumia akaunti nyingine",
       "connectWallet": "Unganisha wallet",
       "reconnectWallet": "Unganisha tena",
       "noWalletDetected": "Hakuna wallet inayooana iliyopatikana. Sakinisha au fungua",
@@ -1108,7 +1114,7 @@
       "thisPaymentIntentHasExpired": "Nia hii ya malipo imeisha muda. Ikague tena kabla ya kuanza malipo mengine.",
       "waitingForPaymentOfTo": "Inasubiri malipo ya {{position}} kati ya {{count}} yathibitishwe",
       "confirmPaymentOfInYour": "Thibitisha malipo ya {{position}} kati ya {{count}} kwenye wallet yako",
-      "arcNeedsAtomicWallet": "Malipo ya Arc yanahitaji wallet inayoweza kuidhinisha na kutekeleza malipo moja ya atomiki. Chagua wallet inayounga mkono atomic batches. Hakuna malipo yaliyotumwa."
+      "arcNeedsAtomicWallet": "Sasisha MetaMask ili kuidhinisha na kulipa kwa uthibitisho mmoja. Hakuna malipo yaliyotumwa."
     },
     "evmWalletProvider": {
       "openThisCheckoutInAn": "Fungua malipo haya kwenye kivinjari cha wallet ya EVM au usakinishe kiendelezi cha wallet ya EVM.",
@@ -1119,6 +1125,7 @@
       "thisNetwork": "mtandao huu",
       "yourWalletHasUsdcOn": "Wallet yako ina USDC {{have}} kwenye {{place}}, lakini malipo haya yanahitaji {{need}}. USDC ya majaribio ya {{place}} ni bure kwenye faucet.circle.com.",
       "yourWalletHasNoGasOn": "Wallet yako haina gesi kwenye {{place}}. Pata ETH au POL kidogo ya majaribio bila malipo kutoka kwenye faucet, kisha ujaribu tena.",
+      "yourWalletHasNoArcGas": "Wallet yako inahitaji USDC kwenye {{place}} kwa ada ya mtandao. USDC ya majaribio ya {{place}} ni bure kwenye faucet.circle.com.",
       "yourWalletIsOnNetwork": "Wallet yako iko kwenye mtandao {{reported}}, si {{name}} ({{chainId}}). Badilisha hadi {{name}} kwenye wallet, kisha ujaribu tena."
     },
     "formValidation": {},

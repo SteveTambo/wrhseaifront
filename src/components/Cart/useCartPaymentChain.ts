@@ -180,6 +180,12 @@ export default function useCartPaymentChain({
     ...checkoutChains,
   ];
   const [evmWallets, setEvmWallets] = useState<EvmWallet[]>([]);
+  const [evmConnecting, setEvmConnectingState] = useState(false);
+  const evmConnectingRef = useRef(false);
+  const setEvmConnecting = (connecting: boolean) => {
+    evmConnectingRef.current = connecting;
+    setEvmConnectingState(connecting);
+  };
   const showPicker = showChainPicker({
     evmAvailable,
     solanaAddress: solanaWalletAddress,
@@ -222,6 +228,8 @@ export default function useCartPaymentChain({
     solanaPaymentFlow,
     solanaWalletAddress,
     setEvmWalletAddress,
+    setEvmConnecting,
+    isEvmConnecting: () => evmConnectingRef.current,
     setPaymentMode,
     setPaymentMethod,
   });
@@ -233,6 +241,7 @@ export default function useCartPaymentChain({
     chains,
     evmWalletAddress,
     evmWallets,
+    evmConnecting,
     evmAvailable,
     chainOptions,
     showPicker,

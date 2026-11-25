@@ -37,15 +37,16 @@ const discoverCheckoutWallets = async (
   restoreAccount: boolean,
 ) => {
   const found = await discoverEvmWallets();
-  const wallets = found.filter(
-    (wallet) =>
-      isArc ||
-      wallet.brand === "phantom" ||
-      wallet.brand === "metamask" ||
-      wallet.brand === "local-test",
+  const wallets = found.filter((wallet) =>
+    isArc
+      ? wallet.brand === "metamask"
+      : wallet.brand === "phantom" ||
+        wallet.brand === "metamask" ||
+        wallet.brand === "local-test",
   );
-  if (!restoreAccount) return { wallets, restoredAddress: null };
-  for (const wallet of isArc ? wallets : wallets.slice(0, 1)) {
+  const offered = isArc ? wallets.slice(0, 1) : wallets;
+  if (!restoreAccount) return { wallets: offered, restoredAddress: null };
+  for (const wallet of offered) {
     const restoredAddress = await restoreEvmAccount(wallet).catch(() => null);
     if (!restoredAddress) continue;
     if (
@@ -57,9 +58,9 @@ const discoverCheckoutWallets = async (
       ).catch(() => false))
     )
       continue;
-    return { wallets, restoredAddress };
+    return { wallets: offered, restoredAddress };
   }
-  return { wallets, restoredAddress: null };
+  return { wallets: offered, restoredAddress: null };
 };
 const acceptedMethodsForProduct = (
   product: CheckoutProduct,
@@ -186,7 +187,7 @@ export default function useCartPaymentChain({
     onEvm: isEvm,
     evmWalletAvailable:
       isEvm && paymentChain === ARC_TESTNET_CHAIN
-        ? evmWallets.length > 0
+        ? evmWallets.some((wallet) => wallet.brand === "metamask")
         : evmWallets.some(
             (wallet) =>
               wallet.brand === "phantom" || wallet.brand === "metamask",

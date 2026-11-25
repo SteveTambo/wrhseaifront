@@ -140,11 +140,13 @@
       "testNetwork": "Rede de teste",
       "defaultNetwork": "Padrão",
       "networkLabel": "Rede de pagamento",
-      "paymentNotice": "Pague em <strong>USDC</strong> em {{network}}. Você paga uma pequena taxa de rede {{feeSymbol}} e sua carteira solicita que você confirme cada transferência.",
+      "paymentNotice": "Pague em <strong>USDC</strong> em {{network}}. Você paga uma pequena taxa de rede {{feeSymbol}} e sua carteira solicita a confirmação do pagamento.",
+      "arcAtomicNotice": "Confirme uma vez com uma carteira compatível com lotes atômicos. Os repasses ao lojista, fornecedores, impostos e plataforma acontecem juntos ou não acontecem. Mantenha USDC extra para a taxa da rede.",
       "connectWallet": "Conectar carteira",
       "reconnectWallet": "Reconectar",
-      "noWalletDetected": "Nenhuma carteira detectada. No celular, abra esta página em",
-      "phantom": "Fantasma"
+      "noWalletDetected": "Nenhuma carteira compatível detectada. Instale ou abra",
+      "phantom": "Phantom",
+      "walletOr": "ou"
     },
     "updateBanner": "WRHSE foi atualizado. Recarregue antes de pagar para que seu recibo e ingressos possam ser salvos. Seu carrinho está guardado.",
     "reload": "Recarregar"
@@ -1105,7 +1107,8 @@
       "walletNetworkOrPaymentTerms": "A carteira, a rede ou os termos do pagamento mudaram. Reconecte a conta original antes de continuar.",
       "thisPaymentIntentHasExpired": "Esta intenção de pagamento expirou. Verifique-a novamente antes de iniciar outro pagamento.",
       "waitingForPaymentOfTo": "Aguardando a confirmação do pagamento {{position}} de {{count}}",
-      "confirmPaymentOfInYour": "Confirme o pagamento {{position}} de {{count}} em sua carteira"
+      "confirmPaymentOfInYour": "Confirme o pagamento {{position}} de {{count}} em sua carteira",
+      "arcNeedsAtomicWallet": "O checkout Arc precisa de uma carteira que aprove e execute um pagamento atômico. Escolha uma carteira compatível. Nenhum pagamento foi enviado."
     },
     "evmWalletProvider": {
       "openThisCheckoutInAn": "Abra este checkout em um navegador de carteira EVM ou instale uma extensão de carteira EVM.",

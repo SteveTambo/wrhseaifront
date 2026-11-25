@@ -90,25 +90,67 @@ describe("EvmMethodPanel", () => {
     });
 
     expect(
-      screen.getAllByRole("button", { name: /Connect wallet MetaMask/ }),
+      screen.getAllByRole("button", { name: "Connect MetaMask" }),
     ).toHaveLength(1);
+    expect(screen.getByText(/network fee is USDC/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Phantom/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Atomic Wallet/ })).toBeNull();
-    fireEvent.click(
-      screen.getByRole("button", { name: /Connect wallet MetaMask/ }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Connect MetaMask" }));
     expect(onConnect).toHaveBeenCalledWith(metamask);
   });
 
-  it("shows only the MetaMask action and install link when none is detected for Arc", () => {
-    renderPanel({ isEvm: true, evmChain: arcChain, wallets: [] });
+  it("shows an install action when MetaMask is not detected for Arc", () => {
+    const { onConnect } = renderPanel({
+      isEvm: true,
+      evmChain: arcChain,
+      wallets: [],
+    });
     expect(
-      screen.getAllByRole("button", { name: /Connect wallet MetaMask/ }),
-    ).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "MetaMask" })).toHaveAttribute(
-      "href",
-      "https://metamask.io/download/",
-    );
+      screen.getByRole("link", { name: "Install MetaMask" }),
+    ).toHaveAttribute("href", "https://metamask.io/download/");
     expect(screen.queryByRole("link", { name: "Phantom" })).toBeNull();
+    expect(onConnect).not.toHaveBeenCalled();
+  });
+
+  it("shows a waiting state while MetaMask is connecting", () => {
+    renderPanel({
+      isEvm: true,
+      evmChain: arcChain,
+      wallets: [
+        {
+          id: "metamask",
+          name: "MetaMask",
+          brand: "metamask" as const,
+          provider: { request: vi.fn() },
+        },
+      ],
+      connecting: true,
+    });
+    expect(
+      screen.getByRole("button", { name: "Waiting for MetaMask" }),
+    ).toBeDisabled();
+    expect(screen.getByText(/open the MetaMask extension/)).toBeInTheDocument();
+  });
+
+  it("shows the connected Arc account and a quieter account switch", () => {
+    const metamask = {
+      id: "metamask",
+      name: "MetaMask",
+      icon: "/metamask.svg",
+      brand: "metamask" as const,
+      provider: { request: vi.fn() },
+    };
+    const { onConnect } = renderPanel({
+      isEvm: true,
+      evmChain: arcChain,
+      wallets: [metamask],
+      walletAddress: "0x1111111111111111111111111111111111111111",
+    });
+    expect(screen.getByText("Connected")).toBeVisible();
+    expect(screen.getByText("0x1111…1111")).toBeVisible();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Use another account" }),
+    );
+    expect(onConnect).toHaveBeenCalledWith(metamask);
   });
 });

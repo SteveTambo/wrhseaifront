@@ -141,7 +141,13 @@
       "defaultNetwork": "Standard",
       "networkLabel": "Zahlungsnetzwerk",
       "paymentNotice": "Zahlen Sie in <strong>USDC</strong> auf {{network}}. Sie zahlen eine geringe {{feeSymbol}}-Netzwerkgebühr und Ihre Wallet fordert Sie zur Zahlungsbestätigung auf.",
-      "arcAtomicNotice": "Bestätigen Sie einmal mit einer Wallet, die atomare Batches unterstützt. Händler-, Lieferanten-, Steuer- und Plattformzahlungen werden gemeinsam ausgeführt oder gar nicht. Halten Sie zusätzliche USDC für die Netzwerkgebühr bereit.",
+      "arcPayNotice": "Verbinden Sie MetaMask und bestätigen Sie Arc Testnet. Bestätigen Sie danach eine USDC-Zahlung. Händler-, Lieferanten-, Steuer- und Plattformbeträge werden gemeinsam bezahlt. Die Netzwerkgebühr ist USDC.",
+      "connectMetaMask": "MetaMask verbinden",
+      "installMetaMask": "MetaMask installieren",
+      "waitingForMetaMask": "Warten auf MetaMask",
+      "openMetaMaskPrompt": "Wenn kein Fenster erscheint, öffnen Sie die MetaMask-Erweiterung.",
+      "connected": "Verbunden",
+      "useAnotherAccount": "Anderes Konto verwenden",
       "connectWallet": "wallet verbinden",
       "reconnectWallet": "Wieder verbinden",
       "noWalletDetected": "Keine kompatible Wallet erkannt. Installieren oder öffnen Sie",
@@ -1108,7 +1114,7 @@
       "thisPaymentIntentHasExpired": "Dieses payment intent ist abgelaufen. Überprüfen Sie es noch einmal, bevor Sie mit einer weiteren Zahlung beginnen.",
       "waitingForPaymentOfTo": "Warten auf die Bestätigung der Zahlung {{position}} oder {{count}}",
       "confirmPaymentOfInYour": "Bestätigen Sie die Zahlung {{position}} von {{count}} in Ihrem wallet",
-      "arcNeedsAtomicWallet": "Für Arc-Checkout ist eine Wallet erforderlich, die Genehmigung und Zahlung atomar ausführen kann. Wählen Sie eine kompatible Wallet. Es wurde keine Zahlung gesendet."
+      "arcNeedsAtomicWallet": "Aktualisieren Sie MetaMask, um die Freigabe und die Zahlung in einer Bestätigung auszuführen. Es wurde nichts bezahlt."
     },
     "evmWalletProvider": {
       "openThisCheckoutInAn": "Öffnen Sie diesen Checkout in einem EVM wallet-Browser oder installieren Sie eine EVM wallet-Erweiterung.",
@@ -1119,6 +1125,7 @@
       "thisNetwork": "dieses Netzwerk",
       "yourWalletHasUsdcOn": "Ihr wallet hat {{have}} USDC auf {{place}}, aber für diese Zahlung ist {{need}} erforderlich. Der Test USDC für {{place}} ist kostenlos unter Faucet.circle.com.",
       "yourWalletHasNoGasOn": "Ihr wallet hat kein Gas am {{place}}. Holen Sie sich einen kleinen kostenlosen ETH- oder POL-Test über einen Wasserhahn und versuchen Sie es dann erneut.",
+      "yourWalletHasNoArcGas": "Ihre Wallet benötigt USDC auf {{place}} für die Netzwerkgebühr. Test-USDC für {{place}} ist kostenlos unter faucet.circle.com.",
       "yourWalletIsOnNetwork": "Ihr wallet befindet sich im Netzwerk {{reported}}, nicht {{name}} ({{chainId}}). Wechseln Sie in wallet zu {{name}} und versuchen Sie es dann erneut."
     },
     "formValidation": {},

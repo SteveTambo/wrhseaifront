@@ -1,4 +1,8 @@
-import { connectEvmWallet, checkEvmFunds } from "../../lib/evmWallet";
+import {
+  connectEvmWallet,
+  checkEvmFunds,
+  evmAccountOnChain,
+} from "../../lib/evmWallet";
 import i18n from "../../i18n";
 import { readEvmAttempt } from "../../lib/evmPending";
 import { totalAmount } from "../../lib/orderTotals";
@@ -110,7 +114,8 @@ export default function useCartActions(options: CartActionsOptions) {
           throw new Error(
             i18n.t("ui.useCartActions.chooseAPaymentNetworkFirst"),
           );
-        await connectEvmWallet(target);
+        if (!(await evmAccountOnChain(target, options.walletAddress)))
+          await connectEvmWallet(target);
         await evmFundsCheck();
       } catch (error) {
         options.paymentFlow.showError(

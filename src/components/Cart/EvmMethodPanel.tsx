@@ -66,6 +66,68 @@ const ChainLabel = ({ option }: { option: ChainOption }) => {
   );
 };
 
+function ArcMetaMaskActions({
+  metaMask,
+  walletAddress,
+  connecting,
+  onConnect,
+}: {
+  metaMask?: EvmWallet;
+  walletAddress?: string | null;
+  connecting: boolean;
+  onConnect: (wallet?: EvmWallet) => void;
+}) {
+  const { t } = useTranslation();
+  const shortAddress = walletAddress
+    ? `${walletAddress.slice(0, 6)}…${walletAddress.slice(-4)}`
+    : "";
+  if (!metaMask && !walletAddress)
+    return (
+      <Button
+        className="evmConnectBtn"
+        component="a"
+        href="https://metamask.io/download/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {t("cart.evm.installMetaMask")}
+      </Button>
+    );
+  if (connecting)
+    return (
+      <>
+        <Button className="evmConnectBtn" disabled aria-busy="true">
+          {t("cart.evm.waitingForMetaMask")}
+        </Button>
+        <p className="evmHint">{t("cart.evm.openMetaMaskPrompt")}</p>
+      </>
+    );
+  if (walletAddress)
+    return (
+      <div className="evmConnectedRow">
+        {metaMask?.icon && (
+          <img src={metaMask.icon} alt="" width={20} height={20} />
+        )}
+        <span>{t("cart.evm.connected")}</span>
+        <span className="evmConnectedAddress">{shortAddress}</span>
+        <Button
+          className="evmAccountSwitch"
+          onClick={() => onConnect(metaMask)}
+        >
+          {t("cart.evm.useAnotherAccount")}
+        </Button>
+      </div>
+    );
+  return (
+    <Button className="evmConnectBtn" onClick={() => onConnect(metaMask)}>
+      {metaMask?.icon && (
+        <img src={metaMask.icon} alt="" width={20} height={20} />
+      )}
+      {t("cart.evm.connectMetaMask")}
+    </Button>
+  );
+}
+
 /**
  * The network picker and EVM wallet buttons for checkout. Rendered only when the
  * merchant accepts at least one EVM chain and the buyer's wallet is Phantom; Solana
@@ -89,10 +151,6 @@ export default function EvmMethodPanel({
   const visibleWallets = isArc
     ? wallets.filter((wallet) => wallet.brand === "metamask").slice(0, 1)
     : wallets;
-  const metaMask = visibleWallets[0];
-  const shortAddress = walletAddress
-    ? `${walletAddress.slice(0, 6)}…${walletAddress.slice(-4)}`
-    : "";
   return (
     <section className="evmPanel" aria-label={t("cart.evm.networkLabel")}>
       <FormControl fullWidth size="small" className="modernField evmChainField">
@@ -144,48 +202,12 @@ export default function EvmMethodPanel({
           )}
           <div className="evmWalletButtons">
             {isArc ? (
-              !metaMask && !walletAddress ? (
-                <Button
-                  className="evmConnectBtn"
-                  component="a"
-                  href="https://metamask.io/download/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t("cart.evm.installMetaMask")}
-                </Button>
-              ) : connecting ? (
-                <>
-                  <Button className="evmConnectBtn" disabled aria-busy="true">
-                    {t("cart.evm.waitingForMetaMask")}
-                  </Button>
-                  <p className="evmHint">{t("cart.evm.openMetaMaskPrompt")}</p>
-                </>
-              ) : walletAddress ? (
-                <div className="evmConnectedRow">
-                  {metaMask?.icon && (
-                    <img src={metaMask.icon} alt="" width={20} height={20} />
-                  )}
-                  <span>{t("cart.evm.connected")}</span>
-                  <span className="evmConnectedAddress">{shortAddress}</span>
-                  <Button
-                    className="evmAccountSwitch"
-                    onClick={() => onConnect(metaMask)}
-                  >
-                    {t("cart.evm.useAnotherAccount")}
-                  </Button>
-                </div>
-              ) : (
-                <Button
-                  className="evmConnectBtn"
-                  onClick={() => onConnect(metaMask)}
-                >
-                  {metaMask?.icon && (
-                    <img src={metaMask.icon} alt="" width={20} height={20} />
-                  )}
-                  {t("cart.evm.connectMetaMask")}
-                </Button>
-              )
+              <ArcMetaMaskActions
+                metaMask={visibleWallets[0]}
+                walletAddress={walletAddress}
+                connecting={connecting}
+                onConnect={onConnect}
+              />
             ) : visibleWallets.length === 0 ? (
               <>
                 <Button className="evmConnectBtn" onClick={() => onConnect()}>

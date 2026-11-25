@@ -28,6 +28,7 @@ const ClientTerms = lazyRoute(() => import("./pages/Legal/Terms"));
 const ClientPrivacy = lazyRoute(() => import("./pages/Legal/Privacy"));
 const ClientEula = lazyRoute(() => import("./pages/Legal/Eula"));
 const ClientVerify = lazyRoute(() => import("./pages/Verify/Verify"));
+const ClientArcPay = lazyRoute(() => import("./pages/ArcPay/ArcPayPage"));
 
 // Sign-in pages are noindex and never prerendered, so they don't need to be
 // in the bundle every visitor downloads.
@@ -199,6 +200,7 @@ interface SharedPageComponents {
   PrivacyPage: ComponentType;
   EulaPage: ComponentType;
   VerifyPage: ComponentType<{ variant?: "ticket" | "order" }>;
+  ArcPayPage: ComponentType;
   EmbedStorePage: ComponentType;
   EmbedProductPage: ComponentType;
 }
@@ -217,6 +219,7 @@ export const createSharedChildren = ({
   PrivacyPage,
   EulaPage,
   VerifyPage,
+  ArcPayPage,
   EmbedStorePage,
   EmbedProductPage,
 }: SharedPageComponents): RouteObject[] => [
@@ -233,6 +236,7 @@ export const createSharedChildren = ({
   { path: "/status", element: <StatusPage /> },
   { path: "/contact", element: <ContactPage /> },
   { path: "/verify/:code", element: <VerifyPage /> },
+  { path: "/pay/arc/:token", element: <ArcPayPage /> },
   { path: "/collect/:code", element: <VerifyPage variant="order" /> },
   { path: "/login", element: <Login /> },
   { path: "/signup", element: <Signup /> },
@@ -325,6 +329,7 @@ const clientChildren = createSharedChildren({
   PrivacyPage: ClientPrivacy,
   EulaPage: ClientEula,
   VerifyPage: ClientVerify,
+  ArcPayPage: ClientArcPay,
   EmbedStorePage,
   EmbedProductPage,
 });

@@ -317,6 +317,8 @@
     "scan": {
       "title": "Changanua ili ulipe",
       "total": "Jumla ya kulipa",
+      "arcAmountOnPhone": "Kiasi halisi kitaonekana kwenye simu yako baada ya kuunganisha.",
+      "arcQrAlt": "Fungua ukurasa huu wa malipo ya Arc kwenye MetaMask ya simu yako",
       "amountHbx": "Takriban {{amount}} HBX. Wallet yako itaonyesha kiasi kamili.",
       "qrAltUsdc": "Changanua ili ulipe {{amount}} USDC",
       "qrAltHbx": "Changanua ili ulipe {{amount}} USDC kwa HBX",
@@ -333,6 +335,11 @@
       "checkingExpired": "Tunakagua malipo yaliyofanywa kabla ya muda kuisha. Hii huchukua dakika moja au mbili, na msimbo utaondoka wenyewe ukiwa salama.",
       "instructionWallet": "Fungua wallet ya Solana Pay, kama Phantom, kwenye simu yako.",
       "instructionScan": "Changanua msimbo huu na uidhinishe malipo huko.",
+      "arcWallet": "Fungua msimbo huu katika MetaMask kwenye simu yako.",
+      "arcInstruction": "Idhinisha Arc Testnet, kisha thibitisha malipo moja ya USDC.",
+      "arcConfirmation": "Acha kichupo hiki wazi. Risiti itaonekana hapa simu ikimaliza.",
+      "arcPending": "Maliza malipo ya simu kabla ya kuanza mengine.",
+      "arcStillSettling": "Malipo haya bado yanaweza kuthibitishwa. Hifadhi QR hii na usianze malipo mengine bado.",
       "confirmation": "Acha kichupo hiki wazi. Risiti yako itaonekana hapa.",
       "closeNote": "Kufunga dirisha hili kunasimamisha ukaguzi hapa; hakughairi malipo kwenye simu yako.",
       "cancel": "Ghairi",
@@ -343,6 +350,17 @@
       "cancelPaying": "Malipo haya tayari yanaendelea, kwa hivyo hayawezi kughairiwa. Acha dirisha hili wazi.",
       "cancelWalletOpened": "Wallet tayari imefungua malipo haya. Kama hukuyaidhinisha, unaweza kughairi baada ya takriban dakika 3. Usilipe mara mbili.",
       "cancelFailed": "Imeshindwa kughairi malipo haya sasa hivi. Jaribu tena baada ya muda mfupi."
+    },
+    "arcPay": {
+      "title": "Lipa kwa USDC kwenye Arc",
+      "connect": "Unganisha MetaMask",
+      "waiting": "Inasubiri MetaMask",
+      "confirming": "Thibitisha malipo ya USDC kwenye MetaMask.",
+      "connected": "Imeunganishwa",
+      "paid": "Malipo yamepokelewa.",
+      "expired": "Msimbo huu wa malipo umeisha muda. Omba msimbo mpya kutoka dukani.",
+      "install": "Sakinisha MetaMask, kisha ufungue ukurasa huu tena.",
+      "failed": "Malipo haya hayakuweza kukamilika."
     },
     "success": {
       "amountPaid": "Kiasi kilicholipwa",

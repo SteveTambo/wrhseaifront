@@ -17,6 +17,7 @@ import type {
 import type { EvmWallet } from "../../lib/evmWallet";
 import type { PaymentChain } from "../../api/multichainApi";
 import type { PendingCheckoutScan } from "../../lib/checkoutScan";
+import type { ArcScanView } from "./useArcDesktopScan";
 import type { ChainOption } from "./EvmMethodPanel";
 import type { CinemaDetails } from "../../lib/cinema";
 import { isFoodCart, type CartItem } from "../../redux/cartReducer";
@@ -95,6 +96,12 @@ export interface CartCheckoutDialogProps {
   handlePayment: () => void;
   setStepMethod: () => void;
   invalidFields: string[];
+  arcScan?: ArcScanView | null;
+  arcScanWaiting?: boolean;
+  arcScanError?: string | null;
+  arcAmountOnPhone?: boolean;
+  recheckArcScan?: () => void;
+  replaceArcScan?: () => void;
 }
 
 function MethodStepContent({ props }: { props: CartCheckoutDialogProps }) {
@@ -221,8 +228,67 @@ function CheckoutSummary({
   return isFoodCart(products) ? <FoodOrderSummary products={products} /> : null;
 }
 
-export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
+function ScanStepContent({ props }: { props: CartCheckoutDialogProps }) {
   const { t } = useTranslation();
+  const {
+    step,
+    STEP,
+    paymentFlow,
+    arcScan,
+    arcScanWaiting,
+    arcScanError,
+    arcAmountOnPhone,
+    recheckArcScan,
+    replaceArcScan,
+    loading,
+    error,
+    handleClose,
+    setStep,
+    setPaymentMode,
+    setConsentAccepted,
+  } = props;
+  const leaveScan = async (release?: () => Promise<boolean>) => {
+    if (!(await release?.())) return;
+    setPaymentMode("scan");
+    setConsentAccepted(false);
+    setStep(STEP.METHOD);
+  };
+  if (step !== STEP.SCAN) return null;
+  if (!paymentFlow.scan && !arcScan)
+    return (
+      <div className="paymentFinalising" role="status" aria-live="polite">
+        <CircularProgress size={20} thickness={5} />
+        <span>{t("checkout.reopenQr")}</span>
+      </div>
+    );
+  return (
+    <CartScanStep
+      scan={(paymentFlow.scan || arcScan)!}
+      waiting={arcScan ? !!arcScanWaiting : !!paymentFlow.scanWaiting}
+      loading={loading}
+      error={arcScan ? (arcScanError ?? null) : error}
+      onClose={handleClose}
+      onRecheck={() =>
+        arcScan ? recheckArcScan?.() : paymentFlow.resumeScan?.()
+      }
+      autoReleaseMs={arcScan ? 0 : 20_000}
+      onCancelPayment={
+        arcScan ? undefined : () => leaveScan(paymentFlow.cancelScanPayment)
+      }
+      onNewCode={() =>
+        arcScan ? replaceArcScan?.() : leaveScan(paymentFlow.newScan)
+      }
+      instructionWallet={arcScan ? t("checkout.scan.arcWallet") : undefined}
+      instructionScan={arcScan ? t("checkout.scan.arcInstruction") : undefined}
+      amountOnPhone={arcAmountOnPhone}
+      confirmationText={
+        arcScan ? t("checkout.scan.arcConfirmation") : undefined
+      }
+    />
+  );
+}
+
+export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
   const {
     open,
     staleBuild,
@@ -246,8 +312,6 @@ export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
     customer,
     paymentMethod,
     handleClose,
-    paymentMode,
-    setPaymentMode,
     isEvm,
     chains,
     paymentChain,
@@ -259,7 +323,6 @@ export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
     cities,
     consentAccepted,
     setConsentAccepted,
-    setStep,
     handlePayment,
     invalidFields,
   } = props;
@@ -267,13 +330,6 @@ export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
     /** @type {import("../../lib/orderTotals").CartProduct[]} */ products;
   const quoteTotal =
     paymentFlow.checkoutQuote?.total ?? totalAmount(totalProducts);
-  // Back to the payment choice once the QR is released (expired or cancelled).
-  const leaveScan = async (release?: () => Promise<boolean>) => {
-    if (!(await release?.())) return;
-    setPaymentMode("scan");
-    setConsentAccepted(false);
-    setStep(STEP.METHOD);
-  };
   return (
     <Dialog
       open={open}
@@ -341,29 +397,11 @@ export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
           error={error}
           paymentStage={paymentFlow.stage}
           eligibilityStatus={eligibilityStatus}
-          scanMode={paymentMode === "scan"}
+          scanMode={props.paymentMode === "scan"}
           invalidFields={invalidFields}
         />
       )}
-      {step === STEP.SCAN && !paymentFlow.scan && (
-        <div className="paymentFinalising" role="status" aria-live="polite">
-          <CircularProgress size={20} thickness={5} />
-          <span>{t("checkout.reopenQr")}</span>
-        </div>
-      )}
-      {step === STEP.SCAN && paymentFlow.scan && (
-        <CartScanStep
-          scan={paymentFlow.scan}
-          waiting={!!paymentFlow.scanWaiting}
-          loading={loading}
-          error={error}
-          onClose={handleClose}
-          onRecheck={() => paymentFlow.resumeScan?.()}
-          autoReleaseMs={20_000}
-          onCancelPayment={() => leaveScan(paymentFlow.cancelScanPayment)}
-          onNewCode={() => leaveScan(paymentFlow.newScan)}
-        />
-      )}
+      <ScanStepContent props={props} />
     </Dialog>
   );
 }

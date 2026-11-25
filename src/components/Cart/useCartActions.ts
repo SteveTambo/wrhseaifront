@@ -33,6 +33,8 @@ export interface CartActionsOptions {
   isEvm: boolean;
   evmAvailable: boolean;
   scanAvailable: boolean;
+  startArcScan?: (customer: Record<string, unknown>) => Promise<void>;
+  hasPendingArcScan?: boolean;
   customer: DeliveryFormState["customer"];
   detectedCountry: DeliveryFormState["detectedCountry"];
   paymentMethod: PaymentMethod;
@@ -42,6 +44,31 @@ export interface CartActionsOptions {
   setStep: (step: string) => void;
   setOpen: (open: boolean) => void;
   setStaleBuild: (stale: boolean) => void;
+}
+
+async function handleArcScanPayment(options: CartActionsOptions) {
+  if (readEvmAttempt() || options.hasPendingArcScan) {
+    options.paymentFlow.showError(i18n.t("checkout.scan.arcPending"));
+    return;
+  }
+  const scanError = options.validateForm();
+  if (scanError) {
+    options.setAttemptedPay(true);
+    options.paymentFlow.showError(scanError);
+    return;
+  }
+  try {
+    await options.startArcScan?.({
+      ...options.customer,
+      country: options.detectedCountry,
+    });
+  } catch (error) {
+    options.paymentFlow.showError(
+      error instanceof Error
+        ? error.message
+        : i18n.t("ui.useCartActions.couldNotCheckWalletFunds"),
+    );
+  }
 }
 
 export default function useCartActions(options: CartActionsOptions) {
@@ -75,7 +102,7 @@ export default function useCartActions(options: CartActionsOptions) {
       );
       return;
     }
-    if (options.isEvm && !readEvmAttempt()) {
+    if (options.isEvm && options.paymentMode !== "scan" && !readEvmAttempt()) {
       try {
         await evmFundsCheck();
       } catch (error) {
@@ -98,6 +125,14 @@ export default function useCartActions(options: CartActionsOptions) {
       options.solanaPaymentFlow.showError(
         i18n.t("ui.useCartActions.resolveYourPreviousEvmPayment"),
       );
+      return;
+    }
+    if (options.isEvm && options.paymentMode === "scan") {
+      await handleArcScanPayment(options);
+      return;
+    }
+    if (options.isEvm && options.hasPendingArcScan) {
+      options.paymentFlow.showError(i18n.t("checkout.scan.arcPending"));
       return;
     }
     if (
@@ -164,6 +199,8 @@ export default function useCartActions(options: CartActionsOptions) {
     if (options.solanaPaymentFlow.hasPendingScan()) {
       options.setStep(STEP.SCAN);
       options.solanaPaymentFlow.resumeScan();
+    } else if (options.hasPendingArcScan) {
+      options.setStep(STEP.SCAN);
     } else if (
       !options.scanAvailable &&
       !options.isEvm &&

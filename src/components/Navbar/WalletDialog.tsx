@@ -3,25 +3,46 @@ import { useTranslation } from "../../i18n";
 import React, { useEffect, useState } from "react";
 import SharedDialog from "../SharedDialog/SharedDialog";
 import { listWalletProviders, type WalletId } from "../../walletProviders";
+import { discoverEvmWallets } from "../../lib/evmWallet";
+import type { EvmWallet } from "../../lib/evmWallet";
 
 interface WalletDialogProps {
   open: boolean;
   onClose: () => void;
   connectWallet: (walletId: WalletId) => Promise<boolean | void>;
+  connectMetaMask?: (wallet?: EvmWallet) => Promise<boolean>;
+  evmWalletAddress?: string | null;
 }
 
 export default function WalletDialog({
   open,
   onClose,
   connectWallet,
+  connectMetaMask,
+  evmWalletAddress,
 }: WalletDialogProps) {
   const { t } = useTranslation();
-  const [connectingId, setConnectingId] = useState<WalletId | null>(null);
-  // A wallet hand-off that never answers would otherwise leave every option
-  // disabled the next time the dialog opens.
+  const [connectingId, setConnectingId] = useState<
+    WalletId | "metamask" | null
+  >(null);
+  const [metaMaskWallet, setMetaMaskWallet] = useState<EvmWallet | undefined>();
   useEffect(() => {
-    if (!open) setConnectingId(null);
-  }, [open]);
+    if (!open || !connectMetaMask) {
+      setConnectingId(null);
+      setMetaMaskWallet(undefined);
+      return undefined;
+    }
+    let active = true;
+    discoverEvmWallets().then((wallets) => {
+      if (active)
+        setMetaMaskWallet(
+          wallets.find((wallet) => wallet.brand === "metamask"),
+        );
+    });
+    return () => {
+      active = false;
+    };
+  }, [open, connectMetaMask]);
   return (
     <SharedDialog
       open={open}
@@ -77,6 +98,40 @@ export default function WalletDialog({
             </span>
           </button>
         ))}
+        {connectMetaMask && (
+          <button
+            className="walletModalOption"
+            disabled={connectingId !== null}
+            aria-busy={connectingId === "metamask"}
+            onClick={async () => {
+              if (connectingId !== null) return;
+              setConnectingId("metamask");
+              try {
+                if (await connectMetaMask(metaMaskWallet)) onClose();
+              } finally {
+                setConnectingId(null);
+              }
+            }}
+          >
+            {metaMaskWallet?.icon && (
+              <img src={metaMaskWallet.icon} alt="" className="walletIcon" />
+            )}
+            <span>
+              {connectingId === "metamask"
+                ? t("walletDialog.connecting")
+                : "MetaMask"}
+            </span>
+            <span
+              className={`walletStatus${metaMaskWallet ? " installed" : ""}`}
+            >
+              {evmWalletAddress
+                ? `${evmWalletAddress.slice(0, 6)}…${evmWalletAddress.slice(-4)}`
+                : metaMaskWallet
+                  ? t("walletDialog.detected")
+                  : t("walletDialog.install")}
+            </span>
+          </button>
+        )}
       </div>
     </SharedDialog>
   );

@@ -7,6 +7,10 @@ const { listWalletProviders } = vi.hoisted(() => ({
   listWalletProviders: vi.fn(),
 }));
 vi.mock("../../walletProviders", () => ({ listWalletProviders }));
+const { discoverEvmWallets } = vi.hoisted(() => ({
+  discoverEvmWallets: vi.fn(),
+}));
+vi.mock("../../lib/evmWallet", () => ({ discoverEvmWallets }));
 
 import WalletDialog from "./WalletDialog";
 import type { WalletId } from "../../walletProviders";
@@ -25,13 +29,33 @@ describe("WalletDialog", () => {
         canOpenInApp: true,
       },
     ]);
+    discoverEvmWallets.mockResolvedValue([
+      {
+        id: "metamask",
+        name: "MetaMask",
+        icon: "/metamask.png",
+        brand: "metamask",
+        provider: { request: vi.fn() },
+      },
+    ]);
   });
 
-  it("says which wallets are detected and which open in their app", () => {
-    render(<WalletDialog open onClose={vi.fn()} connectWallet={vi.fn()} />);
+  it("says which wallets are detected and which open in their app", async () => {
+    render(
+      <WalletDialog
+        open
+        onClose={vi.fn()}
+        connectWallet={vi.fn()}
+        connectMetaMask={vi.fn()}
+        evmWalletAddress={null}
+      />,
+    );
     expect(option(/Phantom/)).toHaveTextContent("Detected");
     expect(option(/Solflare/)).toHaveTextContent("Open in Solflare");
     expect(option(/Solflare/)).toHaveTextContent("needs the app");
+    await vi.waitFor(() =>
+      expect(option(/MetaMask/)).toHaveTextContent("Detected"),
+    );
   });
 
   it("locks the other options while one wallet connects, then closes on success", async () => {
@@ -46,7 +70,13 @@ describe("WalletDialog", () => {
         }),
     );
     render(
-      <WalletDialog open onClose={onClose} connectWallet={connectWallet} />,
+      <WalletDialog
+        open
+        onClose={onClose}
+        connectWallet={connectWallet}
+        connectMetaMask={vi.fn()}
+        evmWalletAddress={null}
+      />,
     );
     await user.click(option(/Phantom/));
     expect(option(/Connecting/)).toHaveAttribute("aria-busy", "true");
@@ -64,10 +94,32 @@ describe("WalletDialog", () => {
         open
         onClose={onClose}
         connectWallet={vi.fn().mockResolvedValue(false)}
+        connectMetaMask={vi.fn()}
+        evmWalletAddress={null}
       />,
     );
     await user.click(option(/Phantom/));
     await vi.waitFor(() => expect(option(/Solflare/)).toBeEnabled());
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("connects MetaMask independently from the Solana wallet callback", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const connectMetaMask = vi.fn().mockResolvedValue(true);
+    render(
+      <WalletDialog
+        open
+        onClose={onClose}
+        connectWallet={vi.fn()}
+        connectMetaMask={connectMetaMask}
+        evmWalletAddress={null}
+      />,
+    );
+    await user.click(option(/MetaMask/));
+    await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(connectMetaMask).toHaveBeenCalledWith(
+      expect.objectContaining({ brand: "metamask" }),
+    );
   });
 });

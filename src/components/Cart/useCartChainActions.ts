@@ -31,9 +31,24 @@ export default function useCartChainActions(options: Options) {
       (chain) => chain.chain === options.paymentChain,
     ),
   ) => {
-    if (!target || !wallet) return;
+    if (!target) return;
     try {
-      options.setEvmWalletAddress(await connectEvmWallet(target, wallet));
+      const selectedWallet =
+        wallet ||
+        (target.paymentMode === "arc-router"
+          ? (await discoverEvmWallets()).find(
+              (item) => item.brand === "metamask",
+            )
+          : undefined);
+      if (!selectedWallet) {
+        options.paymentFlow.showError(
+          i18n.t("ui.useCartChainActions.couldNotConnectThisWallet"),
+        );
+        return;
+      }
+      options.setEvmWalletAddress(
+        await connectEvmWallet(target, selectedWallet),
+      );
     } catch (error) {
       options.paymentFlow.showError(
         error instanceof Error
@@ -71,8 +86,7 @@ export default function useCartChainActions(options: Options) {
       const wallets = await discoverEvmWallets();
       const preferred =
         target?.paymentMode === "arc-router"
-          ? wallets.find((wallet) => wallet.brand === "metamask") ||
-            wallets.find((wallet) => wallet.recommended)
+          ? wallets.find((wallet) => wallet.brand === "metamask")
           : wallets.find((wallet) => wallet.recommended) ||
             wallets.find((wallet) => wallet.brand === "metamask");
       if (target && preferred) await connectEvm(preferred, target);

@@ -140,11 +140,13 @@
       "testNetwork": "Mtandao wa majaribio",
       "defaultNetwork": "Chaguomsingi",
       "networkLabel": "Mtandao wa malipo",
-      "paymentNotice": "Lipa kwa <strong>USDC</strong> kwenye {{network}}. Utalipa ada ndogo ya mtandao ya {{feeSymbol}}, na wallet yako itakuomba uthibitishe kila uhamisho.",
+      "paymentNotice": "Lipa kwa <strong>USDC</strong> kwenye {{network}}. Utalipa ada ndogo ya mtandao ya {{feeSymbol}}, na wallet yako itakuomba uthibitishe malipo.",
+      "arcAtomicNotice": "Thibitisha mara moja kwa wallet inayounga mkono atomic batches. Malipo ya mfanyabiashara, wasambazaji, kodi na jukwaa yanatekelezwa pamoja au hayatekelezwi kabisa. Weka USDC ya ziada kwa ada ya mtandao.",
       "connectWallet": "Unganisha wallet",
       "reconnectWallet": "Unganisha tena",
-      "noWalletDetected": "Hakuna wallet iliyopatikana. Kwenye simu, fungua ukurasa huu kwenye",
-      "phantom": "Phantom"
+      "noWalletDetected": "Hakuna wallet inayooana iliyopatikana. Sakinisha au fungua",
+      "phantom": "Phantom",
+      "walletOr": "au"
     },
     "updateBanner": "WRHSE imesasishwa. Pakia upya kabla ya kulipa ili risiti na tiketi zako ziweze kuhifadhiwa. Kikapu chako kimehifadhiwa.",
     "reload": "Pakia upya"
@@ -1105,7 +1107,8 @@
       "walletNetworkOrPaymentTerms": "Wallet, mtandao au masharti ya malipo yamebadilika. Unganisha tena akaunti ya awali kabla ya kuendelea.",
       "thisPaymentIntentHasExpired": "Nia hii ya malipo imeisha muda. Ikague tena kabla ya kuanza malipo mengine.",
       "waitingForPaymentOfTo": "Inasubiri malipo ya {{position}} kati ya {{count}} yathibitishwe",
-      "confirmPaymentOfInYour": "Thibitisha malipo ya {{position}} kati ya {{count}} kwenye wallet yako"
+      "confirmPaymentOfInYour": "Thibitisha malipo ya {{position}} kati ya {{count}} kwenye wallet yako",
+      "arcNeedsAtomicWallet": "Malipo ya Arc yanahitaji wallet inayoweza kuidhinisha na kutekeleza malipo moja ya atomiki. Chagua wallet inayounga mkono atomic batches. Hakuna malipo yaliyotumwa."
     },
     "evmWalletProvider": {
       "openThisCheckoutInAn": "Fungua malipo haya kwenye kivinjari cha wallet ya EVM au usakinishe kiendelezi cha wallet ya EVM.",

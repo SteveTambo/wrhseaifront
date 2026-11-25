@@ -140,11 +140,13 @@
       "testNetwork": "Testnetzwerk",
       "defaultNetwork": "Standard",
       "networkLabel": "Zahlungsnetzwerk",
-      "paymentNotice": "Zahlen Sie in <strong>USDC</strong> auf {{network}}. Sie zahlen eine geringe {{feeSymbol}}-Netzwerkgebühr und Ihr wallet fordert Sie auf, jede Übertragung zu bestätigen.",
+      "paymentNotice": "Zahlen Sie in <strong>USDC</strong> auf {{network}}. Sie zahlen eine geringe {{feeSymbol}}-Netzwerkgebühr und Ihre Wallet fordert Sie zur Zahlungsbestätigung auf.",
+      "arcAtomicNotice": "Bestätigen Sie einmal mit einer Wallet, die atomare Batches unterstützt. Händler-, Lieferanten-, Steuer- und Plattformzahlungen werden gemeinsam ausgeführt oder gar nicht. Halten Sie zusätzliche USDC für die Netzwerkgebühr bereit.",
       "connectWallet": "wallet verbinden",
       "reconnectWallet": "Wieder verbinden",
-      "noWalletDetected": "Kein wallet erkannt. Öffnen Sie diese Seite auf Mobilgeräten in",
-      "phantom": "Phantom"
+      "noWalletDetected": "Keine kompatible Wallet erkannt. Installieren oder öffnen Sie",
+      "phantom": "Phantom",
+      "walletOr": "oder"
     },
     "updateBanner": "WRHSE wurde aktualisiert. Laden Sie Ihr Konto vor dem Bezahlen erneut auf, damit Ihre Quittung und Ihre Tickets gespeichert werden können. Ihr Warenkorb bleibt erhalten.",
     "reload": "Neu laden"
@@ -1105,7 +1107,8 @@
       "walletNetworkOrPaymentTerms": "Wallet, Netzwerk oder Zahlungsbedingungen geändert. Verbinden Sie das ursprüngliche Konto erneut, bevor Sie fortfahren.",
       "thisPaymentIntentHasExpired": "Dieses payment intent ist abgelaufen. Überprüfen Sie es noch einmal, bevor Sie mit einer weiteren Zahlung beginnen.",
       "waitingForPaymentOfTo": "Warten auf die Bestätigung der Zahlung {{position}} oder {{count}}",
-      "confirmPaymentOfInYour": "Bestätigen Sie die Zahlung {{position}} von {{count}} in Ihrem wallet"
+      "confirmPaymentOfInYour": "Bestätigen Sie die Zahlung {{position}} von {{count}} in Ihrem wallet",
+      "arcNeedsAtomicWallet": "Für Arc-Checkout ist eine Wallet erforderlich, die Genehmigung und Zahlung atomar ausführen kann. Wählen Sie eine kompatible Wallet. Es wurde keine Zahlung gesendet."
     },
     "evmWalletProvider": {
       "openThisCheckoutInAn": "Öffnen Sie diesen Checkout in einem EVM wallet-Browser oder installieren Sie eine EVM wallet-Erweiterung.",

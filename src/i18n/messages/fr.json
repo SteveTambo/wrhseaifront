@@ -140,11 +140,13 @@
       "testNetwork": "Réseau de test",
       "defaultNetwork": "Par défaut",
       "networkLabel": "Réseau de paiement",
-      "paymentNotice": "Payez en <strong>USDC</strong> sur {{network}}. Vous payez de faibles frais de réseau de {{feeSymbol}}, et votre wallet vous demande de confirmer chaque transfert.",
+      "paymentNotice": "Payez en <strong>USDC</strong> sur {{network}}. Vous payez de faibles frais de réseau de {{feeSymbol}}, et votre wallet vous demande de confirmer le paiement.",
+      "arcAtomicNotice": "Confirmez une fois avec un wallet compatible avec les lots atomiques. Les versements au marchand, aux fournisseurs, aux impôts et à la plateforme sont tous exécutés ensemble ou pas du tout. Gardez des USDC supplémentaires pour les frais réseau.",
       "connectWallet": "Connecter un wallet",
       "reconnectWallet": "Reconnecter",
-      "noWalletDetected": "Aucun wallet détecté. Sur mobile, ouvrez cette page dans",
-      "phantom": "Phantom"
+      "noWalletDetected": "Aucun wallet compatible détecté. Installez ou ouvrez",
+      "phantom": "Phantom",
+      "walletOr": "ou"
     },
     "updateBanner": "WRHSE a été mis à jour. Rechargez la page avant de payer pour enregistrer votre reçu et vos billets. Votre panier est conservé.",
     "reload": "Recharger"
@@ -1060,7 +1062,8 @@
       "walletNetworkOrPaymentTerms": "Le wallet, le réseau ou les conditions de paiement ont changé. Reconnectez le compte d'origine avant de continuer.",
       "thisPaymentIntentHasExpired": "Cette intention de paiement a expiré. Vérifiez-la avant de démarrer un autre paiement.",
       "waitingForPaymentOfTo": "En attente de la confirmation du paiement {{position}} sur {{count}}",
-      "confirmPaymentOfInYour": "Confirmez le paiement {{position}} sur {{count}} dans votre wallet"
+      "confirmPaymentOfInYour": "Confirmez le paiement {{position}} sur {{count}} dans votre wallet",
+      "arcNeedsAtomicWallet": "Le checkout Arc nécessite un wallet capable d’approuver et d’exécuter un paiement atomique. Choisissez un wallet compatible. Aucun paiement n’a été envoyé."
     },
     "evmWalletProvider": {
       "openThisCheckoutInAn": "Ouvrez ce checkout dans le navigateur d'un wallet EVM ou installez une extension de wallet EVM.",

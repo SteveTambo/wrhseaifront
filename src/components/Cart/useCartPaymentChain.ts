@@ -3,7 +3,11 @@ import { fetchCheckoutChains } from "../../api/multichainApi";
 import { discoverEvmWallets, restoreEvmAccount } from "../../lib/evmWallet";
 import type { EvmWallet } from "../../lib/evmWallet";
 import { readEvmAttempt } from "../../lib/evmPending";
-import { EVM_CHECKOUT_ENABLED, showChainPicker } from "../../lib/evmFeature";
+import {
+  ARC_CHECKOUT_ENABLED,
+  EVM_CHECKOUT_ENABLED,
+  showChainPicker,
+} from "../../lib/evmFeature";
 import { SOLANA_CLUSTER } from "../../lib/solanaCluster";
 import usePaymentFlow from "../../hooks/usePaymentFlow";
 import useEvmPaymentFlow from "../../hooks/useEvmPaymentFlow";
@@ -29,6 +33,49 @@ const acceptedMethodsForProduct = (
   product.acceptedPaymentMethods.length > 0
     ? (product.acceptedPaymentMethods as CartPaymentMethod[])
     : ["USDC"];
+const getAvailablePaymentMethods = (
+  products: CheckoutProduct[],
+  isEvm: boolean,
+): CartPaymentMethod[] =>
+  products.reduce(
+    (common, product) =>
+      common.filter((method) =>
+        acceptedMethodsForProduct(product).includes(method),
+      ),
+    CART_PAYMENT_METHODS.filter((method) => !isEvm || method === "USDC"),
+  );
+const useCheckoutChains = (productKey: string) => {
+  const [chains, setChains] = useState<
+    Awaited<ReturnType<typeof fetchCheckoutChains>>
+  >([]);
+  useEffect(() => {
+    const noChains = (current: typeof chains) =>
+      current.length ? [] : current;
+    if (!EVM_CHECKOUT_ENABLED || !productKey) {
+      setChains(noChains);
+      return;
+    }
+    const controller = new AbortController();
+    fetchCheckoutChains(productKey.split(","), controller.signal)
+      .then((ready) => {
+        if (!controller.signal.aborted)
+          setChains(
+            ready.filter(
+              (chain) =>
+                chain.chain.startsWith("evm:") &&
+                ((chain.chain !== "evm:5042" &&
+                  chain.chain !== "evm:5042002") ||
+                  ARC_CHECKOUT_ENABLED),
+            ),
+          );
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setChains(noChains);
+      });
+    return () => controller.abort();
+  }, [productKey]);
+  return chains;
+};
 
 export default function useCartPaymentChain({
   products,
@@ -37,11 +84,16 @@ export default function useCartPaymentChain({
   setOpen,
 }: Options) {
   const [paymentChain, setPaymentChain] = useState<string>(() =>
-    String(readEvmAttempt()?.request.paymentChain || "solana"),
+    String(
+      readEvmAttempt()?.request.paymentChain ||
+        (import.meta.env.DEV &&
+        import.meta.env.VITE_LOCAL_ARC_PREVIEW === "true"
+          ? "evm:5042002"
+          : "solana"),
+    ),
   );
-  const [chains, setChains] = useState<
-    Awaited<ReturnType<typeof fetchCheckoutChains>>
-  >([]);
+  const productKey = products.map((product) => product.id).join(",");
+  const chains = useCheckoutChains(productKey);
   const [evmWalletAddress, setEvmWalletAddress] = useState<string | null>(null);
   const isEvm = paymentChain.startsWith("evm:");
   const walletAddress = isEvm ? evmWalletAddress : solanaWalletAddress;
@@ -75,13 +127,7 @@ export default function useCartPaymentChain({
     }
   }, [completedOrder, scan, setOpen, setStep]);
 
-  const availablePaymentMethods = products.reduce(
-    (common, product) =>
-      common.filter((method) =>
-        acceptedMethodsForProduct(product).includes(method),
-      ),
-    CART_PAYMENT_METHODS.filter((method) => !isEvm || method === "USDC"),
-  );
+  const availablePaymentMethods = getAvailablePaymentMethods(products, isEvm);
   const [paymentMethod, setPaymentMethod] = useState<CartPaymentMethod>("USDC");
   useEffect(() => {
     if (!availablePaymentMethods.includes(paymentMethod)) {
@@ -89,55 +135,39 @@ export default function useCartPaymentChain({
     }
   }, [availablePaymentMethods, paymentMethod]);
 
-  const productKey = products.map((product) => product.id).join(",");
   useClearQuoteOnCartChange(products, evmPaymentFlow.clearQuote);
-  useEffect(() => {
-    // The list belongs to the cart it was fetched for: an empty cart or a failed fetch must
-    // not leave the previous cart's chains on offer.
-    const noChains = (current: typeof chains) =>
-      current.length ? [] : current;
-    if (!EVM_CHECKOUT_ENABLED || !productKey) {
-      setChains(noChains);
-      return;
-    }
-    const controller = new AbortController();
-    fetchCheckoutChains(productKey.split(","), controller.signal)
-      .then((ready) => {
-        if (!controller.signal.aborted)
-          setChains(ready.filter((chain) => chain.chain.startsWith("evm:")));
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setChains(noChains);
-      });
-    return () => controller.abort();
-  }, [productKey]);
-
   const evmAvailable = chains.length > 0;
   const chainOptions = [
     { chain: "solana", name: "Solana", testnet: SOLANA_CLUSTER === "devnet" },
     ...chains,
   ];
+  const [evmWallets, setEvmWallets] = useState<EvmWallet[]>([]);
   const showPicker = showChainPicker({
     evmAvailable,
     solanaAddress: solanaWalletAddress,
     walletId: getStoredWalletId(),
     onEvm: isEvm,
+    evmWalletAvailable: evmWallets.some(
+      (wallet) => wallet.brand === "phantom" || wallet.brand === "metamask",
+    ),
   });
-  const [evmWallets, setEvmWallets] = useState<EvmWallet[]>([]);
   const evmAddressRef = useRef(evmWalletAddress);
   evmAddressRef.current = evmWalletAddress;
   useEffect(() => {
-    if (!isEvm) return;
+    if (!EVM_CHECKOUT_ENABLED || !productKey) return;
     let cancelled = false;
     discoverEvmWallets().then(async (found) => {
       const offered = found.filter(
-        (wallet) => wallet.recommended || wallet.id === "local-test",
+        (wallet) =>
+          wallet.brand === "phantom" ||
+          wallet.brand === "metamask" ||
+          wallet.brand === "local-test",
       );
       if (cancelled) return;
       setEvmWallets(offered);
       // Restoring re-selects the wallet that owns later requests, so it must not override a
       // wallet the buyer has already connected.
-      if (offered[0] && !evmAddressRef.current) {
+      if (isEvm && offered[0] && !evmAddressRef.current) {
         const restored = await restoreEvmAccount(offered[0]).catch(() => null);
         if (restored && !cancelled)
           setEvmWalletAddress((current) => current || restored);
@@ -146,7 +176,7 @@ export default function useCartPaymentChain({
     return () => {
       cancelled = true;
     };
-  }, [isEvm]);
+  }, [isEvm, productKey]);
 
   const { connectEvm, changeChain } = useCartChainActions({
     chains,

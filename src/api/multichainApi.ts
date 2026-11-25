@@ -13,6 +13,7 @@ export const chainSchema = z.looseObject({
   tokenIdentifier: z.optional(z.string()),
   tokenSymbol: z.optional(z.string()),
   paymentContract: z.optional(z.string()),
+  paymentMode: z.optional(z.string()),
   confirmationPolicy: z.optional(z.string()),
   testnet: z.optional(z.boolean()),
   nativeCurrency: z.optional(
@@ -30,6 +31,9 @@ export const evmIntentSchema = z.looseObject({
   amountUnits: z.string().check(z.regex(/^\d+$/)),
   payer: z.string(),
   tokenIdentifier: z.string(),
+  paymentContract: z.optional(z.string()),
+  routerCallData: z.optional(z.string()),
+  paymentMode: z.optional(z.string()),
   confirmationPolicy: z.string(),
   transfers: z
     .array(

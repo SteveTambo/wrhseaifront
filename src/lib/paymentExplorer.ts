@@ -6,6 +6,8 @@ const EVM_EXPLORERS: Record<string, string> = {
   "evm:137": "https://polygonscan.com",
   "evm:84532": "https://sepolia.basescan.org",
   "evm:80002": "https://amoy.polygonscan.com",
+  "evm:5042": "https://explorer.arc.io",
+  "evm:5042002": "https://testnet.arcscan.app",
 };
 
 export function buildPaymentExplorerUrl(signature: string, chain = "solana") {

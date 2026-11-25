@@ -48,6 +48,16 @@ function NetworkMark({ chain }: { chain: string }) {
         />
       </svg>
     );
+  if (/^evm:(5042|5042002)$/.test(chain))
+    return (
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="#171717" />
+        <path
+          d="M20 8 31 31h-5l-2.2-5H16L13.8 31H9L20 8Zm0 9-2.1 5h4.2L20 17Z"
+          fill="#fff"
+        />
+      </svg>
+    );
   return (
     <svg viewBox="0 0 40 40" aria-hidden="true">
       <rect width="40" height="40" rx="12" fill="#999" />

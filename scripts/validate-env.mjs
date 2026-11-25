@@ -33,10 +33,12 @@ const REQUIRED_VARS = [
 //   - VITE_USDC_TO_HBX_RATE: unset disables $HBX (hbxAmount returns null).
 //   - VITE_SENTRY_DSN: unset disables error reporting.
 //   - VITE_EVM_CHECKOUT: "true" turns on the separate EVM (Base, Polygon) USDC checkout; off by default.
+//   - VITE_ARC_CHECKOUT: "true" turns on the Arc atomic-router checkout; requires VITE_EVM_CHECKOUT.
 const OPTIONAL_VARS = [
   "VITE_USDC_TO_HBX_RATE",
   "VITE_SENTRY_DSN",
   "VITE_EVM_CHECKOUT",
+  "VITE_ARC_CHECKOUT",
 ];
 
 function isSet(key) {

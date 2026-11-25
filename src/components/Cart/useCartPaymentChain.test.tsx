@@ -66,7 +66,7 @@ describe("useCartPaymentChain", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.discoverEvmWallets.mockResolvedValue([
-      { id: "local-test", name: "Local", provider: {} },
+      { id: "local-test", name: "Local", brand: "local-test", provider: {} },
     ]);
     mocks.restoreEvmAccount.mockResolvedValue(
       "0x1111111111111111111111111111111111111111",

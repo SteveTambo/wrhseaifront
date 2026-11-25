@@ -55,19 +55,47 @@ export async function sendAtomicBatch(
     })) as Record<string, { atomic?: { status?: string } }> | null;
     atomic = capabilities?.[chainId]?.atomic?.status;
   } catch {
+    if (intent.paymentMode === "arc-router")
+      throw new NothingSentError(i18n.t("ui.evmWallet.arcNeedsAtomicWallet"));
     return null;
   }
   // "ready" would ask the buyer to upgrade their account first; use the plain path instead.
-  if (atomic !== "supported") return null;
-  const transfer = new Interface(["function transfer(address,uint256)"]);
-  const calls = legs.map((index) => ({
-    to: intent.tokenIdentifier,
-    value: "0x0",
-    data: transfer.encodeFunctionData("transfer", [
-      intent.transfers[index].to,
-      BigInt(intent.transfers[index].amountUnits),
-    ]),
-  }));
+  if (atomic !== "supported") {
+    if (intent.paymentMode === "arc-router")
+      throw new NothingSentError(i18n.t("ui.evmWallet.arcNeedsAtomicWallet"));
+    return null;
+  }
+  let calls: Array<{ to: string; value: string; data: string }>;
+  if (intent.paymentMode === "arc-router") {
+    if (!intent.paymentContract || !intent.routerCallData)
+      throw new NothingSentError(
+        i18n.t("ui.evmWallet.walletNetworkOrPaymentTerms"),
+      );
+    const erc20 = new Interface([
+      "function approve(address,uint256) returns (bool)",
+    ]);
+    calls = [
+      {
+        to: intent.tokenIdentifier,
+        value: "0x0",
+        data: erc20.encodeFunctionData("approve", [
+          intent.paymentContract,
+          BigInt(intent.amountUnits),
+        ]),
+      },
+      { to: intent.paymentContract, value: "0x0", data: intent.routerCallData },
+    ];
+  } else {
+    const transfer = new Interface(["function transfer(address,uint256)"]);
+    calls = legs.map((index) => ({
+      to: intent.tokenIdentifier,
+      value: "0x0",
+      data: transfer.encodeFunctionData("transfer", [
+        intent.transfers[index].to,
+        BigInt(intent.transfers[index].amountUnits),
+      ]),
+    }));
+  }
   onStage(i18n.t("ui.evmWallet.confirmThePaymentInYour"));
   batch?.save({}); // before the request, so a lost answer is never paid twice
   let started: unknown;
@@ -89,7 +117,11 @@ export async function sendAtomicBatch(
     // Refused or not supported: the wallet sent nothing, so the marker can go.
     if (BATCH_UNSUPPORTED.includes(code) || code === 4001)
       batch?.save(undefined);
-    if (BATCH_UNSUPPORTED.includes(code)) return null;
+    if (BATCH_UNSUPPORTED.includes(code)) {
+      if (intent.paymentMode === "arc-router")
+        throw new NothingSentError(i18n.t("ui.evmWallet.arcNeedsAtomicWallet"));
+      return null;
+    }
     throw error;
   }
   const id =
@@ -245,11 +277,30 @@ export async function sendEvmTransfers(
   await checkEvmFunds(
     { chainId: intent.chainId, tokenIdentifier: intent.tokenIdentifier },
     account,
-    legs.reduce(
-      (sum, index) => sum + BigInt(intent.transfers[index].amountUnits),
-      0n,
-    ),
+    intent.paymentMode === "arc-router"
+      ? total
+      : legs.reduce(
+          (sum, index) => sum + BigInt(intent.transfers[index].amountUnits),
+          0n,
+        ),
   );
+  if (intent.paymentMode === "arc-router") {
+    if (legs.length !== intent.transfers.length)
+      throw new NothingSentError(
+        i18n.t("ui.evmWallet.walletNetworkOrPaymentTerms"),
+      );
+    const batched = await sendAtomicBatch(
+      injected(),
+      intent,
+      legs,
+      account,
+      onStage,
+      onSent,
+      batch,
+    );
+    if (batched) return batched;
+    throw new NothingSentError(i18n.t("ui.evmWallet.arcNeedsAtomicWallet"));
+  }
   if (legs.length > 1) {
     const batched = await sendAtomicBatch(
       injected(),

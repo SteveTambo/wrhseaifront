@@ -264,6 +264,7 @@ export default defineConfig((configEnv) => {
       // Deploy runs tests before build. Resolve generated SSR imports to
       // fixtures only in tests, including on clean checkouts without dist/.
       alias: [
+        { find: "react-router-dom", replacement: "react-router" },
         {
           find: /^(?:\.\.?\/)+dist\/server\/entry-server\.js$/,
           replacement: fileURLToPath(
@@ -301,11 +302,8 @@ export default defineConfig((configEnv) => {
       // individual test timeout aligned with the hook timeout so coverage
       // runs do not fail before the coverage gate is evaluated.
       testTimeout: 30_000,
-      // vmThreads reuses one jsdom per worker instead of building one per test
-      // file, which was over half of every run (334s at 6 workers, 124s with
-      // this pool). Tests that need to fake window.location mock
-      // lib/reloadPage instead: under this pool jsdom's location can't be
-      // redefined.
+      // The test alias above keeps react-router-dom's CommonJS wrapper out of
+      // vmThreads, while preserving isolation between component suites.
       pool: "vmThreads",
       // CI hosts are small; locally use the cores there are, leaving two free.
       maxWorkers: process.env.CI

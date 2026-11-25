@@ -83,6 +83,10 @@ export default function EvmMethodPanel({
 }: EvmMethodPanelProps) {
   const { t } = useTranslation();
   const feeSymbol = evmChain?.nativeCurrency?.symbol || "ETH";
+  const isArc = evmChain?.paymentMode === "arc-router";
+  const visibleWallets = isArc
+    ? wallets.filter((wallet) => wallet.brand === "metamask").slice(0, 1)
+    : wallets;
   return (
     <section className="evmPanel" aria-label={t("cart.evm.networkLabel")}>
       <FormControl fullWidth size="small" className="modernField evmChainField">
@@ -132,7 +136,25 @@ export default function EvmMethodPanel({
             <p className="evmArcNotice">{t("cart.evm.arcAtomicNotice")}</p>
           )}
           <div className="evmWalletButtons">
-            {wallets.length === 0 ? (
+            {isArc ? (
+              <>
+                <Button
+                  className={`evmConnectBtn${walletAddress ? " is-connected" : ""}`}
+                  onClick={() => onConnect(visibleWallets[0])}
+                >
+                  {walletAddress
+                    ? t("cart.evm.reconnectWallet")
+                    : t("cart.evm.connectWallet")}{" "}
+                  MetaMask
+                </Button>
+                {visibleWallets.length === 0 && (
+                  <p className="evmHint">
+                    {t("cart.evm.noWalletDetected")}{" "}
+                    <a href="https://metamask.io/download/">MetaMask</a>.
+                  </p>
+                )}
+              </>
+            ) : visibleWallets.length === 0 ? (
               <>
                 <Button className="evmConnectBtn" onClick={() => onConnect()}>
                   {t("cart.evm.connectWallet")}
@@ -150,7 +172,7 @@ export default function EvmMethodPanel({
                 </p>
               </>
             ) : (
-              wallets.map((wallet) => (
+              visibleWallets.map((wallet) => (
                 <Button
                   key={wallet.id}
                   className={`evmConnectBtn${walletAddress ? " is-connected" : ""}`}

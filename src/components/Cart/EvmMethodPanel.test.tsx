@@ -6,6 +6,11 @@ const options = [
   { chain: "solana", name: "Solana" },
   { chain: "evm:137", name: "Polygon" },
 ];
+const arcChain = {
+  chain: "evm:5042002",
+  name: "Arc Testnet",
+  paymentMode: "arc-router",
+};
 
 function renderPanel(overrides = {}) {
   const onChangeChain = vi.fn();
@@ -62,5 +67,47 @@ describe("EvmMethodPanel", () => {
     ).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Reconnect Phantom" }));
     expect(onConnect).toHaveBeenCalledWith(wallet);
+  });
+
+  it("offers one MetaMask connection for Arc and no other wallet", () => {
+    const phantom = {
+      id: "phantom",
+      name: "Phantom",
+      provider: { request: vi.fn() },
+      brand: "phantom" as const,
+    };
+    const metamask = {
+      id: "metamask",
+      name: "MetaMask",
+      provider: { request: vi.fn() },
+      brand: "metamask" as const,
+    };
+    const duplicateMetaMask = { ...metamask, id: "metamask-duplicate" };
+    const { onConnect } = renderPanel({
+      isEvm: true,
+      evmChain: arcChain,
+      wallets: [phantom, metamask, duplicateMetaMask],
+    });
+
+    expect(
+      screen.getAllByRole("button", { name: /Connect wallet MetaMask/ }),
+    ).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: /Phantom/ })).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: /Connect wallet MetaMask/ }),
+    );
+    expect(onConnect).toHaveBeenCalledWith(metamask);
+  });
+
+  it("shows only the MetaMask action and install link when none is detected for Arc", () => {
+    renderPanel({ isEvm: true, evmChain: arcChain, wallets: [] });
+    expect(
+      screen.getAllByRole("button", { name: /Connect wallet MetaMask/ }),
+    ).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "MetaMask" })).toHaveAttribute(
+      "href",
+      "https://metamask.io/download/",
+    );
+    expect(screen.queryByRole("link", { name: "Phantom" })).toBeNull();
   });
 });

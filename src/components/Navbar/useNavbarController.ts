@@ -16,6 +16,11 @@ import useNavbarEffects from "./useNavbarEffects";
 import useNavbarScroll from "./useNavbarScroll";
 import type { RootState, AppDispatch } from "../../redux/store";
 import type { Area } from "../../api/marketplaceApi";
+import { discoverEvmWallets } from "../../lib/evmWallet";
+import type { EvmWallet } from "../../lib/evmWallet";
+import { openExternal } from "../../lib/native";
+import { showToast } from "../../lib/toastStore";
+import i18n from "../../i18n";
 
 const INFO_LINKS = [
   { to: "/what-is-wrhse", label: "What is WRHSE" },
@@ -38,6 +43,7 @@ export default function useNavbarController() {
   const [searchOpen, setSearchOpen] = useState(false);
   const closeSearch = useCallback(() => setSearchOpen(false), []);
   const [walletModalOpen, setWalletModalOpen] = useState(false);
+  const [evmWalletAddress, setEvmWalletAddress] = useState<string | null>(null);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [areasMenuOpen, setAreasMenuOpen] = useState(false);
   const areasMenuRef = useRef<HTMLDivElement>(null);
@@ -56,6 +62,32 @@ export default function useNavbarController() {
   const currentUser = persistedStateReady ? persistedCurrentUser : null;
   const { walletAddress, usdcBalance, connectWallet, disconnectWallet } =
     useWalletConnection();
+  const connectMetaMask = useCallback(async (wallet?: EvmWallet) => {
+    try {
+      const selectedWallet =
+        wallet ||
+        (await discoverEvmWallets()).find((item) => item.brand === "metamask");
+      if (!selectedWallet) {
+        openExternal("https://metamask.io/download/");
+        return false;
+      }
+      const accounts = await selectedWallet.provider.request({
+        method: "eth_requestAccounts",
+      });
+      if (
+        !Array.isArray(accounts) ||
+        typeof accounts[0] !== "string" ||
+        !/^0x[0-9a-fA-F]{40}$/.test(accounts[0])
+      )
+        throw new Error("MetaMask returned no EVM account.");
+      setEvmWalletAddress(accounts[0]);
+      return true;
+    } catch (error) {
+      console.error(error);
+      showToast(i18n.t("ui.useWalletConnection.couldnTConnectToThat"), "error");
+      return false;
+    }
+  }, []);
   const shownWalletAddress = persistedStateReady ? walletAddress : null;
   const dispatch = useDispatch<AppDispatch>();
   const accountQuery = useQuery({
@@ -144,6 +176,8 @@ export default function useNavbarController() {
     closeSearch,
     walletModalOpen,
     setWalletModalOpen,
+    evmWalletAddress,
+    connectMetaMask,
     accountMenuOpen,
     setAccountMenuOpen,
     areasMenuOpen,

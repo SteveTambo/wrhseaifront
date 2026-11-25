@@ -155,18 +155,24 @@ describe("useCartPaymentChain", () => {
     expect(mocks.restoreEvmAccount).toHaveBeenCalledOnce();
   });
 
-  it("offers all detected providers on Arc instead of assuming MetaMask supports batching", async () => {
+  it("offers one MetaMask provider on Arc and excludes all other wallets", async () => {
     mocks.discoverEvmWallets.mockResolvedValue([
       { id: "metamask", name: "MetaMask", brand: "metamask", provider: {} },
+      {
+        id: "metamask-duplicate",
+        name: "MetaMask",
+        brand: "metamask",
+        provider: {},
+      },
+      { id: "phantom", name: "Phantom", brand: "phantom", provider: {} },
       { id: "other", name: "Atomic Wallet", brand: "other", provider: {} },
     ]);
     mocks.fetchCheckoutChains.mockResolvedValue([arcChain]);
     const { result } = render(["a"]);
     act(() => mocks.actions.setPaymentChain("evm:5042002" as never));
-    await waitFor(() => expect(result.current.evmWallets).toHaveLength(2));
+    await waitFor(() => expect(result.current.evmWallets).toHaveLength(1));
     expect(result.current.evmWallets.map((wallet) => wallet.id)).toEqual([
       "metamask",
-      "other",
     ]);
   });
 });

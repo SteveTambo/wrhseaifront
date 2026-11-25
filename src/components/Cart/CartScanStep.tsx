@@ -28,6 +28,9 @@ interface CartScanStepProps {
   // for it to expire. Omitted where a flow cannot cancel.
   onCancelPayment?: () => void;
   confirmationText?: string;
+  instructionWallet?: string;
+  instructionScan?: string;
+  amountOnPhone?: boolean;
   autoReleaseMs?: number;
   titleId?: string;
 }
@@ -87,6 +90,9 @@ function ScanPaymentDetails({
   waiting,
   error,
   confirmationText,
+  instructionWallet,
+  instructionScan,
+  amountOnPhone,
   expired,
   urgent,
   expiresIn,
@@ -95,8 +101,14 @@ function ScanPaymentDetails({
   qrFailed,
 }: Pick<
   CartScanStepProps,
-  "scan" | "waiting" | "error" | "confirmationText"
+  | "scan"
+  | "waiting"
+  | "error"
+  | "confirmationText"
+  | "instructionWallet"
+  | "instructionScan"
 > & {
+  amountOnPhone?: boolean;
   expired: boolean;
   urgent: boolean;
   expiresIn: string;
@@ -111,7 +123,11 @@ function ScanPaymentDetails({
         <span className="scanPaymentAmountLabel">
           {t("checkout.scan.total")}
         </span>
-        <strong className="scanPaymentTotal">{total} USDC</strong>
+        <strong className="scanPaymentTotal">
+          {amountOnPhone && scan.totalUsdc == null && !scan.order?.totals.total
+            ? t("checkout.scan.arcAmountOnPhone")
+            : `${total} USDC`}
+        </strong>
         {scan.paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0 && (
           <span className="scanPaymentHbx">
             {t("checkout.scan.amountHbx", {
@@ -131,12 +147,16 @@ function ScanPaymentDetails({
             src={qrImage}
             width="280"
             height="280"
-            alt={t(
-              scan.paymentMethod === "HBX"
-                ? "checkout.scan.qrAltHbx"
-                : "checkout.scan.qrAltUsdc",
-              { amount: total },
-            )}
+            alt={
+              amountOnPhone && scan.totalUsdc == null
+                ? t("checkout.scan.arcQrAlt")
+                : t(
+                    scan.paymentMethod === "HBX"
+                      ? "checkout.scan.qrAltHbx"
+                      : "checkout.scan.qrAltUsdc",
+                    { amount: total },
+                  )
+            }
           />
         ) : (
           <p>
@@ -192,8 +212,8 @@ function ScanPaymentDetails({
         </Alert>
       )}
       <ol className="scanPaymentSteps">
-        <li>{t("checkout.scan.instructionWallet")}</li>
-        <li>{t("checkout.scan.instructionScan")}</li>
+        <li>{instructionWallet ?? t("checkout.scan.instructionWallet")}</li>
+        <li>{instructionScan ?? t("checkout.scan.instructionScan")}</li>
         <li>{confirmationText ?? t("checkout.scan.confirmation")}</li>
       </ol>
       <p className="scanPaymentNote">{t("checkout.scan.closeNote")}</p>
@@ -211,6 +231,9 @@ export default function CartScanStep({
   onRecheck,
   onCancelPayment,
   confirmationText,
+  instructionWallet,
+  instructionScan,
+  amountOnPhone = false,
   // When set, an expired code re-runs the guarded "New QR code" check on this
   // interval, so the stale code clears itself once it is safe. Only for flows
   // where that check merely returns to the cart (it must not start a payment).
@@ -250,6 +273,9 @@ export default function CartScanStep({
         waiting={waiting}
         error={error}
         confirmationText={confirmationText}
+        instructionWallet={instructionWallet}
+        instructionScan={instructionScan}
+        amountOnPhone={amountOnPhone}
         expired={expired}
         urgent={urgent}
         expiresIn={expiresIn}

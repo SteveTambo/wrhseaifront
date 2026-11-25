@@ -184,7 +184,7 @@ keeps modal keyboard focus inside its active container. `src/lib/lazyRoute.ts`
 handles stale route chunks by allowing one session-scoped page reload after a
 failed import; preserve its storage-write guard to prevent reload loops.
 
-The EVM payment flow still owns wallet sequencing and attempt locking.
+The EVM payment flow still owns wallet sequencing and attempt locking. Arc Testnet checkout connects MetaMask when that network is selected, keeps a dismissed account, and reuses the connection at pay time when the account is already on Arc. A wallet that cannot approve and pay in one confirmation is cleared before any payment is requested.
 `evmPaymentRecovery.ts` owns durable-intent recovery and order recording, while
 `evmPaymentModel.ts` owns the public receipt and progress-stage types. Preserve
 the re-exports from `useEvmPaymentFlow.ts` because checkout views consume them.

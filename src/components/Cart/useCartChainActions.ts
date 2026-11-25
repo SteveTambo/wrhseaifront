@@ -41,7 +41,9 @@ export default function useCartChainActions(options: Options) {
       const selectedWallet =
         wallet ||
         (target.paymentMode === "arc-router"
-          ? (await discoverEvmWallets())[0]
+          ? (await discoverEvmWallets()).find(
+              (item) => item.brand === "metamask",
+            )
           : undefined);
       if (!selectedWallet) {
         options.paymentFlow.showError(

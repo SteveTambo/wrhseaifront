@@ -317,6 +317,8 @@
     "scan": {
       "title": "Zum Bezahlen scannen",
       "total": "Gesamtbetrag zu zahlen",
+      "arcAmountOnPhone": "Der genaue Betrag wird nach dem Verbinden auf Ihrem Telefon angezeigt.",
+      "arcQrAlt": "Öffnen Sie diese Arc-Zahlungsseite auf Ihrem Telefon in MetaMask",
       "amountHbx": "Über {{amount}} HBX. Ihr wallet zeigt den genauen Betrag an.",
       "qrAltUsdc": "Zum Bezahlen scannen {{amount}} USDC",
       "qrAltHbx": "Scannen Sie, um den {{amount}} USDC-Äquivalent in HBX zu bezahlen",
@@ -332,7 +334,12 @@
       "expired": "Abgelaufen",
       "checkingExpired": "Es wird geprüft, ob eine Zahlung vor Ablauf erfolgt ist. Dies dauert ein oder zwei Minuten und der Code wird von selbst gelöscht, sobald er sicher ist.",
       "instructionWallet": "Öffnen Sie auf Ihrem Telefon ein Solana Pay wallet, z. B. Phantom.",
-      "instructionScan": "Scannen Sie diesen Code und genehmigen Sie dort die Zahlung.",
+      "instructionScan": "Scannen Sie diesen Code und genehmigen Sie die Zahlung dort.",
+      "arcWallet": "Öffnen Sie diesen Code in MetaMask auf Ihrem Telefon.",
+      "arcInstruction": "Genehmigen Sie Arc Testnet und bestätigen Sie eine USDC-Zahlung.",
+      "arcConfirmation": "Lassen Sie diesen Tab offen. Die Quittung erscheint hier, wenn das Telefon fertig ist.",
+      "arcPending": "Schließen Sie die Telefonzahlung ab, bevor Sie eine weitere starten.",
+      "arcStillSettling": "Diese Zahlung wird möglicherweise noch bestätigt. Behalten Sie diesen QR-Code und starten Sie noch keine weitere Zahlung.",
       "confirmation": "Lassen Sie diese Registerkarte geöffnet. Ihre Quittung erscheint hier.",
       "closeNote": "Wenn Sie dieses Fenster schließen, wird die Überprüfung hier beendet. Eine Zahlung auf Ihrem Telefon wird dadurch nicht storniert.",
       "cancel": "Abbrechen",
@@ -343,6 +350,17 @@
       "cancelPaying": "Diese Zahlung läuft bereits und kann daher nicht storniert werden. Lassen Sie dieses Fenster geöffnet.",
       "cancelWalletOpened": "A wallet hat diese Zahlung bereits geöffnet. Wenn Sie es nicht genehmigt haben, können Sie es in etwa 3 Minuten stornieren. Zahlen Sie nicht zweimal.",
       "cancelFailed": "Diese Zahlung konnte derzeit nicht storniert werden. Versuchen Sie es gleich noch einmal."
+    },
+    "arcPay": {
+      "title": "Mit USDC auf Arc bezahlen",
+      "connect": "MetaMask verbinden",
+      "waiting": "Warten auf MetaMask",
+      "confirming": "Bestätigen Sie die USDC-Zahlung in MetaMask.",
+      "connected": "Verbunden",
+      "paid": "Zahlung eingegangen.",
+      "expired": "Dieser Zahlungscode ist abgelaufen. Bitten Sie den Shop um einen neuen Code.",
+      "install": "Installieren Sie MetaMask und öffnen Sie diese Seite erneut.",
+      "failed": "Diese Zahlung konnte nicht abgeschlossen werden."
     },
     "success": {
       "amountPaid": "Gezahlter Betrag",

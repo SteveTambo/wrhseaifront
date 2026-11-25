@@ -10,6 +10,7 @@ import Status from "./pages/Status/Status";
 import Store from "./pages/Store/Store";
 import Terms from "./pages/Legal/Terms";
 import Verify from "./pages/Verify/Verify";
+import ArcPayPage from "./pages/ArcPay/ArcPayPage";
 import WhatIsAgenticAi from "./pages/WhatIsAgenticAi/WhatIsAgenticAi";
 import WhatIsIvana from "./pages/WhatIsIvana/WhatIsIvana";
 import WhatIsWrhse from "./pages/WhatIsWrhse/WhatIsWrhse";
@@ -30,6 +31,7 @@ const serverChildren = createSharedChildren({
   PrivacyPage: Privacy,
   EulaPage: Eula,
   VerifyPage: Verify,
+  ArcPayPage,
   EmbedStorePage,
   EmbedProductPage,
 });

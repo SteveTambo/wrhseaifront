@@ -477,6 +477,8 @@
     "scan": {
       "title": "Scannez pour payer",
       "total": "Total à payer",
+      "arcAmountOnPhone": "Le montant exact s'affiche sur votre téléphone une fois connecté.",
+      "arcQrAlt": "Ouvrez cette page de paiement Arc dans MetaMask sur votre téléphone",
       "amountHbx": "Environ {{amount}} HBX. Votre wallet affiche le montant exact.",
       "qrAltUsdc": "Scannez pour payer {{amount}} USDC",
       "qrAltHbx": "Scannez pour payer l'équivalent de {{amount}} USDC en HBX",
@@ -493,6 +495,11 @@
       "checkingExpired": "Vérification d'un paiement effectué avant l'expiration. Cela prend une à deux minutes ; le code disparaît automatiquement dès que le paiement est confirmé.",
       "instructionWallet": "Ouvrez sur votre téléphone un wallet Solana Pay, comme Phantom.",
       "instructionScan": "Scannez ce code et approuvez le paiement.",
+      "arcWallet": "Ouvrez ce code dans MetaMask sur votre téléphone.",
+      "arcInstruction": "Approuvez Arc Testnet, puis confirmez un paiement USDC.",
+      "arcConfirmation": "Gardez cet onglet ouvert. Le reçu apparaît ici quand le téléphone a terminé.",
+      "arcPending": "Terminez le paiement sur le téléphone avant d'en commencer un autre.",
+      "arcStillSettling": "Ce paiement est peut-être encore en cours de confirmation. Gardez ce QR code et ne démarrez pas un autre paiement.",
       "confirmation": "Gardez cet onglet ouvert. Votre reçu s'affichera ici.",
       "closeNote": "Fermer cette fenêtre arrête la vérification ici, mais n'annule pas un paiement effectué sur votre téléphone.",
       "cancel": "Annuler",
@@ -503,6 +510,17 @@
       "cancelPaying": "Ce paiement est déjà en cours et ne peut pas être annulé. Gardez cette fenêtre ouverte.",
       "cancelWalletOpened": "Un wallet a déjà ouvert ce paiement. Si vous ne l'avez pas approuvé, vous pourrez l'annuler dans environ 3 minutes. Ne payez pas deux fois.",
       "cancelFailed": "Impossible d'annuler ce paiement pour le moment. Réessayez dans un instant."
+    },
+    "arcPay": {
+      "title": "Payer en USDC sur Arc",
+      "connect": "Connecter MetaMask",
+      "waiting": "En attente de MetaMask",
+      "confirming": "Confirmez le paiement USDC dans MetaMask.",
+      "connected": "Connecté",
+      "paid": "Paiement reçu.",
+      "expired": "Ce code de paiement a expiré. Demandez un nouveau code à la boutique.",
+      "install": "Installez MetaMask, puis rouvrez cette page.",
+      "failed": "Ce paiement n'a pas pu être terminé."
     },
     "success": {
       "amountPaid": "Montant payé",

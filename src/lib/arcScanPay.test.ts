@@ -1,0 +1,39 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  canReplaceArcScan,
+  intentForVisit,
+  metamaskArcPayUrl,
+} from "./arcScanPay";
+
+describe("Arc scan pay", () => {
+  it("builds a MetaMask dapp link for the phone page", () => {
+    expect(metamaskArcPayUrl("https://www.wrhse.top", "token")).toBe(
+      "https://metamask.app.link/dapp/www.wrhse.top/pay/arc/token",
+    );
+  });
+
+  it("replaces a code only after it expires unpaid", () => {
+    expect(
+      canReplaceArcScan("waiting", new Date(Date.now() - 1000).toISOString()),
+    ).toBe(true);
+    expect(
+      canReplaceArcScan("paid", new Date(Date.now() - 1000).toISOString()),
+    ).toBe(false);
+    expect(
+      canReplaceArcScan("bound", new Date(Date.now() + 60_000).toISOString()),
+    ).toBe(false);
+  });
+
+  it("resumes one saved intent for the same account", async () => {
+    const saved = { payer: "0xabc", intentId: "evm:5042002:one" };
+    const bind = vi.fn();
+    await expect(intentForVisit(saved, "0xABC", bind)).resolves.toBe(saved);
+    expect(bind).not.toHaveBeenCalled();
+
+    const created = { payer: "0xabc", intentId: "evm:5042002:two" };
+    bind.mockResolvedValue(created);
+    await expect(intentForVisit(null, "0xabc", bind)).resolves.toBe(created);
+    await expect(intentForVisit(created, "0xabc", bind)).resolves.toBe(created);
+    expect(bind).toHaveBeenCalledTimes(1);
+  });
+});

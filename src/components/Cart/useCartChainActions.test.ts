@@ -1,0 +1,91 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { PaymentChain } from "../../api/multichainApi";
+import type { EvmWallet } from "../../lib/evmWallet";
+import useCartChainActions from "./useCartChainActions";
+
+const mocks = vi.hoisted(() => ({
+  connectEvmWallet: vi.fn(),
+  discoverEvmWallets: vi.fn(),
+  supportsAtomicBatch: vi.fn(),
+}));
+
+vi.mock("../../lib/evmWallet", () => ({
+  connectEvmWallet: mocks.connectEvmWallet,
+  discoverEvmWallets: mocks.discoverEvmWallets,
+  supportsAtomicBatch: mocks.supportsAtomicBatch,
+}));
+
+const account = "0x1111111111111111111111111111111111111111";
+const arcChain: PaymentChain = {
+  chain: "evm:5042002",
+  chainId: 5042002,
+  name: "Arc Testnet",
+  ready: true,
+  enabled: true,
+  rpcUrl: "https://rpc.testnet.arc.io",
+  paymentMode: "arc-router",
+};
+const wallet: EvmWallet = {
+  id: "atomic-wallet",
+  name: "Atomic Wallet",
+  brand: "other",
+  provider: { request: vi.fn() },
+};
+
+function options() {
+  return {
+    chains: [arcChain],
+    paymentChain: arcChain.chain,
+    setPaymentChain: vi.fn(),
+    loading: false,
+    paymentFlow: { showError: vi.fn() },
+    evmPaymentFlow: {
+      showError: vi.fn(),
+      checkBeforeSwitch: vi.fn().mockResolvedValue(true),
+    },
+    solanaPaymentFlow: {
+      showError: vi.fn(),
+      hasPendingScan: vi.fn().mockReturnValue(false),
+    },
+    solanaWalletAddress: null,
+    setEvmWalletAddress: vi.fn(),
+    setPaymentMode: vi.fn(),
+    setPaymentMethod: vi.fn(),
+  };
+}
+
+describe("Arc wallet connection", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.connectEvmWallet.mockResolvedValue(account);
+    mocks.supportsAtomicBatch.mockResolvedValue(true);
+    mocks.discoverEvmWallets.mockResolvedValue([wallet]);
+  });
+
+  it("accepts a wallet only after it reports atomic-batch support", async () => {
+    const config = options();
+    const actions = useCartChainActions(config);
+    await actions.connectEvm(wallet, arcChain);
+
+    expect(mocks.supportsAtomicBatch).toHaveBeenCalledWith(
+      wallet.provider,
+      account,
+      5042002,
+    );
+    expect(config.setEvmWalletAddress).toHaveBeenLastCalledWith(account);
+    expect(config.paymentFlow.showError).not.toHaveBeenCalled();
+  });
+
+  it("rejects a wallet without atomic-batch support before setting its address", async () => {
+    mocks.supportsAtomicBatch.mockResolvedValue(false);
+    const config = options();
+    const actions = useCartChainActions(config);
+    await actions.connectEvm(wallet, arcChain);
+
+    expect(config.setEvmWalletAddress).not.toHaveBeenCalledWith(account);
+    expect(config.setEvmWalletAddress).toHaveBeenLastCalledWith(null);
+    expect(config.paymentFlow.showError).toHaveBeenCalledWith(
+      expect.stringContaining("atomic-batch wallet"),
+    );
+  });
+});

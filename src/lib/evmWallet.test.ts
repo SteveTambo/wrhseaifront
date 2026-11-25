@@ -3,6 +3,7 @@ import {
   CONFIRM_DEADLINE_MS,
   connectEvmWallet,
   sendAtomicBatch,
+  supportsAtomicBatch,
   waitUntilWalletIdle,
   withConfirmDeadline,
 } from "./evmWallet";
@@ -40,6 +41,57 @@ function wallet(handlers: Record<string, (params?: unknown[]) => unknown>) {
 }
 
 describe("atomic batch (EIP-5792)", () => {
+  it("checks atomic support for the connected account and chain", async () => {
+    const rpc = wallet({ wallet_getCapabilities: () => supported });
+    await expect(supportsAtomicBatch(rpc, account, 8453)).resolves.toBe(true);
+    expect(rpc.calls).toEqual([
+      {
+        method: "wallet_getCapabilities",
+        params: [account, ["0x2105"]],
+      },
+    ]);
+  });
+
+  it("rejects wallets that do not report atomic execution as supported", async () => {
+    const rpc = wallet({
+      wallet_getCapabilities: () => ({
+        "0x2105": { atomic: { status: "ready" } },
+      }),
+    });
+    await expect(supportsAtomicBatch(rpc, account, 8453)).resolves.toBe(false);
+  });
+
+  it("never submits an Arc payment when the wallet lacks atomic support", async () => {
+    const rpc = wallet({ wallet_getCapabilities: () => ({}) });
+    await expect(
+      sendAtomicBatch(
+        rpc,
+        {
+          chainId: 5042002,
+          paymentMode: "arc-router",
+        } as never,
+        legs,
+        account,
+        vi.fn(),
+        vi.fn(),
+      ),
+    ).rejects.toThrow(/atomic-batch wallet/);
+    expect(rpc.calls.map((call) => call.method)).toEqual([
+      "wallet_getCapabilities",
+    ]);
+  });
+
+  it("surfaces capability lookup failures other than unsupported-method errors", async () => {
+    const rpc = wallet({
+      wallet_getCapabilities: () => {
+        throw Object.assign(new Error("RPC unavailable"), { code: -32000 });
+      },
+    });
+    await expect(supportsAtomicBatch(rpc, account, 8453)).rejects.toThrow(
+      "RPC unavailable",
+    );
+  });
+
   it("uses separate transfers when the wallet has no batching", async () => {
     const rpc = wallet({});
     const sent = vi.fn();

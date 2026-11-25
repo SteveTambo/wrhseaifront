@@ -24,6 +24,24 @@ type Rpc = Pick<InjectedProvider, "request">;
 const BATCH_UNSUPPORTED = [4200, -32601, 5700, 5710, 5740, 5750, 5760];
 const codeOf = (error: unknown) => (error as { code?: number })?.code;
 
+export async function supportsAtomicBatch(
+  rpc: Rpc,
+  account: string,
+  chainId: number,
+): Promise<boolean> {
+  const rpcChainId = `0x${chainId.toString(16)}`;
+  try {
+    const capabilities = (await rpc.request({
+      method: "wallet_getCapabilities",
+      params: [account, [rpcChainId]],
+    })) as Record<string, { atomic?: { status?: string } }> | null;
+    return capabilities?.[rpcChainId]?.atomic?.status === "supported";
+  } catch (error) {
+    if (BATCH_UNSUPPORTED.includes(codeOf(error) ?? 0)) return false;
+    throw error;
+  }
+}
+
 /**
  * One atomic batch of every transfer, using EIP-5792 `wallet_sendCalls`, so the buyer
  * confirms once and either every leg is paid or none is. Used only when the wallet says it
@@ -47,20 +65,15 @@ export async function sendAtomicBatch(
       throw new Error(i18n.t("ui.evmWallet.yourWalletMayStillBe"));
     return followAndForget(rpc, batch.saved.id, legs, onStage, onSent, batch);
   }
-  let atomic: unknown;
+  let atomicSupported = false;
   try {
-    const capabilities = (await rpc.request({
-      method: "wallet_getCapabilities",
-      params: [account, [chainId]],
-    })) as Record<string, { atomic?: { status?: string } }> | null;
-    atomic = capabilities?.[chainId]?.atomic?.status;
-  } catch {
-    if (intent.paymentMode === "arc-router")
-      throw new NothingSentError(i18n.t("ui.evmWallet.arcNeedsAtomicWallet"));
+    atomicSupported = await supportsAtomicBatch(rpc, account, intent.chainId);
+  } catch (error) {
+    if (intent.paymentMode === "arc-router") throw error;
     return null;
   }
   // "ready" would ask the buyer to upgrade their account first; use the plain path instead.
-  if (atomic !== "supported") {
+  if (!atomicSupported) {
     if (intent.paymentMode === "arc-router")
       throw new NothingSentError(i18n.t("ui.evmWallet.arcNeedsAtomicWallet"));
     return null;

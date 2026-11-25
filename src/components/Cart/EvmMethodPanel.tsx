@@ -84,9 +84,7 @@ export default function EvmMethodPanel({
   const { t } = useTranslation();
   const feeSymbol = evmChain?.nativeCurrency?.symbol || "ETH";
   const isArc = evmChain?.paymentMode === "arc-router";
-  const visibleWallets = isArc
-    ? wallets.filter((wallet) => wallet.brand === "metamask").slice(0, 1)
-    : wallets;
+  const visibleWallets = wallets;
   return (
     <section className="evmPanel" aria-label={t("cart.evm.networkLabel")}>
       <FormControl fullWidth size="small" className="modernField evmChainField">
@@ -136,40 +134,28 @@ export default function EvmMethodPanel({
             <p className="evmArcNotice">{t("cart.evm.arcAtomicNotice")}</p>
           )}
           <div className="evmWalletButtons">
-            {isArc ? (
-              <>
-                <Button
-                  className={`evmConnectBtn${walletAddress ? " is-connected" : ""}`}
-                  onClick={() => onConnect(visibleWallets[0])}
-                >
-                  {walletAddress
-                    ? t("cart.evm.reconnectWallet")
-                    : t("cart.evm.connectWallet")}{" "}
-                  MetaMask
-                </Button>
-                {visibleWallets.length === 0 && (
-                  <p className="evmHint">
-                    {t("cart.evm.noWalletDetected")}{" "}
-                    <a href="https://metamask.io/download/">MetaMask</a>.
-                  </p>
-                )}
-              </>
-            ) : visibleWallets.length === 0 ? (
+            {visibleWallets.length === 0 ? (
               <>
                 <Button className="evmConnectBtn" onClick={() => onConnect()}>
                   {t("cart.evm.connectWallet")}
                 </Button>
-                <p className="evmHint">
-                  {t("cart.evm.noWalletDetected")}{" "}
-                  <a href="https://metamask.io/download/">MetaMask</a>{" "}
-                  {t("cart.evm.walletOr")}{" "}
-                  <a
-                    href={`https://phantom.app/ul/browse/${encodeURIComponent(window.location.href)}?ref=${encodeURIComponent(window.location.origin)}`}
-                  >
-                    {t("cart.evm.phantom")}
-                  </a>
-                  .
-                </p>
+                {isArc ? (
+                  <p className="evmHint">
+                    {t("ui.evmWallet.arcNeedsAtomicWallet")}
+                  </p>
+                ) : (
+                  <p className="evmHint">
+                    {t("cart.evm.noWalletDetected")}{" "}
+                    <a href="https://metamask.io/download/">MetaMask</a>{" "}
+                    {t("cart.evm.walletOr")}{" "}
+                    <a
+                      href={`https://phantom.app/ul/browse/${encodeURIComponent(window.location.href)}?ref=${encodeURIComponent(window.location.origin)}`}
+                    >
+                      {t("cart.evm.phantom")}
+                    </a>
+                    .
+                  </p>
+                )}
               </>
             ) : (
               visibleWallets.map((wallet) => (

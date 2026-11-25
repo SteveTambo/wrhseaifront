@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { fetchCheckoutChains } from "../../api/multichainApi";
-import { discoverEvmWallets, restoreEvmAccount } from "../../lib/evmWallet";
+import {
+  discoverEvmWallets,
+  restoreEvmAccount,
+  supportsAtomicBatch,
+} from "../../lib/evmWallet";
 import type { EvmWallet } from "../../lib/evmWallet";
 import { readEvmAttempt } from "../../lib/evmPending";
 import {
@@ -19,7 +23,8 @@ import useClearQuoteOnCartChange from "./useClearQuoteOnCartChange";
 
 type CheckoutProduct = CartItem;
 type CartPaymentMethod = "USDC" | "HBX";
-const ARC_TESTNET_CHAIN = "evm:5042002";
+const ARC_TESTNET_CHAIN_ID = 5042002;
+const ARC_TESTNET_CHAIN = `evm:${ARC_TESTNET_CHAIN_ID}`;
 type Options = {
   products: CheckoutProduct[];
   solanaWalletAddress: string | null;
@@ -27,6 +32,35 @@ type Options = {
   setOpen: (open: boolean) => void;
 };
 const CART_PAYMENT_METHODS = ["USDC", "HBX"] as const;
+const discoverCheckoutWallets = async (
+  isArc: boolean,
+  restoreAccount: boolean,
+) => {
+  const found = await discoverEvmWallets();
+  const wallets = found.filter(
+    (wallet) =>
+      isArc ||
+      wallet.brand === "phantom" ||
+      wallet.brand === "metamask" ||
+      wallet.brand === "local-test",
+  );
+  if (!restoreAccount) return { wallets, restoredAddress: null };
+  for (const wallet of isArc ? wallets : wallets.slice(0, 1)) {
+    const restoredAddress = await restoreEvmAccount(wallet).catch(() => null);
+    if (!restoredAddress) continue;
+    if (
+      isArc &&
+      !(await supportsAtomicBatch(
+        wallet.provider,
+        restoredAddress,
+        ARC_TESTNET_CHAIN_ID,
+      ).catch(() => false))
+    )
+      continue;
+    return { wallets, restoredAddress };
+  }
+  return { wallets, restoredAddress: null };
+};
 const acceptedMethodsForProduct = (
   product: CheckoutProduct,
 ): CartPaymentMethod[] =>
@@ -150,39 +184,28 @@ export default function useCartPaymentChain({
     solanaAddress: solanaWalletAddress,
     walletId: getStoredWalletId(),
     onEvm: isEvm,
-    evmWalletAvailable: isEvm
-      ? evmWallets.some((wallet) => wallet.brand === "metamask")
-      : evmWallets.some(
-          (wallet) => wallet.brand === "phantom" || wallet.brand === "metamask",
-        ),
+    evmWalletAvailable:
+      isEvm && paymentChain === ARC_TESTNET_CHAIN
+        ? evmWallets.length > 0
+        : evmWallets.some(
+            (wallet) =>
+              wallet.brand === "phantom" || wallet.brand === "metamask",
+          ),
   });
   const evmAddressRef = useRef(evmWalletAddress);
   evmAddressRef.current = evmWalletAddress;
   useEffect(() => {
     if (!EVM_CHECKOUT_ENABLED || !productKey) return;
     let cancelled = false;
-    discoverEvmWallets().then(async (found) => {
-      const offered = found.filter((wallet) =>
-        isEvm && paymentChain === ARC_TESTNET_CHAIN
-          ? wallet.brand === "metamask"
-          : wallet.brand === "phantom" ||
-            wallet.brand === "metamask" ||
-            wallet.brand === "local-test",
-      );
-      if (cancelled) return;
-      setEvmWallets(
-        isEvm && paymentChain === ARC_TESTNET_CHAIN
-          ? offered.slice(0, 1)
-          : offered,
-      );
-      // Restoring re-selects the wallet that owns later requests, so it must not override a
-      // wallet the buyer has already connected.
-      if (isEvm && offered[0] && !evmAddressRef.current) {
-        const restored = await restoreEvmAccount(offered[0]).catch(() => null);
-        if (restored && !cancelled)
-          setEvmWalletAddress((current) => current || restored);
-      }
-    });
+    const isArc = isEvm && paymentChain === ARC_TESTNET_CHAIN;
+    discoverCheckoutWallets(isArc, isEvm && !evmAddressRef.current).then(
+      ({ wallets, restoredAddress }) => {
+        if (cancelled) return;
+        setEvmWallets(wallets);
+        if (restoredAddress)
+          setEvmWalletAddress((current) => current || restoredAddress);
+      },
+    );
     return () => {
       cancelled = true;
     };

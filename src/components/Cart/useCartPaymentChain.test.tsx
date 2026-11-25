@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   fetchCheckoutChains: vi.fn(),
   discoverEvmWallets: vi.fn(),
   restoreEvmAccount: vi.fn(),
+  supportsAtomicBatch: vi.fn(),
   clearQuote: vi.fn(),
   actions: {} as Record<string, (value: never) => void>,
 }));
@@ -16,6 +17,7 @@ vi.mock("../../api/multichainApi", () => ({
 vi.mock("../../lib/evmWallet", () => ({
   discoverEvmWallets: mocks.discoverEvmWallets,
   restoreEvmAccount: mocks.restoreEvmAccount,
+  supportsAtomicBatch: mocks.supportsAtomicBatch,
 }));
 vi.mock("../../lib/evmPending", () => ({ readEvmAttempt: () => null }));
 vi.mock("../../lib/evmFeature", () => ({
@@ -83,6 +85,7 @@ describe("useCartPaymentChain", () => {
     mocks.restoreEvmAccount.mockResolvedValue(
       "0x1111111111111111111111111111111111111111",
     );
+    mocks.supportsAtomicBatch.mockResolvedValue(true);
   });
 
   it("drops the previous cart's chains when the next fetch fails", async () => {
@@ -150,5 +153,20 @@ describe("useCartPaymentChain", () => {
       ),
     );
     expect(mocks.restoreEvmAccount).toHaveBeenCalledOnce();
+  });
+
+  it("offers all detected providers on Arc instead of assuming MetaMask supports batching", async () => {
+    mocks.discoverEvmWallets.mockResolvedValue([
+      { id: "metamask", name: "MetaMask", brand: "metamask", provider: {} },
+      { id: "other", name: "Atomic Wallet", brand: "other", provider: {} },
+    ]);
+    mocks.fetchCheckoutChains.mockResolvedValue([arcChain]);
+    const { result } = render(["a"]);
+    act(() => mocks.actions.setPaymentChain("evm:5042002" as never));
+    await waitFor(() => expect(result.current.evmWallets).toHaveLength(2));
+    expect(result.current.evmWallets.map((wallet) => wallet.id)).toEqual([
+      "metamask",
+      "other",
+    ]);
   });
 });

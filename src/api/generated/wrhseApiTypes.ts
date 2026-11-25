@@ -1,6 +1,52 @@
 /* Generated from docs/openapi.json. Do not edit by hand. */
 export interface components {
   schemas: {
+    ArcScanCreateRequest: {
+      lineItems: Array<{
+        productId: number;
+        quantity: number;
+        size?: string;
+        seatIds?: Array<string>;
+        [key: string]: unknown;
+      }>;
+      customer?: {
+        [key: string]: unknown;
+      };
+    };
+    ArcScanCreateResponse: {
+      token: string;
+      expiresAt: string;
+      path: string;
+    };
+    ArcScanCheckoutRequest: {
+      walletAddress: string;
+    };
+    ArcScanSessionStatus: {
+      token: string;
+      status: "waiting" | "bound" | "paid" | "expired";
+      canReplace?: boolean;
+      expiresAt: string;
+      intentId: string | null;
+      checkoutToken: string | null;
+      totalUsdc: number | null;
+      breakdown: {
+        netAmount: number;
+        vatAmount: number;
+        transactionFee: number;
+        total: number;
+      };
+      catalogItems: Array<{
+        [key: string]: unknown;
+      }>;
+      orderId: number | null;
+      txSignature: string | null;
+      collectionCode: string | null;
+      tickets: Array<{
+        [key: string]: unknown;
+      }>;
+      payer: string | null;
+      productIds: Array<string | number>;
+    };
     PublicStorePage: {
       data: Array<components["schemas"]["PublicStore"]>;
       pageSize: number;
@@ -189,6 +235,86 @@ export interface paths {
         };
         "413": {
           description: "The range contains more than 10,000 rows in a source dataset.";
+        };
+      };
+    };
+  };
+  "/api/webthree/evm/arc-scan": {
+    post: {
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["ArcScanCreateRequest"];
+        };
+      };
+      responses: {
+        "200": {
+          description: "Request completed.";
+        };
+        "201": {
+          description: "Pay page token and pre-bind expiry.";
+          content: {
+            "application/json": components["schemas"]["ArcScanCreateResponse"];
+          };
+        };
+        "400": {
+          description: "Invalid cart or unsupported payment flow.";
+        };
+      };
+    };
+  };
+  "/api/webthree/evm/arc-scan/{token}/checkout": {
+    post: {
+      parameters: {
+        path?: {
+          token: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["ArcScanCheckoutRequest"];
+        };
+      };
+      responses: {
+        "200": {
+          description: "Existing payer-bound intent resumed.";
+        };
+        "201": {
+          description: "Payer-bound Arc checkout intent created.";
+        };
+        "400": {
+          description: "Invalid wallet address.";
+        };
+        "409": {
+          description: "Session is paid or bound to another payer.";
+        };
+        "410": {
+          description: "Session has expired.";
+        };
+        "502": {
+          description: "Payment engine returned an invalid quote.";
+        };
+      };
+    };
+  };
+  "/api/webthree/evm/arc-scan/{token}": {
+    get: {
+      parameters: {
+        path?: {
+          token: string;
+        };
+      };
+      responses: {
+        "200": {
+          description: "Session status and, after settlement, order receipt.";
+          content: {
+            "application/json": components["schemas"]["ArcScanSessionStatus"];
+          };
+        };
+        "400": {
+          description: "Invalid request.";
+        };
+        "404": {
+          description: "Session was not found.";
         };
       };
     };

@@ -52,18 +52,27 @@ describe("atomic batch (EIP-5792)", () => {
     expect(sent).not.toHaveBeenCalled();
   });
 
-  it("does not ask the buyer to upgrade their account", async () => {
+  it("allows a ready wallet to upgrade before submitting the atomic batch", async () => {
     const rpc = wallet({
       wallet_getCapabilities: () => ({
         "0x2105": { atomic: { status: "ready" } },
       }),
+      wallet_sendCalls: () => ({ id: "batch-ready" }),
+      wallet_getCallsStatus: () => ({
+        status: 200,
+        receipts: [{ transactionHash: "0xready" }],
+      }),
     });
-    expect(
-      await sendAtomicBatch(rpc, intent, legs, account, vi.fn(), vi.fn()),
-    ).toBeNull();
-    expect(rpc.calls.some((call) => call.method === "wallet_sendCalls")).toBe(
-      false,
+    await expect(
+      sendAtomicBatch(rpc, intent, legs, account, vi.fn(), vi.fn()),
+    ).resolves.toEqual(["0xready"]);
+    const request = rpc.calls.find(
+      (call) => call.method === "wallet_sendCalls",
     );
+    expect(
+      (request?.params?.[0] as { atomicRequired?: boolean } | undefined)
+        ?.atomicRequired,
+    ).toBe(true);
   });
 
   it("sends every leg as one atomic batch and records the shared hash", async () => {

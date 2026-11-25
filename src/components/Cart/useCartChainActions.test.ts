@@ -6,13 +6,13 @@ import useCartChainActions from "./useCartChainActions";
 const mocks = vi.hoisted(() => ({
   connectEvmWallet: vi.fn(),
   discoverEvmWallets: vi.fn(),
-  supportsAtomicBatch: vi.fn(),
+  canExecuteAtomicBatch: vi.fn(),
 }));
 
 vi.mock("../../lib/evmWallet", () => ({
   connectEvmWallet: mocks.connectEvmWallet,
   discoverEvmWallets: mocks.discoverEvmWallets,
-  supportsAtomicBatch: mocks.supportsAtomicBatch,
+  canExecuteAtomicBatch: mocks.canExecuteAtomicBatch,
 }));
 
 const account = "0x1111111111111111111111111111111111111111";
@@ -58,7 +58,7 @@ describe("Arc wallet connection", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.connectEvmWallet.mockResolvedValue(account);
-    mocks.supportsAtomicBatch.mockResolvedValue(true);
+    mocks.canExecuteAtomicBatch.mockResolvedValue(true);
     mocks.discoverEvmWallets.mockResolvedValue([wallet]);
   });
 
@@ -67,7 +67,7 @@ describe("Arc wallet connection", () => {
     const actions = useCartChainActions(config);
     await actions.connectEvm(wallet, arcChain);
 
-    expect(mocks.supportsAtomicBatch).toHaveBeenCalledWith(
+    expect(mocks.canExecuteAtomicBatch).toHaveBeenCalledWith(
       wallet.provider,
       account,
       5042002,
@@ -77,7 +77,7 @@ describe("Arc wallet connection", () => {
   });
 
   it("rejects a wallet without atomic-batch support before setting its address", async () => {
-    mocks.supportsAtomicBatch.mockResolvedValue(false);
+    mocks.canExecuteAtomicBatch.mockResolvedValue(false);
     const config = options();
     const actions = useCartChainActions(config);
     await actions.connectEvm(wallet, arcChain);

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { sendAtomicBatch, supportsAtomicBatch } from "./evmWallet";
+import { canExecuteAtomicBatch, sendAtomicBatch } from "./evmWallet";
 
 const account = "0x1111111111111111111111111111111111111111";
 const supported = { "0x2105": { atomic: { status: "supported" } } };
@@ -23,7 +23,7 @@ function wallet(handlers: Record<string, (params?: unknown[]) => unknown>) {
 describe("EIP-5792 atomic wallet support", () => {
   it("checks atomic support for the connected account and chain", async () => {
     const rpc = wallet({ wallet_getCapabilities: () => supported });
-    await expect(supportsAtomicBatch(rpc, account, 8453)).resolves.toBe(true);
+    await expect(canExecuteAtomicBatch(rpc, account, 8453)).resolves.toBe(true);
     expect(rpc.calls).toEqual([
       {
         method: "wallet_getCapabilities",
@@ -32,13 +32,24 @@ describe("EIP-5792 atomic wallet support", () => {
     ]);
   });
 
-  it("rejects wallets that do not report atomic execution as supported", async () => {
+  it("accepts wallets that can enable atomic execution with user approval", async () => {
     const rpc = wallet({
       wallet_getCapabilities: () => ({
         "0x2105": { atomic: { status: "ready" } },
       }),
     });
-    await expect(supportsAtomicBatch(rpc, account, 8453)).resolves.toBe(false);
+    await expect(canExecuteAtomicBatch(rpc, account, 8453)).resolves.toBe(true);
+  });
+
+  it("rejects wallets that report atomic execution as unsupported", async () => {
+    const rpc = wallet({
+      wallet_getCapabilities: () => ({
+        "0x2105": { atomic: { status: "unsupported" } },
+      }),
+    });
+    await expect(canExecuteAtomicBatch(rpc, account, 8453)).resolves.toBe(
+      false,
+    );
   });
 
   it("never submits an Arc payment when the wallet lacks atomic support", async () => {
@@ -67,7 +78,7 @@ describe("EIP-5792 atomic wallet support", () => {
         throw Object.assign(new Error("RPC unavailable"), { code: -32000 });
       },
     });
-    await expect(supportsAtomicBatch(rpc, account, 8453)).rejects.toThrow(
+    await expect(canExecuteAtomicBatch(rpc, account, 8453)).rejects.toThrow(
       "RPC unavailable",
     );
   });

@@ -3,7 +3,7 @@ import { fetchCheckoutChains } from "../../api/multichainApi";
 import {
   discoverEvmWallets,
   restoreEvmAccount,
-  supportsAtomicBatch,
+  canExecuteAtomicBatch,
 } from "../../lib/evmWallet";
 import type { EvmWallet } from "../../lib/evmWallet";
 import { readEvmAttempt } from "../../lib/evmPending";
@@ -51,7 +51,7 @@ const discoverCheckoutWallets = async (
     if (!restoredAddress) continue;
     if (
       isArc &&
-      !(await supportsAtomicBatch(
+      !(await canExecuteAtomicBatch(
         wallet.provider,
         restoredAddress,
         ARC_TESTNET_CHAIN_ID,

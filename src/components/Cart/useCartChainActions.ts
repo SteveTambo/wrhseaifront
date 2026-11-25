@@ -2,8 +2,8 @@ import type { PaymentChain } from "../../api/multichainApi";
 import i18n from "../../i18n";
 import {
   connectEvmWallet,
+  canExecuteAtomicBatch,
   discoverEvmWallets,
-  supportsAtomicBatch,
 } from "../../lib/evmWallet";
 import type { EvmWallet } from "../../lib/evmWallet";
 import { readPendingPayment } from "../../lib/pendingPayment";
@@ -55,7 +55,7 @@ export default function useCartChainActions(options: Options) {
       if (
         target.paymentMode === "arc-router" &&
         (!target.chainId ||
-          !(await supportsAtomicBatch(
+          !(await canExecuteAtomicBatch(
             selectedWallet.provider,
             address,
             target.chainId,

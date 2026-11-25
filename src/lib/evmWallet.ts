@@ -24,7 +24,7 @@ type Rpc = Pick<InjectedProvider, "request">;
 const BATCH_UNSUPPORTED = [4200, -32601, 5700, 5710, 5740, 5750, 5760];
 const codeOf = (error: unknown) => (error as { code?: number })?.code;
 
-export async function supportsAtomicBatch(
+export async function canExecuteAtomicBatch(
   rpc: Rpc,
   account: string,
   chainId: number,
@@ -35,7 +35,8 @@ export async function supportsAtomicBatch(
       method: "wallet_getCapabilities",
       params: [account, [rpcChainId]],
     })) as Record<string, { atomic?: { status?: string } }> | null;
-    return capabilities?.[rpcChainId]?.atomic?.status === "supported";
+    const status = capabilities?.[rpcChainId]?.atomic?.status;
+    return status === "supported" || status === "ready";
   } catch (error) {
     if (BATCH_UNSUPPORTED.includes(codeOf(error) ?? 0)) return false;
     throw error;
@@ -44,9 +45,8 @@ export async function supportsAtomicBatch(
 
 /**
  * One atomic batch of every transfer, using EIP-5792 `wallet_sendCalls`, so the buyer
- * confirms once and either every leg is paid or none is. Used only when the wallet says it
- * supports atomic batches on this chain; returns null (nothing submitted) when it does not,
- * and the caller falls back to one transfer at a time.
+ * confirms once and either every leg is paid or none is. Used only when the wallet reports
+ * atomic execution or can upgrade to it; the request still requires atomic execution.
  */
 export async function sendAtomicBatch(
   rpc: Rpc,
@@ -67,12 +67,12 @@ export async function sendAtomicBatch(
   }
   let atomicSupported = false;
   try {
-    atomicSupported = await supportsAtomicBatch(rpc, account, intent.chainId);
+    atomicSupported = await canExecuteAtomicBatch(rpc, account, intent.chainId);
   } catch (error) {
     if (intent.paymentMode === "arc-router") throw error;
     return null;
   }
-  // "ready" would ask the buyer to upgrade their account first; use the plain path instead.
+  // `atomicRequired` lets a "ready" wallet request approval to upgrade before submitting.
   if (!atomicSupported) {
     if (intent.paymentMode === "arc-router")
       throw new NothingSentError(i18n.t("ui.evmWallet.arcNeedsAtomicWallet"));

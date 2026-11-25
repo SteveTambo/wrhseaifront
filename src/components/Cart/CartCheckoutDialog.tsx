@@ -1,12 +1,12 @@
 import type { Dispatch, SetStateAction } from "react";
-import { Alert, Button, CircularProgress, Dialog } from "@mui/material";
+import { CircularProgress, Dialog } from "@mui/material";
 import CartMethodStep from "./CartMethodStep";
 import EvmMethodPanel from "./EvmMethodPanel";
 import CartSuccessStep from "./CartSuccessStep";
 import CartDetailsStep from "./CartDetailsStep";
 import CartScanStep from "./CartScanStep";
 import CartProcessingStep from "./CartProcessingStep";
-import CinemaScreening from "../CinemaScreening/CinemaScreening";
+import { CheckoutSummary, StaleBuildAlert } from "./CartCheckoutSummary";
 import { totalAmount, USDC_TO_HBX_RATE } from "../../lib/orderTotals";
 import type { PaymentMethod } from "../../hooks/payment/types";
 import type { CompletedOrder as SolanaCompletedOrder } from "../../hooks/payment/types";
@@ -19,7 +19,6 @@ import type { PaymentChain } from "../../api/multichainApi";
 import type { PendingCheckoutScan } from "../../lib/checkoutScan";
 import type { ArcScanView } from "./useArcDesktopScan";
 import type { ChainOption } from "./EvmMethodPanel";
-import type { CinemaDetails } from "../../lib/cinema";
 import { isFoodCart, type CartItem } from "../../redux/cartReducer";
 import { useTranslation } from "../../i18n";
 
@@ -161,71 +160,6 @@ function MethodStepContent({ props }: { props: CartCheckoutDialogProps }) {
       setPaymentMode={setPaymentMode}
     />
   );
-}
-
-function StaleBuildAlert({
-  staleBuild,
-  isSuccess,
-}: {
-  staleBuild: boolean;
-  isSuccess: boolean;
-}) {
-  const { t } = useTranslation();
-  if (!staleBuild || isSuccess) return null;
-  return (
-    <Alert
-      severity="warning"
-      className="staleBuildAlert"
-      action={
-        <Button
-          color="inherit"
-          size="small"
-          onClick={() => window.location.reload()}
-        >
-          {t("cart.reload")}
-        </Button>
-      }
-    >
-      {t("cart.updateBanner")}
-    </Alert>
-  );
-}
-
-function FoodOrderSummary({ products }: { products: CartItem[] }) {
-  const { t } = useTranslation();
-  return (
-    <div
-      className="foodCheckoutSummary"
-      aria-label={t("cart.foodOrderSummary")}
-    >
-      <strong>{t("cart.foodOrder")}</strong>
-      {products.map((product) => (
-        <p key={product.id}>
-          {product.quantity > 1 ? `${product.quantity} × ` : ""}
-          {product.title}
-        </p>
-      ))}
-    </div>
-  );
-}
-
-function CheckoutSummary({
-  products,
-  cinemaAttendance,
-}: {
-  products: CartItem[];
-  cinemaAttendance: boolean;
-}) {
-  if (cinemaAttendance) {
-    return (
-      <div className="cinemaCheckoutSummary">
-        <CinemaScreening
-          cinema={products[0].cinema as CinemaDetails | null | undefined}
-        />
-      </div>
-    );
-  }
-  return isFoodCart(products) ? <FoodOrderSummary products={products} /> : null;
 }
 
 function ScanStepContent({ props }: { props: CartCheckoutDialogProps }) {

@@ -317,6 +317,8 @@
     "scan": {
       "title": "Digitalize para pagar",
       "total": "Total a pagar",
+      "arcAmountOnPhone": "O valor exato aparece no seu telefone após a conexão.",
+      "arcQrAlt": "Abra esta página de pagamento Arc no MetaMask do seu telefone",
       "amountHbx": "Sobre {{amount}} HBX. Sua carteira mostra o valor exato.",
       "qrAltUsdc": "Digitalize para pagar {{amount}} USDC",
       "qrAltHbx": "Digitalize para pagar o equivalente a {{amount}} USDC em HBX",
@@ -333,6 +335,11 @@
       "checkingExpired": "Verificação de um pagamento feito antes do vencimento. Isso leva um ou dois minutos e o código é apagado sozinho quando for seguro.",
       "instructionWallet": "Abra uma carteira Solana Pay, como Phantom, em seu telefone.",
       "instructionScan": "Digitalize este código e aprove o pagamento lá.",
+      "arcWallet": "Abra este código no MetaMask no seu telefone.",
+      "arcInstruction": "Aprove a Arc Testnet e confirme um pagamento em USDC.",
+      "arcConfirmation": "Mantenha esta aba aberta. O recibo aparece aqui quando o telefone terminar.",
+      "arcPending": "Conclua o pagamento no telefone antes de iniciar outro.",
+      "arcStillSettling": "Este pagamento ainda pode estar sendo confirmado. Mantenha este QR e não inicie outro pagamento ainda.",
       "confirmation": "Mantenha esta aba aberta. Seu recibo aparece aqui.",
       "closeNote": "Fechar esta janela interrompe a verificação aqui; isso não cancela um pagamento no seu telefone.",
       "cancel": "Cancelar",
@@ -343,6 +350,17 @@
       "cancelPaying": "Este pagamento já está em andamento, portanto não pode ser cancelado. Mantenha esta janela aberta.",
       "cancelWalletOpened": "Uma carteira já abriu este pagamento. Se você não aprovou, poderá cancelar em cerca de 3 minutos. Não pague duas vezes.",
       "cancelFailed": "Não foi possível cancelar este pagamento no momento. Tente novamente em alguns instantes."
+    },
+    "arcPay": {
+      "title": "Pagar com USDC na Arc",
+      "connect": "Conectar MetaMask",
+      "waiting": "Aguardando MetaMask",
+      "confirming": "Confirme o pagamento em USDC na MetaMask.",
+      "connected": "Conectado",
+      "paid": "Pagamento recebido.",
+      "expired": "Este código de pagamento expirou. Peça um novo código à loja.",
+      "install": "Instale a MetaMask e abra esta página novamente.",
+      "failed": "Não foi possível concluir este pagamento."
     },
     "success": {
       "amountPaid": "Valor pago",

@@ -50,10 +50,10 @@ export const LIMITS = {
   // 2026-11-02: French and German add about 470 KB across their eager and
   // route-only locale chunks. They load only when selected, so English's
   // initial route is unchanged; keep 100 KB of aggregate headroom.
-  // 2026-11-25: Arc checkout and EIP-6963 wallet discovery add about 4 KB.
-  // Preserve a small buffer for build variation without widening the budget
-  // beyond the new payment flow's measured output.
-  jsTotal: 5.06 * KB * KB,
+  // Arc scan-to-pay adds about 12 KB across the desktop checkout and lazy
+  // phone route. Keep roughly 18 KB above the measured production
+  // output without relaxing the first-page or largest-chunk budgets.
+  jsTotal: 5.09 * KB * KB,
   largestJs: 600 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { selectWalletAddress } from "../../redux/walletSlice";
 import type { RootState } from "../../redux/store";
@@ -8,7 +8,7 @@ import useDeliveryForm from "./useDeliveryForm";
 import useCheckoutSteps from "./useCheckoutSteps";
 import useCartActions from "./useCartActions";
 import { STEP } from "./cartConstants";
-import { isCinemaCart, isFoodCart } from "../../redux/cartReducer";
+import { isCinemaCart, isFoodCart, resetCart } from "../../redux/cartReducer";
 
 export default function useCartCheckout(onClose: () => void) {
   const products = useSelector((state: RootState) => state.cart.products);
@@ -36,8 +36,15 @@ export default function useCartCheckout(onClose: () => void) {
     availablePaymentMethods,
     paymentFlow,
     solanaPaymentFlow,
+    arcReceipt,
+    startArcScan,
+    hasPendingArcScan,
   } = paymentState;
-  const { loading, completedOrder, recordingOrder } = paymentFlow;
+  const { loading, recordingOrder } = paymentFlow;
+  const completedOrder = arcReceipt || paymentFlow.completedOrder;
+  useEffect(() => {
+    if (arcReceipt) dispatch(resetCart());
+  }, [arcReceipt, dispatch]);
   const deliveryState = useDeliveryForm({
     step,
     detailsStep: STEP.DETAILS,
@@ -84,6 +91,8 @@ export default function useCartCheckout(onClose: () => void) {
     isEvm,
     evmAvailable,
     scanAvailable,
+    startArcScan,
+    hasPendingArcScan,
     customer,
     detectedCountry,
     paymentMethod,
@@ -117,6 +126,8 @@ export default function useCartCheckout(onClose: () => void) {
     ...checkoutSteps,
     ...cartActions,
     ...cartPdf,
+    completedOrder,
+    txSignature: arcReceipt?.txSignature || paymentFlow.txSignature,
     hasProducts: Boolean(cartPdf.hasProducts),
     catalogCurrency: "USDC",
     ticketPdfFailed,

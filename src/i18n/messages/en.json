@@ -317,6 +317,8 @@
     "scan": {
       "title": "Scan to pay",
       "total": "Total to pay",
+      "arcAmountOnPhone": "The exact amount appears on your phone after it connects.",
+      "arcQrAlt": "Open this Arc payment page in MetaMask on your phone",
       "amountHbx": "About {{amount}} HBX. Your wallet shows the exact amount.",
       "qrAltUsdc": "Scan to pay {{amount}} USDC",
       "qrAltHbx": "Scan to pay {{amount}} USDC equivalent in HBX",
@@ -333,6 +335,11 @@
       "checkingExpired": "Checking for a payment made before expiry. This takes a minute or two, and the code clears on its own once it is safe.",
       "instructionWallet": "Open a Solana Pay wallet, such as Phantom, on your phone.",
       "instructionScan": "Scan this code and approve the payment there.",
+      "arcWallet": "Open this code in MetaMask on your phone.",
+      "arcInstruction": "Approve Arc Testnet, then confirm one USDC payment.",
+      "arcConfirmation": "Keep this tab open. The receipt appears here when the phone finishes.",
+      "arcPending": "Finish the phone payment before starting another one.",
+      "arcStillSettling": "This payment may still be confirming. Keep this QR and do not start another payment yet.",
       "confirmation": "Keep this tab open. Your receipt appears here.",
       "closeNote": "Closing this window stops checking here; it does not cancel a payment on your phone.",
       "cancel": "Cancel",
@@ -343,6 +350,17 @@
       "cancelPaying": "This payment is already going through, so it can't be cancelled. Keep this window open.",
       "cancelWalletOpened": "A wallet has already opened this payment. If you didn't approve it, you can cancel in about 3 minutes. Do not pay twice.",
       "cancelFailed": "Could not cancel this payment right now. Try again in a moment."
+    },
+    "arcPay": {
+      "title": "Pay with USDC on Arc",
+      "connect": "Connect MetaMask",
+      "waiting": "Waiting for MetaMask",
+      "confirming": "Confirm the USDC payment in MetaMask.",
+      "connected": "Connected",
+      "paid": "Payment received.",
+      "expired": "This pay code has expired. Ask the shop for a new code.",
+      "install": "Install MetaMask, then open this page again.",
+      "failed": "This payment could not be completed."
     },
     "success": {
       "amountPaid": "Amount paid",

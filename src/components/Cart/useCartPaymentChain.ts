@@ -15,8 +15,10 @@ import {
 import { SOLANA_CLUSTER } from "../../lib/solanaCluster";
 import usePaymentFlow from "../../hooks/usePaymentFlow";
 import useEvmPaymentFlow from "../../hooks/useEvmPaymentFlow";
+import { checkoutOffersScan } from "../../lib/checkoutScanMode";
 import { isMobileBrowser, getStoredWalletId } from "../../walletProviders";
 import { isMwaAvailable } from "../../lib/mwaBridge";
+import useArcDesktopScan from "./useArcDesktopScan";
 import type { CartItem } from "../../redux/cartReducer";
 import useCartChainActions from "./useCartChainActions";
 import useClearQuoteOnCartChange from "./useClearQuoteOnCartChange";
@@ -138,7 +140,13 @@ export default function useCartPaymentChain({
     isEvm || evmPaymentFlow.completedOrder ? evmPaymentFlow : solanaPaymentFlow;
   const { loading, completedOrder } = paymentFlow;
   const scan = "scan" in paymentFlow ? paymentFlow.scan : null;
-  const scanAvailable = !isEvm && !isMobileBrowser() && !isMwaAvailable();
+  const arcDesktop = useArcDesktopScan({ products, setStep, setOpen });
+  const scanAvailable = checkoutOffersScan({
+    isEvm,
+    paymentChain,
+    mobile: isMobileBrowser(),
+    androidWallet: isMwaAvailable(),
+  });
   const [paymentMode, setPaymentModeState] = useState<"scan" | "wallet">(
     scanAvailable && !walletAddress ? "scan" : "wallet",
   );
@@ -232,6 +240,7 @@ export default function useCartPaymentChain({
     isEvmConnecting: () => evmConnectingRef.current,
     setPaymentMode,
     setPaymentMethod,
+    hasPendingArcScan: () => arcDesktop.hasPendingArcScan,
   });
 
   return {
@@ -256,5 +265,7 @@ export default function useCartPaymentChain({
     evmPaymentFlow,
     changeChain,
     connectEvm,
+    ...arcDesktop,
+    arcAmountOnPhone: arcDesktop.arcScan?.totalUsdc == null,
   };
 }

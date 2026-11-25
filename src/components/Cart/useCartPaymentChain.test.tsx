@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
   fetchCheckoutChains: vi.fn(),
   discoverEvmWallets: vi.fn(),
   restoreEvmAccount: vi.fn(),
-  supportsAtomicBatch: vi.fn(),
+  canExecuteAtomicBatch: vi.fn(),
   clearQuote: vi.fn(),
   actions: {} as Record<string, (value: never) => void>,
 }));
@@ -17,7 +17,7 @@ vi.mock("../../api/multichainApi", () => ({
 vi.mock("../../lib/evmWallet", () => ({
   discoverEvmWallets: mocks.discoverEvmWallets,
   restoreEvmAccount: mocks.restoreEvmAccount,
-  supportsAtomicBatch: mocks.supportsAtomicBatch,
+  canExecuteAtomicBatch: mocks.canExecuteAtomicBatch,
 }));
 vi.mock("../../lib/evmPending", () => ({ readEvmAttempt: () => null }));
 vi.mock("../../lib/evmFeature", () => ({
@@ -85,7 +85,7 @@ describe("useCartPaymentChain", () => {
     mocks.restoreEvmAccount.mockResolvedValue(
       "0x1111111111111111111111111111111111111111",
     );
-    mocks.supportsAtomicBatch.mockResolvedValue(true);
+    mocks.canExecuteAtomicBatch.mockResolvedValue(true);
   });
 
   it("drops the previous cart's chains when the next fetch fails", async () => {

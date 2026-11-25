@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Button, CircularProgress, Typography } from "@mui/material";
 import { http } from "../../api/httpClient";
@@ -30,6 +30,7 @@ export default function ArcPayPage() {
   const [address, setAddress] = useState("");
   const [phase, setPhase] = useState("loading");
   const [message, setMessage] = useState("");
+  const autoStarted = useRef(false);
 
   useDocumentMeta({ title: t("checkout.arcPay.title"), description: "" });
 
@@ -58,7 +59,7 @@ export default function ArcPayPage() {
     };
   }, [token, t]);
 
-  const connectAndPay = async () => {
+  const connectAndPay = useCallback(async () => {
     if (!session || phase === "connecting" || phase === "paying") return;
     setPhase("connecting");
     setMessage("");
@@ -91,7 +92,13 @@ export default function ArcPayPage() {
         text === t("ui.evmWallet.arcNeedsAtomicWallet") ? "update" : "error",
       );
     }
-  };
+  }, [intent, phase, session, t, token]);
+
+  useEffect(() => {
+    if (phase !== "ready" || !session || autoStarted.current) return;
+    autoStarted.current = true;
+    void connectAndPay();
+  }, [connectAndPay, phase, session]);
 
   const total = intent?.breakdown.total;
   return (

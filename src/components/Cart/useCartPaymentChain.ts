@@ -19,6 +19,7 @@ import useClearQuoteOnCartChange from "./useClearQuoteOnCartChange";
 
 type CheckoutProduct = CartItem;
 type CartPaymentMethod = "USDC" | "HBX";
+const ARC_TESTNET_CHAIN = "evm:5042002";
 type Options = {
   products: CheckoutProduct[];
   solanaWalletAddress: string | null;
@@ -63,9 +64,8 @@ const useCheckoutChains = (productKey: string) => {
             ready.filter(
               (chain) =>
                 chain.chain.startsWith("evm:") &&
-                ((chain.chain !== "evm:5042" &&
-                  chain.chain !== "evm:5042002") ||
-                  ARC_CHECKOUT_ENABLED),
+                chain.chain !== "evm:5042" &&
+                (chain.chain !== ARC_TESTNET_CHAIN || ARC_CHECKOUT_ENABLED),
             ),
           );
       })
@@ -136,10 +136,13 @@ export default function useCartPaymentChain({
   }, [availablePaymentMethods, paymentMethod]);
 
   useClearQuoteOnCartChange(products, evmPaymentFlow.clearQuote);
-  const evmAvailable = chains.length > 0;
+  const checkoutChains = chains.filter(
+    (chain) => chain.chain === ARC_TESTNET_CHAIN,
+  );
+  const evmAvailable = checkoutChains.length > 0;
   const chainOptions = [
     { chain: "solana", name: "Solana", testnet: SOLANA_CLUSTER === "devnet" },
-    ...chains,
+    ...checkoutChains,
   ];
   const [evmWallets, setEvmWallets] = useState<EvmWallet[]>([]);
   const showPicker = showChainPicker({
@@ -147,9 +150,11 @@ export default function useCartPaymentChain({
     solanaAddress: solanaWalletAddress,
     walletId: getStoredWalletId(),
     onEvm: isEvm,
-    evmWalletAvailable: evmWallets.some(
-      (wallet) => wallet.brand === "phantom" || wallet.brand === "metamask",
-    ),
+    evmWalletAvailable: isEvm
+      ? evmWallets.some((wallet) => wallet.brand === "metamask")
+      : evmWallets.some(
+          (wallet) => wallet.brand === "phantom" || wallet.brand === "metamask",
+        ),
   });
   const evmAddressRef = useRef(evmWalletAddress);
   evmAddressRef.current = evmWalletAddress;
@@ -157,14 +162,19 @@ export default function useCartPaymentChain({
     if (!EVM_CHECKOUT_ENABLED || !productKey) return;
     let cancelled = false;
     discoverEvmWallets().then(async (found) => {
-      const offered = found.filter(
-        (wallet) =>
-          wallet.brand === "phantom" ||
-          wallet.brand === "metamask" ||
-          wallet.brand === "local-test",
+      const offered = found.filter((wallet) =>
+        isEvm && paymentChain === ARC_TESTNET_CHAIN
+          ? wallet.brand === "metamask"
+          : wallet.brand === "phantom" ||
+            wallet.brand === "metamask" ||
+            wallet.brand === "local-test",
       );
       if (cancelled) return;
-      setEvmWallets(offered);
+      setEvmWallets(
+        isEvm && paymentChain === ARC_TESTNET_CHAIN
+          ? offered.slice(0, 1)
+          : offered,
+      );
       // Restoring re-selects the wallet that owns later requests, so it must not override a
       // wallet the buyer has already connected.
       if (isEvm && offered[0] && !evmAddressRef.current) {
@@ -176,7 +186,7 @@ export default function useCartPaymentChain({
     return () => {
       cancelled = true;
     };
-  }, [isEvm, productKey]);
+  }, [isEvm, paymentChain, productKey]);
 
   const { connectEvm, changeChain } = useCartChainActions({
     chains,

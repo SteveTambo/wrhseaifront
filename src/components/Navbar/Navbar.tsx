@@ -7,6 +7,7 @@ import NavbarActionControls from "./NavbarActionControls";
 import WalletDialog from "./WalletDialog";
 import SearchPanel from "../SearchPanel/SearchPanel";
 import useNavbarController from "./useNavbarController";
+import useNavbarMetaMask from "./useNavbarMetaMask";
 import { tapFeedback } from "../../lib/native";
 import { prefetchRouteOnIntent } from "../../lib/routePrefetch";
 import "./Navbar.scss";
@@ -25,6 +26,7 @@ function withSupportLinks(links: { to: string; label: string }[]) {
 
 export default function Navbar() {
   const { t } = useTranslation();
+  const { evmWalletAddress, connectMetaMask } = useNavbarMetaMask();
   const {
     menuOpen,
     menuTriggerRef,
@@ -37,8 +39,6 @@ export default function Navbar() {
     closeSearch,
     walletModalOpen,
     setWalletModalOpen,
-    evmWalletAddress,
-    connectMetaMask,
     accountMenuOpen,
     setAccountMenuOpen,
     areasMenuOpen,

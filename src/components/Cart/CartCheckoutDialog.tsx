@@ -73,6 +73,7 @@ export interface CartCheckoutDialogProps {
   chains: PaymentChain[];
   evmWallets: EvmWallet[];
   evmWalletAddress: string | null;
+  evmConnecting?: boolean;
   connectEvm: (wallet?: EvmWallet) => unknown;
   availablePaymentMethods: PaymentMethod[];
   paymentMethod: PaymentMethod;
@@ -109,6 +110,7 @@ function MethodStepContent({ props }: { props: CartCheckoutDialogProps }) {
     chains,
     evmWallets,
     evmWalletAddress,
+    evmConnecting,
     connectEvm,
     availablePaymentMethods,
     paymentMethod,
@@ -136,6 +138,7 @@ function MethodStepContent({ props }: { props: CartCheckoutDialogProps }) {
             evmChain={evmChain}
             wallets={evmWallets}
             walletAddress={evmWalletAddress}
+            connecting={evmConnecting}
             onConnect={connectEvm}
           />
         ) : null

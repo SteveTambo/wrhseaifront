@@ -141,7 +141,13 @@
       "defaultNetwork": "Padrão",
       "networkLabel": "Rede de pagamento",
       "paymentNotice": "Pague em <strong>USDC</strong> em {{network}}. Você paga uma pequena taxa de rede {{feeSymbol}} e sua carteira solicita a confirmação do pagamento.",
-      "arcAtomicNotice": "Confirme uma vez com uma carteira compatível com lotes atômicos. Os repasses ao lojista, fornecedores, impostos e plataforma acontecem juntos ou não acontecem. Mantenha USDC extra para a taxa da rede.",
+      "arcPayNotice": "Conecte a MetaMask e aprove a Arc Testnet, depois confirme um pagamento em USDC. Os valores do lojista, dos fornecedores, dos impostos e da plataforma são pagos juntos. A taxa da rede é em USDC.",
+      "connectMetaMask": "Conectar MetaMask",
+      "installMetaMask": "Instalar MetaMask",
+      "waitingForMetaMask": "Aguardando a MetaMask",
+      "openMetaMaskPrompt": "Se nenhum aviso aparecer, abra a extensão MetaMask.",
+      "connected": "Conectada",
+      "useAnotherAccount": "Usar outra conta",
       "connectWallet": "Conectar carteira",
       "reconnectWallet": "Reconectar",
       "noWalletDetected": "Nenhuma carteira compatível detectada. Instale ou abra",
@@ -1108,7 +1114,7 @@
       "thisPaymentIntentHasExpired": "Esta intenção de pagamento expirou. Verifique-a novamente antes de iniciar outro pagamento.",
       "waitingForPaymentOfTo": "Aguardando a confirmação do pagamento {{position}} de {{count}}",
       "confirmPaymentOfInYour": "Confirme o pagamento {{position}} de {{count}} em sua carteira",
-      "arcNeedsAtomicWallet": "O checkout Arc precisa de uma carteira que aprove e execute um pagamento atômico. Escolha uma carteira compatível. Nenhum pagamento foi enviado."
+      "arcNeedsAtomicWallet": "Atualize a MetaMask para aprovar e pagar em uma única confirmação. Nenhum pagamento foi enviado."
     },
     "evmWalletProvider": {
       "openThisCheckoutInAn": "Abra este checkout em um navegador de carteira EVM ou instale uma extensão de carteira EVM.",
@@ -1119,6 +1125,7 @@
       "thisNetwork": "esta rede",
       "yourWalletHasUsdcOn": "Sua carteira tem {{have}} USDC em {{place}}, mas este pagamento exige {{need}}. USDC de teste para {{place}} é gratuito em faucet.circle.com.",
       "yourWalletHasNoGasOn": "Sua carteira não tem gás em {{place}}. Obtenha um pouco de ETH ou POL de teste gratuito em um faucet e tente novamente.",
+      "yourWalletHasNoArcGas": "Sua carteira precisa de USDC em {{place}} para a taxa da rede. USDC de teste para {{place}} é grátis em faucet.circle.com.",
       "yourWalletIsOnNetwork": "Sua carteira está na rede {{reported}}, não em {{name}} ({{chainId}}). Mude para {{name}} na carteira e tente novamente."
     },
     "formValidation": {},

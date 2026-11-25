@@ -4,6 +4,7 @@ import useCartActions, { type CartActionsOptions } from "./useCartActions";
 const mocks = vi.hoisted(() => ({
   checkEvmFunds: vi.fn(),
   connectEvmWallet: vi.fn(),
+  evmAccountOnChain: vi.fn(),
   readEvmAttempt: vi.fn(),
   getActiveProvider: vi.fn(),
   showToast: vi.fn(),
@@ -14,6 +15,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../lib/evmWallet", () => ({
   checkEvmFunds: mocks.checkEvmFunds,
   connectEvmWallet: mocks.connectEvmWallet,
+  evmAccountOnChain: mocks.evmAccountOnChain,
 }));
 vi.mock("../../lib/evmPending", () => ({
   readEvmAttempt: mocks.readEvmAttempt,
@@ -73,6 +75,7 @@ describe("useCartActions", () => {
     mocks.readEvmAttempt.mockReturnValue(null);
     mocks.checkEvmFunds.mockResolvedValue(true);
     mocks.connectEvmWallet.mockResolvedValue(true);
+    mocks.evmAccountOnChain.mockResolvedValue(false);
     mocks.getActiveProvider.mockReturnValue(null);
     mocks.preloadPdfTools.mockResolvedValue(undefined);
     mocks.isStaleBuildError.mockReturnValue(false);
@@ -120,6 +123,38 @@ describe("useCartActions", () => {
     expect(options.paymentFlow.pay).toHaveBeenCalledWith(
       expect.objectContaining({ validationError: "Please fill in: Email." }),
     );
+  });
+
+  it("skips reconnecting when the account is already on the payment chain", async () => {
+    mocks.evmAccountOnChain.mockResolvedValue(true);
+    const target = { chain: "evm:5042002", chainId: 5042002 };
+    const options = makeOptions({
+      isEvm: true,
+      walletAddress: "0x1111111111111111111111111111111111111111",
+      chains: [target],
+      paymentChain: target.chain,
+    });
+    await useCartActions(asOptions(options)).handlePayment();
+    expect(mocks.evmAccountOnChain).toHaveBeenCalledWith(
+      target,
+      "0x1111111111111111111111111111111111111111",
+    );
+    expect(mocks.connectEvmWallet).not.toHaveBeenCalled();
+    expect(mocks.checkEvmFunds).toHaveBeenCalled();
+    expect(options.paymentFlow.pay).toHaveBeenCalled();
+  });
+
+  it("reconnects when the account is not on the payment chain", async () => {
+    const target = { chain: "evm:5042002", chainId: 5042002 };
+    const options = makeOptions({
+      isEvm: true,
+      walletAddress: "0x1111111111111111111111111111111111111111",
+      chains: [target],
+      paymentChain: target.chain,
+    });
+    await useCartActions(asOptions(options)).handlePayment();
+    expect(mocks.connectEvmWallet).toHaveBeenCalledWith(target);
+    expect(mocks.checkEvmFunds).toHaveBeenCalled();
   });
 
   it("records stale PDF preload errors while opening checkout", async () => {

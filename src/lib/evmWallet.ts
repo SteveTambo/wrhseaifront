@@ -8,6 +8,7 @@ export {
   checkEvmFunds,
   connectEvmWallet,
   discoverEvmWallets,
+  evmAccountOnChain,
   NothingSentError,
   restoreEvmAccount,
   waitUntilWalletIdle,

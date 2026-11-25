@@ -37,6 +37,8 @@ export default function Navbar() {
     closeSearch,
     walletModalOpen,
     setWalletModalOpen,
+    evmWalletAddress,
+    connectMetaMask,
     accountMenuOpen,
     setAccountMenuOpen,
     areasMenuOpen,
@@ -167,6 +169,8 @@ export default function Navbar() {
         open={walletModalOpen}
         onClose={() => setWalletModalOpen(false)}
         connectWallet={connectWallet}
+        connectMetaMask={connectMetaMask}
+        evmWalletAddress={evmWalletAddress}
       />
     </div>
   );

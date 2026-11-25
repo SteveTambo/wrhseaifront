@@ -20,6 +20,7 @@ vi.mock("../../lib/evmWallet", () => ({
 vi.mock("../../lib/evmPending", () => ({ readEvmAttempt: () => null }));
 vi.mock("../../lib/evmFeature", () => ({
   EVM_CHECKOUT_ENABLED: true,
+  ARC_CHECKOUT_ENABLED: true,
   showChainPicker: () => true,
 }));
 vi.mock("../../lib/solanaCluster", () => ({ SOLANA_CLUSTER: "devnet" }));
@@ -47,6 +48,17 @@ vi.mock("./useCartChainActions", () => ({
 }));
 
 const baseChain = { chain: "evm:84532", name: "Base Sepolia", testnet: true };
+const polygonChain = {
+  chain: "evm:80002",
+  name: "Polygon Amoy",
+  testnet: true,
+};
+const arcChain = {
+  chain: "evm:5042002",
+  name: "Arc Testnet",
+  testnet: true,
+  paymentMode: "arc-router",
+};
 const cartOf = (...ids: string[]) => ids.map((id) => ({ id })) as never;
 
 function render(initial: string[]) {
@@ -75,13 +87,32 @@ describe("useCartPaymentChain", () => {
 
   it("drops the previous cart's chains when the next fetch fails", async () => {
     mocks.fetchCheckoutChains
-      .mockResolvedValueOnce([baseChain])
+      .mockResolvedValueOnce([baseChain, arcChain])
       .mockRejectedValueOnce(new Error("offline"));
     const { result, rerender } = render(["a"]);
     await waitFor(() => expect(result.current.evmAvailable).toBe(true));
 
     rerender({ ids: ["a", "b"] });
     await waitFor(() => expect(result.current.evmAvailable).toBe(false));
+  });
+
+  it("only offers Arc Testnet while retaining other chain data for pending payments", async () => {
+    mocks.fetchCheckoutChains.mockResolvedValue([
+      baseChain,
+      polygonChain,
+      arcChain,
+    ]);
+    const { result } = render(["a"]);
+    await waitFor(() => expect(result.current.evmAvailable).toBe(true));
+    expect(result.current.chainOptions.map((chain) => chain.chain)).toEqual([
+      "solana",
+      "evm:5042002",
+    ]);
+    expect(result.current.chains.map((chain) => chain.chain)).toEqual([
+      "evm:84532",
+      "evm:80002",
+      "evm:5042002",
+    ]);
   });
 
   it("drops the EVM quote when the cart changes", async () => {
@@ -93,7 +124,7 @@ describe("useCartPaymentChain", () => {
   });
 
   it("does not re-select a wallet once an EVM account is already connected", async () => {
-    mocks.fetchCheckoutChains.mockResolvedValue([baseChain]);
+    mocks.fetchCheckoutChains.mockResolvedValue([baseChain, arcChain]);
     const { result } = render(["a"]);
     act(() => {
       mocks.actions.setEvmWalletAddress(
@@ -107,9 +138,12 @@ describe("useCartPaymentChain", () => {
   });
 
   it("restores the approved account when none is connected yet", async () => {
-    mocks.fetchCheckoutChains.mockResolvedValue([baseChain]);
+    mocks.discoverEvmWallets.mockResolvedValue([
+      { id: "metamask", name: "MetaMask", brand: "metamask", provider: {} },
+    ]);
+    mocks.fetchCheckoutChains.mockResolvedValue([baseChain, arcChain]);
     const { result } = render(["a"]);
-    act(() => mocks.actions.setPaymentChain("evm:84532" as never));
+    act(() => mocks.actions.setPaymentChain("evm:5042002" as never));
     await waitFor(() =>
       expect(result.current.evmWalletAddress).toBe(
         "0x1111111111111111111111111111111111111111",

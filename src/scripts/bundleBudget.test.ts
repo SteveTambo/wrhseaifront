@@ -104,7 +104,7 @@ describe("evaluateBudgets", () => {
     ];
     const text = evaluateBudgets({ files, mainCss: main }).failures.join("\n");
     expect(text).toMatch(/largest JS chunk 601\.0 KB exceeds 600 KB/);
-    expect(text).toMatch(/JS total .* exceeds 5\.05 MB/);
+    expect(text).toMatch(/JS total .* exceeds 5\.06 MB/);
   });
 
   it("fails loudly when the page links no stylesheet, rather than passing blind", () => {

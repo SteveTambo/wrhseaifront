@@ -69,7 +69,7 @@ describe("EvmMethodPanel", () => {
     expect(onConnect).toHaveBeenCalledWith(wallet);
   });
 
-  it("offers one MetaMask connection for Arc and no other wallet", () => {
+  it("offers every detected wallet for Arc so capability can be checked", () => {
     const phantom = {
       id: "phantom",
       name: "Phantom",
@@ -83,31 +83,36 @@ describe("EvmMethodPanel", () => {
       brand: "metamask" as const,
     };
     const duplicateMetaMask = { ...metamask, id: "metamask-duplicate" };
+    const compatibleWallet = {
+      id: "other",
+      name: "Atomic Wallet",
+      provider: { request: vi.fn() },
+      brand: "other" as const,
+    };
     const { onConnect } = renderPanel({
       isEvm: true,
       evmChain: arcChain,
-      wallets: [phantom, metamask, duplicateMetaMask],
+      wallets: [phantom, metamask, duplicateMetaMask, compatibleWallet],
     });
 
     expect(
-      screen.getAllByRole("button", { name: /Connect wallet MetaMask/ }),
-    ).toHaveLength(1);
-    expect(screen.queryByRole("button", { name: /Phantom/ })).toBeNull();
+      screen.getAllByRole("button", { name: /Connect wallet/ }),
+    ).toHaveLength(4);
     fireEvent.click(
-      screen.getByRole("button", { name: /Connect wallet MetaMask/ }),
+      screen.getByRole("button", { name: /Connect wallet Atomic Wallet/ }),
     );
-    expect(onConnect).toHaveBeenCalledWith(metamask);
+    expect(onConnect).toHaveBeenCalledWith(compatibleWallet);
   });
 
-  it("shows only the MetaMask action and install link when none is detected for Arc", () => {
+  it("shows the atomic-batch requirement when no wallet is detected for Arc", () => {
     renderPanel({ isEvm: true, evmChain: arcChain, wallets: [] });
     expect(
-      screen.getAllByRole("button", { name: /Connect wallet MetaMask/ }),
-    ).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "MetaMask" })).toHaveAttribute(
-      "href",
-      "https://metamask.io/download/",
-    );
+      screen.getByRole("button", { name: "Connect wallet" }),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/Choose an atomic-batch wallet; no payment was sent/),
+    ).toBeVisible();
+    expect(screen.queryByRole("link", { name: "MetaMask" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Phantom" })).toBeNull();
   });
 });

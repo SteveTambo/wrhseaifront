@@ -141,7 +141,13 @@
       "defaultNetwork": "Default",
       "networkLabel": "Payment network",
       "paymentNotice": "Pay in <strong>USDC</strong> on {{network}}. You pay a small {{feeSymbol}} network fee, and your wallet asks you to confirm the payment.",
-      "arcAtomicNotice": "Confirm once in a wallet that supports atomic batches. The merchant, supplier, tax and platform payouts execute together or not at all. Keep extra USDC for the network fee.",
+      "arcPayNotice": "Connect MetaMask and approve Arc Testnet, then confirm one USDC payment. The merchant, supplier, tax, and platform amounts are paid together. The network fee is USDC.",
+      "connectMetaMask": "Connect MetaMask",
+      "installMetaMask": "Install MetaMask",
+      "waitingForMetaMask": "Waiting for MetaMask",
+      "openMetaMaskPrompt": "If you don't see a prompt, open the MetaMask extension.",
+      "connected": "Connected",
+      "useAnotherAccount": "Use another account",
       "connectWallet": "Connect wallet",
       "reconnectWallet": "Reconnect",
       "noWalletDetected": "No compatible wallet detected. Install or open",
@@ -1108,7 +1114,7 @@
       "thisPaymentIntentHasExpired": "This payment intent has expired. Recheck it before starting another payment.",
       "waitingForPaymentOfTo": "Waiting for payment {{position}} of {{count}} to confirm",
       "confirmPaymentOfInYour": "Confirm payment {{position}} of {{count}} in your wallet",
-      "arcNeedsAtomicWallet": "Arc checkout needs a wallet that can approve and execute one atomic payment. Choose an atomic-batch wallet; no payment was sent."
+      "arcNeedsAtomicWallet": "Update MetaMask to approve and pay in one confirmation. Nothing was paid."
     },
     "evmWalletProvider": {
       "openThisCheckoutInAn": "Open this checkout in an EVM wallet browser or install an EVM wallet extension.",
@@ -1119,6 +1125,7 @@
       "thisNetwork": "this network",
       "yourWalletHasUsdcOn": "Your wallet has {{have}} USDC on {{place}} but this payment needs {{need}}. Test USDC for {{place}} is free at faucet.circle.com.",
       "yourWalletHasNoGasOn": "Your wallet has no gas on {{place}}. Get a little free test ETH or POL for it from a faucet, then try again.",
+      "yourWalletHasNoArcGas": "Your wallet needs USDC on {{place}} for the network fee. Test USDC for {{place}} is free at faucet.circle.com.",
       "yourWalletIsOnNetwork": "Your wallet is on network {{reported}}, not {{name}} ({{chainId}}). Switch to {{name}} in the wallet, then try again."
     },
     "formValidation": {},

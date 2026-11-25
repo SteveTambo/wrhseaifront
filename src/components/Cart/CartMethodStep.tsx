@@ -208,7 +208,7 @@ export default function CartMethodStep({
           )}
         </Box>
 
-        {availablePaymentMethods.length > 0 && (
+        {availablePaymentMethods.length > 1 && (
           <FormControl
             fullWidth
             margin="dense"

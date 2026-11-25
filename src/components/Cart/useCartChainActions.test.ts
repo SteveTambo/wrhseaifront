@@ -31,6 +31,12 @@ const wallet: EvmWallet = {
   brand: "other",
   provider: { request: vi.fn() },
 };
+const metaMask: EvmWallet = {
+  id: "metamask",
+  name: "MetaMask",
+  brand: "metamask",
+  provider: { request: vi.fn() },
+};
 
 function options() {
   return {
@@ -49,6 +55,7 @@ function options() {
     },
     solanaWalletAddress: null,
     setEvmWalletAddress: vi.fn(),
+    setEvmConnecting: vi.fn(),
     setPaymentMode: vi.fn(),
     setPaymentMethod: vi.fn(),
   };
@@ -73,6 +80,8 @@ describe("Arc wallet connection", () => {
       5042002,
     );
     expect(config.setEvmWalletAddress).toHaveBeenLastCalledWith(account);
+    expect(config.setEvmConnecting).toHaveBeenNthCalledWith(1, true);
+    expect(config.setEvmConnecting).toHaveBeenLastCalledWith(false);
     expect(config.paymentFlow.showError).not.toHaveBeenCalled();
   });
 
@@ -85,7 +94,34 @@ describe("Arc wallet connection", () => {
     expect(config.setEvmWalletAddress).not.toHaveBeenCalledWith(account);
     expect(config.setEvmWalletAddress).toHaveBeenLastCalledWith(null);
     expect(config.paymentFlow.showError).toHaveBeenCalledWith(
-      expect.stringContaining("atomic-batch wallet"),
+      expect.stringContaining("Update MetaMask"),
     );
+  });
+
+  it("keeps the current account when MetaMask rejects the prompt", async () => {
+    mocks.connectEvmWallet.mockRejectedValue(
+      new Error("User rejected the request."),
+    );
+    const config = options();
+    const actions = useCartChainActions(config);
+    await actions.connectEvm(metaMask, arcChain);
+
+    expect(config.setEvmWalletAddress).not.toHaveBeenCalled();
+    expect(config.paymentFlow.showError).toHaveBeenCalledWith(
+      "User rejected the request.",
+    );
+    expect(config.setEvmConnecting).toHaveBeenLastCalledWith(false);
+  });
+
+  it("connects MetaMask when Arc is selected", async () => {
+    mocks.discoverEvmWallets.mockResolvedValue([wallet, metaMask]);
+    const config = options();
+    config.paymentChain = "solana";
+    const actions = useCartChainActions(config);
+    await actions.changeChain(arcChain.chain);
+
+    expect(config.setPaymentChain).toHaveBeenCalledWith(arcChain.chain);
+    expect(mocks.connectEvmWallet).toHaveBeenCalledWith(arcChain, metaMask);
+    expect(config.setEvmWalletAddress).toHaveBeenLastCalledWith(account);
   });
 });

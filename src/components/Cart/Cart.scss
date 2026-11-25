@@ -2057,6 +2057,28 @@
     gap: 8px;
     margin-top: 12px;
   }
+  .evmConnectedRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 700;
+
+    img {
+      border-radius: 5px;
+    }
+    .evmConnectedAddress {
+      font-weight: 600;
+    }
+    .evmAccountSwitch {
+      margin-left: auto;
+      color: var(--color-ink);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: none;
+    }
+  }
   .evmConnectBtn {
     justify-content: center;
     gap: 8px;

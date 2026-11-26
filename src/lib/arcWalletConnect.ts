@@ -88,7 +88,6 @@ export async function createArcWalletConnectProvider(
       icons: [],
     },
   });
-  universal.setDefaultChain(ARC_CHAIN, rpcUrl);
   if (universal.session) await universal.disconnect();
 
   const namespaces = {
@@ -100,6 +99,9 @@ export async function createArcWalletConnectProvider(
       defaultChain: ARC_CHAIN,
     },
   };
+  const disconnect = async () => {
+    if (universal.session) await universal.disconnect();
+  };
 
   return {
     request: ({ method, params }) =>
@@ -107,7 +109,7 @@ export async function createArcWalletConnectProvider(
     connect: async () => {
       await universal.connect({ optionalNamespaces: namespaces });
     },
-    disconnect: () => universal.disconnect(),
+    disconnect,
     on: (event, listener) => universal.on(event, listener),
     off: (event, listener) => universal.off(event, listener),
     get session() {

@@ -8,6 +8,12 @@ describe("Content-Security-Policy", () => {
     expect(csp).toContain(
       "frame-src https://upload-widget.cloudinary.com https://verify.walletconnect.org",
     );
+    const connect = csp
+      .split(";")
+      .map((directive) => directive.trim())
+      .find((directive) => directive.startsWith("connect-src "));
+    expect(connect).toContain("https://*.g.alchemy.com");
+    expect(connect).toContain("wss://relay.walletconnect.org");
   });
 });
 

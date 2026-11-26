@@ -71,7 +71,15 @@ export default function useArcWalletConnect(products: CartItem[]) {
   const pair = async (flow: WalletFlow, onUri: (uri: string) => void) => {
     const pairing = beginArcWalletConnectPairing(flow.provider);
     void pairing.connected.then(
-      () => pay(flow),
+      () =>
+        flowRef.current === flow
+          ? pay(flow)
+          : flow.provider.disconnect().catch((cause: unknown) => {
+              console.error(
+                "Could not disconnect cancelled Arc WalletConnect session.",
+                cause,
+              );
+            }),
       (cause: unknown) => fail(flow, cause),
     );
     const uri = await pairing.uri;
@@ -113,7 +121,14 @@ export default function useArcWalletConnect(products: CartItem[]) {
     } catch (cause) {
       if (flow && flowRef.current === flow) {
         flowRef.current = null;
-        await flow.provider.disconnect();
+        try {
+          await flow.provider.disconnect();
+        } catch (cleanupCause) {
+          console.error(
+            "Could not disconnect Arc WalletConnect session.",
+            cleanupCause,
+          );
+        }
       }
       throw cause;
     } finally {

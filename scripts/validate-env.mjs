@@ -28,6 +28,12 @@ const REQUIRED_VARS = [
   "VITE_CLOUDINARY_CLOUD_NAME",
   "VITE_CLOUDINARY_UPLOAD_PRESET",
 ];
+if (
+  mode === "production" &&
+  process.env.VITE_EVM_CHECKOUT === "true" &&
+  process.env.VITE_ARC_CHECKOUT === "true"
+)
+  REQUIRED_VARS.push("VITE_WALLETCONNECT_PROJECT_ID");
 
 // Optional:
 //   - VITE_USDC_TO_HBX_RATE: unset disables $HBX (hbxAmount returns null).
@@ -39,6 +45,7 @@ const OPTIONAL_VARS = [
   "VITE_SENTRY_DSN",
   "VITE_EVM_CHECKOUT",
   "VITE_ARC_CHECKOUT",
+  "VITE_WALLETCONNECT_PROJECT_ID",
 ];
 
 function isSet(key) {

@@ -168,6 +168,27 @@ describe("CartScanStep", () => {
       "Please recheck payment.",
     );
   });
+
+  it("labels a failed WalletConnect QR fallback as a pairing URI", async () => {
+    mocks.toDataURL.mockRejectedValue(new Error("canvas failed"));
+    render(
+      <CartScanStep
+        scan={{ ...scan(), qrUrl: "wc:pairing-topic@2?relay-protocol=irn" }}
+        waiting={true}
+        loading={false}
+        error={null}
+        onClose={vi.fn()}
+        onNewCode={vi.fn()}
+        onRecheck={vi.fn()}
+      />,
+    );
+
+    expect(
+      await screen.findByRole("textbox", {
+        name: "WalletConnect pairing URI",
+      }),
+    ).toHaveValue("wc:pairing-topic@2?relay-protocol=irn");
+  });
 });
 
 describe("CartScanStep Arc cancellation", () => {

@@ -87,6 +87,27 @@ function ScanPaymentHeader({
   );
 }
 
+function ScanPaymentLink({ url }: { url: string }) {
+  const { t } = useTranslation();
+  const walletConnect = url.startsWith("wc:");
+  const label = walletConnect
+    ? t("checkout.scan.walletConnectUri")
+    : t("checkout.scan.walletLinkLabel");
+  return (
+    <div className="scanPaymentLinkBox">
+      <label htmlFor="scan-payment-link">{label}</label>
+      <input
+        id="scan-payment-link"
+        className="scanPaymentLink"
+        aria-label={walletConnect ? label : t("checkout.scan.paymentLink")}
+        readOnly
+        value={url}
+        onFocus={(event) => event.target.select()}
+      />
+    </div>
+  );
+}
+
 function ScanPaymentDetails({
   scan,
   waiting,
@@ -174,21 +195,7 @@ function ScanPaymentDetails({
           </p>
         )}
       </div>
-      {qrFailed && !expired && (
-        <div className="scanPaymentLinkBox">
-          <label htmlFor="scan-payment-link">
-            {t("checkout.scan.walletLinkLabel")}
-          </label>
-          <input
-            id="scan-payment-link"
-            className="scanPaymentLink"
-            aria-label={t("checkout.scan.paymentLink")}
-            readOnly
-            value={scan.qrUrl}
-            onFocus={(event) => event.target.select()}
-          />
-        </div>
-      )}
+      {qrFailed && !expired && <ScanPaymentLink url={scan.qrUrl} />}
       <div className="scanPaymentMeta">
         <span
           role="status"

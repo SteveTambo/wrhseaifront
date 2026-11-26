@@ -6,6 +6,7 @@ import type { InjectedProvider } from "./evmWalletProvider";
 export {
   SUPPORTED_EVM_CHAIN_IDS,
   checkEvmFunds,
+  connectEvmProvider,
   connectEvmWallet,
   discoverEvmWallets,
   evmAccountOnChain,
@@ -250,9 +251,10 @@ export async function sendEvmTransfers(
   onStage: (stage: string) => void,
   onSent: (index: number, hash: string) => void,
   batch?: BatchRecord,
+  rpc: Rpc = injected(),
 ) {
   const { BrowserProvider, Contract, parseUnits } = await import("ethers");
-  const provider = new BrowserProvider(injected());
+  const provider = new BrowserProvider(rpc);
   const signer = await provider.getSigner();
   const account = await signer.getAddress();
   const total = intent.transfers.reduce(
@@ -276,7 +278,7 @@ export async function sendEvmTransfers(
   // already have left the wallet, so the balance check below would be wrong for it).
   if (batch?.saved) {
     const followed = await sendAtomicBatch(
-      injected(),
+      rpc,
       intent,
       legs,
       account,
@@ -297,6 +299,7 @@ export async function sendEvmTransfers(
           (sum, index) => sum + BigInt(intent.transfers[index].amountUnits),
           0n,
         ),
+    rpc,
   );
   if (intent.paymentMode === "arc-router") {
     if (legs.length !== intent.transfers.length)
@@ -304,7 +307,7 @@ export async function sendEvmTransfers(
         i18n.t("ui.evmWallet.walletNetworkOrPaymentTerms"),
       );
     const batched = await sendAtomicBatch(
-      injected(),
+      rpc,
       intent,
       legs,
       account,
@@ -317,7 +320,7 @@ export async function sendEvmTransfers(
   }
   if (legs.length > 1) {
     const batched = await sendAtomicBatch(
-      injected(),
+      rpc,
       intent,
       legs,
       account,
@@ -350,8 +353,8 @@ export async function sendEvmTransfers(
     }
     // Refuse an account or network switch between legs.
     const [accounts, chain] = await Promise.all([
-      injected().request({ method: "eth_accounts" }),
-      injected().request({ method: "eth_chainId" }),
+      rpc.request({ method: "eth_accounts" }),
+      rpc.request({ method: "eth_chainId" }),
     ]);
     if (
       !Array.isArray(accounts) ||

@@ -6,6 +6,11 @@ const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   post: vi.fn(),
   cancelUnboundArcScan: vi.fn(),
+  startWalletConnect: vi.fn(),
+  retryWalletConnect: vi.fn(),
+  cancelWalletConnect: vi.fn(),
+  hasWalletConnectFlow: vi.fn(),
+  assertWalletConnectConfigured: vi.fn(),
 }));
 
 vi.mock("../../api/httpClient", () => ({
@@ -13,8 +18,18 @@ vi.mock("../../api/httpClient", () => ({
 }));
 vi.mock("../../lib/arcScanPay", () => ({
   cancelUnboundArcScan: mocks.cancelUnboundArcScan,
-  metamaskArcPayUrl: (_origin: string, token: string) =>
-    `https://metamask.app.link/dapp/www.wrhse.top/pay/arc/${token}`,
+}));
+vi.mock("./useArcWalletConnect", () => ({
+  default: () => ({
+    busy: false,
+    failed: false,
+    error: null,
+    assertConfigured: mocks.assertWalletConnectConfigured,
+    hasFlow: mocks.hasWalletConnectFlow,
+    start: mocks.startWalletConnect,
+    retry: mocks.retryWalletConnect,
+    cancel: mocks.cancelWalletConnect,
+  }),
 }));
 
 import useArcDesktopScan from "./useArcDesktopScan";
@@ -47,6 +62,10 @@ describe("useArcDesktopScan replacement", () => {
     mocks.post
       .mockResolvedValueOnce({ data: { token: "first", expiresAt: expiry } })
       .mockResolvedValue({ data: { token: "next", expiresAt: expiry } });
+    mocks.startWalletConnect.mockImplementation((token: string) =>
+      Promise.resolve(`wc:pairing-topic-${token}@2?relay-protocol=irn`),
+    );
+    mocks.hasWalletConnectFlow.mockReturnValue(false);
   });
 
   it("cancels an unbound QR and creates its replacement immediately", async () => {
@@ -62,16 +81,55 @@ describe("useArcDesktopScan replacement", () => {
     await act(async () => {
       await result.current.startArcScan({});
     });
+    expect(result.current.arcScan?.qrUrl).toMatch(/^wc:/);
     await act(async () => {
       await result.current.replaceArcScan();
     });
 
     expect(mocks.cancelUnboundArcScan).toHaveBeenCalledWith("first");
+    expect(mocks.cancelWalletConnect).toHaveBeenCalledWith("first");
     expect(mocks.post).toHaveBeenCalledTimes(2);
     await waitFor(() =>
       expect(result.current.arcScan?.checkoutToken).toBe("next"),
     );
     expect(result.current.arcScanError).toBeNull();
+  });
+
+  it("does not create a session when WalletConnect is not configured", async () => {
+    mocks.assertWalletConnectConfigured.mockImplementationOnce(() => {
+      throw new Error("WalletConnect is not configured.");
+    });
+    const { result } = renderHook(() =>
+      useArcDesktopScan({
+        products,
+        setStep: vi.fn(),
+        setOpen: vi.fn(),
+      }),
+    );
+
+    await expect(
+      act(async () => result.current.startArcScan({})),
+    ).rejects.toThrow("WalletConnect is not configured.");
+    expect(mocks.post).not.toHaveBeenCalled();
+  });
+
+  it("cancels the unbound session if WalletConnect pairing cannot start", async () => {
+    mocks.startWalletConnect.mockRejectedValueOnce(
+      new Error("WalletConnect is unavailable."),
+    );
+    const { result } = renderHook(() =>
+      useArcDesktopScan({
+        products,
+        setStep: vi.fn(),
+        setOpen: vi.fn(),
+      }),
+    );
+
+    await expect(
+      act(async () => result.current.startArcScan({})),
+    ).rejects.toThrow("WalletConnect is unavailable.");
+    expect(mocks.post).toHaveBeenCalledOnce();
+    expect(mocks.cancelUnboundArcScan).toHaveBeenCalledWith("first");
   });
 
   it("keeps a bound QR when its authorization is not safe to replace", async () => {

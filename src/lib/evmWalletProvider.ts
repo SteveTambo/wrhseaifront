@@ -194,10 +194,11 @@ export async function checkEvmFunds(
   chain: { chainId?: number; tokenIdentifier?: string; name?: string },
   account: string,
   neededUnits: bigint,
+  rpc: InjectedProvider = injected(),
 ) {
   const { BrowserProvider, Contract, formatUnits } = await import("ethers");
   if (!chain.tokenIdentifier) return;
-  const provider = new BrowserProvider(injected());
+  const provider = new BrowserProvider(rpc);
   const reader = new Contract(
     chain.tokenIdentifier,
     ["function balanceOf(address) view returns (uint256)"],
@@ -266,10 +267,16 @@ export async function connectEvmWallet(
   chain: PaymentChain,
   wallet?: EvmWallet,
 ) {
+  if (wallet) selected = wallet.provider;
+  return connectEvmProvider(chain, injected());
+}
+
+export async function connectEvmProvider(
+  chain: PaymentChain,
+  provider: InjectedProvider,
+) {
   if (!SUPPORTED_EVM_CHAIN_IDS.includes(chain?.chainId || 0) || !chain.rpcUrl)
     throw new Error(i18n.t("ui.evmWalletProvider.thisPaymentNetworkIsNot"));
-  if (wallet) selected = wallet.provider;
-  const provider = injected();
   const chainId = `0x${chain.chainId!.toString(16)}`;
   // Connect first: Phantom ignores a network switch until the site has been approved.
   const accounts = await provider.request({ method: "eth_requestAccounts" });

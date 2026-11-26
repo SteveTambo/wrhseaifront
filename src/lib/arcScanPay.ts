@@ -7,10 +7,11 @@ import {
 } from "../api/multichainApi";
 import { recordOrder } from "../api/storeOrderApi";
 import { sendEvmTransfers } from "./evmWallet";
+import type { InjectedProvider } from "./evmWalletProvider";
 
 export function metamaskArcPayUrl(origin: string, token: string) {
-  const page = `${origin.replace(/\/$/, "")}/pay/arc/${encodeURIComponent(token)}`;
-  return `https://metamask.app.link/dapp/${page.replace(/^https?:\/\//, "")}`;
+  const host = new URL(origin).host;
+  return `https://metamask.app.link/dapp/${host}/pay/arc/${encodeURIComponent(token)}`;
 }
 
 export function canReplaceArcScan(status: string, expiresAt: string) {
@@ -60,6 +61,7 @@ export async function intentForVisit<T extends { payer?: string | null }>(
 export async function settleArcIntent(
   intent: EvmIntent,
   onStage: (stage: string) => void,
+  rpc?: InjectedProvider,
 ) {
   let signature = "";
   await sendEvmTransfers(
@@ -70,6 +72,8 @@ export async function settleArcIntent(
     (_index, hash) => {
       signature = hash;
     },
+    undefined,
+    rpc,
   );
   const status = await getEvmCheckoutStatus(intent, signature);
   if (!(status.success && status.status === "completed" && status.signature))

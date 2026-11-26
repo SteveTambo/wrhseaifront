@@ -7,4 +7,5 @@ android
 public
 package-lock.json
 stylelint-baseline.json
+CODEDOCS.md
 *.log

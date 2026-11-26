@@ -140,7 +140,9 @@ describe("Arc WalletConnect pairing", () => {
     await connected;
     expect(provider.off).toHaveBeenCalledOnce();
   });
+});
 
+describe("Arc WalletConnect request routing", () => {
   it("does not target Arc for chain reads before the session includes it", async () => {
     mocks.provider.request.mockResolvedValue("0x1");
     const provider = await createArcWalletConnectProvider(

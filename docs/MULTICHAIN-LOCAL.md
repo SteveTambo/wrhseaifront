@@ -50,7 +50,9 @@ that payer, and creates the Arc quote automatically when the page opens before
 showing MetaMask's one atomic payment confirmation. A session can be resumed
 only by the payer it first recorded. The local Arc mock
 cannot exercise this payment path; API session tests and client unit tests
-cover the bind, resume, desktop-only scan option, expiry and settlement UI.
+cover the bind, resume, unbound QR cancellation, desktop-only scan option,
+expiry and settlement UI. A bound quote stays available until IVANA confirms
+it is safe to replace.
 
 For a Base Sepolia / Polygon Amoy rollout, follow `C:ProjectsivanaservertenantevmREADME.md`. Before handling real funds, review the Solidity contract and authorization-key operations, verify the contract and Circle USDC addresses on each chain, agree on confirmation/finality and compliance policies, and complete the repositories' release checks. Do not use the mock token as real USDC. No external deployment has been performed.
 

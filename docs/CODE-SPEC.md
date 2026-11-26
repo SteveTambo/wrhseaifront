@@ -142,6 +142,9 @@ and requires an atomic batch; Solana scan and mobile wallet connection are
 unchanged. The exact server-priced amount appears on the phone after it
 connects. The desktop updates its receipt and total from the saved intent and
 settled order; it does not calculate the Arc checkout price.
+An unbound QR can be cancelled immediately and replaced. Once the phone has
+bound a payer, its signed Arc authorization remains valid until expiry, so the
+QR can only be replaced after IVANA confirms the old intent is safe.
 
 After broadcast, `signSendConfirm` checks the transaction with the RPC's HTTP
 `getSignatureStatuses` method instead of web3.js `confirmTransaction`, which

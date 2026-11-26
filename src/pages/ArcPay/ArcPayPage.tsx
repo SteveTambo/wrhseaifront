@@ -42,7 +42,9 @@ export default function ArcPayPage() {
         if (stop) return;
         setSession(data);
         setPhase(
-          data.status === "paid" || data.status === "expired"
+          data.status === "paid" ||
+            data.status === "expired" ||
+            data.status === "cancelled"
             ? data.status
             : "ready",
         );
@@ -129,6 +131,7 @@ export default function ArcPayPage() {
         <p>{t("checkout.arcPay.paid")}</p>
       ) : null}
       {phase === "expired" ? <p>{t("checkout.arcPay.expired")}</p> : null}
+      {phase === "cancelled" ? <p>{t("checkout.arcPay.cancelled")}</p> : null}
       {phase === "update" || phase === "error" ? (
         <p role="alert">{message}</p>
       ) : null}

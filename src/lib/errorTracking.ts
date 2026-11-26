@@ -1,5 +1,6 @@
-import type { Breadcrumb, ErrorEvent } from "@sentry/core";
+import type { Breadcrumb, ErrorEvent, EventHint } from "@sentry/core";
 import { config } from "../config";
+import { isStaleWalletConnectError } from "./walletConnectErrors";
 // Sentry error reporting, off unless VITE_SENTRY_DSN is set (a DSN is
 // public by design). The SDK loads in its own chunk after first paint, so
 // errors in the first moments aren't reported.
@@ -69,6 +70,16 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
   return event;
 }
 
+export function prepareSentryEvent(
+  event: ErrorEvent,
+  hint?: EventHint,
+): ErrorEvent | null {
+  const reported =
+    hint?.originalException ?? event.exception?.values?.[0]?.value;
+  if (isStaleWalletConnectError(reported)) return null;
+  return scrubEvent(event);
+}
+
 export function initErrorTracking() {
   if (!DSN || sentry) return;
   sentry = loadSentry()
@@ -81,7 +92,7 @@ export function initErrorTracking() {
         // Errors only. Tracing and replays spend quota and record more of
         // the user's session than a crash report needs.
         tracesSampleRate: 0,
-        beforeSend: scrubEvent,
+        beforeSend: prepareSentryEvent,
         beforeBreadcrumb: scrubBreadcrumb,
       });
       return Sentry;

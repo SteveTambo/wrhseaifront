@@ -13,6 +13,7 @@ import {
   STORE_MANIFEST_PATH,
   buildStoreManifest,
 } from "./src/lib/storeManifest.js";
+import { WALLETCONNECT_PROJECT_ID } from "./scripts/public-build-config.mjs";
 
 // `npm run dev` bypasses server.js and the Worker, so serve store
 // manifests here too.
@@ -86,6 +87,10 @@ export default defineConfig((configEnv) => {
       "import.meta.env.VITE_RELEASE": JSON.stringify(release),
       "import.meta.env.VITE_USDC_TO_HBX_RATE": JSON.stringify(
         usdcToHbxRate || "",
+      ),
+      "import.meta.env.VITE_WALLETCONNECT_PROJECT_ID": JSON.stringify(
+        env.VITE_WALLETCONNECT_PROJECT_ID ||
+          (configEnv.mode === "production" ? WALLETCONNECT_PROJECT_ID : ""),
       ),
     },
     // react-router-dom and react-router have separate contexts in SSR. Point

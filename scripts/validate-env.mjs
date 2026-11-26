@@ -5,6 +5,7 @@
 // Keep REQUIRED_VARS in step with requiredNames in src/config.ts, which is
 // where the app reads them.
 import { config } from "dotenv";
+import { WALLETCONNECT_PROJECT_ID } from "./public-build-config.mjs";
 
 const mode = process.argv.includes("--mode=production")
   ? "production"
@@ -32,8 +33,11 @@ if (
   mode === "production" &&
   process.env.VITE_EVM_CHECKOUT === "true" &&
   process.env.VITE_ARC_CHECKOUT === "true"
-)
+) {
+  if (!isSet("VITE_WALLETCONNECT_PROJECT_ID"))
+    process.env.VITE_WALLETCONNECT_PROJECT_ID = WALLETCONNECT_PROJECT_ID;
   REQUIRED_VARS.push("VITE_WALLETCONNECT_PROJECT_ID");
+}
 
 // Optional:
 //   - VITE_USDC_TO_HBX_RATE: unset disables $HBX (hbxAmount returns null).

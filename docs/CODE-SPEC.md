@@ -142,9 +142,10 @@ comes from the settled order, not a client-calculated amount. The old
 `/pay/arc/:token` page remains available for previously issued deep-link QR
 codes.
 
-When both `VITE_EVM_CHECKOUT=true` and `VITE_ARC_CHECKOUT=true`, the client
-requires `VITE_WALLETCONNECT_PROJECT_ID`. Configure the Reown project to allow
-the deployed storefront origin; the ID is public client configuration.
+When both `VITE_EVM_CHECKOUT=true` and `VITE_ARC_CHECKOUT=true`, the client uses
+the public Reown project ID in `scripts/public-build-config.mjs` unless
+`VITE_WALLETCONNECT_PROJECT_ID` overrides it. Configure the Reown project to
+allow the deployed storefront origin; the ID is public client configuration.
 An unbound QR can be cancelled immediately and replaced. Once the phone has
 bound a payer, its signed Arc authorization remains valid until expiry, so the
 QR can only be replaced after IVANA confirms the old intent is safe.

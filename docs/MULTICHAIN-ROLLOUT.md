@@ -88,18 +88,21 @@ When the buyer's wallet supports EIP-5792 atomic batches, the checkout uses one 
 
 Arc uses a separate router payment mode; Base and Polygon continue using their existing transfer/batch flow. IVANA signs the immutable quote and the Arc router verifies the signature, payer, token, expiry, intent, exact recipients and amounts before moving USDC. The buyer's atomic EIP-5792 batch approves the exact amount and calls the router together. A wallet without atomic-batch support is refused before submission; Arc never falls back to separate transfers. Router `Payout` events are the settlement evidence, and each unique intent hash can settle once.
 
-The buyer path is MetaMask only. Desktop checkout offers an Arc scan mode;
-the API creates a short-lived session without calling IVANA or reserving cinema
-seats. Opening the QR page on the phone automatically requests MetaMask access,
-binds the first wallet address, creates its payer-specific quote, and opens its
-single atomic payment confirmation. The same wallet can resume the saved
-intent; a different wallet is refused. Once bound, the session
-expiry follows the quote expiry. The phone shows the server-priced USDC total
-and requires one atomic payment; the desktop polls for the settled order and
-shows its receipt. Closing the desktop dialog does not cancel the phone
-payment. Mobile browser checkout and Android-wallet checkout remain on their
-existing connect flows. A wallet without atomic-batch support is refused
-before submission; Arc never falls back to separate transfers. The desktop can
+The buyer path is MetaMask Mobile through WalletConnect. Desktop checkout offers
+an Arc scan mode; the API creates a short-lived session without calling IVANA
+or reserving cinema seats. The desktop displays the WalletConnect `wc:` pairing
+URI; MetaMask scans and approves the pairing, then the desktop binds the
+connected address, creates its payer-specific quote, and requests one atomic
+payment confirmation on the phone. The same wallet can resume the saved
+intent; a different wallet is refused. Once bound, the session expiry follows
+the quote expiry. The desktop polls for the settled order and shows its
+receipt. Closing the desktop dialog does not cancel the payment. Mobile browser
+checkout and Android-wallet checkout remain on their existing connect flows. A
+wallet without atomic-batch support is refused before submission; Arc never
+falls back to separate transfers. Set `VITE_WALLETCONNECT_PROJECT_ID` for
+production builds with EVM and Arc checkout enabled, and allow the production
+storefront origin in the Reown project. The project ID is public client
+configuration. The desktop can
 cancel an unbound QR immediately; once a payer is bound, the QR remains until
 the quote expires and IVANA confirms replacement is safe.
 

@@ -44,13 +44,15 @@ Implemented: independent EVM ledger shared by every chain, shared merchant authe
 
 Supported networks: Base (8453), Polygon (137), Base Sepolia (84532), Polygon Amoy (80002), Arc (5042), Arc Testnet (5042002), and local test chains 31337 and 31338. Mainnets are refused unless the operator sets `EVM_ALLOW_MAINNET=true`. Real chains accept only Circle's native USDC. Phantom and MetaMask are offered for non-Arc EVM chains. Arc Testnet checkout offers MetaMask only: selecting the network opens MetaMask when it is detected, a dismissed prompt keeps the previous Arc account, and a wallet that cannot approve and pay in one confirmation is cleared with an update message. Pay reuses that account when it is already selected on Arc. The network fee message on Arc is USDC, including the Circle faucet. The local Arc entry is a UI mock only and cannot create or settle an Arc payment. One EVM address works across these EVM networks. EVM donations, Solana-native-app wallet bridges, fiat cash-out, and cross-chain transfers are outside this initial scope. Admission/collection QR codes work for paid EVM orders.
 
-Arc Testnet also supports desktop scan-to-pay: the desktop creates an unbound
-session and shows a MetaMask deep-link QR; the phone connects MetaMask, binds
-that payer, and creates the Arc quote automatically when the page opens before
-showing MetaMask's one atomic payment confirmation. A session can be resumed
-only by the payer it first recorded. The local Arc mock
-cannot exercise this payment path; API session tests and client unit tests
-cover the bind, resume, unbound QR cancellation, desktop-only scan option,
+Arc Testnet desktop scan-to-pay creates an unbound session and displays a
+WalletConnect `wc:` pairing QR. MetaMask Mobile scans and approves the pairing;
+the desktop then binds the connected payer, creates the payer-specific Arc
+quote, and requests one atomic payment confirmation on the phone. A session
+can be resumed only by the payer it first recorded. Set
+`VITE_WALLETCONNECT_PROJECT_ID` and allow the storefront origin in the Reown
+project when both EVM and Arc checkout are enabled. The local Arc mock cannot
+exercise this payment path; API session tests and client unit tests cover the
+bind, resume, pairing, unbound QR cancellation, desktop-only scan option,
 expiry and settlement UI. A bound quote stays available until IVANA confirms
 it is safe to replace.
 

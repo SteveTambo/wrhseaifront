@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { http } from "../../api/httpClient";
 import type { CompletedOrder } from "../../hooks/payment/types";
 import i18n from "../../i18n";
-import { cancelUnboundArcScan, metamaskArcPayUrl } from "../../lib/arcScanPay";
+import { cancelUnboundArcScan } from "../../lib/arcScanPay";
 import type { CartItem } from "../../redux/cartReducer";
+import useArcWalletConnect from "./useArcWalletConnect";
 
 export type ArcScanView = {
   intentId: string;
@@ -32,7 +33,109 @@ type SessionStatus = {
   tickets?: unknown[];
 };
 
-type ReadArcScan = (current: ArcScanView) => Promise<SessionStatus>;
+type ReadArcScan = (
+  current: ArcScanView,
+  checkReplacement?: boolean,
+) => Promise<SessionStatus>;
+
+async function createArcScanQr(
+  products: CartItem[],
+  customer: Record<string, unknown>,
+  startWalletConnect: (
+    token: string,
+    onUri: (uri: string) => void,
+  ) => Promise<string>,
+  updateQr: (token: string, uri: string) => void,
+) {
+  const { data } = await http.post<{ token: string; expiresAt: string }>(
+    "/webthree/evm/arc-scan",
+    {
+      lineItems: products.map((item) => ({
+        productId: item.id,
+        quantity: item.quantity,
+        ...(item.size ? { size: item.size } : {}),
+        ...(item.seatIds?.length ? { seatIds: item.seatIds } : {}),
+      })),
+      customer,
+      paymentMethod: "USDC",
+    },
+  );
+  let qrUrl: string;
+  try {
+    qrUrl = await startWalletConnect(data.token, (uri) =>
+      updateQr(data.token, uri),
+    );
+  } catch (cause) {
+    await cancelUnboundArcScan(data.token);
+    throw cause;
+  }
+  return { ...data, qrUrl };
+}
+
+async function replaceArcScanSession(options: {
+  current: ArcScanView;
+  status: string;
+  customer: Record<string, unknown>;
+  cancelWalletConnect: (token: string) => Promise<void>;
+  read: ReadArcScan;
+  start: (customer: Record<string, unknown>) => Promise<void>;
+  markCancelled: () => void;
+}) {
+  const {
+    current,
+    status,
+    customer,
+    cancelWalletConnect,
+    read,
+    start,
+    markCancelled,
+  } = options;
+  if (status === "cancelled" || current.cancelled) {
+    await cancelWalletConnect(current.checkoutToken);
+    await start(customer);
+    return;
+  }
+  const cancellation = await cancelUnboundArcScan(current.checkoutToken);
+  if (cancellation.cancelled) {
+    await cancelWalletConnect(current.checkoutToken);
+    markCancelled();
+    await start(customer);
+    return;
+  }
+  if (cancellation.reason === "paid") {
+    await read(current);
+    return;
+  }
+  const data = await read(current, true);
+  if (data.canReplace) {
+    await cancelWalletConnect(current.checkoutToken);
+    await start(customer);
+    return;
+  }
+  throw new Error(i18n.t("checkout.scan.arcStillSettling"));
+}
+
+async function recheckArcScanSession(options: {
+  current: ArcScanView | null;
+  hasWalletConnectFlow: (token: string) => boolean;
+  retryWalletConnect: (
+    token: string,
+    onUri: (uri: string) => void,
+  ) => Promise<void>;
+  read: ReadArcScan;
+  updateQr: (token: string, uri: string) => void;
+}) {
+  const { current, hasWalletConnectFlow, retryWalletConnect, read, updateQr } =
+    options;
+  if (!current) return;
+  if (hasWalletConnectFlow(current.checkoutToken)) {
+    await retryWalletConnect(current.checkoutToken, (uri) =>
+      updateQr(current.checkoutToken, uri),
+    );
+    return;
+  }
+  await read(current);
+}
 
 function receiptFor(
   scan: ArcScanView,
@@ -101,6 +204,7 @@ export default function useArcDesktopScan(options: {
   const [status, setStatus] = useState("waiting");
   const [error, setError] = useState<string | null>(null);
   const [replacing, setReplacing] = useState(false);
+  const walletConnect = useArcWalletConnect(options.products);
   const customerRef = useRef<Record<string, unknown>>({});
   const scanRef = useRef(scan);
   const replacingRef = useRef(false);
@@ -147,29 +251,29 @@ export default function useArcDesktopScan(options: {
   useArcScanPolling(scan, receipt, read, setError);
 
   const start = async (customer: Record<string, unknown>) => {
+    walletConnect.assertConfigured();
     customerRef.current = customer;
-    const { data } = await http.post<{ token: string; expiresAt: string }>(
-      "/webthree/evm/arc-scan",
-      {
-        lineItems: options.products.map((item) => ({
-          productId: item.id,
-          quantity: item.quantity,
-          ...(item.size ? { size: item.size } : {}),
-          ...(item.seatIds?.length ? { seatIds: item.seatIds } : {}),
-        })),
-        customer,
-        paymentMethod: "USDC",
+    const session = await createArcScanQr(
+      options.products,
+      customer,
+      walletConnect.start,
+      (token, uri) => {
+        setScan((previous) =>
+          previous?.checkoutToken === token
+            ? { ...previous, qrUrl: uri }
+            : previous,
+        );
       },
     );
     setReceipt(null);
     setError(null);
     setStatus("waiting");
     setScan({
-      intentId: data.token,
+      intentId: session.token,
       paymentMethod: "USDC",
-      expiresAt: data.expiresAt,
-      checkoutToken: data.token,
-      qrUrl: metamaskArcPayUrl(window.location.origin, data.token),
+      expiresAt: session.expiresAt,
+      checkoutToken: session.token,
+      qrUrl: session.qrUrl,
       payer: null,
       cancelled: false,
     });
@@ -183,35 +287,26 @@ export default function useArcDesktopScan(options: {
     replacingRef.current = true;
     setReplacing(true);
     try {
-      if (status === "cancelled" || current.cancelled) {
-        await start(customerRef.current);
-        return;
-      }
-      const cancellation = await cancelUnboundArcScan(current.checkoutToken);
-      if (cancellation.cancelled) {
-        setStatus("cancelled");
-        setScan((previous) =>
-          previous
-            ? {
-                ...previous,
-                cancelled: true,
-                expiresAt: new Date().toISOString(),
-              }
-            : previous,
-        );
-        await start(customerRef.current);
-        return;
-      }
-      if (cancellation.reason === "paid") {
-        await read(current);
-        return;
-      }
-      const data = await read(current, true);
-      if (data.canReplace) {
-        await start(customerRef.current);
-        return;
-      }
-      setError(i18n.t("checkout.scan.arcStillSettling"));
+      await replaceArcScanSession({
+        current,
+        status,
+        customer: customerRef.current,
+        cancelWalletConnect: walletConnect.cancel,
+        read,
+        start,
+        markCancelled: () => {
+          setStatus("cancelled");
+          setScan((previous) =>
+            previous
+              ? {
+                  ...previous,
+                  cancelled: true,
+                  expiresAt: new Date().toISOString(),
+                }
+              : previous,
+          );
+        },
+      });
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -225,16 +320,28 @@ export default function useArcDesktopScan(options: {
   };
 
   const recheck = async () => {
-    const current = scanRef.current;
-    if (current) await read(current);
+    await recheckArcScanSession({
+      current: scanRef.current,
+      hasWalletConnectFlow: walletConnect.hasFlow,
+      retryWalletConnect: walletConnect.retry,
+      read,
+      updateQr: (token, uri) => {
+        setScan((previous) =>
+          previous?.checkoutToken === token
+            ? { ...previous, qrUrl: uri }
+            : previous,
+        );
+      },
+    });
   };
 
   return {
     arcScan: scan,
     arcReceipt: receipt,
-    arcScanError: error,
-    arcScanWaiting: status === "waiting" || status === "bound",
-    arcScanLoading: replacing,
+    arcScanError: walletConnect.error ?? error,
+    arcScanWaiting:
+      (status === "waiting" || status === "bound") && !walletConnect.failed,
+    arcScanLoading: replacing || walletConnect.busy,
     startArcScan: start,
     replaceArcScan: replace,
     recheckArcScan: recheck,

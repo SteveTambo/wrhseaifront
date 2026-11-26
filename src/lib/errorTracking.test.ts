@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { scrubUrl, scrubEvent } from "./errorTracking";
+import { scrubUrl, scrubEvent, prepareSentryEvent } from "./errorTracking";
 
 // An error report goes to a third party, so the credentials that live in
 // this app's URLs must never be in one.
@@ -61,5 +61,18 @@ describe("error-report scrubbing", () => {
     expect(event.breadcrumbs?.[1].data?.url).toBe(
       "https://api.wrhse.top/api/tickets/[redacted]/redeem",
     );
+  });
+
+  it("drops WalletConnect session-topic misses instead of reporting them", () => {
+    expect(
+      prepareSentryEvent(
+        { type: undefined, exception: { values: [{ type: "Error" }] } },
+        {
+          originalException: new Error(
+            "No matching key. session topic doesn't exist: 5b1362ce",
+          ),
+        },
+      ),
+    ).toBeNull();
   });
 });

@@ -10,6 +10,7 @@ import {
   ARC_TESTNET_CHAIN_ID,
   type WalletConnectProvider,
 } from "../../lib/arcWalletConnect";
+import { disconnectWalletConnectSession } from "../../lib/walletConnectErrors";
 import { canExecuteAtomicBatch, connectEvmProvider } from "../../lib/evmWallet";
 import type { CartItem } from "../../redux/cartReducer";
 
@@ -32,7 +33,7 @@ async function disconnectArcWalletConnect(
   failureMessage: string,
 ) {
   try {
-    await provider.disconnect();
+    await disconnectWalletConnectSession(provider);
   } catch (cause) {
     console.error(failureMessage, cause);
   }
@@ -167,7 +168,10 @@ export default function useArcWalletConnect(products: CartItem[]) {
     setBusy(false);
     setFailed(false);
     setError(null);
-    await flow.provider.disconnect();
+    await disconnectArcWalletConnect(
+      flow.provider,
+      "Could not disconnect Arc WalletConnect session.",
+    );
   };
 
   useEffect(
@@ -175,14 +179,10 @@ export default function useArcWalletConnect(products: CartItem[]) {
       const flow = flowRef.current;
       flowRef.current = null;
       if (flow)
-        void Promise.resolve()
-          .then(() => flow.provider.disconnect())
-          .catch((cause: unknown) => {
-            console.error(
-              "Could not disconnect Arc WalletConnect session.",
-              cause,
-            );
-          });
+        void disconnectArcWalletConnect(
+          flow.provider,
+          "Could not disconnect Arc WalletConnect session.",
+        );
     },
     [],
   );

@@ -27,6 +27,17 @@ function messageFor(error: unknown) {
     : i18n.t("checkout.arcPay.failed");
 }
 
+async function disconnectArcWalletConnect(
+  provider: WalletConnectProvider,
+  failureMessage: string,
+) {
+  try {
+    await provider.disconnect();
+  } catch (cause) {
+    console.error(failureMessage, cause);
+  }
+}
+
 export default function useArcWalletConnect(products: CartItem[]) {
   const flowRef = useRef<WalletFlow | null>(null);
   const [busy, setBusy] = useState(false);
@@ -74,12 +85,10 @@ export default function useArcWalletConnect(products: CartItem[]) {
       () =>
         flowRef.current === flow
           ? pay(flow)
-          : flow.provider.disconnect().catch((cause: unknown) => {
-              console.error(
-                "Could not disconnect cancelled Arc WalletConnect session.",
-                cause,
-              );
-            }),
+          : disconnectArcWalletConnect(
+              flow.provider,
+              "Could not disconnect cancelled Arc WalletConnect session.",
+            ),
       (cause: unknown) => fail(flow, cause),
     );
     const uri = await pairing.uri;
@@ -121,14 +130,10 @@ export default function useArcWalletConnect(products: CartItem[]) {
     } catch (cause) {
       if (flow && flowRef.current === flow) {
         flowRef.current = null;
-        try {
-          await flow.provider.disconnect();
-        } catch (cleanupCause) {
-          console.error(
-            "Could not disconnect Arc WalletConnect session.",
-            cleanupCause,
-          );
-        }
+        await disconnectArcWalletConnect(
+          flow.provider,
+          "Could not disconnect Arc WalletConnect session.",
+        );
       }
       throw cause;
     } finally {

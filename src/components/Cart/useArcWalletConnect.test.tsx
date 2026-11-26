@@ -134,4 +134,25 @@ describe("useArcWalletConnect", () => {
     ).rejects.toThrow(/QR pairing is not configured/i);
     expect(mocks.createProvider).not.toHaveBeenCalled();
   });
+
+  it("preserves the pairing error if session cleanup also fails", async () => {
+    const pairingError = new Error("WalletConnect relay unavailable");
+    const cleanupError = new Error("Please call connect() before enable()");
+    mocks.beginPairing.mockReturnValue({
+      uri: Promise.reject(pairingError),
+      connected: Promise.reject(pairingError),
+    });
+    mocks.provider.disconnect.mockRejectedValue(cleanupError);
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { result } = renderHook(() => useArcWalletConnect(products));
+
+    await expect(result.current.start("session-token", vi.fn())).rejects.toBe(
+      pairingError,
+    );
+    expect(errorLog).toHaveBeenCalledWith(
+      "Could not disconnect Arc WalletConnect session.",
+      cleanupError,
+    );
+    errorLog.mockRestore();
+  });
 });

@@ -1,8 +1,8 @@
-# WRHSE — global Web3 retail business platform on Solana
+# WRHSE — global Web3 retail marketplace with Solana and Arc payments
 
 **Live:** https://www.wrhse.top · **Android:** [download the APK](https://www.wrhse.top/downloads/wrhse.apk)
 
-WRHSE is a global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration. It's built for merchants, brands, event organizers, and creatives (small or large) who can quickly onboard and accept automated payments in stablecoins or $HBX, settled instantly through native blockchain wallet integration via our proprietary infrastructure. Unlike traditional merchant storefront offerings, we've added a carefully considered user journey spanning the full spectrum of events management providing the technology to sell, scan, and admit patrons, all within WRHSE.
+WRHSE is a global Web3 retail marketplace powered by IVANA. Solana remains a native checkout path, and Arc is the current EVM path for USDC. Buyers pay merchants directly; QR receipts support collection, delivery and event admission. Arc checkout connects MetaMask through WalletConnect and uses one atomic USDC payment confirmation. $HBX remains Solana-only.
 
 This repository is the storefront and merchant dashboard: a React app with
 server-side rendering, deployed as a Cloudflare Worker, and packaged for
@@ -22,6 +22,8 @@ pre-existing WRHSE/IVANA work from contest-period changes.
 WRHSE is **non-custodial**: no platform key signs a buyer's payment, and
 funds never pass through an account WRHSE controls.
 
+### Solana checkout
+
 1. **Create an intent.** The cart posts its line items to wrhseapi
    (`src/createPaymentIntent.ts`). wrhseapi works out which merchant owns
    the order and creates a payment intent on the payments service using that
@@ -36,6 +38,17 @@ funds never pass through an account WRHSE controls.
 4. **Verify.** `verify-payment` re-reads the confirmed transaction and checks
    the actual on-chain balance change for each leg, and only then is the
    order recorded and any tickets minted.
+
+### Arc EVM checkout
+
+The current WRHSE EVM design uses Arc and USDC. The desktop scan displays a
+WalletConnect pairing QR, not a payment URL. After the buyer pairs MetaMask
+Mobile, the checkout binds that payer and creates an IVANA quote. MetaMask then
+confirms one EIP-5792 atomic batch containing the exact USDC approval and the
+quote-bound Arc router call. Pairing is separate from payment approval, and
+Arc never falls back to separate transfers. Base and Polygon code remains in
+the client and IVANA engine for compatibility, but those networks are not part
+of the current WRHSE checkout design.
 
 The payment hook boundaries and checkout invariants are documented in
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and the payments section of
@@ -53,7 +66,7 @@ Phantom / Solflare" deeplinks from mobile browsers (`src/walletProviders.ts`),
 and **Solana Mobile Wallet Adapter** inside the Android app
 (`android/.../MwaPlugin.kt`, bridged by `src/lib/mwaBridge.ts`).
 
-Desktop checkout also offers **Scan QR code** for USDC and HBX. Buyers enter
+Solana desktop checkout also offers **Scan QR code** for USDC and HBX. Buyers enter
 their delivery details, then approve a Solana Pay transaction on their phone;
 no browser wallet is required. The published `@habix/ivana-checkout` SDK watches
 and verifies the payment, and the same checkout flow saves the order and tickets.
@@ -61,6 +74,9 @@ The unsigned intent and receipt snapshot are kept in session storage so reopenin
 the cart after a reload resumes that payment. Closing the dialog pauses checking;
 it does not cancel a transaction on the phone. A replacement QR requires the old
 intent to expire and final network checks to show it cannot still be paid.
+
+Arc desktop scan-to-pay is a separate WalletConnect pairing flow; after pairing,
+the phone presents one atomic Arc USDC payment confirmation.
 
 This has been run end to end on Solana mainnet: a 706 HBX order settled in one
 transaction ([`kM1ano…WHsRku`](https://solscan.io/tx/kM1anovpExt32wHUHzsS3x71Rkdsmz87yVjLnVxTXpH5AgZ8HsNqYc9kbpPd4aotZWnSFmiQ27amYnj4eWHsRku)) with three

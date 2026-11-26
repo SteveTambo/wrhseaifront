@@ -64,6 +64,23 @@ describe("static pages", () => {
     ).toBeInTheDocument();
   });
 
+  it("explains the current Solana and Arc payment options", () => {
+    const { container } = page(<WhatIsWrhse />);
+    const section = container.querySelector(".wiwSection--payments");
+    if (!section) throw new Error("Payment section was not rendered");
+
+    expect(section).toHaveTextContent(
+      /USDC checkout is available on Solana and Arc/,
+    );
+    expect(section).toHaveTextContent(
+      /Arc is WRHSE's only EVM checkout network/,
+    );
+    expect(section).toHaveTextContent(
+      /MetaMask connects through WalletConnect/,
+    );
+    expect(section).not.toHaveTextContent(/\bBase\b|\bPolygon\b/);
+  });
+
   it("explains the customer-controlled agent buyer checkout test flow", () => {
     const { container } = page(<WhatIsAgenticAi />);
     const section = container.querySelector<HTMLElement>(

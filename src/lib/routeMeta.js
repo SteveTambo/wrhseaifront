@@ -108,6 +108,14 @@ export function getRouteMeta(url) {
     return meta;
   }
 
+  if (/^\/pay\/arc\//.test(normalized)) {
+    meta.title = "Pay with USDC on Arc · WRHSE";
+    meta.description = "Complete your USDC payment on Arc using MetaMask.";
+    meta.noindex = true;
+    meta.robots = "noindex, nofollow";
+    return meta;
+  }
+
   if (normalized === "/what-is-wrhse") {
     meta.title = "What is WRHSE · WRHSE";
     meta.description =

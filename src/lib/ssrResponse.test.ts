@@ -70,4 +70,16 @@ describe("renderSsrDocument route styles", () => {
       "Cache-Control": "private, no-store",
     });
   });
+
+  it("keeps Arc payment pages private and uncached", async () => {
+    const { headers } = await renderSsrDocument({
+      url: "https://www.wrhse.top/pay/arc/secret-token",
+      template,
+      render,
+    });
+    expect(headers).toMatchObject({
+      "X-Robots-Tag": "noindex, nofollow",
+      "Cache-Control": "private, no-store",
+    });
+  });
 });

@@ -2,7 +2,8 @@
 import { injectRouteMetaIntoHtml } from "./routeMeta.js";
 import { injectHeadTags, routeHeadTags } from "./routeHead.js";
 
-const NOINDEX_ROUTE = /^\/((store\/private\/)|embed\/|verify\/|collect\/)/;
+const NOINDEX_ROUTE =
+  /^\/((store\/private\/)|embed\/|verify\/|collect\/|pay\/arc\/)/;
 
 /** @typedef {{ response?: Response, html?: string, css?: string, status?: number }} SsrRenderResult */
 

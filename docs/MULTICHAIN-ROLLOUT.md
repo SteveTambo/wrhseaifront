@@ -100,7 +100,8 @@ receipt. Closing the desktop dialog does not cancel the payment. Mobile browser
 checkout and Android-wallet checkout remain on their existing connect flows. A
 wallet without atomic-batch support is refused before submission; Arc never
 falls back to separate transfers. Set `VITE_WALLETCONNECT_PROJECT_ID` for
-production builds with EVM and Arc checkout enabled, and allow the production
+local development. Production builds use the public Reown project ID in
+`scripts/public-build-config.mjs` unless overridden. Allow the production
 storefront origin in the Reown project. The project ID is public client
 configuration. The desktop can
 cancel an unbound QR immediately; once a payer is bound, the QR remains until

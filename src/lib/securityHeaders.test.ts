@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { applySecurityHeaders } from "./securityHeaders.js";
 
+describe("Content-Security-Policy", () => {
+  it("allows WalletConnect verification frames without broadening frame sources", () => {
+    const response = applySecurityHeaders(new Response("page"));
+    const csp = response.headers.get("Content-Security-Policy") || "";
+    expect(csp).toContain(
+      "frame-src https://upload-widget.cloudinary.com https://verify.walletconnect.org",
+    );
+  });
+});
+
 describe("embed response framing policy", () => {
   it("allows only the supplied exact HTTPS origins on an embed response", () => {
     const response = applySecurityHeaders(new Response("embed"), {

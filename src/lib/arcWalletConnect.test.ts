@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
     session: null as { topic: string } | null,
     disconnect: vi.fn(),
     request: vi.fn(),
+    enable: vi.fn(),
     connect: vi.fn(),
     on: vi.fn(),
     off: vi.fn(),
@@ -51,6 +52,21 @@ describe("Arc WalletConnect pairing", () => {
 
     await expect(provider.disconnect()).resolves.toBeUndefined();
     expect(mocks.provider.disconnect).not.toHaveBeenCalled();
+  });
+
+  it("returns the approved session account for eth_requestAccounts", async () => {
+    const accounts = ["0x1111111111111111111111111111111111111111"];
+    mocks.provider.enable.mockResolvedValue(accounts);
+    const provider = await createArcWalletConnectProvider(
+      "project-id",
+      "https://arc.example/rpc",
+    );
+
+    await expect(
+      provider.request({ method: "eth_requestAccounts" }),
+    ).resolves.toEqual(accounts);
+    expect(mocks.provider.enable).toHaveBeenCalledOnce();
+    expect(mocks.provider.request).not.toHaveBeenCalled();
   });
 
   it("disconnects an established WalletConnect session", async () => {

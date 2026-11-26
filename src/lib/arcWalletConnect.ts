@@ -105,7 +105,9 @@ export async function createArcWalletConnectProvider(
 
   return {
     request: ({ method, params }) =>
-      universal.request({ method, params }, ARC_CHAIN),
+      method === "eth_requestAccounts"
+        ? universal.enable()
+        : universal.request({ method, params }, ARC_CHAIN),
     connect: async () => {
       await universal.connect({ optionalNamespaces: namespaces });
     },

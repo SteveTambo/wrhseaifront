@@ -1,7 +1,69 @@
-import { describe, expect, it, vi } from "vitest";
-import { beginArcWalletConnectPairing } from "./arcWalletConnect";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  init: vi.fn(),
+  provider: {
+    session: null as { topic: string } | null,
+    disconnect: vi.fn(),
+    request: vi.fn(),
+    connect: vi.fn(),
+    on: vi.fn(),
+    off: vi.fn(),
+  },
+}));
+
+vi.mock("@walletconnect/universal-provider", () => ({
+  UniversalProvider: { init: mocks.init },
+}));
+
+import {
+  beginArcWalletConnectPairing,
+  createArcWalletConnectProvider,
+} from "./arcWalletConnect";
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.provider.session = null;
+  mocks.init.mockResolvedValue(mocks.provider);
+});
 
 describe("Arc WalletConnect pairing", () => {
+  it("requests only Arc Testnet and uses IVANA's wallet RPC", async () => {
+    const rpcUrl = "https://arc-testnet.g.alchemy.com/v2/test-key";
+    const provider = await createArcWalletConnectProvider("project-id", rpcUrl);
+
+    await provider.connect();
+    expect(mocks.provider.connect).toHaveBeenCalledWith({
+      optionalNamespaces: {
+        eip155: expect.objectContaining({
+          chains: ["eip155:5042002"],
+          rpcMap: { "eip155:5042002": rpcUrl },
+        }),
+      },
+    });
+  });
+
+  it("does not call WalletConnect disconnect before a session exists", async () => {
+    const provider = await createArcWalletConnectProvider(
+      "project-id",
+      "https://arc.example/rpc",
+    );
+
+    await expect(provider.disconnect()).resolves.toBeUndefined();
+    expect(mocks.provider.disconnect).not.toHaveBeenCalled();
+  });
+
+  it("disconnects an established WalletConnect session", async () => {
+    const provider = await createArcWalletConnectProvider(
+      "project-id",
+      "https://arc.example/rpc",
+    );
+    mocks.provider.session = { topic: "approved-session" };
+
+    await provider.disconnect();
+    expect(mocks.provider.disconnect).toHaveBeenCalledOnce();
+  });
+
   it("returns the displayed pairing URI and removes its one-shot listener", async () => {
     let displayUri: ((uri: string) => void) | undefined;
     const provider = {

@@ -78,21 +78,25 @@ describe("What is IVANA: scan to pay", () => {
 });
 
 describe("What is IVANA: more networks", () => {
-  it("explains paying on Base and Polygon with Phantom, USDC only", () => {
+  it("explains Arc-only EVM checkout and its atomic MetaMask payment", () => {
     renderPage();
     const scoped = within(getSection("networks"));
     expect(
-      scoped.getByRole("heading", { level: 2, name: /Base and Polygon too/ }),
+      scoped.getByRole("heading", { level: 2, name: /Arc for EVM checkout/ }),
     ).toBeVisible();
     for (const step of [
-      "Connect Phantom",
-      "Pick a network",
-      "Approve each share",
-      "Checked transfer by transfer",
+      "Connect MetaMask",
+      "Use Arc for EVM checkout",
+      "Confirm one atomic payment",
+      "Settled as one payment",
     ]) {
       expect(scoped.getByRole("heading", { name: step })).toBeVisible();
     }
     expect(scoped.getByText("USDC only")).toBeVisible();
-    expect(scoped.getByText(/test networks for now/)).toBeVisible();
+    expect(scoped.getByText("WalletConnect")).toBeVisible();
+    expect(scoped.getByText(/Arc Testnet pilot/)).toBeVisible();
+    expect(getSection("networks")).not.toHaveTextContent(
+      /\bBase\b|\bPolygon\b/,
+    );
   });
 });

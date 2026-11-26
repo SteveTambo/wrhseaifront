@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
 
-Compiled 2026-11-24 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
+Compiled 2026-11-26 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -597,11 +597,15 @@ writes such text belongs on that list.
 
 ##### Paying on another chain (EVM)
 
-Solana stays the default and its flow is not touched. A buyer on an EVM network (Base, Polygon, or their test networks Base Sepolia and Polygon Amoy) pays USDC only: one ERC-20 transfer per settlement leg (merchant, each supplier, VAT, platform fee), checked by IVANA from the token's own `Transfer` events. There is no custom contract, and HBX is Solana-only.
+Solana stays the default and its flow is not touched. WRHSE's current EVM checkout design uses Arc and USDC only. Arc's payer-bound quote is settled through `ArcPaymentRouter`: one EIP-5792 atomic batch combines exact USDC approval with the quote-bound router call, and the router pays every recipient atomically. IVANA verifies the emitted `Payout` events. HBX remains Solana-only. The client and IVANA engine retain Base and Polygon transfer-mode branches for compatibility, but those are not part of the current WRHSE buyer-facing design.
 
 - The checkout snapshot and the order record the chain (`paymentChain`, default `solana`), so old rows and the previous API version stay correct. A durable `EvmCheckoutAttempt` row, keyed by the client's idempotency key, lets a lost response retry the same attempt.
 - A chain is offered for a product's merchants only when each has saved an EVM receiving address (one `0x` address serves every EVM chain) and the chain is ready on IVANA. Consignment items additionally need the supplier's EVM wallet.
-- Supplier wallets live in two different places, on purpose. **Solana:** the supplier's wallet is part of the product (`Product.supplierWallet`, set by the merchant in WRHSE's product form). WRHSE sends it with each line item, and IVANA validates it and pays the supplier's share straight to it, so IVANA keeps no Solana supplier list and its dashboard has no Solana supplier field. **EVM:** a product carries only that Solana address, which cannot receive on Base or Polygon, so the merchant maps each supplier to a `0x` address on the IVANA dashboard's Wallets & mints page, one line per supplier, keyed by the supplier's Solana wallet exactly as it appears in the catalog. A consignment item is offered on an EVM network only once its supplier has such a line. Once EVM is set up, adding or changing one of these lines needs the account password, like moving the receiving address, because it redirects revenue; removing one or re-saving it unchanged does not.
+- Supplier wallets live in two different places, on purpose. **Solana:** the supplier's wallet is part of the product (`Product.supplierWallet`, set by the merchant in WRHSE's product form). WRHSE sends it with each line item, and IVANA validates it and pays the supplier's share straight to it, so IVANA keeps no Solana supplier list and its dashboard has no Solana supplier field. **EVM:** a product carries only that Solana address, so the merchant maps each supplier to a `0x` address on the IVANA dashboard's Wallets & mints page, one line per supplier, keyed by the supplier's Solana wallet exactly as it appears in the catalog. A consignment item is offered on an EVM network only once its supplier has such a line. Once EVM is set up, adding or changing one of these lines needs the account password, like moving the receiving address, because it redirects revenue; removing one or re-saving it unchanged does not.
+
+The following transfer-ledger rules describe the retained non-Arc compatibility
+mode. They do not describe Arc, whose router execution is all-or-nothing:
+
 - Legs are separate transactions unless the wallet batches them (EIP-5792), so a buyer can stop part-way. IVANA reports which legs are paid; a part-paid or late intent becomes `underpaid`, is never replaceable, and appears on the merchant's Wallets & mints page for a refund. Only an intent with nothing on chain, past its expiry at the chain's configured finality, is `expired` and safe to replace.
 - Plain transfers cannot say which quote they pay, so two open quotes with the same chain, payer, recipients and amounts would compete for one payment. The older quote always keeps it: a twin is refused until the older has expired on chain with nothing paid. Never let a newer quote replace an older one; a wallet address and a cart are public, so that would let anyone redirect a buyer's payment and order to their own checkout.
 - A quote only counts transfers mined after the block that was latest when it was made (`startBlock` is that block plus one), so money sent before a quote existed can never be its payment. Money held for a refund reserves its transfers in `evm_legs`, so no later quote can claim it either.
@@ -1157,12 +1161,12 @@ time of the leak.
 
 ##### EVM payments and the devnet deployment
 
-- **Network.** There are no live stores and no registered company, so the whole deployment runs on Solana devnet and EVM test networks. The storefront's `VITE_SOLANA_CLUSTER`, RPC and USDC/HBX mints (`.env.production`, checked by `scripts/validate-env.mjs`) and IVANA's `SOLANA_RPC_URL`, `USDC_MINT_ADDRESS` and `HBX_MINT_ADDRESS` on Render must all name the same network. The previous mainnet values are kept as comments in `.env.production`. A new RPC host must also be added to the Content Security Policy (`src/lib/securityHeaders.js` and `public/_headers`), or the browser silently blocks it: the navbar balance stays blank and checkout cannot reach the cluster.
-- **`EVM_CHAINS` (IVANA, Render).** A JSON array, one entry per chain. Use `"finality":"sequencer"` on test networks: with `finalized` a payment waits many minutes for the finalized block and a 15-minute quote can expire first. The engine starts only when this is set; one unreachable chain is left out and retried every two minutes without stopping the server. Check the Render log for `EVM chain ready: <name>`.
-- **RPC limits.** Public RPCs cap `eth_getLogs` ranges (Base Sepolia's allows 200 blocks; some free plans allow far more but others refuse). The engine queries in chunks and halves the chunk on a range error. A dead RPC host shows as `getaddrinfo ENOTFOUND` in the log.
+- **Network.** The current WRHSE EVM checkout target is Arc Testnet; Base and Polygon support remains in the client and IVANA engine for compatibility but is not part of the current buyer-facing design. Keep the WRHSE checkout configuration limited to Arc. The storefront's `VITE_SOLANA_CLUSTER`, RPC and USDC/HBX mints (`.env.production`, checked by `scripts/validate-env.mjs`) and IVANA's `SOLANA_RPC_URL`, `USDC_MINT_ADDRESS` and `HBX_MINT_ADDRESS` on Render must all name the same Solana network. A new RPC host must also be added to the Content Security Policy (`src/lib/securityHeaders.js` and `public/_headers`), or the browser silently blocks it.
+- **`EVM_CHAINS` (IVANA, Render).** A JSON array, one entry per configured engine chain. For the WRHSE checkout, expose Arc Testnet only. Use `"finality":"sequencer"` on test networks: with `finalized` a payment waits many minutes for the finalized block and a 15-minute quote can expire first. The engine starts only when this is set; one unreachable chain is left out and retried every two minutes without stopping the server. Check the Render log for `EVM chain ready: <name>`.
+- **RPC limits.** Public RPCs cap `eth_getLogs` ranges; the engine queries in chunks and halves the chunk on a range error. A dead RPC host shows as `getaddrinfo ENOTFOUND` in the log.
 - **`IVANA_EVM_ENABLED` (WRHSE API, Render).** Set it to `true`. It makes the API read IVANA's EVM settlement feed as well as Solana's, so a paid EVM order is created even if the buyer closes the page, and each EVM settlement is acknowledged. Without it, EVM orders depend on the buyer's browser and every completed EVM payment shows in BigB's Payment Resolution as unacknowledged (use Acknowledge there; WRHSE already has those orders). Only the API reads this variable: on the IVANA service it does nothing, and the two are easy to confuse because IVANA's own switch is `EVM_CHAINS`. Before naming the service for any variable, search for the repository that reads it. To confirm it took effect, IVANA's `api_request_logs` should show `GET /api/webthree/evm/settlement-events` from the API about a minute after the API starts, and `evm.evm_events.acknowledged` should turn `true` for new payments with no operator action (verified in production on 2026-10-12).
 - **Refunds owed.** A part-paid or late EVM payment is held: no order, and the buyer is owed what arrived. BigB's Payment Resolution lists it under Refunds owed with the transfers and the wallet to refund. Refund from the receiving wallets on that network, then Mark refunded (it moves no funds).
-- **Test funds.** A payer needs the network's test USDC (Circle's faucet) and a little gas (ETH or POL) on the same network; the checkout checks both before sending and says which is missing.
+- **Test funds.** On Arc Testnet, a payer needs Circle test USDC; Arc's network fee is paid in USDC, not ETH or POL. The checkout checks funds before sending and identifies what is missing. Other retained EVM engine configurations can have their own gas requirements.
 - **Render hides current values.** Updating a variable replaces only that key, and the old value cannot be read back, so keep the previous value somewhere before changing a mainnet RPC.
 
 #### 6. Secrets and rotation
@@ -1372,7 +1376,7 @@ noted.
 | `/account`                                                           | Profile, password, rewards check and claim, team members                                                           | Account                                                                 |
 | `/products`, `/categories`, `/sub-categories`, `/areas`              | Catalog. Reads public; writes scoped to the merchant's tenant                                                      | Public reads; merchant writes                                           |
 | `/stores`                                                            | Store directory and pages; the merchant's own store, publication renewal                                           | Public reads; merchant writes                                           |
-| `/webthree`                                                          | Payment intents, publication-fee intents, the merchant's IVANA key, the settlement webhook                         | Public intent creation; merchant key; HMAC webhook                      |
+| `/webthree`                                                          | Payment intents, Arc scan sessions, publication-fee intents, the merchant's IVANA key, the settlement webhook      | Public intent creation; merchant key; HMAC webhook                      |
 | `/orders`                                                            | Record a paid order (public, needs proof of payment), merchant order list, delivery, collection, oversold handling | Mixed                                                                   |
 | `/tickets`                                                           | Ticket lists, door scanning (redeem, admit, undo), archiving                                                       | Merchant and staff                                                      |
 | `/analytics`                                                         | Merchant sales and journey analytics                                                                               | Merchant                                                                |
@@ -1386,6 +1390,24 @@ noted.
 | `/merchant-agent-chat`                                               | Optional **Talk to my agent** lane: presence, sessions, poll, local-worker heartbeat/claim/complete                | Account cookie for chat; agent key + `agent-chat:worker` for the worker |
 | `/mcp` and `/api/merchant-agent/images` (outside `/api` for `/mcp`)  | The merchant MCP endpoint and agent image upload ([MERCHANT-MCP.md](MERCHANT-MCP.md))                              | Agent key (bearer), gated before the body is read                       |
 | `/admin`                                                             | Store review, accounts, payment resolution, rewards, reviews, support, mailing list                                | `isAdmin` (some routes allow a staff role)                              |
+
+##### Arc scan-to-pay sessions
+
+The current WRHSE EVM checkout design uses Arc Testnet (`evm:5042002`) and
+USDC. `POST /api/webthree/evm/arc-scan` validates catalog line items and creates a
+15-minute, unbound session; it does not call IVANA or reserve cinema seats.
+The response contains the bearer `token`, `expiresAt` and `/pay/arc/:token`
+path. Donations are rejected.
+
+`POST /api/webthree/evm/arc-scan/:token/checkout` binds the first valid
+`walletAddress`, creates its payer-bound IVANA quote and saves the returned
+intent. Repeated requests from that same payer resume the saved intent; a
+different payer receives a conflict. `POST
+/api/webthree/evm/arc-scan/:token/cancel` cancels only an unbound session, allowing
+the desktop to replace that QR immediately. Once a payer or intent is bound,
+the session cannot be cancelled by this endpoint. `GET
+/api/webthree/evm/arc-scan/:token` returns session status, expiry, intent and the
+settled order when available; the token is the session's bearer credential.
 
 Service bookkeeping write schemas allow optional numeric values only as JSON
 numbers and optional dates only as ISO 8601 date-time strings. Omitted fields
@@ -1958,23 +1980,46 @@ hard-to-review files.
 The payment code is shared by purchases, donations and the store publication
 fee, and is type-checked:
 
-| Module                                                                                            | Job                                                                                                                           |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `src/hooks/usePaymentFlow.ts`, `src/createPaymentIntent.ts`                                       | The purchase flow composition: creates/reuses one intent per checkout and preserves the established caller contract           |
-| `src/hooks/payment/`, `src/lib/checkout/`                                                         | Payment intent, scan and order-recording hooks plus pure checkout fingerprint and attempt helpers                             |
-| `src/hooks/useCheckoutScan.ts`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.tsx` | Desktop scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, and the wait for the phone's payment |
-| `src/hooks/payment/useDonationPayment.ts`, `useIntentPayment.ts`                                  | Typed donation and existing-intent payment flows, with donation intent, wallet, error and order-recording helpers             |
-| `src/lib/signSendConfirm.ts`                                                                      | Build, sign and broadcast; the signature is saved before broadcast, then confirmed by bounded HTTP status polling             |
-| `src/hooks/useWalletConnectionBalances.ts`                                                        | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                                |
-| `src/lib/solanaCluster.ts`                                                                        | Builds Solscan links and derives Alchemy's streaming WebSocket host for remaining subscription-based RPC calls                |
-| `src/lib/pendingPayment.ts`                                                                       | Stores a payment in progress locally (never in a URL)                                                                         |
-| `src/hooks/usePendingPaymentRecovery.ts`, `src/lib/recoverPendingPayment.ts`                      | On the next visit, re-verify a payment that was sent but not recorded                                                         |
-| `src/lib/verifyPaymentWithRetry.ts`                                                               | Retries verification while the transaction isn't indexed yet                                                                  |
-| `src/lib/paymentTypes.ts`                                                                         | A verification counts as paid only when `success` is literally `true`                                                         |
+| Module                                                                                                                                           | Job                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/hooks/usePaymentFlow.ts`, `src/createPaymentIntent.ts`                                                                                      | The purchase flow composition: creates/reuses one intent per checkout and preserves the established caller contract                     |
+| `src/hooks/payment/`, `src/lib/checkout/`                                                                                                        | Payment intent, scan and order-recording hooks plus pure checkout fingerprint and attempt helpers                                       |
+| `src/hooks/useCheckoutScan.ts`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.tsx`                                                | Desktop Solana scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, and the wait for the phone's payment    |
+| `src/components/Cart/useArcDesktopScan.ts`, `src/components/Cart/useArcWalletConnect.ts`, `src/lib/arcWalletConnect.ts`, `src/lib/arcScanPay.ts` | Arc Testnet desktop scan-to-pay: a WalletConnect pairing QR, payer-bound quote, one atomic USDC payment, and desktop settlement polling |
+| `src/hooks/payment/useDonationPayment.ts`, `useIntentPayment.ts`                                                                                 | Typed donation and existing-intent payment flows, with donation intent, wallet, error and order-recording helpers                       |
+| `src/lib/signSendConfirm.ts`                                                                                                                     | Build, sign and broadcast; the signature is saved before broadcast, then confirmed by bounded HTTP status polling                       |
+| `src/hooks/useWalletConnectionBalances.ts`                                                                                                       | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                                          |
+| `src/lib/solanaCluster.ts`                                                                                                                       | Builds Solscan links and derives Alchemy's streaming WebSocket host for remaining subscription-based RPC calls                          |
+| `src/lib/pendingPayment.ts`                                                                                                                      | Stores a payment in progress locally (never in a URL)                                                                                   |
+| `src/hooks/usePendingPaymentRecovery.ts`, `src/lib/recoverPendingPayment.ts`                                                                     | On the next visit, re-verify a payment that was sent but not recorded                                                                   |
+| `src/lib/verifyPaymentWithRetry.ts`                                                                                                              | Retries verification while the transaction isn't indexed yet                                                                            |
+| `src/lib/paymentTypes.ts`                                                                                                                        | A verification counts as paid only when `success` is literally `true`                                                                   |
 
 Rules: the client never prices anything (it sends product IDs and quantities);
 a buyer who may have paid is never asked to pay again; the checkout token is a
 bearer credential and is never logged, put in a URL or sent to analytics.
+
+Arc Testnet desktop scan-to-pay creates an unbound session, then displays the
+WalletConnect `wc:` pairing URI as a QR. MetaMask Mobile scans the pairing QR
+and approves the connection; the desktop receives the payer account, binds it
+to the session, creates the payer-specific IVANA quote, and requests one atomic
+payment confirmation on the phone. The session token is an unguessable bearer
+credential sent only to the session API. A transient failure can retry the
+existing pairing or payer-bound intent; it must not create another intent for
+the same account. WalletConnect pairing is a connection step, not payment
+approval. Arc checkout remains USDC-only and requires atomic execution;
+Solana scan and mobile wallet connection are unchanged. The desktop receipt
+comes from the settled order, not a client-calculated amount. The old
+`/pay/arc/:token` page remains available for previously issued deep-link QR
+codes.
+
+When both `VITE_EVM_CHECKOUT=true` and `VITE_ARC_CHECKOUT=true`, the client uses
+the public Reown project ID in `scripts/public-build-config.mjs` unless
+`VITE_WALLETCONNECT_PROJECT_ID` overrides it. Configure the Reown project to
+allow the deployed storefront origin; the ID is public client configuration.
+An unbound QR can be cancelled immediately and replaced. Once the phone has
+bound a payer, its signed Arc authorization remains valid until expiry, so the
+QR can only be replaced after IVANA confirms the old intent is safe.
 
 After broadcast, `signSendConfirm` checks the transaction with the RPC's HTTP
 `getSignatureStatuses` method instead of web3.js `confirmTransaction`, which
@@ -2137,14 +2182,17 @@ Wallet Adapter in the Android app (`src/lib/mwaBridge.ts`).
 
 EVM checkout is a separate flow behind `VITE_EVM_CHECKOUT`; with it off the app makes no EVM request and shows no EVM UI.
 
-- **Who sees the network picker.** `showChainPicker` (`src/lib/evmFeature.ts`): only when the merchant accepts an EVM chain and the connected Solana wallet is Phantom, or the buyer is already on an EVM chain so they can switch back. Solflare, the mobile wallet and scan-to-pay stay Solana-only. Only Phantom is offered for EVM, and HBX is hidden on any EVM chain.
-- **Connecting.** Choosing a chain connects Phantom's EVM account first, then switches its network, then polls `eth_chainId` and compares it as a number (wallets spell the id differently). A switch made before the site is connected is ignored by Phantom. After a reload the already-approved account is restored without a popup (`restoreEvmAccount`), and the network is re-verified when the buyer presses Pay.
+WRHSE's current EVM checkout design is Arc-only and USDC-only. Base and Polygon implementation branches remain in the client and IVANA engine for compatibility; they are not the current buyer-facing payment design. Arc is separately hidden unless `VITE_ARC_CHECKOUT=true`. Its wallet path requires the wallet to report EIP-5792 atomic batch support and submits one batch containing exact USDC approval plus IVANA's quote-bound router call. It refuses the payment before submission if atomic support is unavailable; do not add the EVM transfer fallback to Arc. The retained Base and Polygon branches keep their existing EIP-5792 batch and individual-transfer fallback. Arc uses the merchant's same EVM treasury and supplier wallet mappings and does not require another merchant wallet address.
+
+- **Who sees the network picker.** `showChainPicker` (`src/lib/evmFeature.ts`): when the merchant accepts an EVM chain and the buyer has Phantom or MetaMask installed, is connected to Phantom on Solana, or is already on an EVM chain so they can switch back. Solflare and the Android wallet stay Solana-only. The retained non-Arc branches offer Phantom and MetaMask; Arc Testnet offers MetaMask only. HBX is hidden on EVM chains, and the Pay with select is hidden when USDC is the only method. Treat non-Arc options as compatibility behavior, not the current WRHSE EVM offering.
+- **Connecting.** Choosing a non-Arc EVM chain connects the preferred wallet (Phantom when it is the recommended wallet, otherwise MetaMask), switches its network, and polls `eth_chainId`. Choosing Arc Testnet opens MetaMask when the extension is already detected. Checkout does not open MetaMask on first paint. The navbar MetaMask action only requests an account; it does not switch to Arc or mark checkout ready. A dismissed prompt leaves the previous Arc account in place. If MetaMask cannot approve and pay in one confirmation, checkout clears the account and asks for a MetaMask update; nothing is paid. The panel shows Install MetaMask when none is detected, Waiting for MetaMask while the account, network, and capability check run, and Connected with the short address once they succeed. Use another account runs the same connect again. After a reload, an already-approved account is restored only when that wallet reports atomic support on Arc (`restoreEvmAccount` plus `canExecuteAtomicBatch`).
+- **Pay.** Pressing Pay calls `evmAccountOnChain`. When `eth_accounts` already includes the checkout address and `eth_chainId` is the target chain, checkout continues to the funds check and the single payment confirmation. Otherwise it calls `connectEvmWallet` so the wallet can unlock or switch before any payment is requested.
 - **Progress.** `useEvmPaymentFlow` reports the same stages as the Solana flow (preparing, wallet, confirming, verifying) so `CartProcessingStep` shows the same animated screen; the flow's own wording is the detail line (for example "Confirm payment 2 of 3 in your wallet").
 - **Saved attempt.** The attempt is kept in browser storage until the order is saved. A quote that has timed out, with nothing sent from this browser and no leg paid on chain, is discarded and replaced; if any transfer was sent, it is kept and the chain is checked instead, so a leg is never paid twice. A new attempt is marked as not yet offered to the wallet, and the mark is cleared (and saved) just before its first transfer is handed over; while it is set, nothing can have been sent, so a changed cart (for example after the buyer edits it on a price-change review) replaces the quote at once instead of waiting about 15 minutes for it to expire. Attempts the wallet has seen, and ones saved before this rule, wait for the chain's proof.
 - **Never pay twice.** A wallet batch is recorded in the saved attempt before the request goes to the wallet, and again with its reference; a retry follows that batch and never sends another. A saved transfer whose receipt reports a revert moved no money and is paid again.
 - **A failed batch is forgotten.** A wallet batch the wallet reports as failed for good (status 400 or above) has its saved reference cleared, so a retry can pay afresh; what did land is read from the chain.
-- **Funds first.** The wallet's USDC and gas are checked when the buyer presses Next on the network step and again before a quote is requested (`checkEvmFunds`, read through the wallet so no extra host is needed). A failure before anything reaches the wallet is a `NothingSentError` and is reported at once; only a failure after the wallet was asked may be treated as possibly broadcast.
-- **Before sending.** The wallet's USDC and gas on the chain are checked and a plain message names what is missing; a raw gas-estimate failure with no revert data usually means no USDC on that network.
+- **Funds first.** The wallet's USDC and gas are checked when the buyer presses Next on the network step and again before a quote is requested (`checkEvmFunds`, read through the wallet so no extra host is needed). On Arc chain ids 5042 and 5042002 a zero native balance says the network fee is USDC and points at faucet.circle.com. Other EVM chains still name test ETH or POL. A failure before anything reaches the wallet is a `NothingSentError` and is reported at once; only a failure after the wallet was asked may be treated as possibly broadcast.
+- **Before sending.** The wallet's USDC and gas on the chain are checked and a plain message names what is missing; a raw gas-estimate failure with no revert data usually means no USDC on that network. The Arc checkout notice says the same thing in one line: connect MetaMask, approve Arc Testnet, then confirm one USDC payment. The merchant, supplier, tax, and platform amounts are paid together, and the network fee is USDC.
 
 #### Fee and donation totals
 
@@ -2829,7 +2877,7 @@ protection reject its requests.
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/StoreReview.tsx`       | Approve or reject stores applying to go public                                                                                                                                                                                           | Store status, with an audit event                                                                                                                                           |
 | `src/StoreHistory.jsx`      | A store's audit trail                                                                                                                                                                                                                    | —                                                                                                                                                                           |
-| `src/PaymentResolution.tsx` | Unacknowledged settlements, hanging intents and late payments, on Solana and on Base and Polygon (EVM); EVM payments held for a refund under Refunds owed                                                                                | Retry a settlement, create an order from it, abandon an intent, mark a late payment reviewed; for EVM: acknowledge, create order, mark refunded (moves no funds), check now |
+| `src/PaymentResolution.tsx` | Unacknowledged settlements, hanging intents and late payments on Solana and EVM (Arc is the current WRHSE EVM path; legacy Base/Polygon records may remain); EVM payments held for a refund under Refunds owed                           | Retry a settlement, create an order from it, abandon an intent, mark a late payment reviewed; for EVM: acknowledge, create order, mark refunded (moves no funds), check now |
 | `src/PaymentErrors.tsx`     | Tenants and stores whose payment API key IVANA rejected (`GET /api/admin/payment-key-errors`)                                                                                                                                            | —                                                                                                                                                                           |
 | `src/Advertising.tsx`       | Homepage advertising: review paid photo submissions (full-size, desktop and mobile crop inspection, and the merchant's photo link), select one photo per submission for one of the carousel's five slots, a monthly schedule, take-downs | Review (one selected photo and its slot; a reason per photo only when none is selected) and placement removal; admin only                                                   |
 | `src/Accounts.tsx`          | Find accounts, change an email on request                                                                                                                                                                                                | Account email                                                                                                                                                               |
@@ -2870,7 +2918,7 @@ the clock advanced one step at a time, letting React commit in between.
 
 #### Explorer links
 
-`src/explorer.ts` builds every transaction and wallet link: Solscan for Solana, with `?cluster=devnet` unless `VITE_SOLANA_CLUSTER=mainnet` (WRHSE runs on devnet until a company exists), and Basescan or Polygonscan (their testnet sites for Base Sepolia and Polygon Amoy) for EVM rows, by the row's `chain`. A payment that shares a transaction is stored as `<hash>#<intent>`; links use the hash. Never hard-code an explorer URL in a page.
+`src/explorer.ts` builds every transaction and wallet link: Solscan for Solana, with `?cluster=devnet` unless `VITE_SOLANA_CLUSTER=mainnet` (WRHSE runs on devnet until a company exists), and Basescan or Polygonscan (their testnet sites for Base Sepolia and Polygon Amoy) for legacy EVM rows, by the row's `chain`. Arc explorer links are not configured in this admin UI yet. A payment that shares a transaction is stored as `<hash>#<intent>`; links use the hash. Never hard-code an explorer URL in a page.
 
 ### IVANA: payment contract v2
 
@@ -2961,6 +3009,39 @@ For the IVANA contract, `npm run payment:gate` (in `ivanaservertenant`) runs the
 payment, WRHSE and Cradle suites together before each coordinated backend
 release.
 
+#### Current WRHSE payment paths
+
+Solana checkout remains a separate native path. WRHSE's current EVM design is
+Arc and USDC only. The client and IVANA engine retain Base and Polygon code for
+compatibility, but those chains are not part of the current WRHSE buyer-facing
+design. Do not treat them as Arc fallbacks.
+
+The Arc scan QR is a WalletConnect pairing QR, not a payment URL. WalletConnect
+pairing and the later atomic payment confirmation are separate actions.
+
+```mermaid
+sequenceDiagram
+    participant Desktop as WRHSE desktop checkout
+    participant API as WRHSE API
+    participant Wallet as MetaMask Mobile
+    participant IVANA
+    participant Router as Arc payment router
+    Desktop->>API: Create unbound Arc scan session
+    API-->>Desktop: Session token and expiry
+    Desktop-->>Wallet: WalletConnect pairing QR
+    Wallet->>Desktop: Approve pairing and expose account
+    Desktop->>API: Bind payer to session
+    API->>IVANA: Create payer-bound Arc USDC quote
+    IVANA-->>API: Quote and intent
+    API-->>Desktop: Payer-bound quote
+    Desktop->>Wallet: Request one EIP-5792 atomic batch
+    Wallet->>Router: Exact USDC approval plus quote-bound payment call
+    Router-->>IVANA: Payout events
+    IVANA-->>API: Settlement event
+    Desktop->>API: Poll scan session
+    API-->>Desktop: Paid order and receipt
+```
+
 **Compatible changes are free; breaking ones are coordinated.** Adding an
 optional response field, a new route or a new tool is a module-local change.
 Removing or renaming one, changing a type, or changing an error code is a
@@ -2976,7 +3057,7 @@ only where the feature genuinely spans them.
 
 | Team                        | Owns                                                                                                                                                                             | Main contract it keeps                                            |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| **Payments**                | IVANA server and EVM gateway; the API's checkout, settlement and order-creation path; the storefront's checkout and wallet code; both SDKs                                       | IVANA payment contract v2                                         |
+| **Payments**                | IVANA server and EVM gateway; the API's checkout, settlement and order-creation path; the storefront's checkout and wallet code; both SDKs                                       | IVANA payment contract v2; Arc atomic flow for WRHSE EVM checkout |
 | **Commerce**                | Catalog, stores, products, categories, search, trending, reviews, store review; storefront discovery and merchant workspace                                                      | WRHSE API (catalog and orders reads/writes)                       |
 | **Events and Cinema**       | Ticketing, door scanning, Cinema screenings, seats, reservations                                                                                                                 | Ticket and Cinema API routes                                      |
 | **Agents and monetisation** | Merchant MCP endpoint, agent keys, Pro subscription, Talk to my agent, the local buyer MCP, advertising, publication fee                                                         | MCP tool list and scopes; buyer MCP approval; fee line-item types |
@@ -3100,7 +3181,7 @@ the stack.
 | **Payment intents and settlement** | `lib/webthree/paymentIntent`, `paymentVerification`, `paymentSubmission`, `paymentAttemptLease`, `retireIntent`, `settlementEvents`, `settlementWebhook`, `transactionBuilder`, `intentContract`, `checkoutRpcRelay` | `/api/webthree` and `/api/v2/webthree`; the HMAC settlement webhook and feed; the intent-scoped checkout RPC relay | Nothing unreviewed: Payments team only, behind `payment:gate`         |
 | **Compliance**                     | `amlChecks`, `amlBlacklistLoader`, `amlFlag` controller and route                                                                                                                                                    | Screening verdicts the payment build depends on                                                                    | Blocklist sources and flagging workflow                               |
 | **Reconciliation and alerts**      | `reconcilePaymentIntents`, `paymentAlerts`, `alertSink`, `paymentResolution`, `intentActivity`                                                                                                                       | Resolution states shown in BigB and the dashboard                                                                  | Timers (mind Neon compute), alert delivery                            |
-| **EVM gateway**                    | `evm/`, `evmGateway`, `evmRecorder`, `evmResolution`, `embeddedEvmStarter`, `chainWorkspaces` route                                                                                                                  | EVM intent, quote and refund rules in the contract                                                                 | Per-chain configuration; contract details only with the Payments team |
+| **EVM gateway**                    | `evm/`, `evmGateway`, `evmRecorder`, `evmResolution`, `embeddedEvmStarter`, `chainWorkspaces` route                                                                                                                  | EVM intent, quote and refund rules; Arc atomic router contract                                                     | Per-chain configuration; contract details only with the Payments team |
 | **Bookkeeping and rewards**        | `supplierPayouts`, `vatTransaction`, `paymentTransaction` controllers; `loyaltyRewards`                                                                                                                              | Rows written for WRHSE's service routes                                                                            | Reports and exports                                                   |
 | **Tenants and dashboard API**      | `tenantAuth/`, `tenant`, `tenantAuth`, `tenantConfig`, `account` controllers; `dashboard`, `dashboardSummary`, `apiRequestLog`; `merchantAssistant`                                                                  | `/tenants/me`; the dashboard's data routes                                                                         | Dashboard-only endpoints and analytics                                |
 | **Inventory release**              | `lib/webthree/inventoryRelease.js`                                                                                                                                                                                   | Tenant-scoped release verdict used by Cinema recovery                                                              | Payments and Events teams together                                    |
@@ -3467,11 +3548,11 @@ payments service.
 
 _Source: `merchantwrhse/wrhseclient/README.md`_
 
-### WRHSE — global Web3 retail business platform on Solana
+### WRHSE — global Web3 retail marketplace with Solana and Arc payments
 
 **Live:** https://www.wrhse.top · **Android:** [download the APK](https://www.wrhse.top/downloads/wrhse.apk)
 
-WRHSE is a global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration. It's built for merchants, brands, event organizers, and creatives (small or large) who can quickly onboard and accept automated payments in stablecoins or $HBX, settled instantly through native blockchain wallet integration via our proprietary infrastructure. Unlike traditional merchant storefront offerings, we've added a carefully considered user journey spanning the full spectrum of events management providing the technology to sell, scan, and admit patrons, all within WRHSE.
+WRHSE is a global Web3 retail marketplace powered by IVANA. Solana remains a native checkout path, and Arc is the current EVM path for USDC. Buyers pay merchants directly; QR receipts support collection, delivery and event admission. Arc checkout connects MetaMask through WalletConnect and uses one atomic USDC payment confirmation. $HBX remains Solana-only.
 
 This repository is the storefront and merchant dashboard: a React app with
 server-side rendering, deployed as a Cloudflare Worker, and packaged for
@@ -3491,6 +3572,8 @@ pre-existing WRHSE/IVANA work from contest-period changes.
 WRHSE is **non-custodial**: no platform key signs a buyer's payment, and
 funds never pass through an account WRHSE controls.
 
+##### Solana checkout
+
 1. **Create an intent.** The cart posts its line items to wrhseapi
    (`src/createPaymentIntent.ts`). wrhseapi works out which merchant owns
    the order and creates a payment intent on the payments service using that
@@ -3505,6 +3588,17 @@ funds never pass through an account WRHSE controls.
 4. **Verify.** `verify-payment` re-reads the confirmed transaction and checks
    the actual on-chain balance change for each leg, and only then is the
    order recorded and any tickets minted.
+
+##### Arc EVM checkout
+
+The current WRHSE EVM design uses Arc and USDC. The desktop scan displays a
+WalletConnect pairing QR, not a payment URL. After the buyer pairs MetaMask
+Mobile, the checkout binds that payer and creates an IVANA quote. MetaMask then
+confirms one EIP-5792 atomic batch containing the exact USDC approval and the
+quote-bound Arc router call. Pairing is separate from payment approval, and
+Arc never falls back to separate transfers. Base and Polygon code remains in
+the client and IVANA engine for compatibility, but those networks are not part
+of the current WRHSE checkout design.
 
 The payment hook boundaries and checkout invariants are documented in
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and the payments section of
@@ -3522,7 +3616,7 @@ Phantom / Solflare" deeplinks from mobile browsers (`src/walletProviders.ts`),
 and **Solana Mobile Wallet Adapter** inside the Android app
 (`android/.../MwaPlugin.kt`, bridged by `src/lib/mwaBridge.ts`).
 
-Desktop checkout also offers **Scan QR code** for USDC and HBX. Buyers enter
+Solana desktop checkout also offers **Scan QR code** for USDC and HBX. Buyers enter
 their delivery details, then approve a Solana Pay transaction on their phone;
 no browser wallet is required. The published `@habix/ivana-checkout` SDK watches
 and verifies the payment, and the same checkout flow saves the order and tickets.
@@ -3530,6 +3624,9 @@ The unsigned intent and receipt snapshot are kept in session storage so reopenin
 the cart after a reload resumes that payment. Closing the dialog pauses checking;
 it does not cancel a transaction on the phone. A replacement QR requires the old
 intent to expire and final network checks to show it cannot still be paid.
+
+Arc desktop scan-to-pay is a separate WalletConnect pairing flow; after pairing,
+the phone presents one atomic Arc USDC payment confirmation.
 
 This has been run end to end on Solana mainnet: a 706 HBX order settled in one
 transaction ([`kM1ano…WHsRku`](https://solscan.io/tx/kM1anovpExt32wHUHzsS3x71Rkdsmz87yVjLnVxTXpH5AgZ8HsNqYc9kbpPd4aotZWnSFmiQ27amYnj4eWHsRku)) with three
@@ -3658,7 +3755,7 @@ _Source: `merchantwrhse/wrhseapi/README.md`_
 ### wrhseapi — the WRHSE marketplace API
 
 Backend for [WRHSE](https://www.wrhse.top), a global Web3 retail business
-platform built on Solana. Express 5 + Prisma 7 on Postgres (Neon), deployed on Render at
+platform with Solana checkout and Arc as its current EVM payment path. Express 5 + Prisma 7 on Postgres (Neon), deployed on Render at
 `https://api.wrhse.top`.
 
 #### Documentation
@@ -3674,11 +3771,11 @@ platform built on Solana. Express 5 + Prisma 7 on Postgres (Neon), deployed on R
 
 It sits between two other services:
 
-| Service                         | Repo           | Role                                                                                           |
-| ------------------------------- | -------------- | ---------------------------------------------------------------------------------------------- |
-| Storefront + merchant dashboard | `wrhseaifront` | React/SSR on Cloudflare Workers, www.wrhse.top                                                 |
-| **wrhseapi** (this repo)        | `wrhseaiback`  | Catalog, stores, orders, stock, tickets, accounts, admin                                       |
-| ivanaservertenant               | —              | Multitenant Solana payments service: intents, AML, transaction build and on-chain verification |
+| Service                         | Repo           | Role                                                                                        |
+| ------------------------------- | -------------- | ------------------------------------------------------------------------------------------- |
+| Storefront + merchant dashboard | `wrhseaifront` | React/SSR on Cloudflare Workers, www.wrhse.top                                              |
+| **wrhseapi** (this repo)        | `wrhseaiback`  | Catalog, stores, orders, stock, tickets, accounts, admin                                    |
+| ivanaservertenant               | —              | Multitenant payments service: Solana intents plus a separate EVM engine and settlement feed |
 
 #### What it owns
 
@@ -3931,13 +4028,19 @@ _Source: `Projects/ivanaservertenant/README.md`_
 
 ### ivanaservertenant — IVANA payments service
 
-IVANA is a multitenant, **non-custodial** Solana payments service. Merchant
-platforms, such as [WRHSE](https://www.wrhse.top) and cradle, register as
-tenants and use it to take USDC, USDT or $HBX payments from buyers' own
-wallets. It runs on Express 5 and Prisma 7 with Postgres (Neon), and is
+IVANA is a multitenant, **non-custodial** payments service. Its tenant API
+supports Solana payments, while a separate EVM engine handles configured EVM
+chains. WRHSE's current EVM checkout path is Arc and USDC; other EVM engine
+configurations remain available for compatibility but are not part of the
+current WRHSE checkout design. Merchant platforms, such as
+[WRHSE](https://www.wrhse.top) and cradle, register as tenants and use IVANA to
+take supported token payments from buyers' own wallets. It runs on Express 5
+and Prisma 7 with Postgres (Neon), and is
 deployed on Render at `https://ivanaservertenant.onrender.com`.
 
 #### How a payment works
+
+##### Solana transaction flow
 
 1. **Create an intent.** `POST /api/webthree/payment-intents` is called
    server-to-server with the tenant's API key (`x-tenant-api-key`). It
@@ -3987,6 +4090,13 @@ doesn't, the reconciler settles the payment. A scan the buyer cancels in their w
 reference. The open Checkout SDK's `SolanaPayQR` and `waitForSolanaPayment`
 use these routes. `SOLANA_PAY_ICON_URL` optionally overrides the icon the
 wallet shows.
+
+**Arc EVM checkout (WRHSE).** WRHSE pairs MetaMask Mobile with desktop checkout
+through WalletConnect, binds the approved payer to an Arc quote, then submits
+one EIP-5792 atomic batch containing the exact USDC approval and quote-bound
+router call. Pairing is not payment approval. Arc requires atomic-batch support
+and never falls back to separate transfers; IVANA reconciles the router's
+`Payout` events to settle the payment.
 
 **Cancelling and retrying.** A merchant backend gives up an unpaid intent with
 `POST /api/webthree/payment-intents/:intentId/retire` (tenant key). It is

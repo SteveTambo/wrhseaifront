@@ -191,8 +191,10 @@ export async function createArcWalletConnectProvider(
       await universal.connect({ optionalNamespaces: namespaces });
     },
     disconnect,
-    on: (event, listener) => universal.on(event, listener),
-    off: (event, listener) => universal.off(event, listener),
+    on: (event, listener) =>
+      universal.on(event, listener as (...args: unknown[]) => void),
+    off: (event, listener) =>
+      universal.off(event, listener as (...args: unknown[]) => void),
     get session() {
       return universal.session;
     },

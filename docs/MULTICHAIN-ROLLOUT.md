@@ -99,7 +99,9 @@ and requires one atomic payment; the desktop polls for the settled order and
 shows its receipt. Closing the desktop dialog does not cancel the phone
 payment. Mobile browser checkout and Android-wallet checkout remain on their
 existing connect flows. A wallet without atomic-batch support is refused
-before submission; Arc never falls back to separate transfers.
+before submission; Arc never falls back to separate transfers. The desktop can
+cancel an unbound QR immediately; once a payer is bound, the QR remains until
+the quote expires and IVANA confirms replacement is safe.
 
 Merchants reuse the existing EVM treasury address and supplier mappings; no
 additional payout configuration is required. The API scan-session migration is

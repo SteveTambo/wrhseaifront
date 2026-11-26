@@ -30,6 +30,8 @@ interface CartScanStepProps {
   confirmationText?: string;
   instructionWallet?: string;
   instructionScan?: string;
+  newCodeText?: string;
+  cancelled?: boolean;
   amountOnPhone?: boolean;
   autoReleaseMs?: number;
   titleId?: string;
@@ -93,6 +95,7 @@ function ScanPaymentDetails({
   instructionWallet,
   instructionScan,
   amountOnPhone,
+  cancelled = false,
   expired,
   urgent,
   expiresIn,
@@ -109,6 +112,7 @@ function ScanPaymentDetails({
   | "instructionScan"
 > & {
   amountOnPhone?: boolean;
+  cancelled?: boolean;
   expired: boolean;
   urgent: boolean;
   expiresIn: string;
@@ -160,11 +164,13 @@ function ScanPaymentDetails({
           />
         ) : (
           <p>
-            {expired
-              ? t("checkout.scan.expiredMessage")
-              : qrFailed
-                ? t("checkout.scan.qrFailed")
-                : t("checkout.scan.preparingQr")}
+            {cancelled
+              ? t("checkout.scan.arcQrCancelled")
+              : expired
+                ? t("checkout.scan.expiredMessage")
+                : qrFailed
+                  ? t("checkout.scan.qrFailed")
+                  : t("checkout.scan.preparingQr")}
           </p>
         )}
       </div>
@@ -196,14 +202,20 @@ function ScanPaymentDetails({
           className={`scanPaymentTimer${urgent ? " is-urgent" : ""}`}
           aria-label={
             expired
-              ? t("checkout.scan.codeExpired")
+              ? cancelled
+                ? t("checkout.scan.arcQrCancelled")
+                : t("checkout.scan.codeExpired")
               : t("checkout.scan.expiresIn", { time: expiresIn })
           }
         >
-          {expired ? t("checkout.scan.expired") : expiresIn}
+          {expired
+            ? cancelled
+              ? t("checkout.scan.arcQrCancelled")
+              : t("checkout.scan.expired")
+            : expiresIn}
         </span>
       </div>
-      {expired && (
+      {expired && !cancelled && (
         <p className="scanPaymentHint">{t("checkout.scan.checkingExpired")}</p>
       )}
       {error && (
@@ -233,6 +245,8 @@ export default function CartScanStep({
   confirmationText,
   instructionWallet,
   instructionScan,
+  newCodeText,
+  cancelled = false,
   amountOnPhone = false,
   // When set, an expired code re-runs the guarded "New QR code" check on this
   // interval, so the stale code clears itself once it is safe. Only for flows
@@ -253,7 +267,7 @@ export default function CartScanStep({
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [scan.expiresAt]);
-  const expired = remaining === 0;
+  const expired = cancelled || remaining === 0;
   const onNewCodeRef = useRef(onNewCode);
   onNewCodeRef.current = onNewCode;
   const checking = loading && !waiting;
@@ -276,6 +290,7 @@ export default function CartScanStep({
         instructionWallet={instructionWallet}
         instructionScan={instructionScan}
         amountOnPhone={amountOnPhone}
+        cancelled={cancelled}
         expired={expired}
         urgent={urgent}
         expiresIn={expiresIn}
@@ -310,7 +325,7 @@ export default function CartScanStep({
           onClick={onNewCode}
           disabled={loading && !waiting}
         >
-          {t("checkout.scan.newQr")}
+          {newCodeText ?? t("checkout.scan.newQr")}
         </Button>
       </DialogActions>
     </>

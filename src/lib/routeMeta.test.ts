@@ -50,6 +50,14 @@ describe("getRouteMeta", () => {
     }
   });
 
+  it("keeps Arc payment tokens out of search engines", () => {
+    expect(getRouteMeta("/pay/arc/secret-token")).toMatchObject({
+      title: "Pay with USDC on Arc · WRHSE",
+      noindex: true,
+      robots: "noindex, nofollow",
+    });
+  });
+
   it("noindexes the account pages that hold no public content", () => {
     for (const path of [
       "/login",

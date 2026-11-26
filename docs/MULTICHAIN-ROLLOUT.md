@@ -4,6 +4,10 @@ The Arc scan-to-pay addition is additive: it reuses the established Arc quote,
 atomic payment, and settlement path, and adds a WRHSE API session table. Apply
 the migration before deploying the API version that reads that table.
 
+WRHSE's current EVM checkout design is Arc-only and USDC-only. Base and Polygon
+branches remain in the client and IVANA engine for compatibility, but are not
+part of the current buyer-facing design or an approved fallback.
+
 ## What changes in each database
 
 | Database                     | Change                                                                                                                 | Touches live Solana checkout? |
@@ -65,8 +69,7 @@ The IVANA side needs no production database change. The engine needs its own new
    `npx prisma migrate deploy`, then `npx prisma generate`. This includes the
    Arc scan session table and takes a brief
    table lock, so it waits behind any long-running transaction.
-3. **Deploy the engine** with its EVM ledger (`.env.example` in the engine folder). Base and Polygon mainnets stay refused until
-   `EVM_ALLOW_MAINNET=true`; Arc mainnet also requires `ARC_MAINNET_ENABLED=true`.
+3. **Deploy the engine** with its EVM ledger (`.env.example` in the engine folder). Keep the current WRHSE EVM configuration on Arc Testnet; retained Base and Polygon engine support does not make those chains WRHSE checkout options. Arc mainnet requires both `EVM_ALLOW_MAINNET=true` and `ARC_MAINNET_ENABLED=true`.
 4. **Deploy the API and client.** The API and client must be deployed together
    after the migration. Arc scan-to-pay uses the existing
    `VITE_EVM_CHECKOUT=true` and `VITE_ARC_CHECKOUT=true` feature gates; keep
@@ -79,14 +82,14 @@ settlement consumer running until every pending or paid intent is resolved. The 
 
 ## Held payments
 
-Separate transfers are not atomic like Solana's single transaction. A buyer can pay some legs and stop, or pay after the
-quote expired. Such an intent is never fulfilled and never replaceable; it becomes `underpaid`. The merchant sees it as a
-notice on Wallets & mints (payer, amount received, amount quoted) and refunds what arrived, in USDC, to the paying wallet.
-When the buyer's wallet supports EIP-5792 atomic batches, the checkout uses one batch instead, so every leg is paid or none.
+Legacy EVM transfer-mode intents are not atomic like Solana's single transaction. A buyer can pay some legs and stop, or
+pay after the quote expired. Such an intent is never fulfilled and never replaceable; it becomes `underpaid`. The merchant
+sees it as a notice on Wallets & mints (payer, amount received, amount quoted) and refunds what arrived, in USDC, to the
+paying wallet. The current Arc path requires EIP-5792 atomic batches and never uses separate transfers.
 
 ## Arc atomic checkout
 
-Arc uses a separate router payment mode; Base and Polygon continue using their existing transfer/batch flow. IVANA signs the immutable quote and the Arc router verifies the signature, payer, token, expiry, intent, exact recipients and amounts before moving USDC. The buyer's atomic EIP-5792 batch approves the exact amount and calls the router together. A wallet without atomic-batch support is refused before submission; Arc never falls back to separate transfers. Router `Payout` events are the settlement evidence, and each unique intent hash can settle once.
+Arc uses a separate router payment mode. IVANA signs the immutable quote and the Arc router verifies the signature, payer, token, expiry, intent, exact recipients and amounts before moving USDC. The buyer's atomic EIP-5792 batch approves the exact amount and calls the router together. A wallet without atomic-batch support is refused before submission; Arc never falls back to separate transfers. Router `Payout` events are the settlement evidence, and each unique intent hash can settle once. Base and Polygon retain their existing transfer/batch engine modes only for compatibility and other configured integrations; they are not the current WRHSE checkout path.
 
 The buyer path is MetaMask Mobile through WalletConnect. Desktop checkout offers
 an Arc scan mode; the API creates a short-lived session without calling IVANA
@@ -117,4 +120,4 @@ and an Arc RPC. Arc mainnet also requires `EVM_ALLOW_MAINNET=true` and
 
 Roll out first on Arc Testnet (chain 5042002) with `VITE_ARC_CHECKOUT=true` only in a pilot build. Compile and review `ArcPaymentRouter.sol`, deploy it with `npm run deploy:arc-router`, put the verified address in the Arc `EVM_CHAINS` entry, and confirm IVANA reads the configured USDC and quote signer from the deployed router before enabling checkout. Mainnet needs contract review, deployment verification, Arc indexing/finality checks, monitoring, support/refund procedures, rollback review and a green coordinated `payment:gate`.
 
-Rollback: set `VITE_ARC_CHECKOUT=false` to hide Arc while keeping Solana, Base and Polygon checkout available. Keep IVANA reconciliation running until submitted Arc transactions resolve; retain Arc engine and router settings while Arc intents remain pending.
+Rollback: set `VITE_ARC_CHECKOUT=false` to hide Arc while keeping Solana checkout available. Do not treat retained Base or Polygon code as a payment fallback. Keep IVANA reconciliation running until submitted Arc transactions resolve; retain Arc engine and router settings while Arc intents remain pending.

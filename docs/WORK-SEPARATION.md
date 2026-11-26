@@ -48,6 +48,39 @@ For the IVANA contract, `npm run payment:gate` (in `ivanaservertenant`) runs the
 payment, WRHSE and Cradle suites together before each coordinated backend
 release.
 
+## Current WRHSE payment paths
+
+Solana checkout remains a separate native path. WRHSE's current EVM design is
+Arc and USDC only. The client and IVANA engine retain Base and Polygon code for
+compatibility, but those chains are not part of the current WRHSE buyer-facing
+design. Do not treat them as Arc fallbacks.
+
+The Arc scan QR is a WalletConnect pairing QR, not a payment URL. WalletConnect
+pairing and the later atomic payment confirmation are separate actions.
+
+```mermaid
+sequenceDiagram
+    participant Desktop as WRHSE desktop checkout
+    participant API as WRHSE API
+    participant Wallet as MetaMask Mobile
+    participant IVANA
+    participant Router as Arc payment router
+    Desktop->>API: Create unbound Arc scan session
+    API-->>Desktop: Session token and expiry
+    Desktop-->>Wallet: WalletConnect pairing QR
+    Wallet->>Desktop: Approve pairing and expose account
+    Desktop->>API: Bind payer to session
+    API->>IVANA: Create payer-bound Arc USDC quote
+    IVANA-->>API: Quote and intent
+    API-->>Desktop: Payer-bound quote
+    Desktop->>Wallet: Request one EIP-5792 atomic batch
+    Wallet->>Router: Exact USDC approval plus quote-bound payment call
+    Router-->>IVANA: Payout events
+    IVANA-->>API: Settlement event
+    Desktop->>API: Poll scan session
+    API-->>Desktop: Paid order and receipt
+```
+
 **Compatible changes are free; breaking ones are coordinated.** Adding an
 optional response field, a new route or a new tool is a module-local change.
 Removing or renaming one, changing a type, or changing an error code is a
@@ -63,7 +96,7 @@ only where the feature genuinely spans them.
 
 | Team                        | Owns                                                                                                                                                                             | Main contract it keeps                                            |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| **Payments**                | IVANA server and EVM gateway; the API's checkout, settlement and order-creation path; the storefront's checkout and wallet code; both SDKs                                       | IVANA payment contract v2                                         |
+| **Payments**                | IVANA server and EVM gateway; the API's checkout, settlement and order-creation path; the storefront's checkout and wallet code; both SDKs                                       | IVANA payment contract v2; Arc atomic flow for WRHSE EVM checkout |
 | **Commerce**                | Catalog, stores, products, categories, search, trending, reviews, store review; storefront discovery and merchant workspace                                                      | WRHSE API (catalog and orders reads/writes)                       |
 | **Events and Cinema**       | Ticketing, door scanning, Cinema screenings, seats, reservations                                                                                                                 | Ticket and Cinema API routes                                      |
 | **Agents and monetisation** | Merchant MCP endpoint, agent keys, Pro subscription, Talk to my agent, the local buyer MCP, advertising, publication fee                                                         | MCP tool list and scopes; buyer MCP approval; fee line-item types |
@@ -187,7 +220,7 @@ the stack.
 | **Payment intents and settlement** | `lib/webthree/paymentIntent`, `paymentVerification`, `paymentSubmission`, `paymentAttemptLease`, `retireIntent`, `settlementEvents`, `settlementWebhook`, `transactionBuilder`, `intentContract`, `checkoutRpcRelay` | `/api/webthree` and `/api/v2/webthree`; the HMAC settlement webhook and feed; the intent-scoped checkout RPC relay | Nothing unreviewed: Payments team only, behind `payment:gate`         |
 | **Compliance**                     | `amlChecks`, `amlBlacklistLoader`, `amlFlag` controller and route                                                                                                                                                    | Screening verdicts the payment build depends on                                                                    | Blocklist sources and flagging workflow                               |
 | **Reconciliation and alerts**      | `reconcilePaymentIntents`, `paymentAlerts`, `alertSink`, `paymentResolution`, `intentActivity`                                                                                                                       | Resolution states shown in BigB and the dashboard                                                                  | Timers (mind Neon compute), alert delivery                            |
-| **EVM gateway**                    | `evm/`, `evmGateway`, `evmRecorder`, `evmResolution`, `embeddedEvmStarter`, `chainWorkspaces` route                                                                                                                  | EVM intent, quote and refund rules in the contract                                                                 | Per-chain configuration; contract details only with the Payments team |
+| **EVM gateway**                    | `evm/`, `evmGateway`, `evmRecorder`, `evmResolution`, `embeddedEvmStarter`, `chainWorkspaces` route                                                                                                                  | EVM intent, quote and refund rules; Arc atomic router contract                                                     | Per-chain configuration; contract details only with the Payments team |
 | **Bookkeeping and rewards**        | `supplierPayouts`, `vatTransaction`, `paymentTransaction` controllers; `loyaltyRewards`                                                                                                                              | Rows written for WRHSE's service routes                                                                            | Reports and exports                                                   |
 | **Tenants and dashboard API**      | `tenantAuth/`, `tenant`, `tenantAuth`, `tenantConfig`, `account` controllers; `dashboard`, `dashboardSummary`, `apiRequestLog`; `merchantAssistant`                                                                  | `/tenants/me`; the dashboard's data routes                                                                         | Dashboard-only endpoints and analytics                                |
 | **Inventory release**              | `lib/webthree/inventoryRelease.js`                                                                                                                                                                                   | Tenant-scoped release verdict used by Cinema recovery                                                              | Payments and Events teams together                                    |

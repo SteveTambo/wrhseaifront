@@ -1,5 +1,10 @@
 # WRHSE multichain local pilot
 
+The WRHSE EVM product design is currently Arc-only. Base and Polygon remain in
+the local stack solely as compatibility fixtures for the retained client and
+IVANA engine branches; testing them does not make them current WRHSE checkout
+options.
+
 Start from `C:\merchantwrhse\wrhseclient`:
 
 ```powershell
@@ -40,9 +45,9 @@ The EVM engine's tests run with `npm test` in `C:\Projects\ivanaservertenant\evm
 
 ## Scope and deployment
 
-Implemented: independent EVM ledger shared by every chain, shared merchant authentication, ONE merchant receiving address for all EVM chains (set under Wallets & mints in the IVANA dashboard), USDC catalog checkout, exact allowances, signed immutable split terms, atomic merchant/VAT/platform/supplier payouts, on-chain verification, payment recovery, existing orders/tickets/QR fulfillment, and network-aware receipts. Solana's original checkout remains in place.
+Implemented: independent EVM ledger shared by configured chains, shared merchant authentication, ONE merchant receiving address for EVM chains (set under Wallets & mints in the IVANA dashboard), USDC catalog checkout, signed immutable split terms, atomic Arc merchant/VAT/platform/supplier payouts, on-chain verification, payment recovery, existing orders/tickets/QR fulfillment, and network-aware receipts. Solana's original checkout remains in place.
 
-Supported networks: Base (8453), Polygon (137), Base Sepolia (84532), Polygon Amoy (80002), Arc (5042), Arc Testnet (5042002), and local test chains 31337 and 31338. Mainnets are refused unless the operator sets `EVM_ALLOW_MAINNET=true`. Real chains accept only Circle's native USDC. Phantom and MetaMask are offered for non-Arc EVM chains. Arc Testnet checkout offers MetaMask only: selecting the network opens MetaMask when it is detected, a dismissed prompt keeps the previous Arc account, and a wallet that cannot approve and pay in one confirmation is cleared with an update message. Pay reuses that account when it is already selected on Arc. The network fee message on Arc is USDC, including the Circle faucet. The local Arc entry is a UI mock only and cannot create or settle an Arc payment. One EVM address works across these EVM networks. EVM donations, Solana-native-app wallet bridges, fiat cash-out, and cross-chain transfers are outside this initial scope. Admission/collection QR codes work for paid EVM orders.
+The engine retains Base (8453), Polygon (137), Base Sepolia (84532), Polygon Amoy (80002), Arc (5042), Arc Testnet (5042002), and local test-chain support (31337 and 31338). The current WRHSE EVM design uses Arc only; Base and Polygon are not current buyer-facing options. Mainnets are refused unless the operator sets `EVM_ALLOW_MAINNET=true`. Real chains accept only Circle's native USDC. The legacy non-Arc branches offer Phantom and MetaMask. Arc Testnet checkout offers MetaMask only: selecting the network opens MetaMask when it is detected, a dismissed prompt keeps the previous Arc account, and a wallet that cannot approve and pay in one confirmation is cleared with an update message. Pay reuses that account when it is already selected on Arc. The network fee message on Arc is USDC, including the Circle faucet. The local Arc entry is a UI mock only and cannot create or settle an Arc payment. One EVM address works across these EVM networks. EVM donations, Solana-native-app wallet bridges, fiat cash-out, and cross-chain transfers are outside this initial scope. Admission/collection QR codes work for paid EVM orders.
 
 Arc Testnet desktop scan-to-pay creates an unbound session and displays a
 WalletConnect `wc:` pairing QR. MetaMask Mobile scans and approves the pairing;
@@ -57,6 +62,6 @@ bind, resume, pairing, unbound QR cancellation, desktop-only scan option,
 expiry and settlement UI. A bound quote stays available until IVANA confirms
 it is safe to replace.
 
-For a Base Sepolia / Polygon Amoy rollout, follow `C:ProjectsivanaservertenantevmREADME.md`. Before handling real funds, review the Solidity contract and authorization-key operations, verify the contract and Circle USDC addresses on each chain, agree on confirmation/finality and compliance policies, and complete the repositories' release checks. Do not use the mock token as real USDC. No external deployment has been performed.
+For internal Base Sepolia / Polygon Amoy compatibility testing, follow `C:ProjectsivanaservertenantevmREADME.md`. The current WRHSE EVM rollout target is Arc Testnet. Before handling real funds on any EVM network, review the Solidity contract and authorization-key operations, verify the contract and Circle USDC addresses, agree on confirmation/finality and compliance policies, and complete the repositories' release checks. Do not use the mock token as real USDC. No external deployment has been performed.
 
 Stop the launcher with Ctrl+C. Test data is retained under the client `.local/multichain` and engine `evm/.local` folders so recovery survives restarts. Keep the blockchain, contract addresses, and EVM ledger together; replacing one alone would invalidate persisted intents. These folders are ignored by Git.

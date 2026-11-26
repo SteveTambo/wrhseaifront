@@ -32,6 +32,8 @@ type SessionStatus = {
   tickets?: unknown[];
 };
 
+type ReadArcScan = (current: ArcScanView) => Promise<SessionStatus>;
+
 function receiptFor(
   scan: ArcScanView,
   data: SessionStatus,
@@ -55,6 +57,36 @@ function receiptFor(
     collectionCode: data.collectionCode,
     tickets: data.tickets,
   };
+}
+
+function useArcScanPolling(
+  scan: ArcScanView | null,
+  receipt: CompletedOrder | null,
+  read: ReadArcScan,
+  setError: (error: string | null) => void,
+) {
+  useEffect(() => {
+    if (!scan || receipt) return undefined;
+    let stop = false;
+    const tick = () => {
+      void read(scan).catch((cause: unknown) => {
+        if (!stop)
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : "Could not check this payment.",
+          );
+      });
+    };
+    const timer = window.setInterval(tick, 3000);
+    tick();
+    return () => {
+      stop = true;
+      window.clearInterval(timer);
+    };
+    // The poll follows this code until it is paid or replaced.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scan?.checkoutToken, receipt]);
 }
 
 export default function useArcDesktopScan(options: {
@@ -112,28 +144,7 @@ export default function useArcDesktopScan(options: {
     return data;
   };
 
-  useEffect(() => {
-    if (!scan || receipt) return undefined;
-    let stop = false;
-    const tick = () => {
-      void read(scan).catch((cause: unknown) => {
-        if (!stop)
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : "Could not check this payment.",
-          );
-      });
-    };
-    const timer = window.setInterval(tick, 3000);
-    tick();
-    return () => {
-      stop = true;
-      window.clearInterval(timer);
-    };
-    // The poll follows this code until it is paid or replaced.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scan?.checkoutToken, receipt]);
+  useArcScanPolling(scan, receipt, read, setError);
 
   const start = async (customer: Record<string, unknown>) => {
     customerRef.current = customer;

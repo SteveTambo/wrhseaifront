@@ -2873,20 +2873,20 @@ protection reject its requests.
 
 #### Screens
 
-| File                        | Screen                                                                                                                                                                                                                                   | Writes                                                                                                                                                                      |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/StoreReview.tsx`       | Approve or reject stores applying to go public                                                                                                                                                                                           | Store status, with an audit event                                                                                                                                           |
-| `src/StoreHistory.jsx`      | A store's audit trail                                                                                                                                                                                                                    | —                                                                                                                                                                           |
-| `src/PaymentResolution.tsx` | Unacknowledged settlements, hanging intents and late payments on Solana and EVM (Arc is the current WRHSE EVM path; legacy Base/Polygon records may remain); EVM payments held for a refund under Refunds owed                           | Retry a settlement, create an order from it, abandon an intent, mark a late payment reviewed; for EVM: acknowledge, create order, mark refunded (moves no funds), check now |
-| `src/PaymentErrors.tsx`     | Tenants and stores whose payment API key IVANA rejected (`GET /api/admin/payment-key-errors`)                                                                                                                                            | —                                                                                                                                                                           |
+| File                        | Screen                                                                                                                                                                                                    | Writes                                                                                                                                                                      |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/StoreReview.tsx`       | Approve or reject stores applying to go public                                                                                                                                                            | Store status, with an audit event                                                                                                                                           |
+| `src/StoreHistory.jsx`      | A store's audit trail                                                                                                                                                                                     | —                                                                                                                                                                           |
+| `src/PaymentResolution.tsx` | Unacknowledged settlements, hanging intents and late payments on Solana and EVM (Arc is the current WRHSE EVM path; legacy Base/Polygon records may remain); EVM payments held for a refund under Refunds owed | Retry a settlement, create an order from it, abandon an intent, mark a late payment reviewed; for EVM: acknowledge, create order, mark refunded (moves no funds), check now |
+| `src/PaymentErrors.tsx`     | Tenants and stores whose payment API key IVANA rejected (`GET /api/admin/payment-key-errors`)                                                                                                           | —                                                                                                                                                                           |
 | `src/Advertising.tsx`       | Homepage advertising: review paid photo submissions (full-size, desktop and mobile crop inspection, and the merchant's photo link), select one photo per submission for one of the carousel's five slots, a monthly schedule, take-downs | Review (one selected photo and its slot; a reason per photo only when none is selected) and placement removal; admin only                                                   |
-| `src/Accounts.tsx`          | Find accounts, change an email on request                                                                                                                                                                                                | Account email                                                                                                                                                               |
-| `src/Rewards.jsx`           | Award points, award audit, claim history                                                                                                                                                                                                 | Points, with an idempotency key per award                                                                                                                                   |
-| `src/Reviews.jsx`           | Product review moderation                                                                                                                                                                                                                | Deletes with a reason                                                                                                                                                       |
-| `src/Reports.jsx`           | User reports                                                                                                                                                                                                                             | Report status                                                                                                                                                               |
-| `src/Support.jsx`           | Live support chat                                                                                                                                                                                                                        | Messages, with a client ID per message                                                                                                                                      |
-| `src/ContactMessages.jsx`   | Contact form inbox                                                                                                                                                                                                                       | Deletes                                                                                                                                                                     |
-| `src/MailingList.jsx`       | Mailing list search and CSV export                                                                                                                                                                                                       | —                                                                                                                                                                           |
+| `src/Accounts.tsx`          | Find accounts, change an email on request                                                                                                                                                                 | Account email                                                                                                                                                               |
+| `src/Rewards.jsx`           | Award points, award audit, claim history                                                                                                                                                                  | Points, with an idempotency key per award                                                                                                                                   |
+| `src/Reviews.jsx`           | Product review moderation                                                                                                                                                                                 | Deletes with a reason                                                                                                                                                       |
+| `src/Reports.jsx`           | User reports                                                                                                                                                                                              | Report status                                                                                                                                                               |
+| `src/Support.jsx`           | Live support chat                                                                                                                                                                                         | Messages, with a client ID per message                                                                                                                                      |
+| `src/ContactMessages.jsx`   | Contact form inbox                                                                                                                                                                                        | Deletes                                                                                                                                                                     |
+| `src/MailingList.jsx`       | Mailing list search and CSV export                                                                                                                                                                        | —                                                                                                                                                                           |
 
 `src/api.ts` holds every API call on one axios client.
 
@@ -3771,11 +3771,11 @@ platform with Solana checkout and Arc as its current EVM payment path. Express 5
 
 It sits between two other services:
 
-| Service                         | Repo           | Role                                                                                        |
-| ------------------------------- | -------------- | ------------------------------------------------------------------------------------------- |
-| Storefront + merchant dashboard | `wrhseaifront` | React/SSR on Cloudflare Workers, www.wrhse.top                                              |
-| **wrhseapi** (this repo)        | `wrhseaiback`  | Catalog, stores, orders, stock, tickets, accounts, admin                                    |
-| ivanaservertenant               | —              | Multitenant payments service: Solana intents plus a separate EVM engine and settlement feed |
+| Service                         | Repo           | Role                                                                                           |
+| ------------------------------- | -------------- | ---------------------------------------------------------------------------------------------- |
+| Storefront + merchant dashboard | `wrhseaifront` | React/SSR on Cloudflare Workers, www.wrhse.top                                                 |
+| **wrhseapi** (this repo)        | `wrhseaiback`  | Catalog, stores, orders, stock, tickets, accounts, admin                                       |
+| ivanaservertenant               | —              | Multitenant payments service: Solana intents plus a separate EVM engine and settlement feed   |
 
 #### What it owns
 
@@ -4549,12 +4549,7 @@ If `pay` throws an error with `error.signature` set, the payment may have been
 broadcast and may still settle. Show "don't pay again" and later call:
 
 ```js
-await checkout.verifyPayment({
-  intentId,
-  signature,
-  walletAddress,
-  paymentMethod: "USDC",
-});
+await checkout.verifyPayment({ intentId, signature, walletAddress, paymentMethod: "USDC" });
 ```
 
 When a send's outcome is unknown (the connection dropped), `error.lastValidBlockHeight`
@@ -4617,7 +4612,7 @@ import { SolanaPayQR } from "@habix/ivana-checkout/react";
 />;
 ```
 
-The QR is a Solana Pay _transaction request_ on IVANA. The wallet fetches the
+The QR is a Solana Pay *transaction request* on IVANA. The wallet fetches the
 same buyer-paid transaction as browser checkout (every leg, the AML screen,
 the intent memo), shows the merchant's name, and the buyer signs and sends it
 from their phone. The transaction carries a reference key derived from the
@@ -4629,10 +4624,7 @@ Without React:
 
 ```js
 const url = checkout.solanaPayUrl(intentId, "USDC"); // put this in a QR code
-const { signature } = await checkout.waitForSolanaPayment({
-  intentId,
-  paymentMethod: "USDC",
-});
+const { signature } = await checkout.waitForSolanaPayment({ intentId, paymentMethod: "USDC" });
 ```
 
 Each check while waiting is one Solana RPC request. The wait checks every 2 seconds for the first minute, every 5 seconds until 5 minutes, then every 10 seconds, about 140 requests if a QR is left open for the full 15 minutes. Pass `intervalMs` for a fixed interval, and `signal` to stop waiting when the QR is closed.
@@ -4644,10 +4636,7 @@ and show its QR.
 ##### Optional AML pre-check
 
 ```js
-const { eligible } = await checkout.checkEligibility({
-  intentId,
-  walletAddress,
-});
+const { eligible } = await checkout.checkEligibility({ intentId, walletAddress });
 ```
 
 IVANA screens the wallet again when building and verifying, so this is only
@@ -4660,11 +4649,7 @@ when the buyer closes the tab mid-checkout. Fulfil orders from these events
 and an order is never lost:
 
 ```js
-import {
-  createIvanaServer,
-  createSettlementConsumer,
-  PermanentEventError,
-} from "@habix/ivana-checkout/server";
+import { createIvanaServer, createSettlementConsumer, PermanentEventError } from "@habix/ivana-checkout/server";
 
 const ivana = createIvanaServer({ apiKey: process.env.IVANA_API_KEY });
 
@@ -4675,16 +4660,11 @@ const consumer = createSettlementConsumer({
   // Must be idempotent: the same event can arrive again after a crash.
   async apply(event) {
     const order = await db.findOrderByReference(event.merchantReference);
-    if (!order)
-      throw new PermanentEventError(`No order for ${event.merchantReference}`);
+    if (!order) throw new PermanentEventError(`No order for ${event.merchantReference}`);
     if (order.paidIntentId === event.intentId) return; // already fulfilled
-    await db.markPaid(order.id, {
-      intentId: event.intentId,
-      signature: event.signature,
-    });
+    await db.markPaid(order.id, { intentId: event.intentId, signature: event.signature });
   },
-  onParked: (event, error) =>
-    alertOps(`Payment ${event.intentId} needs attention: ${error.message}`),
+  onParked: (event, error) => alertOps(`Payment ${event.intentId} needs attention: ${error.message}`),
 });
 
 const stop = consumer.start(); // every minute while payments arrive, every 15 minutes when quiet
@@ -4726,21 +4706,21 @@ if (!paymentSetup.ready) console.warn("Missing:", paymentSetup.missing);
 Every failure is an `IvanaError` with `message`, optional HTTP `status`, and
 a `code` where one applies:
 
-| code                               | meaning                                                                                                                                                                                                              |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `USER_REJECTED`                    | The buyer cancelled the wallet prompt. Nothing was sent.                                                                                                                                                             |
-| `SOLANA_TRANSACTION_FAILED`        | The transaction failed on chain. No payment was made.                                                                                                                                                                |
-| `TRANSACTION_NOT_FOUND`            | Broadcast but not indexed yet. Verify again shortly.                                                                                                                                                                 |
-| `VERIFY_FAILED`                    | Broadcast, but verification rejected it. `error.signature` is set.                                                                                                                                                   |
-| `SEND_FAILED`                      | The wallet didn't sign, or the node refused the transaction. Nothing was sent.                                                                                                                                       |
-| `BLOCKHASH_EXPIRED`                | The buyer took too long to approve, after automatic retries.                                                                                                                                                         |
-| `RPC_UNAVAILABLE`                  | The Solana RPC could not be reached (public RPCs often 403 browsers; use your own). Nothing was sent. Before the payment is built, the same intent can be paid again.                                                |
-| `WALLET_NOT_CONNECTED`             | No wallet, or one without `signTransaction`.                                                                                                                                                                         |
-| `ATTEMPT_NOT_REGISTERED`           | IVANA couldn't record the signed attempt (or your `onSignature` threw), so nothing was broadcast. The buyer can try again. There is no `error.signature`.                                                            |
-| `TIMEOUT` / `NETWORK_ERROR`        | IVANA could not be reached, or stopped answering. The timeout (`timeoutMs`, 20 s by default) covers the whole response, not just the headers. `TIMEOUT` is also thrown when `waitForSolanaPayment` runs out of time. |
-| `ABORTED`                          | `waitForSolanaPayment` was stopped through its `signal`.                                                                                                                                                             |
-| `INVALID_RESPONSE`                 | IVANA answered 2xx with something that isn't JSON (a proxy or gateway page), or a settlement event had no id or cursor.                                                                                              |
-| `INVALID_INPUT` / `INVALID_CONFIG` | A missing or malformed argument, or a bad option such as `baseUrl`. These are programming errors, thrown before anything is sent.                                                                                    |
+| code | meaning |
+| --- | --- |
+| `USER_REJECTED` | The buyer cancelled the wallet prompt. Nothing was sent. |
+| `SOLANA_TRANSACTION_FAILED` | The transaction failed on chain. No payment was made. |
+| `TRANSACTION_NOT_FOUND` | Broadcast but not indexed yet. Verify again shortly. |
+| `VERIFY_FAILED` | Broadcast, but verification rejected it. `error.signature` is set. |
+| `SEND_FAILED` | The wallet didn't sign, or the node refused the transaction. Nothing was sent. |
+| `BLOCKHASH_EXPIRED` | The buyer took too long to approve, after automatic retries. |
+| `RPC_UNAVAILABLE` | The Solana RPC could not be reached (public RPCs often 403 browsers; use your own). Nothing was sent. Before the payment is built, the same intent can be paid again. |
+| `WALLET_NOT_CONNECTED` | No wallet, or one without `signTransaction`. |
+| `ATTEMPT_NOT_REGISTERED` | IVANA couldn't record the signed attempt (or your `onSignature` threw), so nothing was broadcast. The buyer can try again. There is no `error.signature`. |
+| `TIMEOUT` / `NETWORK_ERROR` | IVANA could not be reached, or stopped answering. The timeout (`timeoutMs`, 20 s by default) covers the whole response, not just the headers. `TIMEOUT` is also thrown when `waitForSolanaPayment` runs out of time. |
+| `ABORTED` | `waitForSolanaPayment` was stopped through its `signal`. |
+| `INVALID_RESPONSE` | IVANA answered 2xx with something that isn't JSON (a proxy or gateway page), or a settlement event had no id or cursor. |
+| `INVALID_INPUT` / `INVALID_CONFIG` | A missing or malformed argument, or a bad option such as `baseUrl`. These are programming errors, thrown before anything is sent. |
 
 A wallet or node error that isn't about an expired blockhash (not enough SOL
 for the fee, a program error) is reported as `SEND_FAILED` straight away

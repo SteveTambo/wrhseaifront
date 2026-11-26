@@ -131,9 +131,10 @@ bearer credential and is never logged, put in a URL or sent to analytics.
 
 Arc Testnet desktop scan-to-pay creates an unbound session, then displays the
 WalletConnect `wc:` pairing URI as a QR. MetaMask Mobile scans the pairing QR
-and approves the connection; the desktop receives the payer account, binds it
-to the session, creates the payer-specific IVANA quote, and requests one atomic
-payment confirmation on the phone. The session token is an unguessable bearer
+and approves the connection on a chain it already has. Checkout then adds and
+switches the session to Arc Testnet before any Arc-scoped RPC, receives the
+payer account, binds it to the session, creates the payer-specific IVANA quote,
+and requests one atomic payment confirmation on the phone. The session token is an unguessable bearer
 credential sent only to the session API. A transient failure can retry the
 existing pairing or payer-bound intent; it must not create another intent for
 the same account. WalletConnect pairing is a connection step, not payment

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
 import Reveal from "../WhatIsWrhse/Reveal";
+import BuyerMcpInstallOptions from "./BuyerMcpInstallOptions";
 
 export default function AgentBuyerCheckoutSection() {
   const { t } = useTranslation();
@@ -88,24 +89,7 @@ export default function AgentBuyerCheckoutSection() {
                 <strong>
                   {t("pagesText.agenticAiSections.configureTheLocalBuyerMcp")}
                 </strong>
-                <small>
-                  {t("pagesText.agenticAiSections.useNode22AndInstallThe")}{" "}
-                  <code>WRHSE_BUYER_AGENT_KEY</code>{" "}
-                  {t("pagesText.agenticAiSections.and")}{" "}
-                  <code>WRHSE_BUYER_SOLANA_SECRET_KEY</code>.{" "}
-                  {t("pagesText.agenticAiSections.runBuyerMcpSetup")}
-                </small>
-                <small>Codex</small>
-                <pre className="waiSkillCommand waiBuyerMcpCommand">
-                  <code>npx --yes wrhse-buyer-mcp@0.1.15 setup codex</code>
-                </pre>
-                <small>GitHub Copilot CLI</small>
-                <pre className="waiSkillCommand waiBuyerMcpCommand">
-                  <code>npx --yes wrhse-buyer-mcp@0.1.15 setup copilot</code>
-                </pre>
-                <small>
-                  {t("pagesText.agenticAiSections.restartCopilotAfterSetup")}
-                </small>
+                <BuyerMcpInstallOptions />
               </div>
             </li>
             <li>

@@ -143,12 +143,19 @@ export async function createArcWalletConnectProvider(
   if (universal.session) await disconnectWalletConnectSession(universal);
 
   let arcReady = false;
+  let arcDefaultChainSet = false;
   const markArcReady = () => {
     arcReady = true;
-    setArcDefaultChain(universal);
+    if (!arcDefaultChainSet) {
+      arcDefaultChainSet = true;
+      setArcDefaultChain(universal);
+    }
   };
   const onChainChanged = (chainId: unknown) => {
-    if (Number(chainId) === ARC_TESTNET_CHAIN_ID) markArcReady();
+    // setDefaultChain emits WalletConnect's own chainChanged event. Only update
+    // routing state here; calling setDefaultChain again from this callback
+    // recurses through UniversalProvider.onChainChanged until the stack overflows.
+    if (Number(chainId) === ARC_TESTNET_CHAIN_ID) arcReady = true;
   };
   universal.on("chainChanged", onChainChanged);
 

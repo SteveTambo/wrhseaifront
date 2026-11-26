@@ -1,14 +1,18 @@
 import type { InjectedProvider } from "./evmWalletProvider";
 
 export const ARC_TESTNET_CHAIN_ID = 5042002;
-export type WalletConnectProvider = InstanceType<
-  typeof import("@walletconnect/ethereum-provider").EthereumProvider
->;
-type PairingProvider = {
-  connect: () => Promise<void>;
-  on: (event: "display_uri", listener: (uri: string) => void) => unknown;
-  off: (event: "display_uri", listener: (uri: string) => void) => unknown;
+const ARC_CHAIN = `eip155:${ARC_TESTNET_CHAIN_ID}`;
+
+export type WalletConnectProvider = {
+  request(input: { method: string; params?: unknown[] }): Promise<unknown>;
+  connect(): Promise<void>;
+  disconnect(): Promise<void>;
+  on(event: "display_uri", listener: (uri: string) => void): unknown;
+  off(event: "display_uri", listener: (uri: string) => void): unknown;
+  readonly session?: unknown;
 };
+
+type PairingProvider = Pick<WalletConnectProvider, "connect" | "on" | "off">;
 
 export function asInjectedProvider(
   provider: WalletConnectProvider,
@@ -67,19 +71,16 @@ const OPTIONAL_METHODS = [
   "wallet_sendCalls",
   "wallet_getCallsStatus",
 ];
+const OPTIONAL_EVENTS = ["accountsChanged", "chainChanged"];
 
 export async function createArcWalletConnectProvider(
   projectId: string,
   rpcUrl: string,
 ): Promise<WalletConnectProvider> {
-  const { EthereumProvider } = await import("@walletconnect/ethereum-provider");
-  const provider = await EthereumProvider.init({
+  const { UniversalProvider } =
+    await import("@walletconnect/universal-provider");
+  const universal = await UniversalProvider.init({
     projectId,
-    optionalChains: [ARC_TESTNET_CHAIN_ID],
-    optionalMethods: OPTIONAL_METHODS,
-    optionalEvents: ["accountsChanged", "chainChanged"],
-    rpcMap: { [ARC_TESTNET_CHAIN_ID]: rpcUrl },
-    showQrModal: false,
     metadata: {
       name: "WRHSE",
       description: "Arc Testnet checkout",
@@ -87,6 +88,30 @@ export async function createArcWalletConnectProvider(
       icons: [],
     },
   });
-  if (provider.session) await provider.disconnect();
-  return provider;
+  universal.setDefaultChain(ARC_CHAIN, rpcUrl);
+  if (universal.session) await universal.disconnect();
+
+  const namespaces = {
+    eip155: {
+      chains: [ARC_CHAIN],
+      methods: OPTIONAL_METHODS,
+      events: OPTIONAL_EVENTS,
+      rpcMap: { [ARC_CHAIN]: rpcUrl },
+      defaultChain: ARC_CHAIN,
+    },
+  };
+
+  return {
+    request: ({ method, params }) =>
+      universal.request({ method, params }, ARC_CHAIN),
+    connect: async () => {
+      await universal.connect({ optionalNamespaces: namespaces });
+    },
+    disconnect: () => universal.disconnect(),
+    on: (event, listener) => universal.on(event, listener),
+    off: (event, listener) => universal.off(event, listener),
+    get session() {
+      return universal.session;
+    },
+  };
 }

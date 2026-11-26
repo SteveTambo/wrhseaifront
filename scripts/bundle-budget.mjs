@@ -50,10 +50,10 @@ export const LIMITS = {
   // 2026-11-02: French and German add about 470 KB across their eager and
   // route-only locale chunks. They load only when selected, so English's
   // initial route is unchanged; keep 100 KB of aggregate headroom.
-  // Arc scan-to-pay adds about 12 KB across the desktop checkout and lazy
-  // phone route. Keep roughly 18 KB above the measured production
-  // output without relaxing the first-page or largest-chunk budgets.
-  jsTotal: 5.09 * KB * KB,
+  // WalletConnect pairing adds a ~424 KB lazy chunk used only when desktop
+  // checkout starts an Arc scan. The 5.49 MB measured total includes it; the
+  // initial storefront and largest-chunk budget remain unchanged.
+  jsTotal: 5.55 * KB * KB,
   largestJs: 600 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.

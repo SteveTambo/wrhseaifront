@@ -76,4 +76,22 @@ describe("ArcPayPage", () => {
     );
     expect(mocks.settleArcIntent).toHaveBeenCalledOnce();
   });
+
+  it("does not connect MetaMask for a cancelled QR", async () => {
+    mocks.get.mockResolvedValue({
+      data: { status: "cancelled", productIds: [42] },
+    });
+    render(
+      <MemoryRouter initialEntries={["/pay/arc/session-token"]}>
+        <Routes>
+          <Route path="/pay/arc/:token" element={<ArcPayPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByText("This Arc payment QR was cancelled."),
+    ).toBeInTheDocument();
+    expect(mocks.connectEvmWallet).not.toHaveBeenCalled();
+  });
 });

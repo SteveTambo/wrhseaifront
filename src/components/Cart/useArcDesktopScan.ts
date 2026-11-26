@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { http } from "../../api/httpClient";
 import type { CompletedOrder } from "../../hooks/payment/types";
 import i18n from "../../i18n";
-import { canReplaceArcScan, metamaskArcPayUrl } from "../../lib/arcScanPay";
+import { cancelUnboundArcScan, metamaskArcPayUrl } from "../../lib/arcScanPay";
 import type { CartItem } from "../../redux/cartReducer";
 
 export type ArcScanView = {
@@ -12,6 +12,8 @@ export type ArcScanView = {
   checkoutToken: string;
   totalUsdc?: number;
   qrUrl: string;
+  payer?: string | null;
+  cancelled?: boolean;
 };
 
 type SessionStatus = {
@@ -66,8 +68,10 @@ export default function useArcDesktopScan(options: {
   >(null);
   const [status, setStatus] = useState("waiting");
   const [error, setError] = useState<string | null>(null);
+  const [replacing, setReplacing] = useState(false);
   const customerRef = useRef<Record<string, unknown>>({});
   const scanRef = useRef(scan);
+  const replacingRef = useRef(false);
   scanRef.current = scan;
 
   const read = async (current: ArcScanView, checkReplacement = false) => {
@@ -75,20 +79,32 @@ export default function useArcDesktopScan(options: {
       `/webthree/evm/arc-scan/${encodeURIComponent(current.checkoutToken)}`,
       checkReplacement ? { params: { checkReplacement: "true" } } : undefined,
     );
-    setStatus(data.status);
+    const isCurrent = () =>
+      scanRef.current?.checkoutToken === current.checkoutToken;
+    if (isCurrent()) setStatus(data.status);
     setScan((previous) =>
-      previous
+      previous?.checkoutToken === current.checkoutToken
         ? {
             ...previous,
-            expiresAt: data.expiresAt || previous.expiresAt,
+            expiresAt:
+              data.status === "cancelled"
+                ? new Date().toISOString()
+                : data.expiresAt || previous.expiresAt,
             intentId: data.intentId || previous.intentId,
+            payer: data.payer,
+            cancelled: data.status === "cancelled",
             ...(typeof data.totalUsdc === "number"
               ? { totalUsdc: data.totalUsdc }
               : {}),
           }
         : previous,
     );
-    if (data.status === "paid" && data.orderId && data.txSignature) {
+    if (
+      isCurrent() &&
+      data.status === "paid" &&
+      data.orderId &&
+      data.txSignature
+    ) {
       setReceipt(receiptFor(current, data, customerRef.current));
       options.setStep("SUCCESS");
       options.setOpen(true);
@@ -143,6 +159,8 @@ export default function useArcDesktopScan(options: {
       expiresAt: data.expiresAt,
       checkoutToken: data.token,
       qrUrl: metamaskArcPayUrl(window.location.origin, data.token),
+      payer: null,
+      cancelled: false,
     });
     options.setStep("SCAN");
     options.setOpen(true);
@@ -150,20 +168,48 @@ export default function useArcDesktopScan(options: {
 
   const replace = async () => {
     const current = scanRef.current;
-    if (!current || !canReplaceArcScan(status, current.expiresAt)) return;
+    if (!current || replacingRef.current) return;
+    replacingRef.current = true;
+    setReplacing(true);
     try {
-      const data = await read(current, true);
-      if (!data.canReplace) {
-        setError(i18n.t("checkout.scan.arcStillSettling"));
+      if (status === "cancelled" || current.cancelled) {
+        await start(customerRef.current);
         return;
       }
-      await start(customerRef.current);
+      const cancellation = await cancelUnboundArcScan(current.checkoutToken);
+      if (cancellation.cancelled) {
+        setStatus("cancelled");
+        setScan((previous) =>
+          previous
+            ? {
+                ...previous,
+                cancelled: true,
+                expiresAt: new Date().toISOString(),
+              }
+            : previous,
+        );
+        await start(customerRef.current);
+        return;
+      }
+      if (cancellation.reason === "paid") {
+        await read(current);
+        return;
+      }
+      const data = await read(current, true);
+      if (data.canReplace) {
+        await start(customerRef.current);
+        return;
+      }
+      setError(i18n.t("checkout.scan.arcStillSettling"));
     } catch (cause) {
       setError(
         cause instanceof Error
           ? cause.message
           : i18n.t("checkout.arcPay.failed"),
       );
+    } finally {
+      replacingRef.current = false;
+      setReplacing(false);
     }
   };
 
@@ -177,6 +223,7 @@ export default function useArcDesktopScan(options: {
     arcReceipt: receipt,
     arcScanError: error,
     arcScanWaiting: status === "waiting" || status === "bound",
+    arcScanLoading: replacing,
     startArcScan: start,
     replaceArcScan: replace,
     recheckArcScan: recheck,

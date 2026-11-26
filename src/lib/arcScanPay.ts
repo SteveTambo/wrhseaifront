@@ -1,3 +1,4 @@
+import { z } from "zod/mini";
 import { http } from "../api/httpClient";
 import {
   evmIntentSchema,
@@ -33,6 +34,18 @@ export async function bindArcScanIntent(token: string, walletAddress: string) {
     { walletAddress },
   );
   return evmIntentSchema.parse(data);
+}
+
+const arcScanCancelSchema = z.object({
+  cancelled: z.boolean(),
+  reason: z.optional(z.enum(["bound", "paid"])),
+});
+
+export async function cancelUnboundArcScan(token: string) {
+  const { data } = await http.post(
+    `/webthree/evm/arc-scan/${encodeURIComponent(token)}/cancel`,
+  );
+  return arcScanCancelSchema.parse(data);
 }
 
 export async function intentForVisit<T extends { payer?: string | null }>(

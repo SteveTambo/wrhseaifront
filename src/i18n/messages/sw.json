@@ -339,7 +339,9 @@
       "arcInstruction": "Idhinisha Arc Testnet, kisha thibitisha malipo moja ya USDC.",
       "arcConfirmation": "Acha kichupo hiki wazi. Risiti itaonekana hapa simu ikimaliza.",
       "arcPending": "Maliza malipo ya simu kabla ya kuanza mengine.",
-      "arcStillSettling": "Malipo haya bado yanaweza kuthibitishwa. Hifadhi QR hii na usianze malipo mengine bado.",
+      "arcStillSettling": "QR hii imefunguliwa kwenye wallet na bado inaweza kulipwa. Ihifadhi hadi muda wake uishe na IVANA ithibitishe kuwa ni salama kuibadilisha.",
+      "arcNewQr": "Ghairi QR na uanze mpya",
+      "arcQrCancelled": "QR hii imeghairiwa. Anzisha QR mpya ili uendelee.",
       "confirmation": "Acha kichupo hiki wazi. Risiti yako itaonekana hapa.",
       "closeNote": "Kufunga dirisha hili kunasimamisha ukaguzi hapa; hakughairi malipo kwenye simu yako.",
       "cancel": "Ghairi",
@@ -359,6 +361,7 @@
       "connected": "Imeunganishwa",
       "paid": "Malipo yamepokelewa.",
       "expired": "Msimbo huu wa malipo umeisha muda. Omba msimbo mpya kutoka dukani.",
+      "cancelled": "QR hii ya malipo ya Arc imeghairiwa.",
       "install": "Sakinisha MetaMask, kisha ufungue ukurasa huu tena.",
       "failed": "Malipo haya hayakuweza kukamilika."
     },

@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
+const mocks = vi.hoisted(() => ({ post: vi.fn() }));
+vi.mock("../api/httpClient", () => ({ http: { post: mocks.post } }));
+
 import {
   canReplaceArcScan,
+  cancelUnboundArcScan,
   intentForVisit,
   metamaskArcPayUrl,
 } from "./arcScanPay";
@@ -9,6 +13,19 @@ describe("Arc scan pay", () => {
   it("builds a MetaMask dapp link for the phone page", () => {
     expect(metamaskArcPayUrl("https://www.wrhse.top", "token")).toBe(
       "https://metamask.app.link/dapp/www.wrhse.top/pay/arc/token",
+    );
+  });
+
+  it("cancels the QR only through its token and returns the server decision", async () => {
+    mocks.post.mockResolvedValue({
+      data: { cancelled: false, reason: "bound" },
+    });
+    await expect(cancelUnboundArcScan("token with space")).resolves.toEqual({
+      cancelled: false,
+      reason: "bound",
+    });
+    expect(mocks.post).toHaveBeenCalledWith(
+      "/webthree/evm/arc-scan/token%20with%20space/cancel",
     );
   });
 

@@ -499,7 +499,9 @@
       "arcInstruction": "Approuvez Arc Testnet, puis confirmez un paiement USDC.",
       "arcConfirmation": "Gardez cet onglet ouvert. Le reçu apparaît ici quand le téléphone a terminé.",
       "arcPending": "Terminez le paiement sur le téléphone avant d'en commencer un autre.",
-      "arcStillSettling": "Ce paiement est peut-être encore en cours de confirmation. Gardez ce QR code et ne démarrez pas un autre paiement.",
+      "arcStillSettling": "Ce QR code a été ouvert dans un wallet et peut encore être payable. Gardez-le jusqu'à son expiration et jusqu'à ce qu'IVANA confirme qu'il peut être remplacé sans risque.",
+      "arcNewQr": "Annuler le QR et en créer un nouveau",
+      "arcQrCancelled": "Ce QR code a été annulé. Créez-en un nouveau pour continuer.",
       "confirmation": "Gardez cet onglet ouvert. Votre reçu s'affichera ici.",
       "closeNote": "Fermer cette fenêtre arrête la vérification ici, mais n'annule pas un paiement effectué sur votre téléphone.",
       "cancel": "Annuler",
@@ -519,6 +521,7 @@
       "connected": "Connecté",
       "paid": "Paiement reçu.",
       "expired": "Ce code de paiement a expiré. Demandez un nouveau code à la boutique.",
+      "cancelled": "Ce QR de paiement Arc a été annulé.",
       "install": "Installez MetaMask, puis rouvrez cette page.",
       "failed": "Ce paiement n'a pas pu être terminé."
     },

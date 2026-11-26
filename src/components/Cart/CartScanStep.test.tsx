@@ -145,6 +145,29 @@ describe("CartScanStep", () => {
     fireEvent.click(closes[closes.length - 1]);
     expect(handlers.onClose).toHaveBeenCalledOnce();
   });
+  it("shows a cancelled Arc QR state and labels the immediate replacement action", () => {
+    render(
+      <CartScanStep
+        scan={scan()}
+        waiting={false}
+        loading={false}
+        error={null}
+        cancelled
+        newCodeText="Cancel QR & start a new one"
+        {...callbacks()}
+      />,
+    );
+    expect(screen.queryByAltText("Scan to pay 11.76 USDC")).toBeNull();
+    expect(
+      screen.getByText(
+        "This QR was cancelled. Start a new QR code to continue.",
+        { selector: "p" },
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Cancel QR & start a new one" }),
+    ).toBeEnabled();
+  });
   it("shows a selectable payment link if QR rendering fails and allows rechecking", async () => {
     mocks.toDataURL.mockRejectedValue(new Error("canvas failed"));
     const handlers = callbacks();

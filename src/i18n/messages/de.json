@@ -339,7 +339,9 @@
       "arcInstruction": "Genehmigen Sie Arc Testnet und bestätigen Sie eine USDC-Zahlung.",
       "arcConfirmation": "Lassen Sie diesen Tab offen. Die Quittung erscheint hier, wenn das Telefon fertig ist.",
       "arcPending": "Schließen Sie die Telefonzahlung ab, bevor Sie eine weitere starten.",
-      "arcStillSettling": "Diese Zahlung wird möglicherweise noch bestätigt. Behalten Sie diesen QR-Code und starten Sie noch keine weitere Zahlung.",
+      "arcStillSettling": "Dieser QR-Code wurde in einer Wallet geöffnet und kann noch zahlbar sein. Behalten Sie ihn, bis er abläuft und IVANA den sicheren Ersatz bestätigt.",
+      "arcNewQr": "QR-Code abbrechen und neuen erstellen",
+      "arcQrCancelled": "Dieser QR-Code wurde abgebrochen. Erstellen Sie einen neuen QR-Code, um fortzufahren.",
       "confirmation": "Lassen Sie diese Registerkarte geöffnet. Ihre Quittung erscheint hier.",
       "closeNote": "Wenn Sie dieses Fenster schließen, wird die Überprüfung hier beendet. Eine Zahlung auf Ihrem Telefon wird dadurch nicht storniert.",
       "cancel": "Abbrechen",
@@ -359,6 +361,7 @@
       "connected": "Verbunden",
       "paid": "Zahlung eingegangen.",
       "expired": "Dieser Zahlungscode ist abgelaufen. Bitten Sie den Shop um einen neuen Code.",
+      "cancelled": "Dieser Arc-Zahlungs-QR-Code wurde abgebrochen.",
       "install": "Installieren Sie MetaMask und öffnen Sie diese Seite erneut.",
       "failed": "Diese Zahlung konnte nicht abgeschlossen werden."
     },

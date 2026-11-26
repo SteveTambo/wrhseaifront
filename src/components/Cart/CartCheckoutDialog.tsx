@@ -97,6 +97,7 @@ export interface CartCheckoutDialogProps {
   invalidFields: string[];
   arcScan?: ArcScanView | null;
   arcScanWaiting?: boolean;
+  arcScanLoading?: boolean;
   arcScanError?: string | null;
   arcAmountOnPhone?: boolean;
   recheckArcScan?: () => void;
@@ -170,6 +171,7 @@ function ScanStepContent({ props }: { props: CartCheckoutDialogProps }) {
     paymentFlow,
     arcScan,
     arcScanWaiting,
+    arcScanLoading,
     arcScanError,
     arcAmountOnPhone,
     recheckArcScan,
@@ -198,8 +200,12 @@ function ScanStepContent({ props }: { props: CartCheckoutDialogProps }) {
   return (
     <CartScanStep
       scan={(paymentFlow.scan || arcScan)!}
-      waiting={arcScan ? !!arcScanWaiting : !!paymentFlow.scanWaiting}
-      loading={loading}
+      waiting={
+        arcScan
+          ? !!arcScanWaiting && !arcScanLoading
+          : !!paymentFlow.scanWaiting
+      }
+      loading={loading || !!arcScanLoading}
       error={arcScan ? (arcScanError ?? null) : error}
       onClose={handleClose}
       onRecheck={() =>
@@ -214,6 +220,8 @@ function ScanStepContent({ props }: { props: CartCheckoutDialogProps }) {
       }
       instructionWallet={arcScan ? t("checkout.scan.arcWallet") : undefined}
       instructionScan={arcScan ? t("checkout.scan.arcInstruction") : undefined}
+      newCodeText={arcScan ? t("checkout.scan.arcNewQr") : undefined}
+      cancelled={arcScan ? arcScan.cancelled : undefined}
       amountOnPhone={arcAmountOnPhone}
       confirmationText={
         arcScan ? t("checkout.scan.arcConfirmation") : undefined

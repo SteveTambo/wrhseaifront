@@ -23,7 +23,7 @@ export interface components {
     };
     ArcScanSessionStatus: {
       token: string;
-      status: "waiting" | "bound" | "paid" | "expired";
+      status: "waiting" | "bound" | "paid" | "expired" | "cancelled";
       canReplace?: boolean;
       expiresAt: string;
       intentId: string | null;

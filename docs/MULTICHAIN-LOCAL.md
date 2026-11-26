@@ -49,8 +49,9 @@ WalletConnect `wc:` pairing QR. MetaMask Mobile scans and approves the pairing;
 the desktop then binds the connected payer, creates the payer-specific Arc
 quote, and requests one atomic payment confirmation on the phone. A session
 can be resumed only by the payer it first recorded. Set
-`VITE_WALLETCONNECT_PROJECT_ID` and allow the storefront origin in the Reown
-project when both EVM and Arc checkout are enabled. The local Arc mock cannot
+`VITE_WALLETCONNECT_PROJECT_ID` in local development and allow the storefront
+origin in the Reown project. Production builds use the public project ID in
+`scripts/public-build-config.mjs` unless overridden. The local Arc mock cannot
 exercise this payment path; API session tests and client unit tests cover the
 bind, resume, pairing, unbound QR cancellation, desktop-only scan option,
 expiry and settlement UI. A bound quote stays available until IVANA confirms

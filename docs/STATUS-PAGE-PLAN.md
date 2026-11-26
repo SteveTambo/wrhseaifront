@@ -74,7 +74,7 @@ IVANA (`ivanaservertenant/lib/statusIncidents.js`):
 | `DATABASE_UNAVAILABLE`       | outage   | Payments cannot be recorded right now because the database is not responding.    |
 | `SOLANA_NETWORK_SLOW`        | degraded | The Solana network is responding slowly, so payments may take longer to confirm. |
 | `SOLANA_NETWORK_UNAVAILABLE` | outage   | We cannot reach the Solana network, so new payments cannot be confirmed.         |
-| `EVM_GATEWAY_UNAVAILABLE`    | degraded | Base and Polygon payments are temporarily unavailable.                           |
+| `EVM_GATEWAY_UNAVAILABLE`    | degraded | Arc EVM payments are temporarily unavailable.                                    |
 | `SETTLEMENT_DELAYED`         | degraded | Some completed payments are taking longer than usual to settle.                  |
 | `RECONCILIATION_STALLED`     | degraded | Background payment checks are behind schedule.                                   |
 | `SERVICE_RESTARTED`          | degraded | The payments service restarted after an unexpected error and is recovering.      |

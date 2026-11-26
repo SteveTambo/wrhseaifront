@@ -125,8 +125,8 @@ const SAFEGUARDS = [
   },
 ];
 
-// Matches ivanaservertenant's evm/README and the storefront's EVM checkout
-// (Phantom-only picker, USDC only). Keep in step.
+// Describes WRHSE's current Arc EVM checkout; IVANA retains other EVM engine
+// configurations for compatibility.
 const CHAIN_STEPS = [
   {
     title: i18n.t("pagesText.ivanaContent.connectPhantom"),
@@ -148,10 +148,10 @@ const CHAIN_STEPS = [
 
 const CHAIN_CHIPS = [
   "USDC only",
-  "Base",
-  "Polygon",
-  "Phantom",
-  "One 0x address",
+  "Arc",
+  "MetaMask",
+  "WalletConnect",
+  "One atomic batch",
 ];
 
 const DASHBOARD_POINTS = [

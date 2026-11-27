@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import i18n from "../i18n";
 import { useDispatch } from "react-redux";
-import { readEvmAttempt, type EvmAttempt } from "../lib/evmPending";
+import {
+  clearEvmAttempt,
+  readEvmAttempt,
+  type EvmAttempt,
+} from "../lib/evmPending";
 import type { EvmIntent } from "../api/multichainApi";
 import { recoverEvmPayment } from "./evmPaymentRecovery";
 import useEvmPaymentAction from "./useEvmPaymentAction";
+import { isNeverOfferedEvmAttempt } from "./evmPaymentRecovery";
 import { startEvmRecoveryPolling } from "./evmRecoveryPolling";
 import {
   evmPaymentStage,
@@ -56,8 +61,16 @@ export default function useEvmPaymentFlow() {
     setLoading(true);
     try {
       const state = await recover(attempt);
-      if (state === "pending")
+      if (state === "pending") {
+        if (await isNeverOfferedEvmAttempt(attempt)) {
+          clearEvmAttempt();
+          setQuote(null);
+          setError(null);
+          return true;
+        }
         setError(i18n.t("ui.useEvmPaymentFlow.thePreviousPaymentIsStill"));
+        return false;
+      }
       return state === "expired" || state === "rejected";
     } catch (error) {
       setError(messageFor(error));

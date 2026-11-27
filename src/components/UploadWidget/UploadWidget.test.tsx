@@ -58,6 +58,10 @@ describe("UploadWidget", () => {
     expect(script()?.src).toBe(
       "https://upload-widget.cloudinary.com/global/all.js",
     );
+    expect(script()?.integrity).toBe(
+      "sha384-9+4CCPWUUXTFa6eWMlJsTPC3SzXygSyW/NAmK01Bs5KSDeuBlCAws1sGUbZWK2JA",
+    );
+    expect(script()?.crossOrigin).toBe("anonymous");
     expect(createUploadWidget).not.toHaveBeenCalled();
   });
 

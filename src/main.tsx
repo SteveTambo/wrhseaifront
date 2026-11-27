@@ -23,9 +23,11 @@ import { startCarouselPrefetch } from "./lib/carouselPrefetch";
 import { onRecoverableError } from "./lib/hydrationErrors";
 import i18n, { preloadSavedLanguage } from "./i18n";
 import { installPreloadErrorRecovery } from "./lib/lazyRoute";
+import { startScriptIntegrityMonitor } from "./lib/scriptIntegrity";
 
 validateConfig();
 installPreloadErrorRecovery();
+startScriptIntegrityMonitor();
 
 // The homepage slider needs the live advertisements; ask for them now rather
 // than after React has hydrated (lib/carouselPrefetch.js).

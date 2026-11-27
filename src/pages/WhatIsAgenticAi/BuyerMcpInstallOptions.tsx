@@ -41,9 +41,12 @@ export default function BuyerMcpInstallOptions() {
             use the Solana buyer MCP, you can reuse that same key; copy the
             value from <code>WRHSE_BUYER_AGENT_KEY</code> into this Arc
             variable. Set <code>WRHSE_ARC_BUYER_PRIVATE_KEY</code> to the key
-            for a dedicated, pre-funded Arc Testnet burner wallet. The MCP signs
-            locally; the private key is never sent to WRHSE. No WalletConnect
-            project ID, QR pairing, or wallet popup is needed.
+            for a dedicated, pre-funded Arc Testnet burner wallet. Wallet
+            exports are often 64 hex characters; add an <code>0x</code> prefix
+            before saving the variable. The signer only accepts <code>0x</code>{" "}
+            plus those 64 characters, and Codex will not load the tools without
+            it. The MCP signs locally; the private key is never sent to WRHSE.
+            No WalletConnect project ID, QR pairing, or wallet popup is needed.
           </small>
           <small>Codex</small>
           <pre className="waiSkillCommand waiBuyerMcpCommand">

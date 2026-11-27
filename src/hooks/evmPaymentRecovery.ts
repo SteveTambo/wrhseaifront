@@ -34,6 +34,23 @@ export const isAbandonableEvmAttempt = async (attempt: EvmAttempt) => {
   }
 };
 
+export const isNeverOfferedEvmAttempt = async (attempt: EvmAttempt) => {
+  if (
+    !attempt.intent ||
+    attempt.beforeWallet !== true ||
+    attempt.signature ||
+    attempt.batch ||
+    Object.keys(attempt.sent || {}).length
+  )
+    return false;
+  try {
+    const progress = await getEvmCheckoutStatus(attempt.intent);
+    return !progress.legs?.some((leg) => leg.paid);
+  } catch {
+    return false;
+  }
+};
+
 type RecoverySetters = {
   dispatch: Dispatch<UnknownAction>;
   setRecordingOrder: (value: boolean) => void;

@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import "./UploadWidget.scss";
+import {
+  CLOUDINARY_UPLOAD_WIDGET_SCRIPT,
+  prepareAuthorizedScript,
+} from "../../lib/scriptIntegrity";
 
 type CloudinaryUploadResult = {
   event: string;
@@ -91,7 +95,7 @@ function UploadWidget({
     const script = document.createElement("script");
     script.setAttribute("async", "");
     script.setAttribute("id", "cloudinary-upload-widget-script");
-    script.src = "https://upload-widget.cloudinary.com/global/all.js";
+    prepareAuthorizedScript(script, CLOUDINARY_UPLOAD_WIDGET_SCRIPT);
     script.addEventListener("load", () => setLoaded(true));
     script.addEventListener("error", () =>
       console.error(

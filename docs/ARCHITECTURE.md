@@ -304,3 +304,22 @@ its own bucket and room for several people per address. Upstream statuses are
 not passed through to the browser (a 401 from IVANA would read as an ended
 session). EVM chain ids are limited to test networks until
 `WRHSE_ALLOW_EVM_MAINNET=true`.
+
+## November 2026 checkout and security state
+
+Arc is the current WRHSE EVM checkout path. It is testnet-only and uses
+USDC, WalletConnect pairing, MetaMask Mobile, and one EIP-5792 atomic batch
+containing the exact approval and quote-bound router call. Solana Devnet
+remains the native Solana checkout path. Base and Polygon compatibility code
+is retained but not buyer-facing.
+
+The API and IVANA now have explicit recovery behavior for reloads, cancelled
+scans, provider cold starts, late settlements and duplicate settlement events.
+The payment snapshot is authoritative for the order's tenant, amount,
+reference and items. Settlement webhooks and the fallback feed both converge
+through the same idempotent order path.
+
+Recent dependency and hardening work upgraded Zod to 4.6.7 and pinned patched
+Hono/MCP transitive versions. Tenant verification caches expire entries after
+30 seconds and are bounded to 1,000 entries. OpenAPI remains generated from
+the Zod schemas and is checked in CI.

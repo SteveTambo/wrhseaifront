@@ -10,7 +10,7 @@ lists the modules that can be worked on separately, what each module exposes
 to the rest of the stack (the part that must not change on its own), and what
 it is free to change.
 
-The boundaries below come from `main` as of 2026-11-24: directory layout,
+The boundaries below come from `main` as of 2026-11-27: directory layout,
 which Prisma models each file touches, which modules import which, and the
 stack's existing documents. They are a proposal for ownership, not something
 the repositories enforce today (every repository's `CODEOWNERS` names one
@@ -169,7 +169,7 @@ that model's meaning.
 | **Messaging and support**           | `merchantMessage`, `support`, `assistant`, `contact`, `newsletter` controllers; `supportChat`, `assistantConversation`, `merchantAssistant`, `knowledgeMatch`, `mailer`, `newsletter`                                                                                                          | `MerchantConversation`, `MerchantMessage`, `MerchantConversationRead`, `SupportChat`, `SupportMessage`, `AssistantKnowledgeEntry`, `AssistantMiss`, `ContactMessage`, `NewsletterSubscriber` | `/merchant-messages`, `/support`, `/assistant`                                                                     | Assistant knowledge and matching; email copy                                         |
 | **Accounts and rewards**            | `auth`, `account`, `accountRewards` controllers; `session`, `emailChange`, `accountPurge`, `accountSecurityAudit`, `teamAccess`, `signupRewards`, `rewardIdentity`                                                                                                                             | `User`, `TeamMember`, `AccountSecurityEvent`, `RewardAccount`, `RewardClaim`, `RewardPayoutCampaign`                                                                                         | `/auth`, `/account`; `tokenVersion` session rule                                                                   | Reward amounts, email wording                                                        |
 | **Operator endpoints**              | `admin`, `adminAccount`, `adminRewardsReviews`, `operations`, `report` controllers                                                                                                                                                                                                             | `AdminAuditEvent`, plus reads across stores, products and users                                                                                                                              | `/admin/*`, consumed by BigB                                                                                       | New admin views and filters                                                          |
-| **Platform core**                   | `lib/prisma`, `config`, `errors`, `logger`, `schemas`, `rateLimit`, `rateLimitStore`, `healthCheck`, `databaseRecovery`, `keepAlivePing`, `shutdown`, `openapi`; `middleware/*`; `prisma/`                                                                                                     | All (owns migrations)                                                                                                                                                                        | Error shape, auth middleware, tenant scoping                                                                       | Performance and observability work that keeps the contracts                          |
+| **Platform core**                   | `lib/prisma`, `config`, `errors`, `logger`, `schemas`, `dependencyAudit`, `tenantResolver`, `rateLimit`, `rateLimitStore`, `healthCheck`, `databaseRecovery`, `keepAlivePing`, `shutdown`, `openapi`; `middleware/*`; `prisma/`                                                                | All (owns migrations)                                                                                                                                                                        | Error shape, auth middleware, tenant scoping; Zod 4 schemas; dependency audit; bounded tenant verification cache   | Performance and observability work that keeps the contracts                          |
 
 Fan-in shows what is shared. On 2026-11-24, across controllers, routes, lib
 and middleware, and excluding tests, 80 files import `prisma`. `errors`,
@@ -187,6 +187,13 @@ Rules every API team follows:
   applied by hand before the API deploys (Render does not run migrations).
 - New background timers and polls are checked against the Neon five-minute
   suspend and the per-IP support rate limits.
+- Zod 4 and OpenAPI changes belong to Platform core review. Schema
+  compatibility also requires the relevant team, since Zod field or error
+  changes can alter HTTP contracts.
+- Dependency advisories and MCP/Hono transitive updates require a fresh
+  `npm run audit:ci`, test suite and OpenAPI check before release.
+- Tenant verification cache changes remain Platform core. Cache TTL and
+  eviction affect every tenant-scoped checkout and settlement lookup.
 
 The largest controllers (`auth`, `advertising`, `webthree`, `order`, `ticket`,
 `product`, `store`, each 670 to 980 lines) are where two teams are most likely

@@ -197,3 +197,18 @@ does not install a browser runtime.
   ticket codes, share tokens and query strings before anything is sent.
 - **Dependencies:** Dependabot opens a grouped patch/minor PR weekly, with
   Capacitor on its own because a bump there means a new APK.
+
+## Current checkout and security status
+
+- Solana and Arc are testnet-ready in the current build. Arc is the only
+  current EVM buyer-facing design and uses USDC on Arc Testnet.
+- Base and Polygon remain compatibility code for existing integrations and
+  are not the default WRHSE checkout network.
+- Browser and settlement recovery are durable: reload, cancelled scan,
+  late settlement and retry paths converge on the same checkout snapshot and
+  idempotent order creation.
+- Merchant-agent tools require explicit scopes and approval. API keys stay
+  server-side, while local MCP burner-wallet keys remain in the buyer's own
+  process.
+- The API runs Zod 4, and its OpenAPI contract is regenerated and checked
+  from the server schemas.

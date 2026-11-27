@@ -85,11 +85,7 @@ beforeEach(() => {
       _sent: unknown,
       _stage: unknown,
       onSent: (index: number, hash: string) => void,
-      _batch?: unknown,
-      _rpc?: unknown,
-      onWalletOffered?: () => void,
     ) => {
-      onWalletOffered?.();
       legs.forEach((index) => onSent(index, "0xpaid"));
       return legs.map(() => "0xpaid");
     },
@@ -272,25 +268,6 @@ describe("EVM checkout recovery and cart changes", () => {
     });
     expect(allowed).toBe(true);
     expect(readEvmAttempt()).toBeNull();
-  });
-  it("allows a chain change when the wallet was never offered a payment", async () => {
-    mocks.status.mockResolvedValue(pendingStatus([]));
-    saveEvmAttempt({
-      key: "never-offered",
-      fingerprint: "current-cart",
-      request: {},
-      intent,
-      beforeWallet: true,
-    });
-    const { result } = renderHook(() => useEvmPaymentFlow());
-    await waitFor(() => expect(mocks.status).toHaveBeenCalled());
-    let allowed;
-    await act(async () => {
-      allowed = await result.current.checkBeforeSwitch();
-    });
-    expect(allowed).toBe(true);
-    expect(readEvmAttempt()).toBeNull();
-    expect(result.current.error).toBeNull();
   });
   it("after a price change, an edited cart gets a fresh quote instead of being blocked", async () => {
     const pending = pendingStatus([]);

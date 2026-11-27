@@ -1,7 +1,7 @@
 # Crypto World's Fair 2026: development disclosure
 
 This record for the WRHSE submission was prepared on September 28, 2026 and
-last updated on November 4, 2026. It separates the product foundation that
+last updated on November 27, 2026. It separates the product foundation that
 preceded the hackathon from the features and improvements committed during the
 contest, and complements the pre-existing-work disclosure in the Colosseum
 submission form.
@@ -166,6 +166,43 @@ records both in Section 7.1.
   checkout for any retailer through the SDK, letting the retailer process
   payments on the IVANA engine as a service, with integration and consulting
   offered alongside.
+
+### Post-hackathon work through November 27, 2026
+
+The product has continued to harden after the contest period. The main
+post-hackathon additions are:
+
+- **Arc USDC checkout.** WRHSE now has a current Arc Testnet EVM path with
+  MetaMask and WalletConnect. Desktop scan-to-pay uses WalletConnect pairing,
+  binds the selected payer to a server-authored quote, and submits an
+  EIP-5792 atomic batch containing the exact approval and router call. Base
+  and Polygon remain compatibility code and are not the buyer-facing default.
+- **Checkout recovery.** Pending payments survive reloads and browser loss;
+  signed scan attempts, cancelled intents, late settlements and
+  out-of-order settlement events recover through durable snapshots and the
+  existing order idempotency path.
+- **Arc scan lifecycle.** Scan sessions bind one payer, replace stale QR
+  links safely, refuse stale WalletConnect session events, and cover
+  cancellation, expiry, payment and concurrent browser recovery.
+- **Merchant-agent chat.** Signed-in Pro merchants can run outbound local
+  chat workers, with account ownership, key scopes, action budgets and
+  concurrency locks.
+- **Payment and settlement correctness.** Tenant cold starts, Agent Pro
+  reconciliation, ticket scan inputs, fee and subscription recovery,
+  settlement feed timeouts and tenant ownership received focused fixes.
+- **API hardening.** The API now uses Zod 4.6.7, updated Hono and
+  MCP dependencies, bounded tenant-verification caching, and regenerated
+  OpenAPI contracts. The dependency audit has no production vulnerabilities;
+  request validation remains capped before parsing and JSON bodies remain
+  limited to 1 MiB.
+- **Test and release checks.** The API has 1,332 passing unit/subtest cases,
+  and typecheck, lint, OpenAPI contract checks and the audit gate pass
+  locally. The checkout and documentation work also have repository-specific
+  browser, type and migration checks.
+
+The post-hackathon network position remains testnet-only in WRHSE. No Kenyan
+mainnet switch is documented until legal and licensing determinations for
+WRHSE and IVANA are complete.
 
 ### Before and during the contest
 

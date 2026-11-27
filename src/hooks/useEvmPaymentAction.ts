@@ -184,10 +184,6 @@ async function settleEvmTransfers(
     .map((_, index) => index)
     .filter((index) => !progress.legs?.[index]?.paid);
   if (unpaid.length) {
-    if (attempt.beforeWallet) {
-      delete attempt.beforeWallet;
-      saveEvmAttempt(attempt);
-    }
     try {
       await sendEvmTransfers(
         intent,
@@ -206,10 +202,22 @@ async function settleEvmTransfers(
             saveEvmAttempt(attempt);
           },
         },
+        undefined,
       );
+      if (attempt.beforeWallet) {
+        delete attempt.beforeWallet;
+        saveEvmAttempt(attempt);
+      }
     } catch (error) {
       const code = (error as { code?: number | string })?.code;
       const nothingSent = (error as { notSent?: boolean })?.notSent === true;
+      if (
+        attempt.beforeWallet &&
+        (code === 4001 || code === "ACTION_REJECTED")
+      ) {
+        delete attempt.beforeWallet;
+        saveEvmAttempt(attempt);
+      }
       if (!nothingSent && code !== 4001 && code !== "ACTION_REJECTED") {
         options.setStage(
           i18n.t("ui.useEvmPaymentAction.checkingWhetherYourPaymentWent"),

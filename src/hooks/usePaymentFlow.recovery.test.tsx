@@ -180,12 +180,41 @@ describe("usePaymentFlow checkout recovery", () => {
         sessionStorage.getItem("wrhse.pending-payment.checkout"),
       ).toBeNull(),
     );
+    expect(result.current.txSignature).toBe("paid-signature");
     expect(mocks.recordOrder).toHaveBeenCalledWith(
       expect.objectContaining({
         checkoutToken: "paid-checkout-token",
         txSignature: "paid-signature",
       }),
     );
+    expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
+  });
+
+  it("clears an unresolvable legacy completed payment instead of blocking checkout", async () => {
+    sessionStorage.setItem(
+      "wrhse.pending-payment.checkout",
+      JSON.stringify({
+        intentId: "legacy-paid-intent",
+        signature: "legacy-paid-signature",
+        walletAddress,
+        paymentMethod: "USDC",
+        checkoutToken: "legacy-checkout-token",
+      }),
+    );
+    mocks.get.mockResolvedValue({ data: { status: "completed" } });
+
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await waitFor(() =>
+      expect(result.current.error).toMatch(
+        /order details could not be restored/i,
+      ),
+    );
+    expect(sessionStorage.getItem("wrhse.pending-payment.checkout")).toBeNull();
+    expect(result.current.txSignature).toBeNull();
+    expect(mocks.recordOrder).not.toHaveBeenCalled();
     expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
   });
 

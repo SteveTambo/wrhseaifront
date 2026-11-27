@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
 
-Compiled 2026-11-26 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
+Compiled 2026-11-27 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -45,6 +45,23 @@ rollbacks and incident runbooks see [OPERATIONS.md](OPERATIONS.md); for the
 API's internals see [API-SPEC.md](API-SPEC.md).
 
 #### Components
+
+##### November 2026 platform state
+
+The API now supports the current Arc USDC checkout path alongside Solana.
+Arc scan sessions, atomic batch payments and settlement events pass through
+the same durable checkout snapshot and order-idempotency controls as Solana.
+Base and Polygon remain compatibility implementations rather than the
+buyer-facing WRHSE default.
+
+Tenant verification uses a 30-second in-process cache bounded to 1,000
+entries. Expired entries are pruned on lookup, and revoked or invalid keys
+are not cached.
+
+Request schemas use Zod 4.6.7; merchant MCP record schemas and OpenAPI
+generation use Zod 4-compatible APIs. The API pins patched Hono and
+`@hono/node-server` MCP transitive dependencies. Oversized request arrays
+are rejected before parsing and JSON bodies remain capped at 1 MiB.
 
 ##### Cinema
 
@@ -889,11 +906,10 @@ publishing requires disconnecting the Worker's Git build and will take about
 
 `npm run audit:ci` accepts only explicitly listed, advisory-specific
 exceptions with an owner, reason and expiry; it does not exempt a package from
-future advisories. The current exception is the high-severity Zod advisory
-GHSA-mrhx-c7xc-m3w5, expiring **2026-11-27**. Until then, the API rejects
-request arrays over 1,000 items before Zod parses them (no current schema
-accepts more than 500), and JSON request bodies are capped at 1 MB. The lasting
-fix is to upgrade the API to Zod 4 before the exception expires.
+future advisories. As of November 27, 2026, the API has no active
+high/critical dependency advisory exception and runs Zod 4.6.7. Request arrays
+over 1,000 items are rejected before Zod parsing and JSON request bodies remain
+capped at 1 MiB.
 
 Prisma 7.10.1 pins `effect` 3.20.0, which is affected by GHSA-7589-6fvf-x4pw.
 The root `effect` override keeps Prisma on its current major version while
@@ -2001,9 +2017,10 @@ bearer credential and is never logged, put in a URL or sent to analytics.
 
 Arc Testnet desktop scan-to-pay creates an unbound session, then displays the
 WalletConnect `wc:` pairing URI as a QR. MetaMask Mobile scans the pairing QR
-and approves the connection; the desktop receives the payer account, binds it
-to the session, creates the payer-specific IVANA quote, and requests one atomic
-payment confirmation on the phone. The session token is an unguessable bearer
+and approves the connection on a chain it already has. Checkout then adds and
+switches the session to Arc Testnet before any Arc-scoped RPC, receives the
+payer account, binds it to the session, creates the payer-specific IVANA quote,
+and requests one atomic payment confirmation on the phone. The session token is an unguessable bearer
 credential sent only to the session API. A transient failure can retry the
 existing pairing or payer-bound intent; it must not create another intent for
 the same account. WalletConnect pairing is a connection step, not payment
@@ -2706,27 +2723,40 @@ bottom border (the generic list rule used to remove it from the last row).
   harmless growth in pages most visitors never open, so it was replaced.
   Raise a limit with a written reason, as the JS one was for the EVM chunk.
 
-#### Local buyer MCP
+#### Local buyer MCPs
 
-Agent buyer checkout does not live in this repository. The package is
-`wrhse-buyer-mcp` in `C:\merchantwrhse\wrhsebuyermcp`
-(`SteveTambo/wrhsebuyermcp`). `main` there is `0.1.14`. The storefront setup
-copy (`BuyerCodexCheckoutDocs.tsx` and `AgentBuyerCheckoutSection.tsx`)
-currently tells Codex and Copilot to install `wrhse-buyer-mcp@0.1.15`.
+Buyer checkout does not run in this repository. Customers choose one of two
+local, independently versioned packages:
 
-The customer runs the server locally. A WRHSE agent key with
-`checkout:purchase` authorizes intent creation. The burner wallet secret stays
-in that process. `purchase_checkout` signs only after MCP form approval:
-`elicitInput` must return `action === "accept"` and `content.approve === true`.
-A declined or unavailable approval returns `approval_declined` or
-`payment_failed` and broadcasts nothing.
+| Package               | Local source                                                                       | Network and payment       |
+| --------------------- | ---------------------------------------------------------------------------------- | ------------------------- |
+| `wrhse-buyer-mcp`     | `C:\merchantwrhse\wrhsebuyermcp` (`SteveTambo/wrhsebuyermcp`)                      | Solana Devnet checkout    |
+| `wrhse-arc-buyer-mcp` | `C:\merchantwrhse\wrhsearcbuyermcp` (local source copy; Git remote not configured) | Arc Testnet USDC checkout |
 
-Codex setup enables only MCP elicitation and prompts before
-`purchase_checkout`. A Codex thread in Full access still records
-`approval_policy: "never"`, and that policy declines the form immediately.
-Turn Full access off and restart Codex before a checkout so the form can
-appear. The checkbox defaults to off, so accepting the form without checking
-it is also a decline.
+The customer runs the selected MCP locally. A WRHSE agent key with
+`checkout:purchase` authorizes intent creation; each package uses its own
+network-specific burner-wallet secret. Secrets stay in the local process.
+Both packages require explicit MCP form approval before signing. The local
+Arc package is version `0.1.4`; its setup commands and current Solana package
+version are maintained in `src/pages/WhatIsAgenticAi/BuyerMcpInstallOptions.tsx`.
+
+Arc `prepare_checkout` returns server-priced items, an item subtotal, VAT,
+transaction fee, full USDC total, the payer wallet and quote expiry. The order
+record's legacy `totalAmount` is the merchandise subtotal; `totalUsdc` is the
+amount actually paid. Keep both labels explicit in buyer-facing summaries,
+approval prompts and receipts to avoid presenting the subtotal as the charge.
+The MCP approval form identifies Arc Testnet, the USDC token, router, payer,
+recipient wallets and quote expiry. One approval authorizes an exact USDC
+allowance transaction followed by a separate quote-bound router payment. If a
+payment result is uncertain, `recover_checkout` checks the original intent and
+must be used instead of paying again.
+
+On completion the Arc MCP automatically saves a local PDF receipt, including
+collection or ticket QR credentials where present. `download_checkout_receipt`
+can reopen/save it again without initiating payment. Keep the receipt private.
+The Solana MCP also saves a local receipt and has its own recovery behavior.
+Package setup instructions are in the agentic AI explainer and the package
+README files.
 
 Storefront Solana confirmation stays in `src/lib/signSendConfirm.ts`: bounded
 HTTP `getSignatureStatuses` polling, because IVANA's intent-scoped relay has
@@ -2971,7 +3001,7 @@ lists the modules that can be worked on separately, what each module exposes
 to the rest of the stack (the part that must not change on its own), and what
 it is free to change.
 
-The boundaries below come from `main` as of 2026-11-24: directory layout,
+The boundaries below come from `main` as of 2026-11-27: directory layout,
 which Prisma models each file touches, which modules import which, and the
 stack's existing documents. They are a proposal for ownership, not something
 the repositories enforce today (every repository's `CODEOWNERS` names one
@@ -2993,7 +3023,7 @@ repository or deployed client depends on:
 | IVANA payment API and settlement feed | `ivanaservertenant/scripts/PAYMENT_CONTRACT_V2.md`; `/api/v2/webthree` and `/api/webthree` | WRHSE API, storefront, both checkout SDKs, dashboard |
 | Database schema                       | `wrhseapi/prisma/schema.prisma` and migrations; IVANA's own database                       | Every API module                                     |
 | Merchant agent (MCP) tools and scopes | `wrhseapi/docs/MERCHANT-MCP.md`, `lib/merchantMcpTools.ts`                                 | Merchants' AI agents, Free and Pro plan rules        |
-| Buyer checkout MCP                    | `wrhsebuyermcp` (npm `wrhse-buyer-mcp`)                                                    | Codex and Copilot local buyer checkout               |
+| Buyer checkout MCPs                   | `wrhsebuyermcp` and `wrhsearcbuyermcp` (npm `wrhse-buyer-mcp`, `wrhse-arc-buyer-mcp`)      | Codex and Copilot local buyer checkout               |
 | Published SDKs                        | `@habix/ivana-checkout`, `@habix/ivana-evm-checkout` (semver on npm)                       | Any merchant integrating IVANA                       |
 
 Two mechanical checks already guard the first surface and should be the
@@ -3130,7 +3160,7 @@ that model's meaning.
 | **Messaging and support**           | `merchantMessage`, `support`, `assistant`, `contact`, `newsletter` controllers; `supportChat`, `assistantConversation`, `merchantAssistant`, `knowledgeMatch`, `mailer`, `newsletter`                                                                                                          | `MerchantConversation`, `MerchantMessage`, `MerchantConversationRead`, `SupportChat`, `SupportMessage`, `AssistantKnowledgeEntry`, `AssistantMiss`, `ContactMessage`, `NewsletterSubscriber` | `/merchant-messages`, `/support`, `/assistant`                                                                     | Assistant knowledge and matching; email copy                                         |
 | **Accounts and rewards**            | `auth`, `account`, `accountRewards` controllers; `session`, `emailChange`, `accountPurge`, `accountSecurityAudit`, `teamAccess`, `signupRewards`, `rewardIdentity`                                                                                                                             | `User`, `TeamMember`, `AccountSecurityEvent`, `RewardAccount`, `RewardClaim`, `RewardPayoutCampaign`                                                                                         | `/auth`, `/account`; `tokenVersion` session rule                                                                   | Reward amounts, email wording                                                        |
 | **Operator endpoints**              | `admin`, `adminAccount`, `adminRewardsReviews`, `operations`, `report` controllers                                                                                                                                                                                                             | `AdminAuditEvent`, plus reads across stores, products and users                                                                                                                              | `/admin/*`, consumed by BigB                                                                                       | New admin views and filters                                                          |
-| **Platform core**                   | `lib/prisma`, `config`, `errors`, `logger`, `schemas`, `rateLimit`, `rateLimitStore`, `healthCheck`, `databaseRecovery`, `keepAlivePing`, `shutdown`, `openapi`; `middleware/*`; `prisma/`                                                                                                     | All (owns migrations)                                                                                                                                                                        | Error shape, auth middleware, tenant scoping                                                                       | Performance and observability work that keeps the contracts                          |
+| **Platform core**                   | `lib/prisma`, `config`, `errors`, `logger`, `schemas`, `dependencyAudit`, `tenantResolver`, `rateLimit`, `rateLimitStore`, `healthCheck`, `databaseRecovery`, `keepAlivePing`, `shutdown`, `openapi`; `middleware/*`; `prisma/`                                                                | All (owns migrations)                                                                                                                                                                        | Error shape, auth middleware, tenant scoping; Zod 4 schemas; dependency audit; bounded tenant verification cache   | Performance and observability work that keeps the contracts                          |
 
 Fan-in shows what is shared. On 2026-11-24, across controllers, routes, lib
 and middleware, and excluding tests, 80 files import `prisma`. `errors`,
@@ -3148,6 +3178,13 @@ Rules every API team follows:
   applied by hand before the API deploys (Render does not run migrations).
 - New background timers and polls are checked against the Neon five-minute
   suspend and the per-IP support rate limits.
+- Zod 4 and OpenAPI changes belong to Platform core review. Schema
+  compatibility also requires the relevant team, since Zod field or error
+  changes can alter HTTP contracts.
+- Dependency advisories and MCP/Hono transitive updates require a fresh
+  `npm run audit:ci`, test suite and OpenAPI check before release.
+- Tenant verification cache changes remain Platform core. Cache TTL and
+  eviction affect every tenant-scoped checkout and settlement lookup.
 
 The largest controllers (`auth`, `advertising`, `webthree`, `order`, `ticket`,
 `product`, `store`, each 670 to 980 lines) are where two teams are most likely
@@ -3196,24 +3233,31 @@ routes it calls are shared with the IVANA server. Wallets and mints holds
 revenue-redirecting settings (the account password is required to change them),
 so treat that page as Payments-owned.
 
-#### wrhsebuyermcp (local buyer checkout)
+#### Local buyer checkout MCPs
 
-A separately installed npm package, `wrhse-buyer-mcp`. `main` is `0.1.14`.
-The customer runs it beside Codex or Copilot. It creates checkout intents
-with a WRHSE agent key that has `checkout:purchase`, then signs only from the
-local devnet burner wallet after MCP form approval.
+Two separately installed npm packages run beside Codex or Copilot. The
+Solana package is `wrhse-buyer-mcp` in `C:\merchantwrhse\wrhsebuyermcp`; the
+Arc package is `wrhse-arc-buyer-mcp` in the local source copy at
+`C:\merchantwrhse\wrhsearcbuyermcp` (version `0.1.4`; no Git remote is
+configured in this checkout). Both use a WRHSE agent
+key with `checkout:purchase` to create intents, then sign from a local,
+network-specific burner wallet only after explicit MCP form approval.
 
-| Module             | Files                                                                              | Public surface                                                                                                                     | Free to change on its own                                                  |
-| ------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| **Buyer checkout** | `src/buyer-checkout.js`, `src/transaction-guard.js`, `src/main.js`, `src/tools.js` | Tool names and the rule that a declined or unavailable approval signs nothing                                                      | Receipt layout, logging, recovery copy                                     |
-| **Client setup**   | `src/codex-config.js`, `src/copilot-config.js`, `src/cli.js`                       | `setup codex` and `setup copilot`; Codex `purchase_checkout` stays `approval_mode = "prompt"` and `mcp_elicitations` stays enabled | Prompt wording, as long as setup still refuses to copy secrets into config |
+| Module                    | Files                                                                                                        | Public surface                                                                                                                     | Free to change on its own                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Solana buyer checkout** | `src/buyer-checkout.js`, `src/transaction-guard.js`, `src/main.js`, `src/tools.js`                           | Tool names and the rule that a declined or unavailable approval signs nothing                                                      | Receipt layout, logging, recovery copy                                     |
+| **Arc buyer checkout**    | `src/buyer.js`, `src/arc-payment.js`, `src/local-wallet.js`, `src/main.js`, `src/tools.js`, `src/receipt.js` | Arc Testnet USDC intent, exact allowance and quote-bound payment; approval and recovery guarantees                                 | Receipt layout and safe user-facing copy                                   |
+| **Client setup**          | `src/codex-config.js`, `src/copilot-config.js`, `src/cli.js`                                                 | `setup codex` and `setup copilot`; Codex `purchase_checkout` stays `approval_mode = "prompt"` and `mcp_elicitations` stays enabled | Prompt wording, as long as setup still refuses to copy secrets into config |
 
 Codex Full access records the thread as `approval_policy: "never"`. That
-policy answers the buyer form immediately as a decline, so `purchase_checkout`
-returns `approval_declined` and sends no payment. The form also requires
-`action === "accept"` and the `approve` checkbox to be true. Agents and
-monetisation owns this package; Payments reviews any change to signing,
-transaction checks, or the IVANA checkout call.
+policy answers the buyer form immediately as a decline, so purchase tools send
+no payment. The form also requires `action === "accept"` and the `approve`
+checkbox to be true. Agents and monetisation owns both packages; Payments
+reviews changes to signing, transaction checks, or the IVANA checkout call.
+For Arc, one user approval authorizes two on-chain transactions: exact USDC
+allowance followed by the quote-bound router payment. Keep the approval summary
+and completion result clear that `totalUsdc` includes VAT and fees while the
+legacy WRHSE `order.totalAmount` contains only the merchandise subtotal.
 
 #### SDKs (ivana-checkout-sdk, ivana-evm-checkout-sdk)
 
@@ -3337,6 +3381,17 @@ consumer copy in `C:\merchantwrhse\wrhseclient\src\api\generated\wrhseApiTypes.t
 The merchant client imports the shared workspace response type in
 `src/api/accountApi.ts`. Run `npm run openapi:types:client:check` after
 regenerating the API contract to detect a stale consumer copy.
+
+##### Dependency and cache hardening
+
+Request schemas use Zod 4.6.7. MCP tool record schemas and OpenAPI
+generation use Zod 4-compatible APIs. Oversized arrays are still rejected
+before Zod parsing and JSON request bodies remain capped at 1 MiB.
+
+Hono and `@hono/node-server` MCP transitive dependencies are pinned to patched
+versions, and `npm run audit:ci` currently permits no expired production
+advisory exceptions. Tenant verification retains only a bounded 1,000-entry
+cache with a 30-second TTL; expired entries are pruned on lookup.
 
 ---
 
@@ -3748,6 +3803,21 @@ does not install a browser runtime.
 - **Dependencies:** Dependabot opens a grouped patch/minor PR weekly, with
   Capacitor on its own because a bump there means a new APK.
 
+#### Current checkout and security status
+
+- Solana and Arc are testnet-ready in the current build. Arc is the only
+  current EVM buyer-facing design and uses USDC on Arc Testnet.
+- Base and Polygon remain compatibility code for existing integrations and
+  are not the default WRHSE checkout network.
+- Browser and settlement recovery are durable: reload, cancelled scan,
+  late settlement and retry paths converge on the same checkout snapshot and
+  idempotent order creation.
+- Merchant-agent tools require explicit scopes and approval. API keys stay
+  server-side, while local MCP burner-wallet keys remain in the buyer's own
+  process.
+- The API runs Zod 4, and its OpenAPI contract is regenerated and checked
+  from the server schemas.
+
 ### WRHSE API (wrhseapi)
 
 _Source: `merchantwrhse/wrhseapi/README.md`_
@@ -3771,11 +3841,11 @@ platform with Solana checkout and Arc as its current EVM payment path. Express 5
 
 It sits between two other services:
 
-| Service                         | Repo           | Role                                                                                           |
-| ------------------------------- | -------------- | ---------------------------------------------------------------------------------------------- |
-| Storefront + merchant dashboard | `wrhseaifront` | React/SSR on Cloudflare Workers, www.wrhse.top                                                 |
-| **wrhseapi** (this repo)        | `wrhseaiback`  | Catalog, stores, orders, stock, tickets, accounts, admin                                       |
-| ivanaservertenant               | —              | Multitenant payments service: Solana intents plus a separate EVM engine and settlement feed   |
+| Service                         | Repo           | Role                                                                                        |
+| ------------------------------- | -------------- | ------------------------------------------------------------------------------------------- |
+| Storefront + merchant dashboard | `wrhseaifront` | React/SSR on Cloudflare Workers, www.wrhse.top                                              |
+| **wrhseapi** (this repo)        | `wrhseaiback`  | Catalog, stores, orders, stock, tickets, accounts, admin                                    |
+| ivanaservertenant               | —              | Multitenant payments service: Solana intents plus a separate EVM engine and settlement feed |
 
 #### What it owns
 
@@ -3881,6 +3951,10 @@ Android WebView block.
 npm test
 ```
 
+The current suite has 1,332 passing tests/subtests and requires no database
+or network for the unit run. Run `npm run typecheck`, `npm run lint`,
+`npm run openapi:check`, and `npm run audit:ci` before a release.
+
 The API runs directly from TypeScript through `tsx`. `npm run typecheck`
 checks application and operational-script types. Strict null and implicit
 `any` checks are disabled for this first migration pass; tests and database
@@ -3931,6 +4005,17 @@ Flat, no `src/`:
   - `publicCache`: Cache-Control on public GETs
 - `controllers/` + `routes/`: one pair per resource
 - `scripts/`: TypeScript seeds, `grant-admin.ts`, and the DB lifecycle checks
+
+#### Dependency and tenant-cache hardening
+
+The API uses Zod 4.6.7 for request and integration schemas. MCP tool records
+use Zod 4-compatible record schemas, and OpenAPI JSON is generated from the
+same server schemas. Hono and `@hono/node-server` are pinned to patched MCP
+transitive versions.
+
+Tenant API-key verification caches tenant summaries for 30 seconds. The cache
+prunes expired entries on every lookup and is bounded to 1,000 entries, while
+failed or revoked keys are not written into the cache.
 
 #### Multi-tenant catalog
 

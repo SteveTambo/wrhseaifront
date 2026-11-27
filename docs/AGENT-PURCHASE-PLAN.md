@@ -15,33 +15,34 @@ access to the customer's wallet secret.
 
 ## Implementation status
 
-The devnet buyer MCP now lives in its own repository,
-`C:\merchantwrhse\wrhsebuyermcp` (`SteveTambo/wrhsebuyermcp`, npm
-`wrhse-buyer-mcp`). `main` is `0.1.14`. The old `tools/wrhse-buyer-mcp`
-directory in this repository is gone. It runs as a separate
-stdio MCP server, requires a customer-operated burner wallet, checks devnet
-RPC identity and balances through IVANA's intent-scoped relay, presents a
-separate approval form, and persists local payment-recovery state without
-persisting the key. Its signing guard
-accepts only the burner's USDC token account, standard USDC transfers matching
-the quoted amount, associated-token-account creation, and capped compute
-budget instructions.
+Buyer checkout is available through two separately installed customer-run MCP
+packages: Solana Devnet (`wrhse-buyer-mcp` in
+`C:\merchantwrhse\wrhsebuyermcp`) and Arc Testnet USDC
+(`wrhse-arc-buyer-mcp` in `C:\merchantwrhse\wrhsearcbuyermcp`). The old
+`tools/wrhse-buyer-mcp` directory in this repository is gone. Each package
+checks out only on its named test network, keeps its burner-wallet secret in
+the local process, persists recovery state without the key, and requires
+explicit MCP form approval before signing. Both support public listings from
+one store, including ticket products.
 
-Buyer checkout intent creation is authorized by the existing WRHSE merchant
-agent key with the new, opt-in `checkout:purchase` permission. The local MCP
-uses the key only to authenticate intent creation; it signs locally with the
-separate burner-wallet key. Service endpoints have defaults. Payment mint and
-RPC operations come from IVANA's checkout transaction and intent-scoped RPC
-relay, so the configured RPC URL and credentials stay server-side. The customer
-configures only those two secrets.
+The WRHSE agent key with `checkout:purchase` authorizes intent creation. The
+MCP uses it only for checkout API requests; payment signing uses a separate
+network-specific burner key on the customer's machine. Arc checkout uses
+`prepare_checkout` to show the server-priced items, item subtotal, VAT,
+transaction fee, full amount charged, payer wallet and quote expiry. One
+approval authorizes an exact USDC allowance transaction followed by a separate
+quote-bound router payment. After confirmation, the Arc MCP saves a local PDF
+receipt; `download_checkout_receipt` can save it again without paying. The
+legacy WRHSE `order.totalAmount` is the item subtotal, while `totalUsdc` is the
+full amount paid including VAT and fees; buyer copy and receipts must label
+these separately. Receipt collection and admission QR codes are private.
 
-The prototype currently supports public non-ticket products from one store.
-No real devnet transaction has been made. The remaining release gate is a
-customer-configured, explicitly approved low-value purchase against a
-controlled devnet listing. Recipient token-account owners are not independently
-allowlisted by the local guard; the flow relies on the configured WRHSE/IVANA
-checkout services to construct the payout transaction, and must remain limited
-to low-funded devnet burners until that trust boundary is reviewed.
+Only test networks and dedicated, low-funded burner wallets are in scope. The
+Arc package has a per-checkout cap of 150 USDC. It does not support unattended
+payments or production networks. Any unclear payment outcome must be resolved
+with `recover_checkout` for the same intent; never create another payment
+while the first result is uncertain. See [CODE-SPEC.md](CODE-SPEC.md) for the
+current tool and release behavior.
 
 ## Scope and trust boundaries
 
@@ -99,6 +100,13 @@ SDK's established signing and recovery behavior over reimplementing payment
 protocol steps in the MCP tool.
 
 ## Implementation phases
+
+The phase checklist below records the original Solana Devnet design work. It
+is not a status report for the Arc package, which is tracked separately at the
+top of this document and in [CODE-SPEC.md](CODE-SPEC.md). On 2026-11-27, an
+explicitly approved Arc Testnet checkout completed and WRHSE recorded its
+order. This confirms the happy path; it does not replace automated failure and
+recovery coverage or authorize production-network use.
 
 ### Phase 0 — Confirm the contract and test environment
 

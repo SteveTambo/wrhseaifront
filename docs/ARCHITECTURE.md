@@ -92,9 +92,16 @@ already succeeded returns the original result; any wait on a wallet or chain
 needs a deadline that hands over to background recovery; user-facing payment
 and session messages go through `i18n.t`.
 
-Agent-funded devnet checkout is the separate `wrhsebuyermcp` package, not a
-route in this client. Current package and approval rules are in
-[CODE-SPEC.md](CODE-SPEC.md).
+Agent-funded checkout runs in a customer-operated local MCP, separate from
+this client. The Solana package (`wrhse-buyer-mcp`) uses Solana Devnet; the Arc
+package (`wrhse-arc-buyer-mcp`) uses Arc Testnet and USDC. Both require an
+explicit MCP approval before local signing, and their private keys stay in the
+local process. Arc checkout sets an exact USDC allowance, then submits a
+separate quote-bound router payment. Its quote and approval form show the
+charged total including VAT and fees; the WRHSE order subtotal excludes those
+charges. A completed payment also saves a local PDF receipt with any
+collection or admission QR credentials. Current package and approval rules are
+in [CODE-SPEC.md](CODE-SPEC.md).
 
 No payment form requires buyer or donor details: name, email, phone and
 address are all optional, only an email that was typed is checked, and consent

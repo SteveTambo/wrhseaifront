@@ -7,6 +7,7 @@ import { createPaymentAttempt } from "../lib/checkout/paymentAttempt";
 import { showToast } from "../lib/toastStore";
 import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
 import { clearCinemaCheckoutAttempt } from "../lib/cinemaCheckoutAttempt";
+import { clearPendingPayment } from "../lib/pendingPayment";
 import { useOrderRecording } from "./payment/useOrderRecording";
 import { usePaymentIntent } from "./payment/usePaymentIntent";
 import { useScanPayment } from "./payment/useScanPayment";
@@ -68,6 +69,7 @@ function handleCompletedCheckoutPayment(
     clearCart,
     setIntentId,
     setCheckoutQuote,
+    setTxSignature,
     paymentAttempt,
     finalizeConfirmedOrder,
   }: {
@@ -77,6 +79,7 @@ function handleCompletedCheckoutPayment(
     setCheckoutQuote: (
       quote: PaymentIntentResponse["breakdown"] | null,
     ) => void;
+    setTxSignature: (signature: string | null) => void;
     paymentAttempt: ReturnType<typeof createPaymentAttempt>;
     finalizeConfirmedOrder: ReturnType<
       typeof useOrderRecording
@@ -93,6 +96,13 @@ function handleCompletedCheckoutPayment(
     savedOrder.paymentMethod !== payment.paymentMethod ||
     savedOrder.checkoutToken !== payment.checkoutToken
   ) {
+    clearCinemaCheckoutAttempt();
+    clearCart();
+    setTxSignature(null);
+    setIntentId(null);
+    setCheckoutQuote(null);
+    paymentAttempt.reset();
+    clearPendingPayment("checkout");
     showError(i18n.t("ui.usePaymentFlow.completedPaymentOrderUnavailable"));
     return;
   }
@@ -102,6 +112,7 @@ function handleCompletedCheckoutPayment(
   };
   clearCinemaCheckoutAttempt();
   clearCart();
+  setTxSignature(savedOrder.txSignature);
   setIntentId(null);
   setCheckoutQuote(null);
   paymentAttempt.reset();
@@ -176,6 +187,7 @@ export default function usePaymentFlow() {
         clearCart: () => dispatch(resetCart()),
         setIntentId,
         setCheckoutQuote,
+        setTxSignature,
         paymentAttempt,
         finalizeConfirmedOrder,
       }),

@@ -40,28 +40,29 @@ export default function BuyerMcpInstallOptions() {
             key with <code>checkout:purchase</code> permission. If you already
             use the Solana buyer MCP, you can reuse that same key; copy the
             value from <code>WRHSE_BUYER_AGENT_KEY</code> into this Arc
-            variable. No WalletConnect project ID is needed; WRHSE bundles its
-            project configuration with the MCP. Pair an Arc-compatible wallet
-            over WalletConnect. No wallet private key is entered in the MCP.
+            variable. Set <code>WRHSE_ARC_BUYER_PRIVATE_KEY</code> to the key
+            for a dedicated, pre-funded Arc Testnet burner wallet. The MCP signs
+            locally; the private key is never sent to WRHSE. No WalletConnect
+            project ID, QR pairing, or wallet popup is needed.
           </small>
           <small>Codex</small>
           <pre className="waiSkillCommand waiBuyerMcpCommand">
-            <code>npx --yes wrhse-arc-buyer-mcp@0.1.1 setup codex</code>
+            <code>npx --yes wrhse-arc-buyer-mcp@0.1.2 setup codex</code>
           </pre>
           <small>GitHub Copilot CLI</small>
           <pre className="waiSkillCommand waiBuyerMcpCommand">
-            <code>npx --yes wrhse-arc-buyer-mcp@0.1.1 setup copilot</code>
+            <code>npx --yes wrhse-arc-buyer-mcp@0.1.2 setup copilot</code>
           </pre>
           <small>
-            Fund the wallet with Arc Testnet USDC. The wallet must support
-            EIP-5792 atomic calls. Pairing does not approve a payment; review
-            the MCP approval form and wallet confirmation separately.
+            Fund the burner with Arc Testnet USDC for checkout and native USDC
+            for network fees. Review the MCP approval form before the local
+            signer submits the exact allowance and router payment.
           </small>
         </div>
       </details>
       <small>
-        Set the required agent key before setup, then restart the selected
-        client.
+        Set both required environment variables before setup, then restart the
+        selected client.
       </small>
     </>
   );

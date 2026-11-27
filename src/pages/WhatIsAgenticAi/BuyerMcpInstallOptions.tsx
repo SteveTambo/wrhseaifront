@@ -3,8 +3,9 @@ export default function BuyerMcpInstallOptions() {
     <>
       <small>
         Choose a checkout network and install its customer-run buyer MCP. Both
-        use Node.js 22 or newer and your WRHSE agent key with{" "}
-        <code>checkout:purchase</code> permission.
+        require Node.js 22 or newer and a WRHSE agent key with{" "}
+        <code>checkout:purchase</code> permission. Their burner wallets and
+        secrets are separate for each network.
       </small>
       <details className="waiBuyerMcpInstall">
         <summary>Solana buyer MCP · Devnet</summary>
@@ -36,30 +37,35 @@ export default function BuyerMcpInstallOptions() {
         <summary>Arc buyer MCP · Arc Testnet</summary>
         <div className="waiBuyerMcpInstallBody">
           <small>
-            Set <code>WRHSE_ARC_BUYER_AGENT_KEY</code> to your WRHSE buyer agent
-            key with <code>checkout:purchase</code> permission. If you already
-            use the Solana buyer MCP, you can reuse that same key; copy the
-            value from <code>WRHSE_BUYER_AGENT_KEY</code> into this Arc
-            variable. Set <code>WRHSE_ARC_BUYER_PRIVATE_KEY</code> to the key
-            for a dedicated, pre-funded Arc Testnet burner wallet. Wallet
-            exports are often 64 hex characters; add an <code>0x</code> prefix
-            before saving the variable. The signer only accepts <code>0x</code>{" "}
-            plus those 64 characters, and Codex will not load the tools without
-            it. The MCP signs locally; the private key is never sent to WRHSE.
-            No WalletConnect project ID, QR pairing, or wallet popup is needed.
+            Arc checkout is limited to Arc Testnet and charges in USDC. Set{" "}
+            <code>WRHSE_ARC_BUYER_AGENT_KEY</code> to your WRHSE buyer agent key
+            with <code>checkout:purchase</code> permission. If you already use
+            the Solana buyer MCP, you can reuse that same key; copy the value
+            from <code>WRHSE_BUYER_AGENT_KEY</code> into this Arc variable. Set{" "}
+            <code>WRHSE_ARC_BUYER_PRIVATE_KEY</code> to the key for a dedicated,
+            pre-funded Arc Testnet burner wallet. Wallet exports are often 64
+            hex characters; add an <code>0x</code> prefix before saving the
+            variable. The signer only accepts <code>0x</code> plus those 64
+            characters, and Codex will not load the tools without it. The MCP
+            signs locally; the private key is never sent to WRHSE. No
+            WalletConnect project ID, QR pairing, or wallet popup is needed.
           </small>
           <small>Codex</small>
           <pre className="waiSkillCommand waiBuyerMcpCommand">
-            <code>npx --yes wrhse-arc-buyer-mcp@0.1.3 setup codex</code>
+            <code>npx --yes wrhse-arc-buyer-mcp@0.1.4 setup codex</code>
           </pre>
           <small>GitHub Copilot CLI</small>
           <pre className="waiSkillCommand waiBuyerMcpCommand">
-            <code>npx --yes wrhse-arc-buyer-mcp@0.1.3 setup copilot</code>
+            <code>npx --yes wrhse-arc-buyer-mcp@0.1.4 setup copilot</code>
           </pre>
           <small>
-            Fund the burner with Arc Testnet USDC for checkout and native USDC
-            for network fees. Review the MCP approval form before the local
-            signer submits the exact allowance and router payment.
+            Fund the burner with Arc Testnet USDC and native USDC for network
+            fees. The quote and approval form show the items subtotal, VAT,
+            transaction fee, full amount charged, wallet, and Arc Testnet. Check
+            the full charged total: the WRHSE order subtotal omits VAT and fees.
+            One approval authorizes an exact allowance transaction and a
+            separate router payment transaction. Once completed, the MCP saves a
+            local PDF receipt; keep its collection or ticket QR private.
           </small>
         </div>
       </details>

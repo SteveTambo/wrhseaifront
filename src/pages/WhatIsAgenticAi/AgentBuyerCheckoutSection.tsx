@@ -41,24 +41,29 @@ export default function AgentBuyerCheckoutSection() {
           </div>
           <Reveal className="wiwNote waiBuyerCheckoutNote" delay={340}>
             <p>
-              {t("pagesText.agenticAiSections.runAutomatedBuyerTests")}{" "}
-              <code>npm test</code>{" "}
-              {t(
-                "pagesText.agenticAiSections.testsUseMocksLiveCheckoutRequires",
-              )}{" "}
+              {t("pagesText.agenticAiSections.buyerCheckoutFlowNotes")}
+              <br />
               <a
                 href="https://github.com/SteveTambo/wrhsebuyermcp#readme"
                 target="_blank"
                 rel="noreferrer"
               >
-                {t("pagesText.agenticAiSections.buyerCheckoutSetupGuide")}
+                {t("pagesText.agenticAiSections.solanaBuyerMcpGuide")}
+              </a>
+              {" · "}
+              <a
+                href="https://www.npmjs.com/package/wrhse-arc-buyer-mcp"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t("pagesText.agenticAiSections.arcBuyerMcpGuide")}
               </a>
             </p>
           </Reveal>
         </div>
         <Reveal className="waiRequestPanel waiBuyerCheckoutPanel" delay={140}>
           <div className="waiRequestPanelTop">
-            <span>{t("pagesText.agenticAiSections.testOnDevnet")}</span>
+            <span>{t("pagesText.agenticAiSections.checkoutTestNetworks")}</span>
             <span
               className="waiRequestDot"
               aria-label={t("pagesText.agenticAiSections.connected")}

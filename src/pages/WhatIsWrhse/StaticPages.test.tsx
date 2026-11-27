@@ -92,14 +92,21 @@ describe("static pages", () => {
     expect(section).toHaveTextContent(/checkout:purchase/);
     expect(section).toHaveTextContent(/WRHSE_BUYER_AGENT_KEY/);
     expect(section).toHaveTextContent(/WRHSE_BUYER_SOLANA_SECRET_KEY/);
+    expect(section).toHaveTextContent(/WRHSE_ARC_BUYER_AGENT_KEY/);
+    expect(section).toHaveTextContent(/WRHSE_ARC_BUYER_PRIVATE_KEY/);
     expect(section).toHaveTextContent(
       /npx --yes wrhse-buyer-mcp@0\.1\.15 setup codex[\s\S]*npx --yes wrhse-buyer-mcp@0\.1\.15 setup copilot/,
+    );
+    expect(section).toHaveTextContent(
+      /npx --yes wrhse-arc-buyer-mcp@0\.1\.4 setup codex[\s\S]*npx --yes wrhse-arc-buyer-mcp@0\.1\.4 setup copilot/,
     );
     expect(section).toHaveTextContent(/check availability first/i);
     expect(section).toHaveTextContent(/exact available seat IDs/i);
     expect(section).toHaveTextContent(/required approvals must be accepted/i);
     expect(section).toHaveTextContent(/fully restart your selected client/i);
-    expect(section).toHaveTextContent(/Tests use mock services/);
+    expect(section).toHaveTextContent(/Arc Testnet/);
+    expect(section).toHaveTextContent(/full amount charged/i);
+    expect(section).toHaveTextContent(/order subtotal omits VAT and fees/i);
     expect(section).toHaveTextContent(
       /never pay again by retrying the purchase/i,
     );
@@ -107,10 +114,16 @@ describe("static pages", () => {
       within(section).getByRole("link", { name: /Workspace → AI Agents/ }),
     ).toHaveAttribute("href", "/account/store/agents");
     expect(
-      screen.getByRole("link", { name: "Read the buyer MCP setup guide." }),
+      screen.getByRole("link", { name: "Solana buyer MCP guide" }),
     ).toHaveAttribute(
       "href",
       "https://github.com/SteveTambo/wrhsebuyermcp#readme",
+    );
+    expect(
+      screen.getByRole("link", { name: "Arc buyer MCP guide" }),
+    ).toHaveAttribute(
+      "href",
+      "https://www.npmjs.com/package/wrhse-arc-buyer-mcp",
     );
   });
 

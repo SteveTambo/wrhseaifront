@@ -837,27 +837,40 @@ bottom border (the generic list rule used to remove it from the last row).
   harmless growth in pages most visitors never open, so it was replaced.
   Raise a limit with a written reason, as the JS one was for the EVM chunk.
 
-## Local buyer MCP
+## Local buyer MCPs
 
-Agent buyer checkout does not live in this repository. The package is
-`wrhse-buyer-mcp` in `C:\merchantwrhse\wrhsebuyermcp`
-(`SteveTambo/wrhsebuyermcp`). `main` there is `0.1.14`. The storefront setup
-copy (`BuyerCodexCheckoutDocs.tsx` and `AgentBuyerCheckoutSection.tsx`)
-currently tells Codex and Copilot to install `wrhse-buyer-mcp@0.1.15`.
+Buyer checkout does not run in this repository. Customers choose one of two
+local, independently versioned packages:
 
-The customer runs the server locally. A WRHSE agent key with
-`checkout:purchase` authorizes intent creation. The burner wallet secret stays
-in that process. `purchase_checkout` signs only after MCP form approval:
-`elicitInput` must return `action === "accept"` and `content.approve === true`.
-A declined or unavailable approval returns `approval_declined` or
-`payment_failed` and broadcasts nothing.
+| Package               | Local source                                                                       | Network and payment       |
+| --------------------- | ---------------------------------------------------------------------------------- | ------------------------- |
+| `wrhse-buyer-mcp`     | `C:\merchantwrhse\wrhsebuyermcp` (`SteveTambo/wrhsebuyermcp`)                      | Solana Devnet checkout    |
+| `wrhse-arc-buyer-mcp` | `C:\merchantwrhse\wrhsearcbuyermcp` (local source copy; Git remote not configured) | Arc Testnet USDC checkout |
 
-Codex setup enables only MCP elicitation and prompts before
-`purchase_checkout`. A Codex thread in Full access still records
-`approval_policy: "never"`, and that policy declines the form immediately.
-Turn Full access off and restart Codex before a checkout so the form can
-appear. The checkbox defaults to off, so accepting the form without checking
-it is also a decline.
+The customer runs the selected MCP locally. A WRHSE agent key with
+`checkout:purchase` authorizes intent creation; each package uses its own
+network-specific burner-wallet secret. Secrets stay in the local process.
+Both packages require explicit MCP form approval before signing. The local
+Arc package is version `0.1.4`; its setup commands and current Solana package
+version are maintained in `src/pages/WhatIsAgenticAi/BuyerMcpInstallOptions.tsx`.
+
+Arc `prepare_checkout` returns server-priced items, an item subtotal, VAT,
+transaction fee, full USDC total, the payer wallet and quote expiry. The order
+record's legacy `totalAmount` is the merchandise subtotal; `totalUsdc` is the
+amount actually paid. Keep both labels explicit in buyer-facing summaries,
+approval prompts and receipts to avoid presenting the subtotal as the charge.
+The MCP approval form identifies Arc Testnet, the USDC token, router, payer,
+recipient wallets and quote expiry. One approval authorizes an exact USDC
+allowance transaction followed by a separate quote-bound router payment. If a
+payment result is uncertain, `recover_checkout` checks the original intent and
+must be used instead of paying again.
+
+On completion the Arc MCP automatically saves a local PDF receipt, including
+collection or ticket QR credentials where present. `download_checkout_receipt`
+can reopen/save it again without initiating payment. Keep the receipt private.
+The Solana MCP also saves a local receipt and has its own recovery behavior.
+Package setup instructions are in the agentic AI explainer and the package
+README files.
 
 Storefront Solana confirmation stays in `src/lib/signSendConfirm.ts`: bounded
 HTTP `getSignatureStatuses` polling, because IVANA's intent-scoped relay has

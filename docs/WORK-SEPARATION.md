@@ -32,7 +32,7 @@ repository or deployed client depends on:
 | IVANA payment API and settlement feed | `ivanaservertenant/scripts/PAYMENT_CONTRACT_V2.md`; `/api/v2/webthree` and `/api/webthree` | WRHSE API, storefront, both checkout SDKs, dashboard |
 | Database schema                       | `wrhseapi/prisma/schema.prisma` and migrations; IVANA's own database                       | Every API module                                     |
 | Merchant agent (MCP) tools and scopes | `wrhseapi/docs/MERCHANT-MCP.md`, `lib/merchantMcpTools.ts`                                 | Merchants' AI agents, Free and Pro plan rules        |
-| Buyer checkout MCP                    | `wrhsebuyermcp` (npm `wrhse-buyer-mcp`)                                                    | Codex and Copilot local buyer checkout               |
+| Buyer checkout MCPs                   | `wrhsebuyermcp` and `wrhsearcbuyermcp` (npm `wrhse-buyer-mcp`, `wrhse-arc-buyer-mcp`)      | Codex and Copilot local buyer checkout               |
 | Published SDKs                        | `@habix/ivana-checkout`, `@habix/ivana-evm-checkout` (semver on npm)                       | Any merchant integrating IVANA                       |
 
 Two mechanical checks already guard the first surface and should be the
@@ -235,24 +235,31 @@ routes it calls are shared with the IVANA server. Wallets and mints holds
 revenue-redirecting settings (the account password is required to change them),
 so treat that page as Payments-owned.
 
-## wrhsebuyermcp (local buyer checkout)
+## Local buyer checkout MCPs
 
-A separately installed npm package, `wrhse-buyer-mcp`. `main` is `0.1.14`.
-The customer runs it beside Codex or Copilot. It creates checkout intents
-with a WRHSE agent key that has `checkout:purchase`, then signs only from the
-local devnet burner wallet after MCP form approval.
+Two separately installed npm packages run beside Codex or Copilot. The
+Solana package is `wrhse-buyer-mcp` in `C:\merchantwrhse\wrhsebuyermcp`; the
+Arc package is `wrhse-arc-buyer-mcp` in the local source copy at
+`C:\merchantwrhse\wrhsearcbuyermcp` (version `0.1.4`; no Git remote is
+configured in this checkout). Both use a WRHSE agent
+key with `checkout:purchase` to create intents, then sign from a local,
+network-specific burner wallet only after explicit MCP form approval.
 
-| Module             | Files                                                                              | Public surface                                                                                                                     | Free to change on its own                                                  |
-| ------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| **Buyer checkout** | `src/buyer-checkout.js`, `src/transaction-guard.js`, `src/main.js`, `src/tools.js` | Tool names and the rule that a declined or unavailable approval signs nothing                                                      | Receipt layout, logging, recovery copy                                     |
-| **Client setup**   | `src/codex-config.js`, `src/copilot-config.js`, `src/cli.js`                       | `setup codex` and `setup copilot`; Codex `purchase_checkout` stays `approval_mode = "prompt"` and `mcp_elicitations` stays enabled | Prompt wording, as long as setup still refuses to copy secrets into config |
+| Module                    | Files                                                                                                        | Public surface                                                                                                                     | Free to change on its own                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Solana buyer checkout** | `src/buyer-checkout.js`, `src/transaction-guard.js`, `src/main.js`, `src/tools.js`                           | Tool names and the rule that a declined or unavailable approval signs nothing                                                      | Receipt layout, logging, recovery copy                                     |
+| **Arc buyer checkout**    | `src/buyer.js`, `src/arc-payment.js`, `src/local-wallet.js`, `src/main.js`, `src/tools.js`, `src/receipt.js` | Arc Testnet USDC intent, exact allowance and quote-bound payment; approval and recovery guarantees                                 | Receipt layout and safe user-facing copy                                   |
+| **Client setup**          | `src/codex-config.js`, `src/copilot-config.js`, `src/cli.js`                                                 | `setup codex` and `setup copilot`; Codex `purchase_checkout` stays `approval_mode = "prompt"` and `mcp_elicitations` stays enabled | Prompt wording, as long as setup still refuses to copy secrets into config |
 
 Codex Full access records the thread as `approval_policy: "never"`. That
-policy answers the buyer form immediately as a decline, so `purchase_checkout`
-returns `approval_declined` and sends no payment. The form also requires
-`action === "accept"` and the `approve` checkbox to be true. Agents and
-monetisation owns this package; Payments reviews any change to signing,
-transaction checks, or the IVANA checkout call.
+policy answers the buyer form immediately as a decline, so purchase tools send
+no payment. The form also requires `action === "accept"` and the `approve`
+checkbox to be true. Agents and monetisation owns both packages; Payments
+reviews changes to signing, transaction checks, or the IVANA checkout call.
+For Arc, one user approval authorizes two on-chain transactions: exact USDC
+allowance followed by the quote-bound router payment. Keep the approval summary
+and completion result clear that `totalUsdc` includes VAT and fees while the
+legacy WRHSE `order.totalAmount` contains only the merchandise subtotal.
 
 ## SDKs (ivana-checkout-sdk, ivana-evm-checkout-sdk)
 

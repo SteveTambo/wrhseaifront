@@ -36,18 +36,21 @@ export default function BuyerMcpInstallOptions() {
         <summary>Arc buyer MCP · Arc Testnet</summary>
         <div className="waiBuyerMcpInstallBody">
           <small>
-            Set <code>WRHSE_ARC_BUYER_AGENT_KEY</code> and{" "}
-            <code>WRHSE_ARC_WALLETCONNECT_PROJECT_ID</code> as user environment
-            variables. Pair an Arc-compatible wallet over WalletConnect. No
-            wallet private key is entered in the MCP.
+            Set <code>WRHSE_ARC_BUYER_AGENT_KEY</code> to your WRHSE buyer agent
+            key with <code>checkout:purchase</code> permission. If you already
+            use the Solana buyer MCP, you can reuse that same key; copy the
+            value from <code>WRHSE_BUYER_AGENT_KEY</code> into this Arc
+            variable. No WalletConnect project ID is needed; WRHSE bundles its
+            project configuration with the MCP. Pair an Arc-compatible wallet
+            over WalletConnect. No wallet private key is entered in the MCP.
           </small>
           <small>Codex</small>
           <pre className="waiSkillCommand waiBuyerMcpCommand">
-            <code>npx --yes wrhse-arc-buyer-mcp@0.1.0 setup codex</code>
+            <code>npx --yes wrhse-arc-buyer-mcp@0.1.1 setup codex</code>
           </pre>
           <small>GitHub Copilot CLI</small>
           <pre className="waiSkillCommand waiBuyerMcpCommand">
-            <code>npx --yes wrhse-arc-buyer-mcp@0.1.0 setup copilot</code>
+            <code>npx --yes wrhse-arc-buyer-mcp@0.1.1 setup copilot</code>
           </pre>
           <small>
             Fund the wallet with Arc Testnet USDC. The wallet must support
@@ -57,8 +60,8 @@ export default function BuyerMcpInstallOptions() {
         </div>
       </details>
       <small>
-        Set the listed environment variables before setup, then restart the
-        selected client.
+        Set the required agent key before setup, then restart the selected
+        client.
       </small>
     </>
   );

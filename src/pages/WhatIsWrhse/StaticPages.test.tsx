@@ -107,7 +107,7 @@ describe("static pages", () => {
       within(section).getByRole("link", { name: /Workspace → AI Agents/ }),
     ).toHaveAttribute("href", "/account/store/agents");
     expect(
-      screen.getByRole("link", { name: /buyer MCP setup guide/i }),
+      screen.getByRole("link", { name: "Read the buyer MCP setup guide." }),
     ).toHaveAttribute(
       "href",
       "https://github.com/SteveTambo/wrhsebuyermcp#readme",

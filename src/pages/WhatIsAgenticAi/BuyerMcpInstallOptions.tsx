@@ -50,11 +50,11 @@ export default function BuyerMcpInstallOptions() {
           </small>
           <small>Codex</small>
           <pre className="waiSkillCommand waiBuyerMcpCommand">
-            <code>npx --yes wrhse-arc-buyer-mcp@0.1.2 setup codex</code>
+            <code>npx --yes wrhse-arc-buyer-mcp@0.1.3 setup codex</code>
           </pre>
           <small>GitHub Copilot CLI</small>
           <pre className="waiSkillCommand waiBuyerMcpCommand">
-            <code>npx --yes wrhse-arc-buyer-mcp@0.1.2 setup copilot</code>
+            <code>npx --yes wrhse-arc-buyer-mcp@0.1.3 setup copilot</code>
           </pre>
           <small>
             Fund the burner with Arc Testnet USDC for checkout and native USDC
@@ -64,8 +64,8 @@ export default function BuyerMcpInstallOptions() {
         </div>
       </details>
       <small>
-        Set both required environment variables before setup, then restart the
-        selected client.
+        Set both required environment variables before setup, then fully restart
+        your selected client.
       </small>
     </>
   );

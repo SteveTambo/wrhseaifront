@@ -3,14 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-const { listWalletProviders, openExternal } = vi.hoisted(() => ({
+const { listWalletProviders, isMobileDevice } = vi.hoisted(() => ({
   listWalletProviders: vi.fn(),
-  openExternal: vi.fn(),
+  isMobileDevice: vi.fn(() => false),
 }));
-vi.mock("../../walletProviders", () => ({ listWalletProviders }));
-vi.mock("../../lib/native", () => ({
-  openExternal,
-  pushBackHandler: vi.fn(() => () => {}),
+vi.mock("../../walletProviders", () => ({
+  listWalletProviders,
+  isMobileDevice,
 }));
 const { discoverEvmWallets } = vi.hoisted(() => ({
   discoverEvmWallets: vi.fn(),
@@ -24,7 +23,7 @@ const option = (name: RegExp) => screen.getByRole("button", { name });
 
 describe("WalletDialog", () => {
   beforeEach(() => {
-    openExternal.mockClear();
+    isMobileDevice.mockReturnValue(false);
     listWalletProviders.mockReturnValue([
       { id: "phantom", name: "Phantom", icon: "/p.png", installed: true },
       {
@@ -129,10 +128,10 @@ describe("WalletDialog", () => {
     );
   });
 
-  it("opens the MetaMask deep link when the app is not injected", async () => {
+  it("offers to open MetaMask when the mobile app is not injected", async () => {
     const user = userEvent.setup();
     const connectMetaMask = vi.fn().mockResolvedValue(false);
-    const url = "https://metamask.app.link/dapp/www.wrhse.top/cart?cart=abc";
+    isMobileDevice.mockReturnValue(true);
     discoverEvmWallets.mockResolvedValueOnce([]);
     render(
       <WalletDialog
@@ -140,7 +139,6 @@ describe("WalletDialog", () => {
         onClose={vi.fn()}
         connectWallet={vi.fn()}
         connectMetaMask={connectMetaMask}
-        metaMaskOpenInAppUrl={url}
         evmWalletAddress={null}
       />,
     );
@@ -151,7 +149,6 @@ describe("WalletDialog", () => {
     expect(option(/MetaMask/)).toHaveTextContent("needs the app");
     await user.click(option(/MetaMask/));
 
-    expect(openExternal).toHaveBeenCalledWith(url);
-    expect(connectMetaMask).not.toHaveBeenCalled();
+    expect(connectMetaMask).toHaveBeenCalledWith(undefined);
   });
 });

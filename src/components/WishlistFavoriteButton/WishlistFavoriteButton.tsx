@@ -11,6 +11,7 @@ import {
   type WishlistFavorite,
 } from "../../api/wishlistApi";
 import useHydratedAuth from "../../hooks/useHydratedAuth";
+import { showToast } from "../../lib/toastStore";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
 import "./WishlistFavoriteButton.scss";
@@ -68,8 +69,18 @@ export default function WishlistFavoriteButton({
         await addWishlistItem({ type: item.type, id: item.id });
       }
       await queryClient.invalidateQueries({ queryKey: WISHLIST_QUERY_KEY });
+      showToast(
+        t(
+          isSaved
+            ? "pagesText.wishlist.favoriteRemoved"
+            : "pagesText.wishlist.favoriteSaved",
+          { name: item.type === "product" ? item.title : item.name },
+        ),
+        isSaved ? "info" : "success",
+      );
     } catch {
       setFailed(true);
+      showToast(t("pagesText.wishlist.favoriteError"), "error");
     } finally {
       setBusy(false);
     }
@@ -79,16 +90,22 @@ export default function WishlistFavoriteButton({
     <span className={controlClass}>
       <button
         type="button"
-        className={`wishlistFavoriteToggle ${className}`}
-        aria-label={t(`pagesText.wishlist.${actionKey}`, {
-          name: item.type === "product" ? item.title : item.name,
-        })}
+        className={`wishlistFavoriteToggle ${className}${isSaved ? " wishlistFavoriteToggle--isSaved" : ""}`}
+        aria-label={
+          busy
+            ? t("pagesText.wishlist.favoriteSaving")
+            : t(`pagesText.wishlist.${actionKey}`, {
+                name: item.type === "product" ? item.title : item.name,
+              })
+        }
         aria-pressed={Boolean(isSaved)}
         aria-busy={busy}
         disabled={busy || (!import.meta.env.DEV && !hydrated)}
         onClick={() => void handleClick()}
       >
-        {isSaved ? (
+        {busy ? (
+          <span className="wishlistFavoriteSpinner" aria-hidden="true" />
+        ) : isSaved ? (
           <FavoriteRoundedIcon aria-hidden="true" />
         ) : (
           <FavoriteBorderRoundedIcon aria-hidden="true" />

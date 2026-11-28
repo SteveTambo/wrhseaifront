@@ -608,6 +608,9 @@
       "removeProduct": "{{name}} aus deinen Favoriten entfernen",
       "saveStore": "{{name}} zu deinen Lieblingsshops hinzufügen",
       "removeStore": "{{name}} aus deinen Lieblingsshops entfernen",
+      "favoriteSaving": "Wird zur Merkliste hinzugefügt",
+      "favoriteSaved": "{{name}} wurde zur Merkliste hinzugefügt.",
+      "favoriteRemoved": "{{name}} wurde von der Merkliste entfernt.",
       "favoriteError": "Favoriten konnten nicht aktualisiert werden. Bitte versuche es erneut.",
       "productsEmptyTitle": "Noch keine Lieblingsprodukte.",
       "productsEmptyBody": "Tippe bei einem Produkt auf das Herz, um es hier für später zu speichern.",
@@ -1330,11 +1333,13 @@
       "vendorBrand": "Anbieter/Marke",
       "couldnTLoadYourStore": "Ihr Shop-Profil konnte nicht geladen werden, daher sind die Ticketeinstellungen nicht verfügbar. Wenn es sich um einen Veranstaltungsshop handelt, laden Sie ihn vor dem Speichern neu, sonst wird der Eintrag verkauft, ohne dass Tickets ausgegeben werden.",
       "title": "Titel",
-      "priceUsdc": "Preis (USDC)"
+      "priceUsdc": "Preis (USDC)",
+      "discountPercent": "Rabatt",
+      "percentOff": "{{percent}} % Rabatt"
     },
     "productFormEditFields": {
       "updateProduct": "Produkt aktualisieren",
-      "youCanChangeThePrice": "Sie können Preis, Menge, Fotos, Beschreibung, Kategorien und akzeptierte Zahlungsmethoden ändern.",
+      "youCanChangeThePrice": "Sie können Preis, Rabatt, Menge, Fotos, Beschreibung, Kategorien und akzeptierte Zahlungsmethoden ändern.",
       "eGOversizedLogoHoodie": "z.B. Übergroßer Logo-Hoodie",
       "availablePlacesManagedAutomatically": "Verfügbare Plätze (automatisch verwaltet)",
       "quantityInStock": "Menge auf Lager",
@@ -1342,7 +1347,9 @@
       "theSupplierSSolanaWallet": "Solana wallet des Lieferanten; Ihr Anteil an jedem Verkauf wird an sie ausgezahlt.",
       "title": "Titel",
       "priceUsdc": "Preis (USDC)",
-      "storeArea": "Ladenbereich"
+      "storeArea": "Ladenbereich",
+      "discountPercent": "Rabatt",
+      "percentOff": "{{percent}} % Rabatt"
     },
     "productFormEditor": {
       "editProduct": "Produkt bearbeiten",
@@ -1352,7 +1359,7 @@
       "updateTheDetailsBelowChanges": "Aktualisieren Sie die Details unten. Änderungen werden wirksam, sobald Sie speichern.",
       "addWhatShoppersNeedTo": "Fügen Sie hinzu, was Käufer wissen müssen. Fotos folgen rechts.",
       "imageUploadIsnTConfigured": "Der Bild-Upload ist noch nicht konfiguriert (VITE_CLOUDINARY_UPLOAD_PRESET fehlt). Sie können ein Produkt auch ohne Fotos speichern und später hinzufügen.",
-      "afterPublishingPriceQuantityPhotos": "Nach der Veröffentlichung können sich Preis, Menge, Fotos, Beschreibung, Kategorien und akzeptierte Zahlungsmethoden ändern. Sie können auch einen Konsignationslieferanten wallet korrigieren. Löschen und neu erstellen, um andere Eintragsdetails zu ändern.",
+      "afterPublishingPriceQuantityPhotos": "Nach der Veröffentlichung können sich Preis, Rabatt, Menge, Fotos, Beschreibung, Kategorien und akzeptierte Zahlungsmethoden ändern. Sie können auch einen Konsignationslieferanten wallet korrigieren. Löschen und neu erstellen, um andere Eintragsdetails zu ändern.",
       "saveChanges": "Änderungen speichern",
       "savingProduct": "Produkt wird gespeichert…",
       "addingProduct": "Produkt wird hinzugefügt…",

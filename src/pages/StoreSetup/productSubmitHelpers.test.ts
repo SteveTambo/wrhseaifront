@@ -12,6 +12,7 @@ describe("buildProductFields edit mode", () => {
         ...emptyProductForm,
         description: "Updated product details",
         price: "15",
+        discountPercent: 25,
         quantity: "10",
         categoryIds: ["3"],
         subCategoryIds: ["8"],
@@ -28,6 +29,7 @@ describe("buildProductFields edit mode", () => {
 
     expect(fields).toMatchObject({
       description: "Updated product details",
+      discountPercent: 25,
       categories: [3],
       subCategories: [8],
       sizes: ["S", "M"],
@@ -45,6 +47,7 @@ describe("buildProductFields edit mode", () => {
           ...emptyProductForm,
           title: "Runner",
           price: "15",
+          discountPercent: 20,
           quantity: 2,
           sizes: ["EU 40"],
           sizeInventory: { "EU 40": 2 },
@@ -59,6 +62,7 @@ describe("buildProductFields edit mode", () => {
       });
 
       expect(fields).toMatchObject({
+        discountPercent: 20,
         sizes: ["EU 40"],
         sizeInventory: { "EU 40": 2 },
       });

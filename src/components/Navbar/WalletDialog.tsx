@@ -2,17 +2,19 @@ import "./WalletDialog.scss";
 import { useTranslation } from "../../i18n";
 import React, { useEffect, useState } from "react";
 import SharedDialog from "../SharedDialog/SharedDialog";
-import { listWalletProviders, type WalletId } from "../../walletProviders";
+import {
+  isMobileDevice,
+  listWalletProviders,
+  type WalletId,
+} from "../../walletProviders";
 import { discoverEvmWallets } from "../../lib/evmWallet";
 import type { EvmWallet } from "../../lib/evmWallet";
-import { openExternal } from "../../lib/native";
 
 interface WalletDialogProps {
   open: boolean;
   onClose: () => void;
   connectWallet: (walletId: WalletId) => Promise<boolean | void>;
   connectMetaMask?: (wallet?: EvmWallet) => Promise<boolean>;
-  metaMaskOpenInAppUrl?: string | null;
   evmWalletAddress?: string | null;
 }
 
@@ -21,7 +23,6 @@ export default function WalletDialog({
   onClose,
   connectWallet,
   connectMetaMask,
-  metaMaskOpenInAppUrl,
   evmWalletAddress,
 }: WalletDialogProps) {
   const { t } = useTranslation();
@@ -32,7 +33,7 @@ export default function WalletDialog({
   const [metaMaskDiscoveryComplete, setMetaMaskDiscoveryComplete] =
     useState(false);
   const canOpenMetaMaskInApp =
-    metaMaskDiscoveryComplete && !metaMaskWallet && !!metaMaskOpenInAppUrl;
+    metaMaskDiscoveryComplete && !metaMaskWallet && isMobileDevice();
   useEffect(() => {
     if (!open || !connectMetaMask) {
       setConnectingId(null);
@@ -117,14 +118,6 @@ export default function WalletDialog({
               if (connectingId !== null) return;
               setConnectingId("metamask");
               try {
-                if (
-                  metaMaskDiscoveryComplete &&
-                  !metaMaskWallet &&
-                  metaMaskOpenInAppUrl
-                ) {
-                  openExternal(metaMaskOpenInAppUrl);
-                  return;
-                }
                 if (await connectMetaMask(metaMaskWallet)) onClose();
               } finally {
                 setConnectingId(null);

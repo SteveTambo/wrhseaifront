@@ -9,9 +9,7 @@ import SearchPanel from "../SearchPanel/SearchPanel";
 import useNavbarController from "./useNavbarController";
 import useNavbarMetaMask from "./useNavbarMetaMask";
 import { tapFeedback } from "../../lib/native";
-import { withCartParam } from "../../lib/cartHandoff";
 import { prefetchRouteOnIntent } from "../../lib/routePrefetch";
-import { isMobileDevice, metamaskBrowseUrl } from "../../walletProviders";
 import "./Navbar.scss";
 
 const Cart = lazy(() => import("../Cart/Cart"));
@@ -79,10 +77,6 @@ export default function Navbar() {
     formatBalance,
     setMenuOpen,
   } = useNavbarController();
-  const metaMaskOpenInAppUrl =
-    walletModalOpen && typeof window !== "undefined" && isMobileDevice()
-      ? metamaskBrowseUrl(withCartParam(window.location.href, products))
-      : null;
 
   return (
     <div className={`navbar${scrolled ? " navbarScrolled" : ""}`} ref={navRef}>
@@ -176,7 +170,6 @@ export default function Navbar() {
         onClose={() => setWalletModalOpen(false)}
         connectWallet={connectWallet}
         connectMetaMask={connectMetaMask}
-        metaMaskOpenInAppUrl={metaMaskOpenInAppUrl}
         evmWalletAddress={evmWalletAddress}
       />
     </div>

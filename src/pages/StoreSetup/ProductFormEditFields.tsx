@@ -16,6 +16,7 @@ import SupplierWalletField from "./SupplierWalletField";
 import ProductPaymentMethodsField from "./ProductPaymentMethodsField";
 import ProductSizesField from "./ProductSizesField";
 import ProductStockQuantityField from "./ProductStockQuantityField";
+import ProductDiscountField from "./ProductDiscountField";
 
 interface Props {
   form: ProductDraft;
@@ -42,6 +43,51 @@ function SneakerSizesField({
       sizeInventory={form.sizeInventory}
       legacyInventoryQuantity={form.legacySizeInventoryQuantity}
     />
+  );
+}
+
+function ProductAreaField({
+  form,
+  setField,
+  storeAreas,
+  wasEventListing,
+  isCinemaListing,
+}: Pick<
+  Props,
+  "form" | "setField" | "storeAreas" | "wasEventListing" | "isCinemaListing"
+>) {
+  const { t } = useTranslation();
+  if (form.categoryIds.length !== 0 || storeAreas.length <= 1) return null;
+
+  return (
+    <div className="item">
+      <label htmlFor="productAreaId">
+        {t("merchant.productFormEditFields.storeArea")}{" "}
+        <span className="required">*</span>
+      </label>
+      <select
+        id="productAreaId"
+        value={form.areaId}
+        onChange={setField("areaId")}
+        required
+      >
+        <option value="">
+          {t("merchant.productFormEditFields.chooseAnArea")}
+        </option>
+        {storeAreas.map((area) => (
+          <option
+            value={area.id}
+            key={area.id}
+            disabled={
+              (area.slug === "events") !== wasEventListing ||
+              (area.slug === "cinema") !== isCinemaListing
+            }
+          >
+            {area.name}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }
 
@@ -106,25 +152,14 @@ export default function ProductFormEditFields({
               required
             />
           </div>
-          <div className="item">
-            <label htmlFor="discountPercent">
-              {t("merchant.productFormEditFields.discountPercent")}
-            </label>
-            <input
-              id="discountPercent"
-              type="range"
-              min={0}
-              max={99}
-              step={1}
-              value={form.discountPercent}
-              onChange={setField("discountPercent")}
-            />
-            <output htmlFor="discountPercent">
-              {t("merchant.productFormEditFields.percentOff", {
-                percent: Number(form.discountPercent),
-              })}
-            </output>
-          </div>
+          <ProductDiscountField
+            value={form.discountPercent}
+            setField={setField}
+            label={t("merchant.productFormEditFields.discountPercent")}
+            percentOff={t("merchant.productFormEditFields.percentOff", {
+              percent: Number(form.discountPercent),
+            })}
+          />
           <ProductStockQuantityField
             label={
               isCinemaListing
@@ -158,36 +193,13 @@ export default function ProductFormEditFields({
           {isSneakerListing && (
             <SneakerSizesField form={form} setField={setField} />
           )}
-          {form.categoryIds.length === 0 && storeAreas.length > 1 && (
-            <div className="item">
-              <label htmlFor="productAreaId">
-                {t("merchant.productFormEditFields.storeArea")}{" "}
-                <span className="required">*</span>
-              </label>
-              <select
-                id="productAreaId"
-                value={form.areaId}
-                onChange={setField("areaId")}
-                required
-              >
-                <option value="">
-                  {t("merchant.productFormEditFields.chooseAnArea")}
-                </option>
-                {storeAreas.map((area) => (
-                  <option
-                    value={area.id}
-                    key={area.id}
-                    disabled={
-                      (area.slug === "events") !== wasEventListing ||
-                      (area.slug === "cinema") !== isCinemaListing
-                    }
-                  >
-                    {area.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+          <ProductAreaField
+            form={form}
+            setField={setField}
+            storeAreas={storeAreas}
+            wasEventListing={wasEventListing}
+            isCinemaListing={isCinemaListing}
+          />
           {form.isConsignment && (
             <SupplierWalletField
               value={form.supplierWallet}

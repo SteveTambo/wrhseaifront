@@ -1,5 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+
+const { openExternal } = vi.hoisted(() => ({ openExternal: vi.fn() }));
+vi.mock("../../lib/native", () => ({ openExternal }));
+
 import EvmMethodPanel from "./EvmMethodPanel";
 
 const options = [
@@ -110,6 +114,62 @@ describe("EvmMethodPanel", () => {
     ).toHaveAttribute("href", "https://metamask.io/download/");
     expect(screen.queryByRole("link", { name: "Phantom" })).toBeNull();
     expect(onConnect).not.toHaveBeenCalled();
+  });
+
+  it("uses the MetaMask app link in the generic mobile wallet fallback", () => {
+    Object.defineProperty(navigator, "userAgent", {
+      value:
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1",
+      configurable: true,
+    });
+    try {
+      renderPanel({ isEvm: true });
+
+      expect(screen.getByRole("link", { name: "MetaMask" })).toHaveAttribute(
+        "href",
+        expect.stringMatching(
+          /^https:\/\/metamask\.app\.link\/dapp\/localhost/,
+        ),
+      );
+    } finally {
+      Reflect.deleteProperty(navigator, "userAgent");
+    }
+  });
+
+  it("opens MetaMask on mobile with the cart carried in the deeplink", () => {
+    vi.mocked(openExternal).mockClear();
+    Object.defineProperty(navigator, "userAgent", {
+      value:
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1",
+      configurable: true,
+    });
+    try {
+      const { onConnect } = renderPanel({
+        isEvm: true,
+        evmChain: arcChain,
+        products: [
+          {
+            id: 1,
+            title: "Coffee",
+            price: 5,
+            isConsignment: false,
+            supplierWallet: null,
+            quantity: 1,
+            tenantSlug: null,
+            areaIds: [],
+          },
+        ],
+      });
+
+      fireEvent.click(screen.getByRole("button", { name: "Open in MetaMask" }));
+
+      const href = vi.mocked(openExternal).mock.calls[0]?.[0];
+      expect(href).toMatch(/^https:\/\/metamask\.app\.link\/dapp\//);
+      expect(new URL(href!).searchParams.get("cart")).toBeTruthy();
+      expect(onConnect).not.toHaveBeenCalled();
+    } finally {
+      Reflect.deleteProperty(navigator, "userAgent");
+    }
   });
 
   it("shows a waiting state while MetaMask is connecting", () => {

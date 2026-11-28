@@ -47,16 +47,24 @@ interface InjectedWindow {
 }
 const injected = (): InjectedWindow => window as unknown as InjectedWindow;
 
-// Phone or tablet browser, including an installed PWA, but not the
-// Android app (which uses MWA). Mobile browsers never have an injected
-// wallet except inside the wallet's own in-app browser.
-export function isMobileBrowser() {
+// Phone or tablet, including an installed PWA or native app.
+export function isMobileDevice() {
   if (typeof navigator === "undefined") return false;
-  if (isMwaAvailable()) return false;
   const ua = navigator.userAgent || "";
   if (/iPhone|iPad|iPod|Android/i.test(ua)) return true;
   // iPadOS 13+ reports a desktop Mac user agent; touch support gives it away.
   return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+}
+
+// Solana mobile browsers use wallet deep links; the Android app uses MWA.
+export function isMobileBrowser() {
+  return !isMwaAvailable() && isMobileDevice();
+}
+
+// Opens this page in MetaMask's in-app browser, retaining its route and query.
+export function metamaskBrowseUrl(href = window.location.href) {
+  const url = new URL(href);
+  return `https://metamask.app.link/dapp/${url.host}${url.pathname}${url.search}${url.hash}`;
 }
 
 // Opens `href` in Phantom's in-app browser, where window.phantom.solana is

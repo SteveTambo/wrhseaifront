@@ -3,10 +3,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-const { listWalletProviders } = vi.hoisted(() => ({
+const { listWalletProviders, openExternal } = vi.hoisted(() => ({
   listWalletProviders: vi.fn(),
+  openExternal: vi.fn(),
 }));
 vi.mock("../../walletProviders", () => ({ listWalletProviders }));
+vi.mock("../../lib/native", () => ({
+  openExternal,
+  pushBackHandler: vi.fn(() => () => {}),
+}));
 const { discoverEvmWallets } = vi.hoisted(() => ({
   discoverEvmWallets: vi.fn(),
 }));
@@ -19,6 +24,7 @@ const option = (name: RegExp) => screen.getByRole("button", { name });
 
 describe("WalletDialog", () => {
   beforeEach(() => {
+    openExternal.mockClear();
     listWalletProviders.mockReturnValue([
       { id: "phantom", name: "Phantom", icon: "/p.png", installed: true },
       {
@@ -121,5 +127,31 @@ describe("WalletDialog", () => {
     expect(connectMetaMask).toHaveBeenCalledWith(
       expect.objectContaining({ brand: "metamask" }),
     );
+  });
+
+  it("opens the MetaMask deep link when the app is not injected", async () => {
+    const user = userEvent.setup();
+    const connectMetaMask = vi.fn().mockResolvedValue(false);
+    const url = "https://metamask.app.link/dapp/www.wrhse.top/cart?cart=abc";
+    discoverEvmWallets.mockResolvedValueOnce([]);
+    render(
+      <WalletDialog
+        open
+        onClose={vi.fn()}
+        connectWallet={vi.fn()}
+        connectMetaMask={connectMetaMask}
+        metaMaskOpenInAppUrl={url}
+        evmWalletAddress={null}
+      />,
+    );
+
+    await vi.waitFor(() =>
+      expect(option(/MetaMask/)).toHaveTextContent("Open in MetaMask"),
+    );
+    expect(option(/MetaMask/)).toHaveTextContent("needs the app");
+    await user.click(option(/MetaMask/));
+
+    expect(openExternal).toHaveBeenCalledWith(url);
+    expect(connectMetaMask).not.toHaveBeenCalled();
   });
 });

@@ -14,7 +14,9 @@ vi.mock("./lib/mwaBridge", () => ({
 
 import { isMwaAvailable } from "./lib/mwaBridge";
 import {
+  isMobileDevice,
   isMobileBrowser,
+  metamaskBrowseUrl,
   phantomBrowseUrl,
   solflareBrowseUrl,
   listWalletProviders,
@@ -102,6 +104,12 @@ describe("browse URLs", () => {
     );
   });
 
+  it("MetaMask: opens the matching route and preserves its query and hash", () => {
+    expect(metamaskBrowseUrl("https://www.wrhse.top/cart?cart=abc#pay")).toBe(
+      "https://metamask.app.link/dapp/www.wrhse.top/cart?cart=abc#pay",
+    );
+  });
+
   it("both default to the current page", () => {
     const enc = encodeURIComponent(window.location.href);
     expect(phantomBrowseUrl()).toContain(enc);
@@ -112,6 +120,7 @@ describe("browse URLs", () => {
 describe("isMobileBrowser", () => {
   it("is true on iPhone", () => {
     iphone();
+    expect(isMobileDevice()).toBe(true);
     expect(isMobileBrowser()).toBe(true);
   });
 
@@ -121,11 +130,13 @@ describe("isMobileBrowser", () => {
       platform: "Linux armv8l",
       maxTouchPoints: 5,
     });
+    expect(isMobileDevice()).toBe(true);
     expect(isMobileBrowser()).toBe(true);
   });
 
   it("is true on an iPad presenting a desktop Mac user agent", () => {
     setDevice({ userAgent: UA.mac, platform: "MacIntel", maxTouchPoints: 5 });
+    expect(isMobileDevice()).toBe(true);
     expect(isMobileBrowser()).toBe(true);
   });
 
@@ -146,6 +157,7 @@ describe("isMobileBrowser", () => {
       maxTouchPoints: 5,
     });
     vi.mocked(isMwaAvailable).mockReturnValue(true);
+    expect(isMobileDevice()).toBe(true);
     expect(isMobileBrowser()).toBe(false);
   });
 });

@@ -11,6 +11,10 @@ import { Trans } from "react-i18next";
 import type { PaymentChain } from "../../api/multichainApi";
 import type { EvmWallet } from "../../lib/evmWallet";
 import { useTranslation } from "../../i18n";
+import { openExternal } from "../../lib/native";
+import { withCartParam } from "../../lib/cartHandoff";
+import type { CartItem } from "../../redux/cartReducer";
+import { isMobileDevice, metamaskBrowseUrl } from "../../walletProviders";
 
 export interface ChainOption {
   chain: string;
@@ -26,6 +30,7 @@ interface EvmMethodPanelProps {
   evmChain?: PaymentChain;
   wallets: EvmWallet[];
   walletAddress?: string | null;
+  products?: CartItem[];
   connecting?: boolean;
   onConnect: (wallet?: EvmWallet) => void;
 }
@@ -70,18 +75,32 @@ function ArcMetaMaskActions({
   metaMask,
   walletAddress,
   connecting,
+  openInAppUrl,
   onConnect,
 }: {
   metaMask?: EvmWallet;
   walletAddress?: string | null;
   connecting: boolean;
+  openInAppUrl: string | null;
   onConnect: (wallet?: EvmWallet) => void;
 }) {
   const { t } = useTranslation();
   const shortAddress = walletAddress
     ? `${walletAddress.slice(0, 6)}…${walletAddress.slice(-4)}`
     : "";
-  if (!metaMask && !walletAddress)
+  if (!metaMask && !walletAddress) {
+    if (openInAppUrl)
+      return (
+        <>
+          <Button
+            className="evmConnectBtn"
+            onClick={() => openExternal(openInAppUrl)}
+          >
+            {t("walletDialog.openIn", { wallet: "MetaMask" })}
+          </Button>
+          <p className="evmHint">{t("walletDialog.needsApp")}</p>
+        </>
+      );
     return (
       <Button
         className="evmConnectBtn"
@@ -93,6 +112,7 @@ function ArcMetaMaskActions({
         {t("cart.evm.installMetaMask")}
       </Button>
     );
+  }
   if (connecting)
     return (
       <>
@@ -142,12 +162,17 @@ export default function EvmMethodPanel({
   evmChain,
   wallets,
   walletAddress,
+  products = [],
   connecting = false,
   onConnect,
 }: EvmMethodPanelProps) {
   const { t } = useTranslation();
   const feeSymbol = evmChain?.nativeCurrency?.symbol || "ETH";
   const isArc = evmChain?.paymentMode === "arc-router";
+  const openInMetaMaskUrl =
+    isEvm && isMobileDevice() && typeof window !== "undefined"
+      ? metamaskBrowseUrl(withCartParam(window.location.href, products))
+      : null;
   const visibleWallets = isArc
     ? wallets.filter((wallet) => wallet.brand === "metamask").slice(0, 1)
     : wallets;
@@ -206,6 +231,7 @@ export default function EvmMethodPanel({
                 metaMask={visibleWallets[0]}
                 walletAddress={walletAddress}
                 connecting={connecting}
+                openInAppUrl={openInMetaMaskUrl}
                 onConnect={onConnect}
               />
             ) : visibleWallets.length === 0 ? (
@@ -215,7 +241,12 @@ export default function EvmMethodPanel({
                 </Button>
                 <p className="evmHint">
                   {t("cart.evm.noWalletDetected")}{" "}
-                  <a href="https://metamask.io/download/">MetaMask</a>{" "}
+                  <a
+                    href={openInMetaMaskUrl ?? "https://metamask.io/download/"}
+                  >
+                    MetaMask
+                  </a>{" "}
+                  {openInMetaMaskUrl && <>({t("walletDialog.needsApp")}) </>}
                   {t("cart.evm.walletOr")}{" "}
                   <a
                     href={`https://phantom.app/ul/browse/${encodeURIComponent(window.location.href)}?ref=${encodeURIComponent(window.location.origin)}`}

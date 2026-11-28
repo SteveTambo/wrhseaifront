@@ -608,6 +608,9 @@
       "removeProduct": "Remove {{name}} from your favourites",
       "saveStore": "Add {{name}} to your favourite stores",
       "removeStore": "Remove {{name}} from your favourite stores",
+      "favoriteSaving": "Saving to your wishlist",
+      "favoriteSaved": "{{name}} saved to your wishlist.",
+      "favoriteRemoved": "{{name}} removed from your wishlist.",
       "favoriteError": "Your favourites couldn’t be updated. Please try again.",
       "productsEmptyTitle": "No favourite products yet.",
       "productsEmptyBody": "Tap the heart on any product to keep it close and find it here later.",
@@ -1330,11 +1333,13 @@
       "vendorBrand": "Vendor / brand",
       "couldnTLoadYourStore": "Couldn't load your store profile, so ticket settings aren't available. If this is an events store, reload before saving, or the listing will sell without issuing tickets.",
       "title": "Title",
-      "priceUsdc": "Price (USDC)"
+      "priceUsdc": "Price (USDC)",
+      "discountPercent": "Discount",
+      "percentOff": "{{percent}}% off"
     },
     "productFormEditFields": {
       "updateProduct": "Update product",
-      "youCanChangeThePrice": "You can change the price, quantity, photos, description, categories, and accepted payment methods.",
+      "youCanChangeThePrice": "You can change the price, discount, quantity, photos, description, categories, and accepted payment methods.",
       "eGOversizedLogoHoodie": "e.g. Oversized Logo Hoodie",
       "availablePlacesManagedAutomatically": "Available places (managed automatically)",
       "quantityInStock": "Quantity in stock",
@@ -1342,7 +1347,9 @@
       "theSupplierSSolanaWallet": "The supplier's Solana wallet; their share of each sale is paid to it.",
       "title": "Title",
       "priceUsdc": "Price (USDC)",
-      "storeArea": "Store area"
+      "storeArea": "Store area",
+      "discountPercent": "Discount",
+      "percentOff": "{{percent}}% off"
     },
     "productFormEditor": {
       "editProduct": "Edit product",
@@ -1352,7 +1359,7 @@
       "updateTheDetailsBelowChanges": "Update the details below. Changes go live as soon as you save.",
       "addWhatShoppersNeedTo": "Add what shoppers need to know. Photos go on the right.",
       "imageUploadIsnTConfigured": "Image upload isn't configured yet (VITE_CLOUDINARY_UPLOAD_PRESET is missing). You can still save a product without photos and add them later.",
-      "afterPublishingPriceQuantityPhotos": "After publishing, price, quantity, photos, description, categories, and accepted payment methods can change. You can also correct a consignment supplier wallet. Delete and recreate to change other listing details.",
+      "afterPublishingPriceQuantityPhotos": "After publishing, price, discount, quantity, photos, description, categories, and accepted payment methods can change. You can also correct a consignment supplier wallet. Delete and recreate to change other listing details.",
       "saveChanges": "Save Changes",
       "savingProduct": "Saving product…",
       "addingProduct": "Adding product…",

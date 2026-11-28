@@ -225,6 +225,7 @@
     "screeningCancelled": "Séance annulée",
     "eventEnded": "Événement terminé",
     "soldOut": "Épuisé",
+    "percentOff": "{{percent}} % de réduction",
     "salesClosedAfterStart": "Vente de billets clôturée : la séance a commencé",
     "salesClosed": "Vente de billets clôturée",
     "noUnits": "Aucune unité disponible",
@@ -770,6 +771,7 @@
   "card": {
     "screening": "Séance",
     "newSeason": "Nouvelle saison",
+    "percentOff": "{{percent}} % de réduction",
     "pinned": "Épinglé sur la vitrine",
     "addToCart": "Ajouter au panier",
     "chooseOptions": "Choisir les options",

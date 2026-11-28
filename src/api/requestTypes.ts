@@ -7,6 +7,7 @@ export type ProductPaymentMethod = "HBX" | "USDC";
 export interface ProductCreateInput {
   title: string;
   price: NumericInput;
+  discountPercent?: NumericInput;
   description?: string | null;
   img?: string | null;
   img2?: string | null;
@@ -44,6 +45,7 @@ export interface ProductCreateInput {
 export type ProductUpdateInput = Pick<
   ProductCreateInput,
   | "price"
+  | "discountPercent"
   | "quantity"
   | "img"
   | "img2"

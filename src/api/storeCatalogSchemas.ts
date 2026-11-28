@@ -9,6 +9,7 @@ export const merchantProductSchema = z.looseObject({
   title: z.optional(z.string()),
   description: z.optional(z.nullable(z.string())),
   price: z.optional(catalogNumberSchema),
+  discountPercent: z.optional(catalogNumberSchema),
   quantity: z.optional(z.nullable(catalogNumberSchema)),
   sizes: z.optional(
     z.array(

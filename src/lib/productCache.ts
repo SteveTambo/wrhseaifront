@@ -5,6 +5,7 @@ type CacheRecord = Record<string, unknown>;
 
 interface ProductChanges {
   price: number | null;
+  discountPercent: number | null;
   quantity: number | null | undefined;
 }
 
@@ -37,12 +38,12 @@ const patchProductList = (
 };
 
 // Keep every already-rendered product figure in sync as soon as the API
-// confirms a price/quantity edit. Cancel older reads first so a request that
+// confirms a price/discount/quantity edit. Cancel older reads first so a request that
 // started before the save cannot put stale values back into the cache.
 export async function updateProductPriceAndQuantityCaches(
   client: QueryClient,
   productId: string | number,
-  { price, quantity }: ProductChanges,
+  { price, discountPercent, quantity }: ProductChanges,
   /** When set, only overview keys for this account (see useAccountQueryKey). */
   currentUser?: { id?: string | number } | null,
 ) {
@@ -61,7 +62,7 @@ export async function updateProductPriceAndQuantityCaches(
     client.cancelQueries({ predicate: isProductDetail }),
   ]);
 
-  const changes = { price, quantity };
+  const changes = { price, discountPercent, quantity };
   client.setQueriesData({ predicate: overviewPredicate }, (overview) => {
     if (!isRecord(overview)) return overview;
     return {

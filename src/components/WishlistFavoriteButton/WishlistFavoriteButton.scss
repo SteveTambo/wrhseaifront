@@ -34,11 +34,24 @@
     opacity: 0.6;
     cursor: wait;
   }
+
+  &--isSaved svg {
+    animation: wishlistFavoritePop 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+.wishlistFavoriteSpinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: wishlistFavoriteSpin 650ms linear infinite;
 }
 
 .wishlistFavoriteToggle--card {
   position: absolute;
-  z-index: 4;
+  z-index: 5;
   top: 8px;
   right: 8px;
 }
@@ -70,4 +83,32 @@
   background: var(--color-error);
   font-size: 11px;
   line-height: 1.35;
+}
+
+@keyframes wishlistFavoriteSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes wishlistFavoritePop {
+  0% {
+    transform: scale(0.7);
+  }
+  65% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wishlistFavoriteSpinner {
+    animation-duration: 1.8s;
+  }
+
+  .wishlistFavoriteToggle--isSaved svg {
+    animation: none;
+  }
 }

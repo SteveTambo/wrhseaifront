@@ -9,6 +9,7 @@ export interface ProductListing {
   title?: string | null;
   description?: string | null;
   price?: number | string | null;
+  discountPercent?: number | string | null;
   quantity?: number | string | null;
   acceptedPaymentMethods?: string[] | null;
   type?: string | null;
@@ -56,6 +57,7 @@ export function productDraftFromListing(product: ProductListing) {
     title: product.title || "",
     description: product.description || "",
     price: product.price ?? "",
+    discountPercent: product.discountPercent ?? 0,
     quantity:
       product.sizeInventory == null && sizeInventory
         ? Object.values(sizeInventory).reduce((sum, count) => sum + count, 0)

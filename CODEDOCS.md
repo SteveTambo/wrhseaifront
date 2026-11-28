@@ -117,7 +117,7 @@ approval and buyer-country visibility. The endpoint details are in
 | IVANA payments service          | `ivanaservertenant`             | `C:\Projects\ivanaservertenant`              | Render web service                                     | https://ivanaservertenant.onrender.com/api |
 | IVANA merchant dashboard        | `ivanaueyetenantdashboard`      | `C:\DASHBOARDIVANA\ivanaueyetenantdashboard` | Cloudflare Worker (static SPA)                         | https://ivanabeta.habixgroup.top           |
 | IVANA Checkout SDK              | `SteveTambo/ivana-checkout-sdk` | `C:\Projects\ivana-checkout-sdk`             | npm `@habix/ivana-checkout`                            | —                                          |
-| Buyer checkout MCP              | `SteveTambo/wrhsebuyermcp`      | `C:\merchantwrhse\wrhsebuyermcp`             | Local stdio MCP (`wrhse-buyer-mcp`, `main` is 0.1.14)  | The customer's machine                     |
+| Buyer checkout MCP              | `SteveTambo/wrhsebuyermcp`      | `C:\merchantwrhse\wrhsebuyermcp`             | Local stdio MCP (`wrhse-buyer-mcp`, `main` is 0.1.16)  | The customer's machine                     |
 
 IVANA is a separate product with its own database. WRHSE depends on it for
 every payment but owns none of its data; its own operating documents live in

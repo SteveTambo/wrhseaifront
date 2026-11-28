@@ -5,12 +5,14 @@ import SharedDialog from "../SharedDialog/SharedDialog";
 import { listWalletProviders, type WalletId } from "../../walletProviders";
 import { discoverEvmWallets } from "../../lib/evmWallet";
 import type { EvmWallet } from "../../lib/evmWallet";
+import { openExternal } from "../../lib/native";
 
 interface WalletDialogProps {
   open: boolean;
   onClose: () => void;
   connectWallet: (walletId: WalletId) => Promise<boolean | void>;
   connectMetaMask?: (wallet?: EvmWallet) => Promise<boolean>;
+  metaMaskOpenInAppUrl?: string | null;
   evmWalletAddress?: string | null;
 }
 
@@ -19,6 +21,7 @@ export default function WalletDialog({
   onClose,
   connectWallet,
   connectMetaMask,
+  metaMaskOpenInAppUrl,
   evmWalletAddress,
 }: WalletDialogProps) {
   const { t } = useTranslation();
@@ -26,18 +29,25 @@ export default function WalletDialog({
     WalletId | "metamask" | null
   >(null);
   const [metaMaskWallet, setMetaMaskWallet] = useState<EvmWallet | undefined>();
+  const [metaMaskDiscoveryComplete, setMetaMaskDiscoveryComplete] =
+    useState(false);
+  const canOpenMetaMaskInApp =
+    metaMaskDiscoveryComplete && !metaMaskWallet && !!metaMaskOpenInAppUrl;
   useEffect(() => {
     if (!open || !connectMetaMask) {
       setConnectingId(null);
       setMetaMaskWallet(undefined);
+      setMetaMaskDiscoveryComplete(false);
       return undefined;
     }
     let active = true;
     discoverEvmWallets().then((wallets) => {
-      if (active)
+      if (active) {
         setMetaMaskWallet(
           wallets.find((wallet) => wallet.brand === "metamask"),
         );
+        setMetaMaskDiscoveryComplete(true);
+      }
     });
     return () => {
       active = false;
@@ -107,6 +117,14 @@ export default function WalletDialog({
               if (connectingId !== null) return;
               setConnectingId("metamask");
               try {
+                if (
+                  metaMaskDiscoveryComplete &&
+                  !metaMaskWallet &&
+                  metaMaskOpenInAppUrl
+                ) {
+                  openExternal(metaMaskOpenInAppUrl);
+                  return;
+                }
                 if (await connectMetaMask(metaMaskWallet)) onClose();
               } finally {
                 setConnectingId(null);
@@ -128,7 +146,14 @@ export default function WalletDialog({
                 ? `${evmWalletAddress.slice(0, 6)}…${evmWalletAddress.slice(-4)}`
                 : metaMaskWallet
                   ? t("walletDialog.detected")
-                  : t("walletDialog.install")}
+                  : canOpenMetaMaskInApp
+                    ? t("walletDialog.openIn", { wallet: "MetaMask" })
+                    : t("walletDialog.install")}
+              {canOpenMetaMaskInApp && (
+                <span className="walletStatusHint">
+                  {t("walletDialog.needsApp")}
+                </span>
+              )}
             </span>
           </button>
         )}

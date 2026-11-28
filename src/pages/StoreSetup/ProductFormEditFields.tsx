@@ -106,6 +106,25 @@ export default function ProductFormEditFields({
               required
             />
           </div>
+          <div className="item">
+            <label htmlFor="discountPercent">
+              {t("merchant.productFormEditFields.discountPercent")}
+            </label>
+            <input
+              id="discountPercent"
+              type="range"
+              min={0}
+              max={99}
+              step={1}
+              value={form.discountPercent}
+              onChange={setField("discountPercent")}
+            />
+            <output htmlFor="discountPercent">
+              {t("merchant.productFormEditFields.percentOff", {
+                percent: Number(form.discountPercent),
+              })}
+            </output>
+          </div>
           <ProductStockQuantityField
             label={
               isCinemaListing

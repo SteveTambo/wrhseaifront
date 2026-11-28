@@ -315,6 +315,27 @@
               }
             }
 
+            input[type="range"] {
+              width: 100%;
+              padding: 0;
+              border: 0;
+              background: transparent;
+              accent-color: var(--color-success);
+              cursor: pointer;
+
+              &:focus {
+                border: 0;
+                background: transparent;
+                box-shadow: none;
+              }
+            }
+
+            output {
+              color: var(--color-ink-muted);
+              font-size: 13px;
+              font-weight: 700;
+            }
+
             &:focus {
               outline: none;
               background: var(--color-paper);

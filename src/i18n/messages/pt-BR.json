@@ -225,6 +225,7 @@
     "screeningCancelled": "Triagem cancelada",
     "eventEnded": "Evento encerrado",
     "soldOut": "Vendido",
+    "percentOff": "{{percent}}% de desconto",
     "salesClosedAfterStart": "Venda de ingressos encerrada · exibição iniciada",
     "salesClosed": "Vendas de ingressos encerradas",
     "noUnits": "Nenhuma unidade disponível",
@@ -770,6 +771,7 @@
   "card": {
     "screening": "Triagem",
     "newSeason": "Nova temporada",
+    "percentOff": "{{percent}}% de desconto",
     "pinned": "Fixado na vitrine",
     "addToCart": "Adicionar ao carrinho",
     "chooseOptions": "Escolher opções",

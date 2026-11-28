@@ -121,6 +121,8 @@ export default function useProductSubmit(options: ProductSubmitOptions) {
           productId,
           {
             price: savedProduct.price ?? fields.price,
+            discountPercent:
+              savedProduct.discountPercent ?? fields.discountPercent,
             quantity: savedProduct.quantity ?? fields.quantity,
           },
           currentUser ?? null,

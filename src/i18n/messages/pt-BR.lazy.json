@@ -608,6 +608,9 @@
       "removeProduct": "Remover {{name}} dos favoritos",
       "saveStore": "Adicionar {{name}} às lojas favoritas",
       "removeStore": "Remover {{name}} das lojas favoritas",
+      "favoriteSaving": "Salvando na sua lista de desejos",
+      "favoriteSaved": "{{name}} foi salvo na sua lista de desejos.",
+      "favoriteRemoved": "{{name}} foi removido da sua lista de desejos.",
       "favoriteError": "Não foi possível atualizar seus favoritos. Tente novamente.",
       "productsEmptyTitle": "Nenhum produto favorito ainda.",
       "productsEmptyBody": "Toque no coração de um produto para guardá-lo aqui e encontrá-lo depois.",
@@ -1330,11 +1333,13 @@
       "vendorBrand": "Fornecedor / marca",
       "couldnTLoadYourStore": "Não foi possível carregar o perfil da sua loja, por isso as configurações do ingresso não estão disponíveis. Se for uma loja de eventos, recarregue antes de salvar, ou o anúncio será vendido sem emissão de ingressos.",
       "title": "Título",
-      "priceUsdc": "Preço (USDC)"
+      "priceUsdc": "Preço (USDC)",
+      "discountPercent": "Desconto",
+      "percentOff": "{{percent}}% de desconto"
     },
     "productFormEditFields": {
       "updateProduct": "Atualizar produto",
-      "youCanChangeThePrice": "Você pode alterar o preço, quantidade, fotos, descrição, categorias e formas de pagamento aceitas.",
+      "youCanChangeThePrice": "Você pode alterar o preço, desconto, quantidade, fotos, descrição, categorias e formas de pagamento aceitas.",
       "eGOversizedLogoHoodie": "por exemplo Moletom com capuz grande com logotipo",
       "availablePlacesManagedAutomatically": "Vagas disponíveis (gerenciadas automaticamente)",
       "quantityInStock": "Quantidade em estoque",
@@ -1342,7 +1347,9 @@
       "theSupplierSSolanaWallet": "Carteira Solana do fornecedor; sua parte em cada venda é paga a ele.",
       "title": "Título",
       "priceUsdc": "Preço (USDC)",
-      "storeArea": "Área da loja"
+      "storeArea": "Área da loja",
+      "discountPercent": "Desconto",
+      "percentOff": "{{percent}}% de desconto"
     },
     "productFormEditor": {
       "editProduct": "Editar produto",
@@ -1352,7 +1359,7 @@
       "updateTheDetailsBelowChanges": "Atualize os detalhes abaixo. As alterações entram em vigor assim que você salva.",
       "addWhatShoppersNeedTo": "Adicione o que os compradores precisam saber. As fotos vão à direita.",
       "imageUploadIsnTConfigured": "O upload da imagem ainda não está configurado (VITE_CLOUDINARY_UPLOAD_PRESET está faltando). Você ainda pode salvar um produto sem fotos e adicioná-lo posteriormente.",
-      "afterPublishingPriceQuantityPhotos": "Após a publicação, preço, quantidade, fotos, descrição, categorias e formas de pagamento aceitas podem mudar. Você também pode corrigir uma carteira de fornecedor em consignação. Exclua e recrie para alterar outros detalhes da listagem.",
+      "afterPublishingPriceQuantityPhotos": "Após a publicação, preço, desconto, quantidade, fotos, descrição, categorias e formas de pagamento aceitas podem mudar. Você também pode corrigir uma carteira de fornecedor em consignação. Exclua e recrie para alterar outros detalhes da listagem.",
       "saveChanges": "Salvar alterações",
       "savingProduct": "Salvando produto…",
       "addingProduct": "Adicionando produto…",

@@ -36,6 +36,7 @@ export const productSchema = z.looseObject({
   img2: z.optional(z.nullable(z.string())),
   vendor: z.optional(z.nullable(z.string())),
   price: finiteNumberSchema,
+  discountPercent: z.optional(finiteNumberSchema),
   quantity: z.optional(finiteNumberSchema),
   sizes: z.optional(
     z.array(

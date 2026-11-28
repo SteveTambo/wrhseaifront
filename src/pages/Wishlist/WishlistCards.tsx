@@ -25,48 +25,51 @@ export function formatSavedAt(savedAt: string): string {
 export function WishlistProductCard({ item }: { item: WishlistProductItem }) {
   const { t } = useTranslation();
   const hasPriceDrop = item.oldPrice !== null && item.oldPrice > item.price;
+  const productPath = `/product/${encodeURIComponent(item.id)}`;
 
   return (
     <article className="wishlistCard">
-      <div className="wishlistCardImage">
-        {item.image && (
-          <img src={item.image} alt={item.imageAlt} loading="lazy" />
-        )}
-        <span className="wishlistCategory">{item.category}</span>
-        {hasPriceDrop && (
-          <span className="wishlistPriceDrop">
-            {t("pagesText.wishlist.priceDrop")}
-          </span>
-        )}
-        <WishlistFavoriteButton
-          className="wishlistFavoriteToggle--saved"
-          item={item}
-        />
-      </div>
-      <div className="wishlistCardBody">
-        <div className="wishlistCardMeta">
-          <span>{item.storeName}</span>
-          <span>{item.location}</span>
+      <Link to={productPath} className="wishlistCardLink">
+        <div className="wishlistCardImage">
+          {item.image && (
+            <img src={item.image} alt={item.imageAlt} loading="lazy" />
+          )}
+          <span className="wishlistCategory">{item.category}</span>
+          {hasPriceDrop && (
+            <span className="wishlistPriceDrop">
+              {t("pagesText.wishlist.priceDrop")}
+            </span>
+          )}
         </div>
-        <h3>{item.title}</h3>
-        <div className="wishlistCardBottom">
-          <div className="wishlistPrice">
-            <strong>{formatPrice(item.price)} USDC</strong>
-            {hasPriceDrop && item.oldPrice !== null && (
-              <del>{formatPrice(item.oldPrice)} USDC</del>
-            )}
+        <div className="wishlistCardBody">
+          <div className="wishlistCardMeta">
+            <span>{item.storeName}</span>
+            <span>{item.location}</span>
           </div>
-          <span className="wishlistAvailability">
-            <i aria-hidden="true" />
-            {t("pagesText.wishlist.available")}
-          </span>
+          <h3>{item.title}</h3>
+          <div className="wishlistCardBottom">
+            <div className="wishlistPrice">
+              <strong>{formatPrice(item.price)} USDC</strong>
+              {hasPriceDrop && item.oldPrice !== null && (
+                <del>{formatPrice(item.oldPrice)} USDC</del>
+              )}
+            </div>
+            <span className="wishlistAvailability">
+              <i aria-hidden="true" />
+              {t("pagesText.wishlist.available")}
+            </span>
+          </div>
+          <p className="wishlistSavedAt">
+            {t("pagesText.wishlist.savedAt", {
+              time: formatSavedAt(item.savedAt),
+            })}
+          </p>
         </div>
-        <p className="wishlistSavedAt">
-          {t("pagesText.wishlist.savedAt", {
-            time: formatSavedAt(item.savedAt),
-          })}
-        </p>
-      </div>
+      </Link>
+      <WishlistFavoriteButton
+        className="wishlistFavoriteToggle--saved"
+        item={item}
+      />
     </article>
   );
 }
@@ -76,48 +79,48 @@ export function WishlistStoreCard({ item }: { item: WishlistStoreItem }) {
   const storePath = `/store/${item.tenantSlug}`;
   return (
     <article className="wishlistStoreCard">
-      <div className="wishlistStoreImage">
-        {item.bannerUrl ? (
-          <img src={item.bannerUrl} alt="" loading="lazy" />
-        ) : item.logoUrl ? (
-          <img src={item.logoUrl} alt="" loading="lazy" />
-        ) : (
-          <span className="wishlistStoreInitials" aria-hidden="true">
-            {item.name
-              .split(/\s+/)
-              .filter(Boolean)
-              .slice(0, 2)
-              .map((part) => part[0])
-              .join("")
-              .toUpperCase()}
+      <Link to={storePath} className="wishlistStoreCardLink">
+        <div className="wishlistStoreImage">
+          {item.bannerUrl ? (
+            <img src={item.bannerUrl} alt="" loading="lazy" />
+          ) : item.logoUrl ? (
+            <img src={item.logoUrl} alt="" loading="lazy" />
+          ) : (
+            <span className="wishlistStoreInitials" aria-hidden="true">
+              {item.name
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((part) => part[0])
+                .join("")
+                .toUpperCase()}
+            </span>
+          )}
+          <span className="wishlistCategory">
+            {t("pagesText.wishlist.independentStore")}
           </span>
-        )}
-        <span className="wishlistCategory">
-          {t("pagesText.wishlist.independentStore")}
-        </span>
-        <WishlistFavoriteButton
-          className="wishlistFavoriteToggle--saved"
-          item={item}
-        />
-      </div>
-      <div className="wishlistStoreBody">
-        <span className="wishlistStoreLocation">{item.location}</span>
-        <h3>
-          <Link to={storePath}>{item.name}</Link>
-        </h3>
-        {item.description && <p>{item.description}</p>}
-        <div className="wishlistStoreFooter">
-          <span>
-            {t("pagesText.wishlist.savedAt", {
-              time: formatSavedAt(item.savedAt),
-            })}
-          </span>
-          <Link to={storePath} className="wishlistStoreVisit">
-            {t("pagesText.wishlist.visitStore")}
-            <ArrowForwardRoundedIcon aria-hidden="true" />
-          </Link>
         </div>
-      </div>
+        <div className="wishlistStoreBody">
+          <span className="wishlistStoreLocation">{item.location}</span>
+          <h3>{item.name}</h3>
+          {item.description && <p>{item.description}</p>}
+          <div className="wishlistStoreFooter">
+            <span>
+              {t("pagesText.wishlist.savedAt", {
+                time: formatSavedAt(item.savedAt),
+              })}
+            </span>
+            <span className="wishlistStoreVisit">
+              {t("pagesText.wishlist.visitStore")}
+              <ArrowForwardRoundedIcon aria-hidden="true" />
+            </span>
+          </div>
+        </div>
+      </Link>
+      <WishlistFavoriteButton
+        className="wishlistFavoriteToggle--saved"
+        item={item}
+      />
     </article>
   );
 }

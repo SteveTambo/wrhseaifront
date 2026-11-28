@@ -94,6 +94,9 @@ describe("Wishlist", () => {
       "aria-selected",
       "true",
     );
+    expect(
+      screen.getByRole("link", { name: /Coastline Woven Tote/ }),
+    ).toHaveAttribute("href", "/product/demo-tote");
   });
 
   it("switches to the stores tab and shows saved stores", async () => {
@@ -107,7 +110,7 @@ describe("Wishlist", () => {
     expect(
       await screen.findByRole("heading", { name: "Nia Studio" }),
     ).toBeVisible();
-    expect(screen.getByRole("link", { name: "Visit store" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Nia Studio/ })).toHaveAttribute(
       "href",
       "/store/nia-studio",
     );

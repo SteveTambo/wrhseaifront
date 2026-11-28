@@ -6,7 +6,7 @@ import { prefetchRouteOnIntent } from "../../lib/routePrefetch";
 import "../../i18n/lazy";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import type { CinemaDetails } from "../../lib/cinema";
-import { formatUsdc } from "../../lib/money";
+import { discountedProductPrice } from "../../lib/productPricing";
 import { apparelSizeLabel, soldOutSizes } from "../../lib/sizeAvailability";
 import { Link } from "react-router-dom";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
@@ -17,6 +17,7 @@ import { canQuickAdd, useCardAddToCart } from "./useCardAddToCart";
 import WishlistFavoriteButton from "../WishlistFavoriteButton/WishlistFavoriteButton";
 import "./Card.scss";
 import { fashionSizeSystem, LETTER_SIZES } from "../../lib/fashionSizes";
+import ProductPrice from "../ProductPrice/ProductPrice";
 
 type CardProduct = Product & {
   img?: string | null;
@@ -130,7 +131,16 @@ const CardComponent = ({
         <h2>{item.title}</h2>
         <CinemaScreening cinema={item.cinemaScreening} compact />
         <div className="prices">
-          <h3>$USDC{formatUsdc(item.price)}</h3>
+          <h3>
+            <ProductPrice
+              price={item.price}
+              discountPercent={item.discountPercent}
+              prefix="$USDC"
+              discountLabel={t("card.percentOff", {
+                percent: item.discountPercent,
+              })}
+            />
+          </h3>
         </div>
       </Link>
       <WishlistFavoriteButton
@@ -142,8 +152,13 @@ const CardComponent = ({
           storeName:
             storeName || item.vendor || t("pagesText.wishlist.marketplace"),
           category: t("pagesText.wishlist.productCategory"),
-          price: item.price,
-          oldPrice: null,
+          price:
+            discountedProductPrice(item.price, item.discountPercent) ??
+            item.price,
+          oldPrice:
+            item.discountPercent && item.discountPercent > 0
+              ? item.price
+              : null,
           image: mainImage ? cloudinaryUrl(mainImage, CARD_IMAGE_WIDTH) : "",
           imageAlt: item.title,
           location: t("pagesText.wishlist.marketplace"),

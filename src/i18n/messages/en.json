@@ -225,6 +225,7 @@
     "screeningCancelled": "Screening cancelled",
     "eventEnded": "Event ended",
     "soldOut": "Sold out",
+    "percentOff": "{{percent}}% off",
     "salesClosedAfterStart": "Ticket sales closed · screening started",
     "salesClosed": "Ticket sales closed",
     "noUnits": "No units available",
@@ -770,6 +771,7 @@
   "card": {
     "screening": "Screening",
     "newSeason": "New Season",
+    "percentOff": "{{percent}}% off",
     "pinned": "Pinned to storefront",
     "addToCart": "Add to cart",
     "chooseOptions": "Choose options",

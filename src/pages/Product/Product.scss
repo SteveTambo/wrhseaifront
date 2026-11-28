@@ -234,6 +234,10 @@
       font-size: 26px;
       color: var(--color-ink);
       font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 7px 10px;
     }
 
     p {

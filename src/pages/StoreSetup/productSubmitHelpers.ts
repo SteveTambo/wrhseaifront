@@ -225,6 +225,7 @@ export function buildProductFields(options: ProductFieldsContext) {
   return isEditMode
     ? {
         price: form.price === "" ? null : Number(form.price),
+        discountPercent: Number(form.discountPercent),
         ...(!isCinemaListing &&
         (quantityChanged || Object.keys(sizeInventoryFields).length > 0)
           ? { quantity, expectedQuantity: loadedQuantity }
@@ -251,6 +252,7 @@ export function buildProductFields(options: ProductFieldsContext) {
         title: form.title,
         description: form.description,
         price: form.price === "" ? null : Number(form.price),
+        discountPercent: Number(form.discountPercent),
         quantity: isCinemaListing ? null : quantity === null ? null : quantity,
         acceptedPaymentMethods: form.acceptedPaymentMethods,
         type: isEventListing

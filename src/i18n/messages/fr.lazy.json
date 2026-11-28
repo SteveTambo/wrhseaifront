@@ -608,6 +608,9 @@
       "removeProduct": "Retirer {{name}} de vos favoris",
       "saveStore": "Ajouter {{name}} à vos boutiques favorites",
       "removeStore": "Retirer {{name}} de vos boutiques favorites",
+      "favoriteSaving": "Enregistrement dans votre liste",
+      "favoriteSaved": "{{name}} a été ajouté à votre liste.",
+      "favoriteRemoved": "{{name}} a été retiré de votre liste.",
       "favoriteError": "Impossible de mettre à jour vos favoris. Veuillez réessayer.",
       "productsEmptyTitle": "Aucun produit favori pour le moment.",
       "productsEmptyBody": "Touchez le cœur d’un produit pour le garder ici et le retrouver plus tard.",
@@ -1330,11 +1333,13 @@
       "vendorBrand": "Vendeur / marque",
       "couldnTLoadYourStore": "Impossible de charger le profil de votre boutique ; les paramètres de billets sont donc indisponibles. S'il s'agit d'une boutique Événements, rechargez la page avant d'enregistrer : sinon, l'annonce sera mise en vente sans émission de billets.",
       "title": "Titre",
-      "priceUsdc": "Prix (USDC)"
+      "priceUsdc": "Prix (USDC)",
+      "discountPercent": "Réduction",
+      "percentOff": "{{percent}} % de réduction"
     },
     "productFormEditFields": {
       "updateProduct": "Modifier le produit",
-      "youCanChangeThePrice": "Vous pouvez modifier le prix, la quantité, les photos, la description, les catégories et les moyens de paiement acceptés.",
+      "youCanChangeThePrice": "Vous pouvez modifier le prix, la réduction, la quantité, les photos, la description, les catégories et les moyens de paiement acceptés.",
       "eGOversizedLogoHoodie": "p. ex. sweat à capuche avec grand logo",
       "availablePlacesManagedAutomatically": "Places disponibles (gérées automatiquement)",
       "quantityInStock": "Quantité en stock",
@@ -1342,7 +1347,9 @@
       "theSupplierSSolanaWallet": "Le wallet Solana du fournisseur ; sa part de chaque vente y est versée.",
       "title": "Titre",
       "priceUsdc": "Prix (USDC)",
-      "storeArea": "Rubrique de la boutique"
+      "storeArea": "Rubrique de la boutique",
+      "discountPercent": "Réduction",
+      "percentOff": "{{percent}} % de réduction"
     },
     "productFormEditor": {
       "editProduct": "Modifier le produit",
@@ -1352,7 +1359,7 @@
       "updateTheDetailsBelowChanges": "Mettez à jour les détails ci-dessous. Les modifications seront publiées dès l'enregistrement.",
       "addWhatShoppersNeedTo": "Indiquez les informations utiles aux acheteurs. Les photos apparaissent à droite.",
       "imageUploadIsnTConfigured": "L'envoi d'images n'est pas encore configuré (VITE_CLOUDINARY_UPLOAD_PRESET manque). Vous pouvez enregistrer le produit sans photo et les ajouter ultérieurement.",
-      "afterPublishingPriceQuantityPhotos": "Après publication, vous pouvez modifier le prix, la quantité, les photos, la description, les catégories et les moyens de paiement acceptés, ainsi que corriger le wallet d'un fournisseur en consignation. Pour changer les autres détails de l'annonce, supprimez-la et recréez-la.",
+      "afterPublishingPriceQuantityPhotos": "Après publication, vous pouvez modifier le prix, la réduction, la quantité, les photos, la description, les catégories et les moyens de paiement acceptés, ainsi que corriger le wallet d'un fournisseur en consignation. Pour changer les autres détails de l'annonce, supprimez-la et recréez-la.",
       "saveChanges": "Enregistrer les modifications",
       "savingProduct": "Enregistrement du produit…",
       "addingProduct": "Ajout du produit…",

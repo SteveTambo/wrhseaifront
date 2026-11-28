@@ -13,6 +13,7 @@ const form: ProductDraft = {
   title: "Hoodie",
   description: "",
   price: "10",
+  discountPercent: 0,
   quantity: "3",
   acceptedPaymentMethods: ["USDC"],
   type: "normal",
@@ -140,5 +141,11 @@ describe("ProductFormFields store area while editing", () => {
     expect(
       screen.queryByRole("checkbox", { name: "S" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("renders a zero-default percentage discount slider when editing", () => {
+    renderEdit(false);
+    expect(screen.getByRole("slider", { name: "Discount" })).toHaveValue("0");
+    expect(screen.getByText("0% off")).toBeInTheDocument();
   });
 });

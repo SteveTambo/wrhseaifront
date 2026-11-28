@@ -225,6 +225,7 @@
     "screeningCancelled": "Vorführung abgesagt",
     "eventEnded": "Veranstaltung beendet",
     "soldOut": "Ausverkauft",
+    "percentOff": "{{percent}} % Rabatt",
     "salesClosedAfterStart": "Ticketverkauf geschlossen · Vorführung gestartet",
     "salesClosed": "Ticketverkauf geschlossen",
     "noUnits": "Keine Einheiten verfügbar",
@@ -770,6 +771,7 @@
   "card": {
     "screening": "Vorführung",
     "newSeason": "Neue Saison",
+    "percentOff": "{{percent}} % Rabatt",
     "pinned": "An Schaufenster angepinnt",
     "addToCart": "In den Warenkorb legen",
     "chooseOptions": "Wählen Sie Optionen",

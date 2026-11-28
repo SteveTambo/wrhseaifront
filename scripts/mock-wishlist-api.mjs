@@ -84,6 +84,88 @@ const server = createServer((request, response) => {
   const url = new URL(request.url ?? "/", "http://127.0.0.1");
   response.setHeader("Content-Type", "application/json; charset=utf-8");
 
+  if (
+    request.method === "GET" &&
+    url.pathname === "/wishlist/discount-preview"
+  ) {
+    response.writeHead(200);
+    response.end(
+      JSON.stringify({
+        data: {
+          id: 9001,
+          title: "Reverence Graphic Tee",
+          description:
+            "A heavyweight cotton tee with original artwork, made for everyday wear.",
+          img: "/img/hero-4-800.webp",
+          price: 80,
+          discountPercent: 25,
+          quantity: 24,
+          vendor: "Nia Studio",
+          tenantSlug: "nia-studio",
+        },
+      }),
+    );
+    return;
+  }
+
+  if (
+    request.method === "GET" &&
+    url.pathname === "/wishlist/storefront-preview"
+  ) {
+    response.writeHead(200);
+    response.end(
+      JSON.stringify({
+        data: {
+          store: {
+            id: 7901,
+            tenantSlug: "nia-studio",
+            name: "Nia Studio",
+            description:
+              "Independent pieces, thoughtfully made for everyday life.",
+            logoUrl: "/img/category-muse-07.webp",
+            bannerUrl: "/img/hero-4-800.webp",
+            locationCity: "Mombasa",
+            locationCountry: "Kenya",
+            isPublic: true,
+            status: "APPROVED",
+          },
+          products: [
+            {
+              id: 9001,
+              title: "Reverence Graphic Tee",
+              img: "/img/hero-4-800.webp",
+              price: 80,
+              discountPercent: 25,
+              quantity: 24,
+              vendor: "Nia Studio",
+              tenantSlug: "nia-studio",
+            },
+            {
+              id: 9002,
+              title: "Coastline Woven Tote",
+              img: "/img/category-muse-07.webp",
+              price: 48,
+              quantity: 12,
+              vendor: "Nia Studio",
+              tenantSlug: "nia-studio",
+            },
+            {
+              id: 9003,
+              title: "Mwezi Silver Necklace",
+              img: "/img/tile-accessories-necklace-red.webp",
+              price: 62,
+              discountPercent: 15,
+              quantity: 8,
+              vendor: "Nia Studio",
+              tenantSlug: "nia-studio",
+            },
+          ],
+        },
+      }),
+    );
+    return;
+  }
+
   if (request.method === "GET" && url.pathname === "/wishlist") {
     response.writeHead(200);
     response.end(JSON.stringify({ data: items }));

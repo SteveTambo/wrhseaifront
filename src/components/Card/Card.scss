@@ -132,23 +132,30 @@
   }
   .prices {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 20px;
+    gap: 6px 10px;
     h3 {
       margin: 0;
       font-size: 16px;
       font-weight: 700;
       line-height: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 10px;
     }
   }
   .cardAdd {
     position: absolute;
     top: 8px;
     left: 8px;
-    z-index: 4;
+    z-index: 5;
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    min-height: 40px;
+    max-width: calc(100% - 56px);
     padding: 6px 10px;
     border: 0;
     border-radius: 999px;
@@ -158,6 +165,14 @@
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
+    white-space: nowrap;
+
+    svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
     &:hover:not(:disabled) {
       background: var(--color-ink);
       color: var(--color-paper);

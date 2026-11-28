@@ -11,7 +11,6 @@ import CinemaScreening from "../../components/CinemaScreening/CinemaScreening";
 import SeatPicker from "../../components/SeatPicker/SeatPicker";
 import ProductHeroImage from "../../components/ProductHeroImage/ProductHeroImage";
 import ProductReviews from "../../components/ProductReviews/ProductReviews";
-import { formatUsdc } from "../../lib/money";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import { canonicalShoeSize } from "../../lib/shoeSizes";
@@ -20,6 +19,7 @@ import type { CinemaSeating } from "../../lib/cinemaSeats";
 import type { Product } from "../../api/marketplaceApi";
 import { useTranslation } from "../../i18n";
 import { soldOutSizes } from "../../lib/sizeAvailability";
+import ProductPrice from "../../components/ProductPrice/ProductPrice";
 
 export type ProductViewData = Product & {
   description?: string | null;
@@ -314,7 +314,17 @@ export function ProductDetails({
           })}
         </span>
       )}
-      <span className="price">${formatUsdc(data?.price)} USDC</span>
+      <span className="price">
+        <ProductPrice
+          price={data?.price}
+          discountPercent={data?.discountPercent}
+          prefix="$"
+          suffix=" USDC"
+          discountLabel={t("product.percentOff", {
+            percent: data?.discountPercent,
+          })}
+        />
+      </span>
       <p>{data?.description}</p>
       {purchaseControls}
       <div className="info">

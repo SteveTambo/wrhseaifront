@@ -9,6 +9,7 @@ import { showToast } from "../../lib/toastStore";
 import type { ProductViewData } from "./ProductPageView";
 import i18n, { useTranslation } from "../../i18n";
 import { canonicalShoeSize } from "../../lib/shoeSizes";
+import { discountedProductPrice } from "../../lib/productPricing";
 
 type FoodCartItem = {
   areaIds?: Array<string | number>;
@@ -71,7 +72,9 @@ export function buildCartProduct({
     ...(typeof sizeStock === "number" ? { sizeStock } : {}),
     ...(typeof productStock === "number" ? { productStock } : {}),
     desc: data.description ?? undefined,
-    price: data.price,
+    price:
+      discountedProductPrice(data.price, data.discountPercent) ??
+      Number(data.price),
     img: data.img,
     admissionKind: data.admissionKind,
     cinema: data.cinemaScreening ?? undefined,

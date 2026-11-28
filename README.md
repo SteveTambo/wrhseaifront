@@ -6,7 +6,9 @@ WRHSE is a global Web3 retail marketplace powered by IVANA. Solana remains a nat
 
 This repository is the storefront and merchant dashboard: a React app with
 server-side rendering, deployed as a Cloudflare Worker, and packaged for
-Android with Capacitor.
+Android with Capacitor. Buyers can save products and public stores to an
+account wishlist; merchants can set product discounts, which the API applies
+to checkout pricing.
 
 **Documentation:** [code specification](docs/CODE-SPEC.md) for this repo.
 Stack-wide documents live in the API repository:

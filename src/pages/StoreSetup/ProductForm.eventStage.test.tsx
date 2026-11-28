@@ -131,6 +131,7 @@ const LIVE_EDIT_KEYS = [
   "acceptedPaymentMethods",
   "categories",
   "description",
+  "discountPercent",
   "img",
   "img2",
   "price",
@@ -188,7 +189,7 @@ describe("ProductForm — event stage", () => {
 
     expect(
       screen.getByText(
-        /after publishing, price, quantity, photos, description, categories, and accepted payment methods can change/i,
+        /after publishing, price, discount, quantity, photos, description, categories, and accepted payment methods can change/i,
       ),
     ).toBeInTheDocument();
     await screen.findByLabelText(/ticket stage/i);
@@ -329,8 +330,8 @@ describe("ProductForm — event stage", () => {
   });
 
   // Once a product is live, the merchant is only allowed to adjust its
-  // price, quantity, and photos. Event metadata and the title are locked.
-  it("limits live edits to price, quantity, photos, description, and categories", async () => {
+  // price, discount, quantity, and photos. Event metadata and the title are locked.
+  it("limits live edits to price, discount, quantity, photos, description, and categories", async () => {
     const user = userEvent.setup();
     mocks.fetchMyStoreProfile.mockRejectedValue(new Error("network"));
     mocks.fetchMyProducts.mockResolvedValue([
@@ -366,7 +367,7 @@ describe("ProductForm — event stage", () => {
     expect(title).toHaveAttribute("readonly");
     expect(
       screen.getByText(
-        /price, quantity, photos, description, categories, and accepted payment methods can change/i,
+        /price, discount, quantity, photos, description, categories, and accepted payment methods can change/i,
       ),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/price/i)).toBeInTheDocument();

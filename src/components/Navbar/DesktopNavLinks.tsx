@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import FavoriteBorderOutlinedIcon from "@mui/icons-material/FavoriteBorderOutlined";
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import type { Area } from "../../api/marketplaceApi";
 import { useTranslation } from "../../i18n";
@@ -122,6 +123,15 @@ export default function DesktopNavLinks({
           />
         )}
       </div>
+      <Link
+        className="mobileWishlistShortcut"
+        to="/account/wishlist"
+        aria-label={t("nav.wishlist")}
+        title={t("nav.wishlist")}
+        {...prefetchRouteOnIntent("/account/wishlist")}
+      >
+        <FavoriteBorderOutlinedIcon aria-hidden="true" />
+      </Link>
       <div
         className="item areasMenuWrapper"
         ref={areasMenuRef as React.Ref<HTMLDivElement>}

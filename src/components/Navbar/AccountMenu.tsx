@@ -3,6 +3,7 @@ import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import FavoriteBorderOutlinedIcon from "@mui/icons-material/FavoriteBorderOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 import type { RefObject } from "react";
 import { useTranslation } from "../../i18n";
@@ -89,6 +90,14 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
                 >
                   <StorefrontOutlinedIcon aria-hidden="true" />
                   {t("nav.myProfile")}
+                </Link>
+                <Link
+                  className="link accountMenuWishlist"
+                  to="/account/wishlist"
+                  onClick={closeAccountMenu}
+                >
+                  <FavoriteBorderOutlinedIcon aria-hidden="true" />
+                  {t("nav.wishlist")}
                 </Link>
                 <button
                   className="accountMenuLogout"

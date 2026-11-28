@@ -182,6 +182,15 @@ describe("Navbar", () => {
     expect(flag).toHaveAttribute("src", "/flags/ke.png");
   });
 
+  it("places the mobile wishlist shortcut beside the country flag", async () => {
+    renderNavbar();
+
+    const flag = await screen.findByRole("img", { name: "KE" });
+    const wishlist = screen.getByRole("link", { name: "Wishlist" });
+    expect(flag.parentElement?.nextElementSibling).toBe(wishlist);
+    expect(wishlist).toHaveAttribute("href", "/account/wishlist");
+  });
+
   it("hides the flag instead of showing a broken image when it fails to load", async () => {
     renderNavbar();
 

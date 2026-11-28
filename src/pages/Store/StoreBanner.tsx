@@ -2,15 +2,20 @@ import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import MessageOutlinedIcon from "@mui/icons-material/MessageOutlined";
 import Skeleton from "react-loading-skeleton";
 import DonateLauncher from "../../components/Donate/DonateLauncher";
+import WishlistFavoriteButton from "../../components/WishlistFavoriteButton/WishlistFavoriteButton";
 import { cloudinarySrcSet, cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 
 export interface StoreBannerData {
   id?: string | number;
+  tenantSlug?: string;
   name?: string;
   bannerUrl?: string | null;
   logoUrl?: string | null;
   description?: string | null;
+  locationCity?: string | null;
+  locationCountry?: string | null;
   acceptsDonations?: boolean;
   donationReason?: string | null;
 }
@@ -72,6 +77,24 @@ export default function StoreBanner({
           </div>
         </div>
         <div className="storeBannerActions">
+          {store?.tenantSlug && (
+            <WishlistFavoriteButton
+              className="wishlistFavoriteToggle--store"
+              item={{
+                type: "store",
+                id: store.tenantSlug,
+                tenantSlug: store.tenantSlug,
+                name: store.name || "",
+                description: store.description || null,
+                logoUrl: store.logoUrl || null,
+                bannerUrl: store.bannerUrl || null,
+                location:
+                  [store.locationCity, store.locationCountry]
+                    .filter(Boolean)
+                    .join(", ") || t("pagesText.wishlist.marketplace"),
+              }}
+            />
+          )}
           {store?.id && store.acceptsDonations && (
             <div className="storeDonation">
               <DonateLauncher

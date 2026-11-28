@@ -1,0 +1,123 @@
+import { Link } from "react-router-dom";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import {
+  type WishlistProductItem,
+  type WishlistStoreItem,
+} from "../../api/wishlistApi";
+import WishlistFavoriteButton from "../../components/WishlistFavoriteButton/WishlistFavoriteButton";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
+
+export function formatPrice(price: number): string {
+  return new Intl.NumberFormat(i18n.language, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(price);
+}
+
+export function formatSavedAt(savedAt: string): string {
+  return new Intl.DateTimeFormat(i18n.language, {
+    month: "short",
+    day: "numeric",
+  }).format(new Date(savedAt));
+}
+
+export function WishlistProductCard({ item }: { item: WishlistProductItem }) {
+  const { t } = useTranslation();
+  const hasPriceDrop = item.oldPrice !== null && item.oldPrice > item.price;
+
+  return (
+    <article className="wishlistCard">
+      <div className="wishlistCardImage">
+        {item.image && (
+          <img src={item.image} alt={item.imageAlt} loading="lazy" />
+        )}
+        <span className="wishlistCategory">{item.category}</span>
+        {hasPriceDrop && (
+          <span className="wishlistPriceDrop">
+            {t("pagesText.wishlist.priceDrop")}
+          </span>
+        )}
+        <WishlistFavoriteButton
+          className="wishlistFavoriteToggle--saved"
+          item={item}
+        />
+      </div>
+      <div className="wishlistCardBody">
+        <div className="wishlistCardMeta">
+          <span>{item.storeName}</span>
+          <span>{item.location}</span>
+        </div>
+        <h3>{item.title}</h3>
+        <div className="wishlistCardBottom">
+          <div className="wishlistPrice">
+            <strong>{formatPrice(item.price)} USDC</strong>
+            {hasPriceDrop && item.oldPrice !== null && (
+              <del>{formatPrice(item.oldPrice)} USDC</del>
+            )}
+          </div>
+          <span className="wishlistAvailability">
+            <i aria-hidden="true" />
+            {t("pagesText.wishlist.available")}
+          </span>
+        </div>
+        <p className="wishlistSavedAt">
+          {t("pagesText.wishlist.savedAt", {
+            time: formatSavedAt(item.savedAt),
+          })}
+        </p>
+      </div>
+    </article>
+  );
+}
+
+export function WishlistStoreCard({ item }: { item: WishlistStoreItem }) {
+  const { t } = useTranslation();
+  const storePath = `/store/${item.tenantSlug}`;
+  return (
+    <article className="wishlistStoreCard">
+      <div className="wishlistStoreImage">
+        {item.bannerUrl ? (
+          <img src={item.bannerUrl} alt="" loading="lazy" />
+        ) : item.logoUrl ? (
+          <img src={item.logoUrl} alt="" loading="lazy" />
+        ) : (
+          <span className="wishlistStoreInitials" aria-hidden="true">
+            {item.name
+              .split(/\s+/)
+              .filter(Boolean)
+              .slice(0, 2)
+              .map((part) => part[0])
+              .join("")
+              .toUpperCase()}
+          </span>
+        )}
+        <span className="wishlistCategory">
+          {t("pagesText.wishlist.independentStore")}
+        </span>
+        <WishlistFavoriteButton
+          className="wishlistFavoriteToggle--saved"
+          item={item}
+        />
+      </div>
+      <div className="wishlistStoreBody">
+        <span className="wishlistStoreLocation">{item.location}</span>
+        <h3>
+          <Link to={storePath}>{item.name}</Link>
+        </h3>
+        {item.description && <p>{item.description}</p>}
+        <div className="wishlistStoreFooter">
+          <span>
+            {t("pagesText.wishlist.savedAt", {
+              time: formatSavedAt(item.savedAt),
+            })}
+          </span>
+          <Link to={storePath} className="wishlistStoreVisit">
+            {t("pagesText.wishlist.visitStore")}
+            <ArrowForwardRoundedIcon aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}

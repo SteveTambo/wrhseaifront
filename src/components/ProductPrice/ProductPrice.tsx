@@ -19,7 +19,7 @@ export default function ProductPrice({
   const discount = Number(discountPercent ?? 0);
   const hasDiscount = currentPrice !== null && discount > 0;
   return (
-    <>
+    <span className="productPrice">
       {hasDiscount && (
         <del className="productPrice__regular">
           {prefix}
@@ -27,7 +27,9 @@ export default function ProductPrice({
           {suffix}
         </del>
       )}
-      <span className={hasDiscount ? "productPrice__sale" : undefined}>
+      <span
+        className={`productPrice__current${hasDiscount ? " productPrice__sale" : ""}`}
+      >
         {prefix}
         {formatUsdc(hasDiscount ? currentPrice : price)}
         {suffix}
@@ -35,6 +37,6 @@ export default function ProductPrice({
       {hasDiscount && (
         <span className="productPrice__badge">{discountLabel}</span>
       )}
-    </>
+    </span>
   );
 }

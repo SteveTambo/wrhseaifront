@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
 
-Compiled 2026-11-27 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
+Compiled 2026-11-28 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -1682,6 +1682,10 @@ authentication.
   your own store. The tool checks availability and applies the storefront's
   single-store, Food, screening, size, and stock rules. It does not reserve
   inventory or create an order; checkout validates and reprices the cart again.
+  `list_public_products` results include a `productUrl` and Markdown
+  `viewProduct` link for each listing. `list_products` includes the public link
+  only for published, non-archived products; drafts and archived listings have
+  no public product link.
   Marketplace browsing is limited to approved public storefronts and their
   public listings. Store and catalog data only: no buyer information.
 - `catalog:draft` (Free): `create_product_draft`, `update_product_draft`, and

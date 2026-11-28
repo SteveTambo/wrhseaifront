@@ -11,7 +11,13 @@ describe("updateProductPriceAndQuantityCaches", () => {
     client = new QueryClient();
     const queryClient = client;
     const owner = { id: "1" as const };
-    const oldProduct = { id: 7, title: "Bandana", price: 12, quantity: 8 };
+    const oldProduct = {
+      id: 7,
+      title: "Bandana",
+      price: 12,
+      discountPercent: 0,
+      quantity: 8,
+    };
     client.setQueryData(["merchant-products-overview", { accountId: "1" }], {
       products: [oldProduct],
       sharedProducts: [{ id: 9, price: 4, quantity: 2 }],
@@ -40,12 +46,18 @@ describe("updateProductPriceAndQuantityCaches", () => {
       7,
       {
         price: 18.5,
+        discountPercent: 25,
         quantity: 3,
       },
       owner,
     );
 
-    const expected = { ...oldProduct, price: 18.5, quantity: 3 };
+    const expected = {
+      ...oldProduct,
+      price: 18.5,
+      discountPercent: 25,
+      quantity: 3,
+    };
     const getOverview = (key: readonly unknown[]): Record<string, unknown> => {
       const data = queryClient.getQueryData<Record<string, unknown>>(key);
       if (!data) throw new Error("Expected merchant overview query data");

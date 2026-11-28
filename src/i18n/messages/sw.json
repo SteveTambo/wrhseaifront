@@ -225,6 +225,7 @@
     "screeningCancelled": "Onyesho limeghairiwa",
     "eventEnded": "Tukio limeisha",
     "soldOut": "Imeisha",
+    "percentOff": "{{percent}}% punguzo",
     "salesClosedAfterStart": "Mauzo ya tiketi yamefungwa. Onyesho limeanza",
     "salesClosed": "Mauzo ya tiketi yamefungwa",
     "noUnits": "Hakuna iliyobaki",
@@ -770,6 +771,7 @@
   "card": {
     "screening": "Onyesho",
     "newSeason": "Msimu Mpya",
+    "percentOff": "Punguzo la {{percent}}%",
     "pinned": "Imebandikwa kwenye duka",
     "addToCart": "Weka kwenye kikapu",
     "chooseOptions": "Chagua chaguo",

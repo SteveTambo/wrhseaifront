@@ -299,6 +299,7 @@
   }
 
   .wishlistCard {
+    position: relative;
     min-width: 0;
     overflow: hidden;
     border: 1px solid var(--wishlist-border);
@@ -317,6 +318,7 @@
   }
 
   .wishlistStoreCard {
+    position: relative;
     min-width: 0;
     overflow: hidden;
     border: 1px solid var(--wishlist-border);
@@ -334,6 +336,19 @@
     }
   }
 
+  .wishlistCardLink,
+  .wishlistStoreCardLink {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: 3px solid var(--color-accent);
+      outline-offset: -3px;
+      border-radius: 18px;
+    }
+  }
+
   .wishlistCardImage {
     position: relative;
     aspect-ratio: 1.28;
@@ -348,109 +363,28 @@
       pointer-events: none;
     }
 
-    .wishlistStoreImage {
-      position: relative;
-      display: grid;
-      place-items: center;
-      aspect-ratio: 1.8;
-      overflow: hidden;
-      background:
-        radial-gradient(
-          90% 140% at 50% 0%,
-          var(--color-accent-soft),
-          transparent
-        ),
-        var(--color-surface-neutral);
-
-      img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
     }
+  }
 
-    .wishlistStoreInitials {
-      display: grid;
-      place-items: center;
-      width: 78px;
-      height: 78px;
-      border: 1px solid var(--color-marketing-border);
-      border-radius: 50%;
-      color: var(--color-accent);
-      background: var(--color-paper);
-      font-size: 25px;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-    }
-
-    .wishlistStoreBody {
-      padding: 18px;
-
-      h3 {
-        margin: 7px 0 9px;
-        font-size: 20px;
-        line-height: 1.2;
-        letter-spacing: -0.03em;
-        font-weight: 800;
-      }
-
-      h3 a {
-        color: inherit;
-        text-decoration: none;
-
-        &:focus-visible {
-          outline: 2px solid var(--color-accent);
-          outline-offset: 3px;
-        }
-      }
-
-      > p {
-        display: -webkit-box;
-        min-height: 42px;
-        margin: 0 0 16px;
-        overflow: hidden;
-        color: var(--wishlist-muted);
-        font-size: 13px;
-        line-height: 1.6;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
-      }
-    }
-
-    .wishlistStoreLocation {
-      color: var(--color-accent);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-
-    .wishlistStoreFooter {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--wishlist-border);
-      color: var(--wishlist-muted);
-      font-size: 11px;
-
-      a {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        color: var(--wishlist-ink);
-        font-weight: 700;
-        text-decoration: none;
-        white-space: nowrap;
-      }
-
-      svg {
-        width: 16px;
-        height: 16px;
-      }
-    }
+  .wishlistStoreImage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1.8;
+    overflow: hidden;
+    background:
+      radial-gradient(
+        90% 140% at 50% 0%,
+        var(--color-accent-soft),
+        transparent
+      ),
+      var(--color-surface-neutral);
 
     img {
       display: block;
@@ -459,11 +393,108 @@
       object-fit: cover;
       transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
     }
+  }
 
-    @media (hover: hover) {
-      .wishlistCard:hover & img {
-        transform: scale(1.035);
+  .wishlistStoreInitials {
+    display: grid;
+    place-items: center;
+    width: 78px;
+    height: 78px;
+    border: 1px solid var(--color-marketing-border);
+    border-radius: 50%;
+    color: var(--color-accent);
+    background: var(--color-paper);
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+
+  .wishlistStoreBody {
+    padding: 18px;
+
+    h3 {
+      margin: 7px 0 9px;
+      font-size: 20px;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+    }
+
+    > p {
+      display: -webkit-box;
+      min-height: 42px;
+      margin: 0 0 16px;
+      overflow: hidden;
+      color: var(--wishlist-muted);
+      font-size: 13px;
+      line-height: 1.6;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+  }
+
+  .wishlistStoreLocation {
+    color: var(--color-accent);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .wishlistStoreFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--wishlist-border);
+    color: var(--wishlist-muted);
+    font-size: 11px;
+
+    .wishlistStoreVisit {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border: 1px solid var(--wishlist-border);
+      border-radius: 999px;
+      color: var(--wishlist-ink);
+      background: var(--color-surface-neutral);
+      font-weight: 700;
+      white-space: nowrap;
+      transition:
+        color 160ms ease,
+        background-color 160ms ease,
+        border-color 160ms ease;
+
+      svg {
+        transition: transform 160ms ease;
       }
+    }
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  @media (hover: hover) {
+    .wishlistStoreCardLink:hover .wishlistStoreVisit {
+      border-color: var(--wishlist-ink);
+      color: var(--color-paper);
+      background: var(--wishlist-ink);
+
+      svg {
+        transform: translateX(2px);
+      }
+    }
+  }
+
+  @media (hover: hover) {
+    .wishlistCard:hover .wishlistCardImage img,
+    .wishlistStoreCard:hover .wishlistStoreImage img {
+      transform: scale(1.035);
     }
   }
 

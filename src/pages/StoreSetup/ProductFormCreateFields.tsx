@@ -7,6 +7,7 @@ import ProductPaymentMethodsField from "./ProductPaymentMethodsField";
 import ProductEventListingFields from "./ProductEventListingFields";
 import ProductSizesField from "./ProductSizesField";
 import ProductStockQuantityField from "./ProductStockQuantityField";
+import ProductDiscountField from "./ProductDiscountField";
 import type { ProductDraft } from "./useProductDraft";
 import type {
   MerchantCategory,
@@ -101,25 +102,14 @@ export default function ProductFormCreateFields(props: Props) {
               required
             />
           </div>
-          <div className="item">
-            <label htmlFor="discountPercent">
-              {t("merchant.productFormCreateFields.discountPercent")}
-            </label>
-            <input
-              id="discountPercent"
-              type="range"
-              min={0}
-              max={99}
-              step={1}
-              value={form.discountPercent}
-              onChange={setField("discountPercent")}
-            />
-            <output htmlFor="discountPercent">
-              {t("merchant.productFormCreateFields.percentOff", {
-                percent: Number(form.discountPercent),
-              })}
-            </output>
-          </div>
+          <ProductDiscountField
+            value={form.discountPercent}
+            setField={setField}
+            label={t("merchant.productFormCreateFields.discountPercent")}
+            percentOff={t("merchant.productFormCreateFields.percentOff", {
+              percent: Number(form.discountPercent),
+            })}
+          />
           <ProductStockQuantityField
             label={
               isCinemaListing

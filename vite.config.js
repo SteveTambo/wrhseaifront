@@ -58,6 +58,16 @@ export default defineConfig((configEnv) => {
     }
   }
   return {
+    server: {
+      proxy: {
+        "/api/mock/wishlist": {
+          target: "http://127.0.0.1:4178",
+          changeOrigin: true,
+          rewrite: (path) =>
+            path.replace(/^\/api\/mock\/wishlist/, "/wishlist"),
+        },
+      },
+    },
     css: {
       // Every px in our stylesheets becomes rem, so the whole UI scales with
       // the root font size: app.scss sets it to 70% on desktop, where 100%

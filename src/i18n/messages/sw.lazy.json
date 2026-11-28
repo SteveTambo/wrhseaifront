@@ -608,6 +608,9 @@
       "removeProduct": "Ondoa {{name}} kwenye vipendwa vyako",
       "saveStore": "Ongeza {{name}} kwenye maduka unayopenda",
       "removeStore": "Ondoa {{name}} kwenye maduka unayopenda",
+      "favoriteSaving": "Inahifadhi kwenye orodha yako",
+      "favoriteSaved": "{{name}} imehifadhiwa kwenye orodha yako.",
+      "favoriteRemoved": "{{name}} imeondolewa kwenye orodha yako.",
       "favoriteError": "Vipendwa havikuweza kusasishwa. Tafadhali jaribu tena.",
       "productsEmptyTitle": "Bado hakuna bidhaa unazopenda.",
       "productsEmptyBody": "Gusa moyo kwenye bidhaa ili kuihifadhi hapa na kuipata baadaye.",
@@ -1330,11 +1333,13 @@
       "vendorBrand": "Muuzaji / chapa",
       "couldnTLoadYourStore": "Hatukuweza kupakia wasifu wa duka lako, kwa hivyo mipangilio ya tiketi haipatikani. Ikiwa hili ni duka la matukio, pakia upya kabla ya kuhifadhi, la sivyo tangazo litauza bila kutoa tiketi.",
       "title": "Kichwa",
-      "priceUsdc": "Bei (USDC)"
+      "priceUsdc": "Bei (USDC)",
+      "discountPercent": "Punguzo",
+      "percentOff": "Punguzo la {{percent}}%"
     },
     "productFormEditFields": {
       "updateProduct": "Sasisha bidhaa",
-      "youCanChangeThePrice": "Unaweza kubadilisha bei, idadi, picha, maelezo, kategoria na njia za malipo zinazokubaliwa.",
+      "youCanChangeThePrice": "Unaweza kubadilisha bei, punguzo, idadi, picha, maelezo, kategoria na njia za malipo zinazokubaliwa.",
       "eGOversizedLogoHoodie": "mf. Hudi kubwa yenye nembo",
       "availablePlacesManagedAutomatically": "Nafasi zilizopo (zinasimamiwa kiotomatiki)",
       "quantityInStock": "Idadi iliyopo dukani",
@@ -1342,7 +1347,9 @@
       "theSupplierSSolanaWallet": "Wallet ya Solana ya msambazaji; sehemu yake ya kila mauzo hulipwa humo.",
       "title": "Kichwa",
       "priceUsdc": "Bei (USDC)",
-      "storeArea": "Eneo la duka"
+      "storeArea": "Eneo la duka",
+      "discountPercent": "Punguzo",
+      "percentOff": "Punguzo la {{percent}}%"
     },
     "productFormEditor": {
       "editProduct": "Hariri bidhaa",
@@ -1352,7 +1359,7 @@
       "updateTheDetailsBelowChanges": "Sasisha maelezo hapa chini. Mabadiliko yanaonekana mara tu unapohifadhi.",
       "addWhatShoppersNeedTo": "Weka kile wanunuzi wanachohitaji kujua. Picha ziko upande wa kulia.",
       "imageUploadIsnTConfigured": "Upakiaji wa picha haujawekwa bado (VITE_CLOUDINARY_UPLOAD_PRESET haipo). Bado unaweza kuhifadhi bidhaa bila picha na kuziongeza baadaye.",
-      "afterPublishingPriceQuantityPhotos": "Baada ya kuchapisha, unaweza kubadilisha bei, idadi, picha, maelezo, kategoria na njia za malipo zinazokubaliwa. Unaweza pia kurekebisha wallet ya msambazaji wa bidhaa ya dhamana. Futa kisha uunde upya ili kubadilisha maelezo mengine ya tangazo.",
+      "afterPublishingPriceQuantityPhotos": "Baada ya kuchapisha, unaweza kubadilisha bei, punguzo, idadi, picha, maelezo, kategoria na njia za malipo zinazokubaliwa. Unaweza pia kurekebisha wallet ya msambazaji wa bidhaa ya dhamana. Futa kisha uunde upya ili kubadilisha maelezo mengine ya tangazo.",
       "saveChanges": "Hifadhi Mabadiliko",
       "savingProduct": "Inahifadhi bidhaa…",
       "addingProduct": "Inaongeza bidhaa…",

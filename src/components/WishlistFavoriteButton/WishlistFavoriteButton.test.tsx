@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router-dom";
@@ -10,10 +16,14 @@ const mocks = vi.hoisted(() => ({
   addWishlistItem: vi.fn(),
   fetchWishlist: vi.fn(),
   removeWishlistItem: vi.fn(),
+  showToast: vi.fn(),
   WISHLIST_QUERY_KEY: ["wishlist"],
 }));
 
 vi.mock("../../api/wishlistApi", () => mocks);
+vi.mock("../../lib/toastStore", () => ({
+  showToast: mocks.showToast,
+}));
 
 const product = {
   type: "product" as const,
@@ -94,6 +104,37 @@ describe("WishlistFavoriteButton", () => {
         name: "Remove Coastline Woven Tote from your favourites",
       }),
     ).toHaveAttribute("aria-pressed", "true");
+    expect(mocks.showToast).toHaveBeenCalledWith(
+      "Coastline Woven Tote saved to your wishlist.",
+      "success",
+    );
+  });
+
+  it("shows a spinner and busy state until the save request completes", async () => {
+    let finishSave: (() => void) | undefined;
+    mocks.addWishlistItem.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finishSave = resolve;
+        }),
+    );
+    renderButton(product);
+
+    const addButton = await screen.findByRole("button", {
+      name: "Add Coastline Woven Tote to your favourites",
+    });
+    fireEvent.click(addButton);
+
+    expect(addButton).toHaveAttribute("aria-busy", "true");
+    expect(addButton).toBeDisabled();
+    expect(addButton.querySelector(".wishlistFavoriteSpinner")).toBeTruthy();
+
+    await act(async () => {
+      finishSave?.();
+    });
+    await waitFor(() =>
+      expect(addButton).toHaveAttribute("aria-busy", "false"),
+    );
   });
 
   it("adds a store to favourite stores", async () => {

@@ -82,6 +82,12 @@ const StoreProfileEmbedDemoPage = lazyRoute(
 const ProductEmbedDemoPage = lazyRoute(
   () => import("./pages/StoreSetup/ProductEmbedDemoPage"),
 );
+const DiscountPreview = lazyRoute(
+  () => import("./pages/DiscountPreview/DiscountPreview"),
+);
+const StorefrontPreview = lazyRoute(
+  () => import("./pages/StorefrontPreview/StorefrontPreview"),
+);
 
 export const Layout = () => {
   const location = useLocation();
@@ -344,6 +350,14 @@ const clientChildren = createSharedChildren({
 });
 if (import.meta.env.DEV) {
   clientChildren.push({ path: "/wishlist-preview", element: <Wishlist /> });
+  clientChildren.push({
+    path: "/discount-preview",
+    element: <DiscountPreview />,
+  });
+  clientChildren.push({
+    path: "/storefront-preview",
+    element: <StorefrontPreview />,
+  });
   clientChildren.push({ path: "/embed-demo", element: <EmbedDemoPage /> });
   clientChildren.push({
     path: "/store-profile-embed-demo",

@@ -5,6 +5,7 @@ export const emptyProductForm = {
   description: "",
   // Numbers when loaded from a listing, strings while the merchant types.
   price: "" as string | number,
+  discountPercent: 0 as string | number,
   quantity: "" as string | number,
   acceptedPaymentMethods: ["USDC"],
   type: "normal",

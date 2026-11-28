@@ -329,8 +329,7 @@ describe("ProductForm — event stage", () => {
     expect(mocks.createProduct).not.toHaveBeenCalled();
   });
 
-  // Once a product is live, the merchant is only allowed to adjust its
-  // price, discount, quantity, and photos. Event metadata and the title are locked.
+  // Live edits allow price, discount, quantity, and photos; event metadata and the title stay locked.
   it("limits live edits to price, discount, quantity, photos, description, and categories", async () => {
     const user = userEvent.setup();
     mocks.fetchMyStoreProfile.mockRejectedValue(new Error("network"));

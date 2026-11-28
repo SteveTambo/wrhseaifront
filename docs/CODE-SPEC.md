@@ -421,6 +421,23 @@ The Orders tab lists donations as well as purchases; order lines go through
   `/store/<tenantSlug>` otherwise. It waits for the store to resolve, so there
   is never a link with a blank name.
 
+## Wishlist and product discounts
+
+- **Wishlist** (`/account/wishlist`) is account-protected and separates saved
+  products and stores into tabs. `src/api/wishlistApi.ts` calls the API in
+  production; the Vite mock API supports the local `/wishlist-preview` and
+  `/storefront-preview` examples. `WishlistFavoriteButton` is shared by
+  product cards and store pages, with save progress and toast feedback. The
+  product and store cards link to their corresponding public pages. On product
+  cards, the heart glyph is 18px while its button target remains 40px square.
+- **Discounts** are integer percentages from 0 to 99. The shared
+  `ProductDiscountField` is used by create and edit forms;
+  `discountedProductPrice` supplies display prices to product cards and product
+  pages. The API remains authoritative at checkout: it calculates the
+  discounted unit price to two decimal places and records that price in the
+  checkout snapshot. `/discount-preview` provides a slider-driven local
+  example using mock catalog data.
+
 ## Mailing list and legal pages
 
 - **Two sign-up points, one endpoint.** The newsletter dialog

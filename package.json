@@ -6,6 +6,7 @@
   "scripts": {
     "predev": "node scripts/validate-env.mjs",
     "dev": "vite",
+    "mock:wishlist": "node scripts/mock-wishlist-api.mjs",
     "build:client": "vite build",
     "check:bundle": "node scripts/check-bundle-size.mjs",
     "check:security-headers": "node scripts/check-security-headers.mjs",

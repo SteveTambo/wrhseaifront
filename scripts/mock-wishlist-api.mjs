@@ -1,0 +1,169 @@
+import { createServer } from "node:http";
+
+const savedAt = (daysAgo) =>
+  new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000).toISOString();
+
+let items = [
+  {
+    type: "product",
+    id: "demo-reverence-tee",
+    title: "Reverence Graphic Tee",
+    storeName: "Nia Studio",
+    category: "GRAPHIC TEE · STREETWEAR",
+    price: 48,
+    oldPrice: 58,
+    image: "/img/hero-4-800.webp",
+    imageAlt: "Back view of a model wearing a black graphic T-shirt",
+    savedAt: savedAt(2),
+    location: "Mombasa, Kenya",
+  },
+  {
+    type: "product",
+    id: "demo-sunday-set",
+    title: "Two-Tone Windbreaker",
+    storeName: "Moyo Atelier",
+    category: "OUTERWEAR · READY TO SHIP",
+    price: 72,
+    oldPrice: null,
+    image: "/img/tile-fashion-nike-jacket.webp",
+    imageAlt: "A two-tone zip-up jacket on a pale background",
+    savedAt: savedAt(1),
+    location: "Nairobi, Kenya",
+  },
+  {
+    type: "product",
+    id: "demo-sculpted-vase",
+    title: "Courtyard Garden Print",
+    storeName: "Earth & Form",
+    category: "LIMITED PRINT · HOME",
+    price: 36.5,
+    oldPrice: null,
+    image: "/img/category-muse-10.webp",
+    imageAlt: "Illustrated courtyard garden with a flowering tree",
+    savedAt: savedAt(4),
+    location: "Accra, Ghana",
+  },
+  {
+    type: "product",
+    id: "demo-mwezi-earrings",
+    title: "Silver Tennis Necklace",
+    storeName: "Kito Objects",
+    category: "GEMSTONE · JEWELLERY",
+    price: 31.25,
+    oldPrice: 38,
+    image: "/img/tile-accessories-necklace-red.webp",
+    imageAlt: "Silver gemstone tennis necklace on a red background",
+    savedAt: savedAt(3),
+    location: "Kigali, Rwanda",
+  },
+  {
+    type: "store",
+    id: "demo-nia-studio",
+    tenantSlug: "nia-studio",
+    name: "Nia Studio",
+    description: "Independent fashion and handcrafted accessories.",
+    logoUrl: null,
+    bannerUrl: "/img/hero-4-800.webp",
+    savedAt: savedAt(1),
+    location: "Mombasa, Kenya",
+  },
+  {
+    type: "store",
+    id: "demo-earth-and-form",
+    tenantSlug: "earth-and-form",
+    name: "Earth & Form",
+    description: "Thoughtful objects and art for everyday spaces.",
+    logoUrl: null,
+    bannerUrl: "/img/category-muse-10.webp",
+    savedAt: savedAt(3),
+    location: "Accra, Ghana",
+  },
+];
+
+const server = createServer((request, response) => {
+  const url = new URL(request.url ?? "/", "http://127.0.0.1");
+  response.setHeader("Content-Type", "application/json; charset=utf-8");
+
+  if (request.method === "GET" && url.pathname === "/wishlist") {
+    response.writeHead(200);
+    response.end(JSON.stringify({ data: items }));
+    return;
+  }
+
+  if (request.method === "POST" && url.pathname === "/wishlist") {
+    let body = "";
+    request.on("data", (chunk) => {
+      body += chunk;
+    });
+    request.on("end", () => {
+      let candidate;
+      try {
+        candidate = JSON.parse(body);
+      } catch {
+        response.writeHead(400);
+        response.end(JSON.stringify({ error: "Invalid wishlist item." }));
+        return;
+      }
+
+      const validProduct =
+        candidate?.type === "product" &&
+        typeof candidate.id === "string" &&
+        typeof candidate.title === "string" &&
+        typeof candidate.price === "number";
+      const validStore =
+        candidate?.type === "store" &&
+        typeof candidate.id === "string" &&
+        typeof candidate.tenantSlug === "string" &&
+        typeof candidate.name === "string";
+      if (!validProduct && !validStore) {
+        response.writeHead(400);
+        response.end(JSON.stringify({ error: "Invalid wishlist item." }));
+        return;
+      }
+
+      const savedItem = { ...candidate, savedAt: new Date().toISOString() };
+      items = [
+        savedItem,
+        ...items.filter(
+          (item) => item.type !== savedItem.type || item.id !== savedItem.id,
+        ),
+      ];
+      response.writeHead(201);
+      response.end(JSON.stringify({ data: savedItem }));
+    });
+    return;
+  }
+
+  const itemPath = url.pathname.match(/^\/wishlist\/(product|store)\/([^/]+)$/);
+  if (request.method === "DELETE" && itemPath) {
+    const [, itemType, encodedId] = itemPath;
+    let decodedId;
+    try {
+      decodedId = decodeURIComponent(encodedId);
+    } catch {
+      response.writeHead(400);
+      response.end(JSON.stringify({ error: "Invalid wishlist item id." }));
+      return;
+    }
+    const remaining = items.filter(
+      (item) => item.type !== itemType || item.id !== decodedId,
+    );
+    if (remaining.length === items.length) {
+      response.writeHead(404);
+      response.end(JSON.stringify({ error: "Wishlist item not found." }));
+      return;
+    }
+
+    items = remaining;
+    response.writeHead(204);
+    response.end();
+    return;
+  }
+
+  response.writeHead(404);
+  response.end(JSON.stringify({ error: "Not found." }));
+});
+
+server.listen(4178, "127.0.0.1", () => {
+  console.log("Wishlist mock API listening on http://127.0.0.1:4178");
+});

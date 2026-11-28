@@ -210,10 +210,10 @@ describe("Card add to cart", () => {
 
   it("hides the button for sold-out products and tickets", () => {
     const { unmount } = renderCard({ quantity: 0 });
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Add to cart/ })).toBeNull();
     unmount();
     renderCard({ admissionKind: "CINEMA" });
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Add to cart/ })).toBeNull();
   });
 
   const otherStoreItem = {
@@ -315,7 +315,7 @@ describe("Card add to cart", () => {
     render(<Card item={{ id: 1, title: "Hoodie", price: 10, quantity: 3 }} />, {
       wrapper: Wrapper,
     });
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Add to cart/ })).toBeNull();
   });
 });
 

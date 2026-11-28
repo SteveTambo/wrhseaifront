@@ -135,4 +135,17 @@ describe("Navbar actions", () => {
     );
     expect(within(accountMenu).getByText("saved-user")).toBeVisible();
   });
+
+  it("offers the wishlist in the signed-in account menu", async () => {
+    renderNavbar();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Account menu" }),
+    );
+
+    const accountMenu = document.querySelector<HTMLElement>(".accountMenu");
+    if (!accountMenu) throw new Error("Account menu did not open");
+    expect(
+      await within(accountMenu).findByRole("link", { name: "Wishlist" }),
+    ).toHaveAttribute("href", "/account/wishlist");
+  });
 });

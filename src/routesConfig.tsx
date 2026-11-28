@@ -44,6 +44,7 @@ const AccountPayments = lazyRoute(
   () => import("./pages/AccountPayments/AccountPayments"),
 );
 const Profile = lazyRoute(() => import("./pages/Profile/Profile"));
+const Wishlist = lazyRoute(() => import("./pages/Wishlist/Wishlist"));
 const TeamWorkspaceLayout = lazyRoute(
   () => import("./pages/Profile/TeamWorkspaceLayout"),
 );
@@ -262,6 +263,14 @@ export const createSharedChildren = ({
     ),
   },
   {
+    path: "/account/wishlist",
+    element: (
+      <ProtectedRoute>
+        <Wishlist />
+      </ProtectedRoute>
+    ),
+  },
+  {
     path: "/messages",
     element: (
       <ProtectedRoute>
@@ -334,6 +343,7 @@ const clientChildren = createSharedChildren({
   EmbedProductPage,
 });
 if (import.meta.env.DEV) {
+  clientChildren.push({ path: "/wishlist-preview", element: <Wishlist /> });
   clientChildren.push({ path: "/embed-demo", element: <EmbedDemoPage /> });
   clientChildren.push({
     path: "/store-profile-embed-demo",

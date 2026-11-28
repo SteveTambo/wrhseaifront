@@ -1,0 +1,73 @@
+.wishlistFavoriteControl {
+  position: relative;
+  display: inline-flex;
+}
+
+.wishlistFavoriteControl--card {
+  display: contents;
+}
+
+.wishlistFavoriteToggle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-nav-border);
+  border-radius: 50%;
+  color: var(--color-accent);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+}
+
+.wishlistFavoriteToggle--card {
+  position: absolute;
+  z-index: 4;
+  top: 8px;
+  right: 8px;
+}
+
+.wishlistFavoriteToggle--store {
+  min-width: max-content;
+  width: auto;
+  height: 42px;
+  grid-auto-flow: column;
+  gap: 8px;
+  padding: 0 15px;
+  border-radius: 999px;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.wishlistFavoriteError {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  max-width: 220px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  color: var(--color-paper);
+  background: var(--color-error);
+  font-size: 11px;
+  line-height: 1.35;
+}

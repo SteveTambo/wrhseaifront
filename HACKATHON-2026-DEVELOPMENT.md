@@ -1,7 +1,7 @@
 # Crypto World's Fair 2026: development disclosure
 
 This record for the WRHSE submission was prepared on September 28, 2026 and
-last updated on November 27, 2026. It separates the product foundation that
+last updated on November 29, 2026. It separates the product foundation that
 preceded the hackathon from the features and improvements committed during the
 contest, and complements the pre-existing-work disclosure in the Colosseum
 submission form.
@@ -167,7 +167,7 @@ records both in Section 7.1.
   payments on the IVANA engine as a service, with integration and consulting
   offered alongside.
 
-### Post-hackathon work through November 27, 2026
+### Post-hackathon work through November 29, 2026
 
 The product has continued to harden after the contest period. The main
 post-hackathon additions are:
@@ -195,7 +195,17 @@ post-hackathon additions are:
   OpenAPI contracts. The dependency audit has no production vulnerabilities;
   request validation remains capped before parsing and JSON bodies remain
   limited to 1 MiB.
-- **Test and release checks.** The API has 1,332 passing unit/subtest cases,
+- **Buyer wishlists and merchant discounts (November 28–29).** The WRHSE API
+  now persists user-scoped product and store wishlist entries and supports
+  integer product discounts from 0–99 percent. The client adds product/store
+  wishlist tabs, favorite controls and save feedback on desktop and mobile,
+  plus merchant create/edit discount controls. Sale prices appear on product
+  cards and product pages; checkout pricing is derived and snapshotted by the
+  API. Local mock storefront and discount-preview routes demonstrate the
+  flows. The product-card heart is now 18px inside its unchanged 40px button
+  target. These changes are post-contest product work, not contest-period
+  features.
+- **Test and release checks.** The API has 1,338 passing unit/subtest cases,
   and typecheck, lint, OpenAPI contract checks and the audit gate pass
   locally. The checkout and documentation work also have repository-specific
   browser, type and migration checks.

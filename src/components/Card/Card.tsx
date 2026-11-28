@@ -3,6 +3,7 @@ import type { Product } from "../../api/marketplaceApi";
 import { useTranslation } from "../../i18n";
 import { cloudinarySrcSet, cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { prefetchRouteOnIntent } from "../../lib/routePrefetch";
+import "../../i18n/lazy";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import type { CinemaDetails } from "../../lib/cinema";
 import { formatUsdc } from "../../lib/money";
@@ -13,6 +14,7 @@ import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import NewCartDialog from "../NewCartDialog/NewCartDialog";
 import CinemaScreening from "../CinemaScreening/CinemaScreening";
 import { canQuickAdd, useCardAddToCart } from "./useCardAddToCart";
+import WishlistFavoriteButton from "../WishlistFavoriteButton/WishlistFavoriteButton";
 import "./Card.scss";
 import { fashionSizeSystem, LETTER_SIZES } from "../../lib/fashionSizes";
 
@@ -131,6 +133,22 @@ const CardComponent = ({
           <h3>$USDC{formatUsdc(item.price)}</h3>
         </div>
       </Link>
+      <WishlistFavoriteButton
+        className="wishlistFavoriteToggle--card"
+        item={{
+          type: "product",
+          id: String(item.id),
+          title: item.title,
+          storeName:
+            storeName || item.vendor || t("pagesText.wishlist.marketplace"),
+          category: t("pagesText.wishlist.productCategory"),
+          price: item.price,
+          oldPrice: null,
+          image: mainImage ? cloudinaryUrl(mainImage, CARD_IMAGE_WIDTH) : "",
+          imageAlt: item.title,
+          location: t("pagesText.wishlist.marketplace"),
+        }}
+      />
       {quickAdd && canQuickAdd(item) && (
         <QuickAddButton
           item={item}

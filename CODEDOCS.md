@@ -63,6 +63,18 @@ generation use Zod 4-compatible APIs. The API pins patched Hono and
 `@hono/node-server` MCP transitive dependencies. Oversized request arrays
 are rejected before parsing and JSON bodies remain capped at 1 MiB.
 
+##### Buyer wishlists and product discounts
+
+Wishlist records belong to a user and target either a product or a store.
+The API only saves approved public targets, returns the authenticated user's
+entries, and cascades entries when a user or target is removed. Product
+discounts are stored as an integer percentage from 0 to 99 (default zero).
+Checkout derives the discounted unit price from the current catalog price,
+rounds to two decimal places, and records that price in the durable checkout
+snapshot; clients cannot choose the amount. The schema changes are
+`20261128190000_add_wishlist_items` and
+`20261128204800_add_product_discount_percentage`.
+
 ##### Cinema
 
 The Cinema area adds one Product per CinemaScreening (general admission, or reserved seats when the screening has a seat map), with an explicit `admissionKind: CINEMA`. Events retain their existing stage-based admission classification. A cinema can also join Food to offer concessions, but tickets and Food use separate checkouts and orders.
@@ -1066,6 +1078,11 @@ npx prisma migrate deploy
 - `20261013210000_fee_intent_reservation` adds one table. The fee-intent
   endpoints work without it (they log a warning and fall back to the browser's
   key), but the one-active-intent protection only applies once it is deployed.
+- `20261128190000_add_wishlist_items` adds account-scoped saved product/store
+  records and their target constraints.
+- `20261128204800_add_product_discount_percentage` adds the product discount
+  percentage column with a default of zero. Apply it before releasing API code
+  that accepts discounts or calculates discounted checkout prices.
 - Write migrations to be additive (new tables, new nullable columns, new
   indexes, widened enums). To remove or rename something: ship code that no
   longer uses it, then remove it in a later migration.
@@ -1378,7 +1395,7 @@ Node 22. No build step: `npm start` runs `app.ts`.
 | `controllers/`                               | Request handlers. Thin where possible                                                                                        |
 | `lib/`                                       | Business logic, kept out of controllers so it can be unit-tested                                                             |
 | `middleware/`                                | Authentication, tenant scoping, validation, caching                                                                          |
-| `prisma/schema.prisma`, `prisma/migrations/` | 47 models and their migration history                                                                                        |
+| `prisma/schema.prisma`, `prisma/migrations/` | 57 models and their migration history                                                                                        |
 | `scripts/`                                   | Operational scripts (grant admin, encrypt keys, re-key rewards, seeds) and database lifecycle tests                          |
 
 #### Routes
@@ -1390,6 +1407,7 @@ noted.
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
 | `/auth`                                                              | Sign-up, OTP login, password reset, admin login                                                                    | Public, rate-limited                                                    |
 | `/account`                                                           | Profile, password, rewards check and claim, team members                                                           | Account                                                                 |
+| `/wishlist`                                                          | List, save and remove the authenticated user's public product and store favorites                                | Account                                                                 |
 | `/products`, `/categories`, `/sub-categories`, `/areas`              | Catalog. Reads public; writes scoped to the merchant's tenant                                                      | Public reads; merchant writes                                           |
 | `/stores`                                                            | Store directory and pages; the merchant's own store, publication renewal                                           | Public reads; merchant writes                                           |
 | `/webthree`                                                          | Payment intents, Arc scan sessions, publication-fee intents, the merchant's IVANA key, the settlement webhook      | Public intent creation; merchant key; HMAC webhook                      |
@@ -1449,6 +1467,21 @@ stock. It does not rely on the merchant-set `Product.type` value. Both feeds
 still apply public-store approval, country visibility, archive, draft and
 other requested catalog filters. Trending is sorted by sales rank; `cursor`
 continues after a product ID in that ranked result.
+
+##### Product discounts and buyer wishlists
+
+`Product.discountPercent` is an integer from 0 through 99 and defaults to 0.
+Product creation accepts it; product updates may change it. Checkout reads the
+current product price and discount from the database, rounds the discounted
+unit price to two decimal places, and records that value in the checkout
+snapshot. A client-supplied price is never authoritative.
+
+The authenticated wishlist routes are `GET /api/wishlist`,
+`POST /api/wishlist` with `{ "type": "product" | "store", "id": "<id>" }`,
+and `DELETE /api/wishlist/:type/:id`. Writes are idempotent per user and
+target. Only non-draft, non-archived products and approved public stores can
+be saved; listing omits targets that are no longer public. Wishlist entries
+are user-scoped and cascade when their user or target is deleted.
 
 `GET /health` (liveness, no database) and `GET /health/db` (readiness) sit
 outside `/api`.
@@ -1527,19 +1560,24 @@ A new write route needs one of these, and a test that sends it twice.
 
 #### Data model
 
-47 models, by area:
+57 models, by area:
 
 - **Accounts and access:** `User`, `TeamMember`, `ScannerDevice`,
-  `AccountSecurityEvent`, `AdminAuditEvent`
-- **Catalog:** `Area`, `Store`, `StorePublicationPayment`, `Category`,
-  `SubCategory`, `Product`, `ProductReview`, `ProductShare`, `StoreAuditEvent`
+  `PaymentKeyFailure`, `WishlistItem`, `AccountSecurityEvent`,
+  `AdminAuditEvent`
+- **Catalog:** `Area`, `Store`, `StoreEmbedOrigin`,
+  `StorePublicationPayment`, `Category`, `SubCategory`, `Product` (including
+  `discountPercent`), `ProductReview`, `ProductShare`, `StoreAuditEvent`
 - **Cinema:** `CinemaScreening`, `CinemaReservation`
 - **Checkout and orders:** `CheckoutSnapshot`, `Order`, `OrderEmailOutbox`,
   `Ticket`, `TicketEvent`, `PaymentEventCursor`, `TenantPaymentConfig`,
-  `EvmCheckoutAttempt`, `FeeIntentReservation`
+  `EvmCheckoutAttempt`, `ArcScanSession`, `FeeIntentReservation`
 - **Advertising:** `AdSubmission`, `AdPhoto` (optional per-photo HTTP(S)
   destination link), `AdSubmissionPayment`, `AdPlacement`
-- **Merchant agents:** `MerchantAgentKey`
+- **Merchant agents:** `MerchantAgentKey`, `MerchantAgentChat`,
+  `MerchantAgentChatMessage`, `MerchantAgentChatJob`,
+  `MerchantAgentWorkerPresence`, `MerchantAgentAction`,
+  `MerchantAgentSubscription`
 - **Payment bookkeeping:** `Redemption`, `SupplierPayout`, `VatTransaction`,
   `Winner`
 - **Rewards:** `RewardAccount`, `RewardClaim`, `RewardPayoutCampaign`
@@ -2310,6 +2348,23 @@ The Orders tab lists donations as well as purchases; order lines go through
   by" link uses, `/store/private/<token>` for a private share link and
   `/store/<tenantSlug>` otherwise. It waits for the store to resolve, so there
   is never a link with a blank name.
+
+#### Wishlist and product discounts
+
+- **Wishlist** (`/account/wishlist`) is account-protected and separates saved
+  products and stores into tabs. `src/api/wishlistApi.ts` calls the API in
+  production; the Vite mock API supports the local `/wishlist-preview` and
+  `/storefront-preview` examples. `WishlistFavoriteButton` is shared by
+  product cards and store pages, with save progress and toast feedback. The
+  product and store cards link to their corresponding public pages. On product
+  cards, the heart glyph is 18px while its button target remains 40px square.
+- **Discounts** are integer percentages from 0 to 99. The shared
+  `ProductDiscountField` is used by create and edit forms;
+  `discountedProductPrice` supplies display prices to product cards and product
+  pages. The API remains authoritative at checkout: it calculates the
+  discounted unit price to two decimal places and records that price in the
+  checkout snapshot. `/discount-preview` provides a slider-driven local
+  example using mock catalog data.
 
 #### Mailing list and legal pages
 
@@ -3615,7 +3670,9 @@ WRHSE is a global Web3 retail marketplace powered by IVANA. Solana remains a nat
 
 This repository is the storefront and merchant dashboard: a React app with
 server-side rendering, deployed as a Cloudflare Worker, and packaged for
-Android with Capacitor.
+Android with Capacitor. Buyers can save products and public stores to an
+account wishlist; merchants can set product discounts, which the API applies
+to checkout pricing.
 
 **Documentation:** [code specification](docs/CODE-SPEC.md) for this repo.
 Stack-wide documents live in the API repository:
@@ -3855,6 +3912,11 @@ It sits between two other services:
 
 - **Catalog:** areas (Fashion, Merchandise, Accessories, Beauty, Food, Events and Cinema), stores,
   categories, sub-categories and products, each scoped to one merchant tenant.
+- **Product discounts:** products support a merchant-set integer percentage;
+  checkout price and order snapshots are calculated from catalog data by the
+  API.
+- **Buyer wishlists:** account-scoped saved public products and stores, with
+  duplicate-safe writes and target cleanup through database relations.
 - **Orders and stock:** checkout pricing, order recording, and stock
   decrements in the same transaction.
 - **Tickets:** event purchases mint 128-bit ticket codes. Merchants scan
@@ -3955,7 +4017,7 @@ Android WebView block.
 npm test
 ```
 
-The current suite has 1,332 passing tests/subtests and requires no database
+The current suite has 1,338 passing tests/subtests and requires no database
 or network for the unit run. Run `npm run typecheck`, `npm run lint`,
 `npm run openapi:check`, and `npm run audit:ci` before a release.
 
@@ -3993,7 +4055,7 @@ Flat, no `src/`:
 
 - `app.ts`: Express entrypoint, route mounting, and the helmet, CORS and
   rate-limit setup
-- `prisma/schema.prisma`: 47 models; see
+- `prisma/schema.prisma`: 57 models; see
   [docs/API-SPEC.md](docs/API-SPEC.md#data-model) for them by area
 - `lib/`: business logic, kept out of controllers so it can be unit-tested
   (checkout pricing, payment verification, stock, tickets, scan replay,

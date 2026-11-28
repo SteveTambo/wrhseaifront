@@ -253,6 +253,22 @@ collection behavior in `useOrdersPageData` and `OrdersList.jsx`, while
 respective presentation. Preserve the collection response handling and refresh
 behavior when changing those boundaries.
 
+## Wishlist and discounts
+
+The buyer wishlist at `/account/wishlist` is account-protected and presents
+saved public products and stores in separate tabs. Product cards and store
+pages use the shared `WishlistFavoriteButton`; the mobile navigation keeps
+wishlist access compact. Saving and removal show progress and toast feedback,
+and each saved card links to its product or store page. The button keeps a
+40px hit area while the product-card heart glyph is 18px.
+
+Merchants set a whole-number discount percentage (0–99) in the shared product
+create/edit field. `discountedProductPrice` keeps card and product-page sale
+display consistent, while the API calculates the authoritative checkout unit
+price and stores it in the order snapshot. The development-only
+`/discount-preview` and `/storefront-preview` routes use mock catalog data;
+they are not production routes.
+
 ## Navbar and server rendering
 
 Navbar state and effects stay in the route-level component where ordering

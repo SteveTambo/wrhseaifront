@@ -18,11 +18,11 @@ export default function BuyerMcpInstallOptions() {
           </small>
           <small>Codex</small>
           <pre className="waiSkillCommand waiBuyerMcpCommand">
-            <code>npx --yes wrhse-buyer-mcp@0.1.16 setup codex</code>
+            <code>npx --yes wrhse-buyer-mcp@0.1.17 setup codex</code>
           </pre>
           <small>GitHub Copilot CLI</small>
           <pre className="waiSkillCommand waiBuyerMcpCommand">
-            <code>npx --yes wrhse-buyer-mcp@0.1.16 setup copilot</code>
+            <code>npx --yes wrhse-buyer-mcp@0.1.17 setup copilot</code>
           </pre>
           <a
             href="https://github.com/SteveTambo/wrhsebuyermcp#readme"
@@ -52,11 +52,11 @@ export default function BuyerMcpInstallOptions() {
           </small>
           <small>Codex</small>
           <pre className="waiSkillCommand waiBuyerMcpCommand">
-            <code>npx --yes wrhse-arc-buyer-mcp@0.1.5 setup codex</code>
+            <code>npx --yes wrhse-arc-buyer-mcp@0.1.6 setup codex</code>
           </pre>
           <small>GitHub Copilot CLI</small>
           <pre className="waiSkillCommand waiBuyerMcpCommand">
-            <code>npx --yes wrhse-arc-buyer-mcp@0.1.5 setup copilot</code>
+            <code>npx --yes wrhse-arc-buyer-mcp@0.1.6 setup copilot</code>
           </pre>
           <small>
             Fund the burner with Arc Testnet USDC and native USDC for network

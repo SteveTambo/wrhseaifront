@@ -14,9 +14,13 @@ import Wishlist from "./Wishlist";
 
 const mocks = vi.hoisted(() => ({
   addWishlistItem: vi.fn(),
+  assignWishlistProductGroup: vi.fn(),
+  createWishlistProductGroup: vi.fn(),
   fetchWishlist: vi.fn(),
+  fetchWishlistProductGroups: vi.fn(),
   removeWishlistItem: vi.fn(),
   WISHLIST_QUERY_KEY: ["wishlist"],
+  WISHLIST_GROUPS_QUERY_KEY: ["wishlist", "groups"],
 }));
 
 vi.mock("../../api/wishlistApi", () => mocks);
@@ -33,6 +37,7 @@ const sampleProduct = {
   imageAlt: "Woven tote",
   savedAt: "2026-11-26T12:00:00.000Z",
   location: "Mombasa, Kenya",
+  groupId: null,
 };
 
 const sampleStore = {
@@ -45,9 +50,11 @@ const sampleStore = {
   bannerUrl: "/img/hero-4-800.webp",
   savedAt: "2026-11-26T12:00:00.000Z",
   location: "Mombasa, Kenya",
+  areaName: "Fashion",
 };
 
 let wishlistItems: Array<typeof sampleProduct | typeof sampleStore>;
+let wishlistGroups: Array<{ id: string; name: string }>;
 
 function renderWishlist() {
   const queryClient = new QueryClient({
@@ -68,8 +75,12 @@ describe("Wishlist", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     wishlistItems = [sampleProduct];
+    wishlistGroups = [{ id: "group-general", name: "General" }];
     mocks.fetchWishlist.mockImplementation(() =>
       Promise.resolve(wishlistItems),
+    );
+    mocks.fetchWishlistProductGroups.mockImplementation(() =>
+      Promise.resolve(wishlistGroups),
     );
     mocks.removeWishlistItem.mockImplementation(async (type, id) => {
       wishlistItems = wishlistItems.filter(
@@ -77,6 +88,27 @@ describe("Wishlist", () => {
       );
     });
     mocks.addWishlistItem.mockResolvedValue(undefined);
+    mocks.createWishlistProductGroup.mockImplementation(async (name) => {
+      const existing = wishlistGroups.find(
+        (group) => group.name.toLowerCase() === name.toLowerCase(),
+      );
+      if (existing) return existing;
+      const group = {
+        id: `group-${name.toLowerCase().replace(/\s+/g, "-")}`,
+        name,
+      };
+      wishlistGroups = [...wishlistGroups, group];
+      return group;
+    });
+    mocks.assignWishlistProductGroup.mockImplementation(
+      async (productId, groupId) => {
+        wishlistItems = wishlistItems.map((item) =>
+          item.type === "product" && item.id === productId
+            ? { ...item, groupId }
+            : item,
+        );
+      },
+    );
   });
 
   it("renders saved products and their summary", async () => {
@@ -110,10 +142,47 @@ describe("Wishlist", () => {
     expect(
       await screen.findByRole("heading", { name: "Nia Studio" }),
     ).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Fashion" })).toBeVisible();
     expect(screen.getByRole("link", { name: /Nia Studio/ })).toHaveAttribute(
       "href",
       "/store/nia-studio",
     );
+  });
+
+  it("creates product groups and moves saved products between them", async () => {
+    renderWishlist();
+
+    await screen.findByRole("heading", { name: "Coastline Woven Tote" });
+    fireEvent.change(screen.getByLabelText("New product group"), {
+      target: { value: "Gift ideas" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add group" }));
+
+    const giftGroup = await screen.findByRole("region", {
+      name: "Gift ideas",
+    });
+    expect(
+      within(giftGroup).getByText("No products in this group yet."),
+    ).toBeVisible();
+
+    fireEvent.change(
+      screen.getByRole("combobox", {
+        name: "Move Coastline Woven Tote to a product group",
+      }),
+      { target: { value: "group-gift-ideas" } },
+    );
+
+    await waitFor(() =>
+      expect(mocks.assignWishlistProductGroup).toHaveBeenCalledWith(
+        "demo-tote",
+        "group-gift-ideas",
+      ),
+    );
+    expect(
+      await within(
+        screen.getByRole("region", { name: "Gift ideas" }),
+      ).findByRole("heading", { name: "Coastline Woven Tote" }),
+    ).toBeVisible();
   });
 
   it("removes a saved item after the API confirms the change", async () => {

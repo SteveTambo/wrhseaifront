@@ -617,7 +617,18 @@
       "productsEmptyAction": "Explorer les produits",
       "storesEmptyTitle": "Aucune boutique favorite pour le moment.",
       "storesEmptyBody": "Enregistrez une boutique que vous aimez pour la retrouver ici.",
-      "storesEmptyAction": "Explorer les boutiques"
+      "storesEmptyAction": "Explorer les boutiques",
+      "groupNameLabel": "Nouveau groupe de produits",
+      "groupNamePlaceholder": "ex. cadeaux d’été",
+      "addGroup": "Ajouter un groupe",
+      "addingGroup": "Ajout…",
+      "productGroup": "Groupe de produits",
+      "moveToGroup": "Déplacer {{name}} vers un groupe",
+      "groupItemCount": "{{count}} articles",
+      "groupEmpty": "Aucun produit dans ce groupe pour le moment.",
+      "groupCreateError": "Impossible de créer ce groupe. Veuillez réessayer.",
+      "groupMoveError": "Impossible de déplacer ce produit. Veuillez réessayer.",
+      "otherArea": "Autres zones"
     },
     "whatIsWrhseAssistantSection": {
       "theAssistant": "L'assistant",

@@ -13,6 +13,7 @@ const wishlistProductSchema = z.looseObject({
   imageAlt: z.string(),
   savedAt: z.string().check(z.minLength(1)),
   location: z.string(),
+  groupId: z.optional(z.nullable(z.string())),
 });
 
 const wishlistStoreSchema = z.looseObject({
@@ -25,12 +26,22 @@ const wishlistStoreSchema = z.looseObject({
   bannerUrl: z.nullable(z.string()),
   savedAt: z.string().check(z.minLength(1)),
   location: z.string(),
+  areaName: z.optional(z.nullable(z.string())),
 });
 
 const wishlistItemSchema = z.union([
   wishlistProductSchema,
   wishlistStoreSchema,
 ]);
+
+const wishlistProductGroupSchema = z.looseObject({
+  id: z.string().check(z.minLength(1)),
+  name: z.string().check(z.minLength(1)),
+});
+
+const wishlistProductGroupResponseSchema = z.looseObject({
+  data: wishlistProductGroupSchema,
+});
 
 const wishlistResponseSchema = z.looseObject({
   data: z.array(z.unknown()),
@@ -48,6 +59,7 @@ export type WishlistProductItem = {
   imageAlt: string;
   savedAt: string;
   location: string;
+  groupId: string | null;
 };
 export type WishlistStoreItem = {
   type: "store";
@@ -59,22 +71,31 @@ export type WishlistStoreItem = {
   bannerUrl: string | null;
   savedAt: string;
   location: string;
+  areaName: string | null;
+};
+export type WishlistProductGroup = {
+  id: string;
+  name: string;
 };
 export type WishlistItem = WishlistProductItem | WishlistStoreItem;
 export type WishlistItemType = WishlistItem["type"];
 export type WishlistFavorite =
-  Omit<WishlistProductItem, "savedAt"> | Omit<WishlistStoreItem, "savedAt">;
+  | Omit<WishlistProductItem, "savedAt" | "groupId">
+  | (Omit<WishlistStoreItem, "savedAt" | "areaName"> & {
+      areaName?: string | null;
+    });
 
 export const WISHLIST_QUERY_KEY = ["wishlist"] as const;
+export const WISHLIST_GROUPS_QUERY_KEY = ["wishlist", "groups"] as const;
 
 async function mockRequest(
   path = "",
   method = "GET",
-  body?: Pick<WishlistFavorite, "type" | "id">,
+  body?: unknown,
 ): Promise<unknown> {
   const response = await fetch(`/api/mock/wishlist${path}`, {
     method,
-    ...(body && {
+    ...(body !== undefined && {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     }),
@@ -85,14 +106,25 @@ async function mockRequest(
   return response.json();
 }
 
+function parseWishlistGroups(response: unknown): WishlistProductGroup[] {
+  const { data } = wishlistResponseSchema.parse(response);
+  return data.map((group) => wishlistProductGroupSchema.parse(group));
+}
+
 function parseWishlistResponse(response: unknown): WishlistItem[] {
   const { data } = wishlistResponseSchema.parse(response);
   return data.map((item) => {
     const candidate =
-      typeof item === "object" && item !== null && !("type" in item)
-        ? { ...item, type: "product" }
+      typeof item === "object" &&
+      item !== null &&
+      !Array.isArray(item) &&
+      !("type" in item)
+        ? { ...Object.fromEntries(Object.entries(item)), type: "product" }
         : item;
-    return wishlistItemSchema.parse(candidate) as WishlistItem;
+    const parsed = wishlistItemSchema.parse(candidate) as WishlistItem;
+    return parsed.type === "product"
+      ? { ...parsed, groupId: parsed.groupId ?? null }
+      : { ...parsed, areaName: parsed.areaName ?? null };
   });
 }
 
@@ -103,14 +135,44 @@ export async function fetchWishlist(): Promise<WishlistItem[]> {
   return parseWishlistResponse(response);
 }
 
-export async function addWishlistItem(
-  item: Pick<WishlistFavorite, "type" | "id">,
+export async function fetchWishlistProductGroups(): Promise<
+  WishlistProductGroup[]
+> {
+  const response = import.meta.env.DEV
+    ? await mockRequest("/groups")
+    : (await makeRequest.get("/wishlist/groups")).data;
+  return parseWishlistGroups(response);
+}
+
+export async function createWishlistProductGroup(
+  name: string,
+): Promise<WishlistProductGroup> {
+  const body = { name };
+  const response = import.meta.env.DEV
+    ? await mockRequest("/groups", "POST", body)
+    : (await makeRequest.post("/wishlist/groups", body)).data;
+  const { data } = wishlistProductGroupResponseSchema.parse(response);
+  return wishlistProductGroupSchema.parse(data);
+}
+
+export async function assignWishlistProductGroup(
+  productId: string,
+  groupId: string,
 ): Promise<void> {
+  const path = `/product/${encodeURIComponent(productId)}/group`;
+  if (import.meta.env.DEV) {
+    await mockRequest(path, "PATCH", { groupId });
+    return;
+  }
+  await makeRequest.patch(`/wishlist${path}`, { groupId });
+}
+
+export async function addWishlistItem(item: WishlistFavorite): Promise<void> {
   if (import.meta.env.DEV) {
     await mockRequest("", "POST", item);
     return;
   }
-  await makeRequest.post("/wishlist", item);
+  await makeRequest.post("/wishlist", { type: item.type, id: item.id });
 }
 
 export async function removeWishlistItem(

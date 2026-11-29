@@ -16,6 +16,8 @@ export interface StoreBannerData {
   description?: string | null;
   locationCity?: string | null;
   locationCountry?: string | null;
+  area?: { name: string };
+  areas?: Array<{ name: string }>;
   acceptsDonations?: boolean;
   donationReason?: string | null;
 }
@@ -92,6 +94,7 @@ export default function StoreBanner({
                   [store.locationCity, store.locationCountry]
                     .filter(Boolean)
                     .join(", ") || t("pagesText.wishlist.marketplace"),
+                areaName: store.area?.name ?? store.areas?.[0]?.name ?? null,
               }}
             />
           )}

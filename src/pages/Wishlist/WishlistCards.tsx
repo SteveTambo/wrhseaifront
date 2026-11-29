@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import {
+  type WishlistProductGroup,
   type WishlistProductItem,
   type WishlistStoreItem,
 } from "../../api/wishlistApi";
@@ -22,10 +23,21 @@ export function formatSavedAt(savedAt: string): string {
   }).format(new Date(savedAt));
 }
 
-export function WishlistProductCard({ item }: { item: WishlistProductItem }) {
+export function WishlistProductCard({
+  item,
+  groups,
+  onGroupChange,
+  updatingGroup,
+}: {
+  item: WishlistProductItem;
+  groups: WishlistProductGroup[];
+  onGroupChange: (groupId: string) => void;
+  updatingGroup: boolean;
+}) {
   const { t } = useTranslation();
   const hasPriceDrop = item.oldPrice !== null && item.oldPrice > item.price;
   const productPath = `/product/${encodeURIComponent(item.id)}`;
+  const generalGroupId = groups.find((group) => group.name === "General")?.id;
 
   return (
     <article className="wishlistCard">
@@ -66,6 +78,25 @@ export function WishlistProductCard({ item }: { item: WishlistProductItem }) {
           </p>
         </div>
       </Link>
+      <div className="wishlistCardGroupBody">
+        <label className="wishlistProductGroupControl">
+          <span>{t("pagesText.wishlist.productGroup")}</span>
+          <select
+            aria-label={t("pagesText.wishlist.moveToGroup", {
+              name: item.title,
+            })}
+            value={item.groupId ?? generalGroupId ?? ""}
+            onChange={(event) => onGroupChange(event.target.value)}
+            disabled={updatingGroup}
+          >
+            {groups.map((group) => (
+              <option key={group.id} value={group.id}>
+                {group.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       <WishlistFavoriteButton
         className="wishlistFavoriteToggle--saved"
         item={item}

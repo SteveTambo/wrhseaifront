@@ -94,10 +94,12 @@ describe("WishlistFavoriteButton", () => {
     fireEvent.click(addButton);
 
     await waitFor(() =>
-      expect(mocks.addWishlistItem).toHaveBeenCalledWith({
-        type: "product",
-        id: product.id,
-      }),
+      expect(mocks.addWishlistItem).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: "product",
+          id: product.id,
+        }),
+      ),
     );
     expect(
       await screen.findByRole("button", {
@@ -147,10 +149,12 @@ describe("WishlistFavoriteButton", () => {
     );
 
     await waitFor(() =>
-      expect(mocks.addWishlistItem).toHaveBeenCalledWith({
-        type: "store",
-        id: store.id,
-      }),
+      expect(mocks.addWishlistItem).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: "store",
+          id: store.id,
+        }),
+      ),
     );
     expect(
       await screen.findByRole("button", {

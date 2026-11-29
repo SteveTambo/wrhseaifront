@@ -245,18 +245,19 @@ so treat that page as Payments-owned.
 ## Local buyer checkout MCPs
 
 Two separately installed npm packages run beside Codex or Copilot. The
-Solana package is `wrhse-buyer-mcp` in `C:\merchantwrhse\wrhsebuyermcp`; the
-Arc package is `wrhse-arc-buyer-mcp` in the local source copy at
-`C:\merchantwrhse\wrhsearcbuyermcp` (version `0.1.4`; no Git remote is
-configured in this checkout). Both use a WRHSE agent
-key with `checkout:purchase` to create intents, then sign from a local,
-network-specific burner wallet only after explicit MCP form approval.
+Solana package is `wrhse-buyer-mcp` in `C:\merchantwrhse\wrhsebuyermcp`; The
+Arc package is `wrhse-arc-buyer-mcp` in
+`C:\merchantwrhse\wrhsearcbuyermcp` (`SteveTambo/wrhsearcbuyermcp`). Both
+packages are authored in TypeScript and publish compiled JavaScript. Current
+versions are Solana `0.1.19` and Arc `0.1.8`. They use a WRHSE agent key with
+`checkout:purchase` to create intents, then sign from a local, network-specific
+burner wallet only after explicit MCP form approval.
 
 | Module                    | Files                                                                                                        | Public surface                                                                                                                     | Free to change on its own                                                  |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| **Solana buyer checkout** | `src/buyer-checkout.js`, `src/transaction-guard.js`, `src/main.js`, `src/tools.js`                           | Tool names and the rule that a declined or unavailable approval signs nothing                                                      | Receipt layout, logging, recovery copy                                     |
-| **Arc buyer checkout**    | `src/buyer.js`, `src/arc-payment.js`, `src/local-wallet.js`, `src/main.js`, `src/tools.js`, `src/receipt.js` | Arc Testnet USDC intent, exact allowance and quote-bound payment; approval and recovery guarantees                                 | Receipt layout and safe user-facing copy                                   |
-| **Client setup**          | `src/codex-config.js`, `src/copilot-config.js`, `src/cli.js`                                                 | `setup codex` and `setup copilot`; Codex `purchase_checkout` stays `approval_mode = "prompt"` and `mcp_elicitations` stays enabled | Prompt wording, as long as setup still refuses to copy secrets into config |
+| **Solana buyer checkout** | `src/buyer-checkout.ts`, `src/transaction-guard.ts`, `src/main.ts`, `src/tools.ts`                           | Tool names and the rule that a declined or unavailable approval signs nothing                                                      | Receipt layout, logging, recovery copy                                     |
+| **Arc buyer checkout**    | `src/buyer.ts`, `src/arc-payment.ts`, `src/local-wallet.ts`, `src/main.ts`, `src/tools.ts`, `src/receipt.ts` | Arc Testnet USDC intent, exact allowance and quote-bound payment; approval and recovery guarantees                                 | Receipt layout and safe user-facing copy                                   |
+| **Client setup**          | `src/codex-config.ts`, `src/copilot-config.ts`, `src/cli.ts`                                                 | `setup codex` and `setup copilot`; Codex `purchase_checkout` stays `approval_mode = "prompt"` and `mcp_elicitations` stays enabled | Prompt wording, as long as setup still refuses to copy secrets into config |
 
 Codex Full access records the thread as `approval_policy: "never"`. That
 policy answers the buyer form immediately as a decline, so purchase tools send

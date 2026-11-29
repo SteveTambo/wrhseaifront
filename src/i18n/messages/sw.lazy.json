@@ -617,7 +617,18 @@
       "productsEmptyAction": "Vinjari bidhaa",
       "storesEmptyTitle": "Bado hakuna maduka unayopenda.",
       "storesEmptyBody": "Hifadhi duka unalolipenda ili ulipate hapa baadaye.",
-      "storesEmptyAction": "Vinjari maduka"
+      "storesEmptyAction": "Vinjari maduka",
+      "groupNameLabel": "Kikundi kipya cha bidhaa",
+      "groupNamePlaceholder": "mf. zawadi za majira ya joto",
+      "addGroup": "Ongeza kikundi",
+      "addingGroup": "Inaongeza…",
+      "productGroup": "Kikundi cha bidhaa",
+      "moveToGroup": "Hamisha {{name}} kwenye kikundi",
+      "groupItemCount": "Vipengee {{count}}",
+      "groupEmpty": "Hakuna bidhaa kwenye kikundi hiki bado.",
+      "groupCreateError": "Kikundi hiki hakikuweza kuundwa. Tafadhali jaribu tena.",
+      "groupMoveError": "Bidhaa hii haikuweza kuhamishwa. Tafadhali jaribu tena.",
+      "otherArea": "Maeneo mengine"
     },
     "whatIsWrhseAssistantSection": {
       "theAssistant": "Msaidizi",

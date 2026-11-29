@@ -15,6 +15,8 @@ import {
 } from "./src/lib/storeManifest.js";
 import { WALLETCONNECT_PROJECT_ID } from "./scripts/public-build-config.mjs";
 
+const wishlistMockPort = process.env.WRHSE_WISHLIST_MOCK_PORT || "4178";
+
 // `npm run dev` bypasses server.js and the Worker, so serve store
 // manifests here too.
 function storeManifestDev() {
@@ -61,10 +63,9 @@ export default defineConfig((configEnv) => {
     server: {
       proxy: {
         "/api/mock/wishlist": {
-          target: "http://127.0.0.1:4178",
+          target: `http://127.0.0.1:${wishlistMockPort}`,
           changeOrigin: true,
-          rewrite: (path) =>
-            path.replace(/^\/api\/mock\/wishlist/, "/wishlist"),
+          rewrite: (path) => path.replace(/^\/api\/mock/, ""),
         },
       },
     },

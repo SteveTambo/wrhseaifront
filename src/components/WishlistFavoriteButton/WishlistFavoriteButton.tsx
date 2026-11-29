@@ -66,7 +66,7 @@ export default function WishlistFavoriteButton({
       if (isSaved) {
         await removeWishlistItem(item.type, item.id);
       } else {
-        await addWishlistItem({ type: item.type, id: item.id });
+        await addWishlistItem(item);
       }
       await queryClient.invalidateQueries({ queryKey: WISHLIST_QUERY_KEY });
       showToast(

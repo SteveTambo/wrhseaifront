@@ -16,6 +16,7 @@ let items = [
     imageAlt: "Back view of a model wearing a black graphic T-shirt",
     savedAt: savedAt(2),
     location: "Mombasa, Kenya",
+    groupId: "mock-group-general",
   },
   {
     type: "product",
@@ -29,6 +30,7 @@ let items = [
     imageAlt: "A two-tone zip-up jacket on a pale background",
     savedAt: savedAt(1),
     location: "Nairobi, Kenya",
+    groupId: "mock-group-general",
   },
   {
     type: "product",
@@ -42,6 +44,7 @@ let items = [
     imageAlt: "Illustrated courtyard garden with a flowering tree",
     savedAt: savedAt(4),
     location: "Accra, Ghana",
+    groupId: "mock-group-general",
   },
   {
     type: "product",
@@ -55,6 +58,7 @@ let items = [
     imageAlt: "Silver gemstone tennis necklace on a red background",
     savedAt: savedAt(3),
     location: "Kigali, Rwanda",
+    groupId: "mock-group-general",
   },
   {
     type: "store",
@@ -66,6 +70,7 @@ let items = [
     bannerUrl: "/img/hero-4-800.webp",
     savedAt: savedAt(1),
     location: "Mombasa, Kenya",
+    areaName: "Fashion",
   },
   {
     type: "store",
@@ -77,8 +82,11 @@ let items = [
     bannerUrl: "/img/category-muse-10.webp",
     savedAt: savedAt(3),
     location: "Accra, Ghana",
+    areaName: "Home & Living",
   },
 ];
+let groups = [{ id: "mock-group-general", name: "General" }];
+let nextGroupId = 1;
 
 const server = createServer((request, response) => {
   const url = new URL(request.url ?? "/", "http://127.0.0.1");
@@ -166,6 +174,56 @@ const server = createServer((request, response) => {
     return;
   }
 
+  if (request.method === "GET" && url.pathname === "/wishlist/groups") {
+    response.writeHead(200);
+    response.end(JSON.stringify({ data: groups }));
+    return;
+  }
+
+  if (request.method === "POST" && url.pathname === "/wishlist/groups") {
+    let body = "";
+    request.on("data", (chunk) => {
+      body += chunk;
+    });
+    request.on("end", () => {
+      let candidate;
+      try {
+        candidate = JSON.parse(body);
+      } catch {
+        response.writeHead(400);
+        response.end(JSON.stringify({ error: "Invalid wishlist group." }));
+        return;
+      }
+
+      const name =
+        typeof candidate?.name === "string" ? candidate.name.trim() : "";
+      if (!name || name.length > 40) {
+        response.writeHead(400);
+        response.end(JSON.stringify({ error: "Invalid wishlist group." }));
+        return;
+      }
+
+      const canonicalName = name.toLowerCase() === "general" ? "General" : name;
+      const existing = groups.find(
+        (group) => group.name.toLowerCase() === canonicalName.toLowerCase(),
+      );
+      if (existing) {
+        response.writeHead(200);
+        response.end(JSON.stringify({ data: existing }));
+        return;
+      }
+
+      const group = {
+        id: `mock-group-${nextGroupId++}`,
+        name: canonicalName,
+      };
+      groups = [...groups, group];
+      response.writeHead(201);
+      response.end(JSON.stringify({ data: group }));
+    });
+    return;
+  }
+
   if (request.method === "GET" && url.pathname === "/wishlist") {
     response.writeHead(200);
     response.end(JSON.stringify({ data: items }));
@@ -203,7 +261,13 @@ const server = createServer((request, response) => {
         return;
       }
 
-      const savedItem = { ...candidate, savedAt: new Date().toISOString() };
+      const savedItem = {
+        ...candidate,
+        ...(candidate.type === "product" && {
+          groupId: "mock-group-general",
+        }),
+        savedAt: new Date().toISOString(),
+      };
       items = [
         savedItem,
         ...items.filter(
@@ -212,6 +276,51 @@ const server = createServer((request, response) => {
       ];
       response.writeHead(201);
       response.end(JSON.stringify({ data: savedItem }));
+    });
+    return;
+  }
+
+  const groupPath = url.pathname.match(/^\/wishlist\/product\/([^/]+)\/group$/);
+  if (request.method === "PATCH" && groupPath) {
+    const encodedId = groupPath[1];
+    let productId;
+    try {
+      productId = decodeURIComponent(encodedId);
+    } catch {
+      response.writeHead(400);
+      response.end(JSON.stringify({ error: "Invalid wishlist item id." }));
+      return;
+    }
+
+    let body = "";
+    request.on("data", (chunk) => {
+      body += chunk;
+    });
+    request.on("end", () => {
+      let candidate;
+      try {
+        candidate = JSON.parse(body);
+      } catch {
+        response.writeHead(400);
+        response.end(JSON.stringify({ error: "Invalid wishlist group." }));
+        return;
+      }
+
+      const group = groups.find((entry) => entry.id === candidate?.groupId);
+      const item = items.find(
+        (entry) => entry.type === "product" && entry.id === productId,
+      );
+      if (!group || !item) {
+        response.writeHead(404);
+        response.end(
+          JSON.stringify({ error: "Wishlist group or item not found." }),
+        );
+        return;
+      }
+
+      item.groupId = group.id;
+      response.writeHead(204);
+      response.end();
     });
     return;
   }
@@ -246,6 +355,7 @@ const server = createServer((request, response) => {
   response.end(JSON.stringify({ error: "Not found." }));
 });
 
-server.listen(4178, "127.0.0.1", () => {
-  console.log("Wishlist mock API listening on http://127.0.0.1:4178");
+const port = Number(process.env.WRHSE_WISHLIST_MOCK_PORT || 4178);
+server.listen(port, "127.0.0.1", () => {
+  console.log(`Wishlist mock API listening on http://127.0.0.1:${port}`);
 });

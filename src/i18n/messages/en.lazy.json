@@ -617,7 +617,18 @@
       "productsEmptyAction": "Explore products",
       "storesEmptyTitle": "No favourite stores yet.",
       "storesEmptyBody": "Save a store you love and its page will be waiting here for you.",
-      "storesEmptyAction": "Explore stores"
+      "storesEmptyAction": "Explore stores",
+      "groupNameLabel": "New product group",
+      "groupNamePlaceholder": "e.g. Summer gifts",
+      "addGroup": "Add group",
+      "addingGroup": "Adding…",
+      "productGroup": "Product group",
+      "moveToGroup": "Move {{name}} to a product group",
+      "groupItemCount": "{{count}} items",
+      "groupEmpty": "No products in this group yet.",
+      "groupCreateError": "Couldn't create this group. Please try again.",
+      "groupMoveError": "Couldn't move this product. Please try again.",
+      "otherArea": "Other areas"
     },
     "whatIsWrhseAssistantSection": {
       "theAssistant": "The assistant",

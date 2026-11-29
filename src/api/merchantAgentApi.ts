@@ -9,6 +9,8 @@ export type MerchantAgentScope =
   | "catalog:manage"
   | "store:write"
   | "checkout:purchase"
+  | "wishlist:read"
+  | "wishlist:track"
   | "orders:read"
   | "orders:manage"
   | "messages:read"

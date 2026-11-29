@@ -124,9 +124,11 @@ export default function WalletDialog({
               }
             }}
           >
-            {metaMaskWallet?.icon && (
-              <img src={metaMaskWallet.icon} alt="" className="walletIcon" />
-            )}
+            <img
+              src={metaMaskWallet?.icon ?? "/img/metamask.svg"}
+              alt=""
+              className="walletIcon"
+            />
             <span>
               {connectingId === "metamask"
                 ? t("walletDialog.connecting")

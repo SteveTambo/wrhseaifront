@@ -147,6 +147,10 @@ describe("WalletDialog", () => {
       expect(option(/MetaMask/)).toHaveTextContent("Open in MetaMask"),
     );
     expect(option(/MetaMask/)).toHaveTextContent("needs the app");
+    expect(option(/MetaMask/).querySelector("img")).toHaveAttribute(
+      "src",
+      "/img/metamask.svg",
+    );
     await user.click(option(/MetaMask/));
 
     expect(connectMetaMask).toHaveBeenCalledWith(undefined);

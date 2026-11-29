@@ -81,6 +81,14 @@ export const scopeOptions: ScopeOption[] = [
     description: () =>
       i18n.t("agentAccess.scopes.checkoutPurchase.description"),
   }),
+  scope("wishlist:read", {
+    title: () => i18n.t("agentAccess.scopes.wishlistRead.title"),
+    description: () => i18n.t("agentAccess.scopes.wishlistRead.description"),
+  }),
+  scope("wishlist:track", {
+    title: () => i18n.t("agentAccess.scopes.wishlistTrack.title"),
+    description: () => i18n.t("agentAccess.scopes.wishlistTrack.description"),
+  }),
   scope("orders:manage", {
     title: () => i18n.t("agentAccess.scopes.ordersManage.title"),
     description: () => i18n.t("agentAccess.scopes.ordersManage.description"),
@@ -123,6 +131,8 @@ export function isFreeAgentScope(scope: MerchantAgentScope): boolean {
     "catalog:draft",
     "orders:read",
     "checkout:purchase",
+    "wishlist:read",
+    "wishlist:track",
     "messages:read",
   ].includes(scope);
 }

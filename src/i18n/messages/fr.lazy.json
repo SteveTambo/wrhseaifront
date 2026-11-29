@@ -378,7 +378,7 @@
       "letAnAgentShopWith": "Laissez un agent faire des achats avec",
       "yourApproval": "votre approbation.",
       "localBuyerMcpUsesYourBurner": "Contrairement à un lien de checkout que vous examinez et payez vous-même, le MCP d'achat local peut effectuer un achat depuis votre burner wallet après votre approbation.",
-      "theWrhseAgentKeyOnlyAuthorizes": "Votre clé d'agent WRHSE autorise uniquement la création d'une intention de checkout avec checkout:purchase. Le secret de votre wallet reste sur votre ordinateur ; IVANA gère le trafic RPC avec sa propre configuration côté serveur.",
+      "theWrhseAgentKeyOnlyAuthorizes": "Votre clé d'agent WRHSE autorise la création d'intentions de checkout avec checkout:purchase. Les autorisations facultatives wishlist:read et wishlist:track permettent au buyer MCP de lire la liste enregistrée, de suivre les prix à votre demande et de rechercher les produits dans les zones de vos boutiques enregistrées. Le secret de votre wallet reste sur votre ordinateur ; IVANA gère le trafic RPC avec sa propre configuration côté serveur.",
       "devnetPrototypePublicProducts": "Le paiement par agent est limité aux réseaux de test : Solana Devnet ou Arc Testnet. Les deux prennent en charge les produits publics et les billets de cinéma ou d’événement en USDC. Utilisez un portefeuille burner dédié et peu approvisionné pour le réseau choisi.",
       "buyerCheckoutFlowNotes": "Chaque réseau utilise son propre portefeuille burner. Le total du devis comprend la TVA et les frais de transaction ; le sous-total de commande WRHSE ne les comprend pas.",
       "solanaBuyerMcpGuide": "Guide du MCP acheteur Solana",
@@ -387,11 +387,11 @@
       "runOneApprovedCheckout": "Configurez le MCP local, puis approuvez un achat de faible montant.",
       "enablePurchasePermission": "Créez ou mettez à jour votre clé d'agent WRHSE",
       "openWorkspaceAiAgents": "Ouvrez Espace de travail → Agents IA",
-      "addCheckoutPurchaseToYour": "et ajoutez l'autorisation checkout:purchase. Gardez la configuration MCP commerçant WRHSE existante distincte.",
+      "addCheckoutPurchaseToYour": "et ajoutez l'autorisation checkout:purchase. Ajoutez éventuellement wishlist:read et wishlist:track pour les outils de liste de souhaits du buyer MCP. Gardez la configuration MCP commerçant WRHSE existante distincte.",
       "configureTheLocalBuyerMcp": "Set up the local buyer MCP for your client",
       "useNode22AndInstallThe": "Avec Node.js 22 ou version ultérieure, définissez ces variables d'environnement utilisateur dans PowerShell :",
       "runBuyerMcpSetup": "The same npm package supports both clients. Choose your client and run its setup command in PowerShell:",
-      "restartCopilotAfterSetup": "Set WRHSE_BUYER_AGENT_KEY and WRHSE_BUYER_SOLANA_SECRET_KEY as user environment variables first. The agent key needs checkout:purchase. Setup keeps secret values out of client config and enables the buyer approval form. Fully restart your selected client after setup. Codex also asks you to confirm purchase_checkout.",
+      "restartCopilotAfterSetup": "Set WRHSE_BUYER_AGENT_KEY and WRHSE_BUYER_SOLANA_SECRET_KEY as user environment variables first. The agent key needs checkout:purchase; wishlist tools also require wishlist:read and wishlist:track. Setup keeps secret values out of client config and enables the buyer approval form. Fully restart your selected client after setup. Codex also asks you to confirm purchase_checkout.",
       "and": "et",
       "prepareAndReview": "Préparez le checkout et vérifiez le devis",
       "checkSeatsBeforeTicketCheckout": "Demandez à l'agent de trouver un produit public ou un billet. Pour le cinéma, vérifiez d'abord les disponibilités, affichez les ID exacts des sièges libres et demandez lesquels vous souhaitez. Vérifiez les articles, le total, l'adresse du wallet et les coordonnées de livraison avant de continuer.",
@@ -1168,8 +1168,8 @@
       "andCreateAReplacement": "et créez-en une nouvelle.",
       "buyerCheckoutForCodex": "BUYER CHECKOUT · CODEX & COPILOT CLI",
       "setUpTheBuyerCheckoutMcp": "Set up the local buyer MCP",
-      "buyerCheckoutIntro": "This is separate from the merchant WRHSE MCP above. It runs locally and uses your buyer agent key to create a checkout intent, plus a dedicated Solana devnet burner wallet to pay. Node.js 22 or newer is required. The same buyer MCP v0.1.15 package supports Codex and GitHub Copilot CLI; choose the matching setup command below.",
-      "buyerCheckoutStepOne": "In Workspace → AI Agents, create or use a buyer agent key with checkout:purchase. Keep it separate from WRHSE_AGENT_KEY and the IVANA tenant payment key.",
+      "buyerCheckoutIntro": "This is separate from the merchant WRHSE MCP above. It runs locally and uses your buyer agent key to create a checkout intent, plus a dedicated Solana devnet burner wallet to pay. Node.js 22 or newer is required. The same buyer MCP v0.1.18 package supports Codex and GitHub Copilot CLI; choose the matching setup command below.",
+      "buyerCheckoutStepOne": "In Workspace → AI Agents, create or use a buyer agent key with checkout:purchase. Add wishlist:read and wishlist:track only if you want the buyer MCP wishlist tools. Keep it separate from WRHSE_AGENT_KEY and the IVANA tenant payment key.",
       "buyerCheckoutStepTwo": "Set WRHSE_BUYER_AGENT_KEY and WRHSE_BUYER_SOLANA_SECRET_KEY in your operating system user environment. Use a dedicated, low-funded Solana devnet wallet; never paste its secret into an AI prompt, client config, or repository.",
       "buyerCheckoutStepThree": "The setup writes the local wrhse-buyer MCP entry for your selected client and forwards only environment variable names. Fully restart that client after setup. During checkout, inspect the itemized quote, then verify the transaction approval form lists the expected USDC mint, recipient wallets, and exact recipient amounts. Decline any mismatch.",
       "buyerCheckoutRestartCodex": "Codex asks you to confirm purchase_checkout and the buyer MCP separately shows the transaction approval form. Copilot CLI shows the buyer MCP approval form. Approve only after checking the quote and recipients. A declined or unavailable approval sends no payment.",
@@ -2221,6 +2221,14 @@
         "title": "Autoriser les achats par agent",
         "description": "Gratuit et Pro : permettre à cet agent de préparer des checkouts WRHSE avec le burner wallet configuré localement par le client. Chaque paiement nécessite toujours l'approbation du client."
       },
+      "wishlistRead": {
+        "title": "Lire la liste de souhaits et les tendances de prix",
+        "description": "Gratuit et Pro : consulter les produits et groupes enregistrés, les moyennes de prix suivies et rechercher des produits dans les zones de boutiques enregistrées."
+      },
+      "wishlistTrack": {
+        "title": "Suivre les prix de la liste de souhaits",
+        "description": "Gratuit et Pro : activer ou arrêter le suivi quotidien des prix pour les produits et groupes enregistrés."
+      },
       "ordersManage": {
         "title": "Archiver les commandes terminées et les billets utilisés",
         "description": "Pro : archiver les commandes livrées et les billets utilisés, puis restaurer les enregistrements archivés. L'historique des commandes et des entrées est conservé."
@@ -2523,6 +2531,31 @@
         "RECONCILIATION_STALLED": "Les vérifications des paiements en arrière-plan sont en retard.",
         "SERVICE_RESTARTED": "Le service de paiement a redémarré après une erreur inattendue et est en cours de rétablissement."
       }
+    },
+    "marketPrices": {
+      "eyebrow": "Tendances du marché",
+      "heading": "Prix quotidiens par secteur",
+      "lead": "Suivez le prix quotidien moyen que les acheteurs paieraient dans chaque secteur. Seules les annonces publiques actives sont prises en compte.",
+      "localPreview": "Données de démonstration locales",
+      "dailyAverage": "Moyenne quotidienne - USDC",
+      "loading": "Chargement de l'historique quotidien des prix",
+      "error": "Impossible de charger l'historique des prix du marché.",
+      "noHistory": "Les moyennes quotidiennes sont en cours de collecte. Revenez après le premier relevé.",
+      "chooseArea": "Choisir un secteur de produits",
+      "selectArea": "Afficher la tendance des prix pour {{area}}",
+      "currentAverage": "Prix moyen actuel",
+      "periodMovement": "variation sur la période sélectionnée",
+      "range": "Période du graphique",
+      "ranges": {
+        "7": "7 jours",
+        "30": "30 jours",
+        "90": "90 jours",
+        "365": "1 an"
+      },
+      "chartLabel": "Prix moyen quotidien",
+      "productsCount_one": "{{count}} annonce publique active relevée",
+      "productsCount_other": "{{count}} annonces publiques actives relevées",
+      "updated": "Dernier relevé : {{date}}"
     },
     "components": {
       "heading": "Ce que nous surveillons",

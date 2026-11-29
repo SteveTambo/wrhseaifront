@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchStatus } from "./statusApi";
+import { fetchPriceTrends, fetchStatus } from "./statusApi";
 
 const fetchMock = vi.fn();
 
@@ -26,6 +26,26 @@ const body = {
     ],
   },
   ivana: { state: "unknown", incidents: [] },
+};
+
+const priceTrends = {
+  generatedAt: "2026-11-29T12:00:00Z",
+  currency: "USDC",
+  areas: [
+    {
+      id: 2,
+      slug: "fashion",
+      name: "Fashion",
+      productCount: 18,
+      points: [
+        {
+          date: "2026-11-28",
+          averagePrice: 42.5,
+          productCount: 18,
+        },
+      ],
+    },
+  ],
 };
 
 function respond(json: unknown, ok = true) {
@@ -89,5 +109,32 @@ describe("fetchStatus", () => {
     await vi.advanceTimersByTimeAsync(8000);
     await assertion;
     vi.useRealTimers();
+  });
+});
+
+describe("fetchPriceTrends", () => {
+  it("requests a public time range without credentials and validates the data", async () => {
+    respond(priceTrends);
+    const result = await fetchPriceTrends({ days: 90 });
+    expect(result.areas[0].points[0].averagePrice).toBe(42.5);
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(
+      /price-trends\?days=90$/,
+    );
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({
+      credentials: "omit",
+    });
+  });
+
+  it("rejects malformed area snapshots", async () => {
+    respond({
+      ...priceTrends,
+      areas: [
+        {
+          ...priceTrends.areas[0],
+          points: [{ date: "not-a-day", averagePrice: -1, productCount: 0 }],
+        },
+      ],
+    });
+    await expect(fetchPriceTrends()).rejects.toThrow();
   });
 });

@@ -3,6 +3,8 @@ import { act, render, screen, within } from "@testing-library/react";
 import "../../i18n";
 import Status from "./Status";
 
+vi.mock("./StatusPriceTrends", () => ({ default: () => null }));
+
 type Incident = Record<string, unknown>;
 
 const NOW = Date.parse("2026-10-20T12:00:00Z");

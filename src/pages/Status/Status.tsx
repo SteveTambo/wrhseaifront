@@ -5,6 +5,7 @@ import ServiceIncidents from "./StatusIncidents";
 import StatusFlow from "./StatusFlow";
 import StatusComponents from "./StatusComponents";
 import StatusInfo from "./StatusInfo";
+import StatusPriceTrends from "./StatusPriceTrends";
 import { bannerState, nodeStates, relativeTime } from "./statusModel";
 import { useStatus } from "./useStatus";
 import "./Status.scss";
@@ -71,6 +72,10 @@ export default function Status() {
       <section className="stsSection">
         <h2 className="stsHeading">{t("status.components.heading")}</h2>
         <StatusComponents phase={phase} />
+      </section>
+
+      <section className="stsSection">
+        <StatusPriceTrends />
       </section>
 
       <section className="stsSection">

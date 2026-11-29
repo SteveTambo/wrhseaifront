@@ -859,17 +859,19 @@ bottom border (the generic list rule used to remove it from the last row).
 Buyer checkout does not run in this repository. Customers choose one of two
 local, independently versioned packages:
 
-| Package               | Local source                                                                       | Network and payment       |
-| --------------------- | ---------------------------------------------------------------------------------- | ------------------------- |
-| `wrhse-buyer-mcp`     | `C:\merchantwrhse\wrhsebuyermcp` (`SteveTambo/wrhsebuyermcp`)                      | Solana Devnet checkout    |
-| `wrhse-arc-buyer-mcp` | `C:\merchantwrhse\wrhsearcbuyermcp` (local source copy; Git remote not configured) | Arc Testnet USDC checkout |
+| Package               | Local source                                                        | Network and payment       |
+| --------------------- | ------------------------------------------------------------------- | ------------------------- |
+| `wrhse-buyer-mcp`     | `C:\merchantwrhse\wrhsebuyermcp` (`SteveTambo/wrhsebuyermcp`)       | Solana Devnet checkout    |
+| `wrhse-arc-buyer-mcp` | `C:\merchantwrhse\wrhsearcbuyermcp` (`SteveTambo/wrhsearcbuyermcp`) | Arc Testnet USDC checkout |
 
 The customer runs the selected MCP locally. A WRHSE agent key with
 `checkout:purchase` authorizes intent creation; each package uses its own
 network-specific burner-wallet secret. Secrets stay in the local process.
-Both packages require explicit MCP form approval before signing. The local
-Arc package is version `0.1.4`; its setup commands and current Solana package
-version are maintained in `src/pages/WhatIsAgenticAi/BuyerMcpInstallOptions.tsx`.
+Both packages require explicit MCP form approval before signing. Their
+TypeScript sources build to compiled JavaScript for publishing; current
+versions and setup commands are maintained in
+`src/pages/WhatIsAgenticAi/BuyerMcpInstallOptions.tsx` (Solana `0.1.19`, Arc
+`0.1.8`).
 
 Arc `prepare_checkout` returns server-priced items, an item subtotal, VAT,
 transaction fee, full USDC total, the payer wallet and quote expiry. The order

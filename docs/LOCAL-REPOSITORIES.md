@@ -11,7 +11,7 @@ machine. Use these paths when a change spans more than one repository (see
 | WRHSE admin                | `C:\merchantwrhse\wrhseadmin`                | `SteveTambo/bigbwrhse`                | Operator admin                                                       |
 | WRHSE image skill          | `C:\merchantwrhse\wrhseimageskill`           | `SteveTambo/wrhseimageskill`          | Product image skill                                                  |
 | WRHSE Solana buyer MCP     | `C:\merchantwrhse\wrhsebuyermcp`             | `SteveTambo/wrhsebuyermcp`            | Customer-run Solana Devnet checkout MCP (`wrhse-buyer-mcp`)          |
-| WRHSE Arc buyer MCP source | `C:\merchantwrhse\wrhsearcbuyermcp`          | Not configured in this checkout       | Customer-run Arc Testnet USDC package source (`wrhse-arc-buyer-mcp`) |
+| WRHSE Arc buyer MCP source | `C:\merchantwrhse\wrhsearcbuyermcp`          | `SteveTambo/wrhsearcbuyermcp`         | Customer-run Arc Testnet USDC package source (`wrhse-arc-buyer-mcp`) |
 | IVANA payments server      | `C:\Projects\ivanaservertenant`              | `SteveTambo/ivanaservertenant`        | Payment intents, Solana Pay, settlement (production)                 |
 | IVANA checkout SDK         | `C:\Projects\ivana-checkout-sdk`             | `SteveTambo/ivana-checkout-sdk`       | `@habix/ivana-checkout`, Solana                                      |
 | IVANA EVM checkout SDK     | `C:\Projects\ivana-evm-checkout-sdk`         | `SteveTambo/ivana-evm-checkout-sdk`   | EVM checkout SDK                                                     |
@@ -24,9 +24,10 @@ under `C:\Projects`, and the IVANA dashboard is under `C:\DASHBOARDIVANA`.
 The Solana and Arc buyer MCPs are separate npm packages and use separate
 network-specific burner wallets. The storefront buyer setup section contains
 the corresponding setup commands and versions; update it whenever either
-package is released. Both require the `checkout:purchase` agent-key scope and
-explicit user approval before signing. The Arc package is version `0.1.4` for
-the checkout-flow improvements documented in [CODE-SPEC.md](CODE-SPEC.md).
+package is released. Both are authored in TypeScript and publish compiled
+JavaScript. Current versions are Solana `0.1.19` and Arc `0.1.8`. Both require
+the `checkout:purchase` agent-key scope and explicit user approval before
+signing.
 
 `C:\merchantwrhse\wrhseclient-deploy-accessories` and
 `C:\merchantwrhse\wrhseclient.worktrees` are extra checkouts of this repository,

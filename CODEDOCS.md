@@ -129,7 +129,7 @@ approval and buyer-country visibility. The endpoint details are in
 | IVANA payments service          | `ivanaservertenant`             | `C:\Projects\ivanaservertenant`              | Render web service                                     | https://ivanaservertenant.onrender.com/api |
 | IVANA merchant dashboard        | `ivanaueyetenantdashboard`      | `C:\DASHBOARDIVANA\ivanaueyetenantdashboard` | Cloudflare Worker (static SPA)                         | https://ivanabeta.habixgroup.top           |
 | IVANA Checkout SDK              | `SteveTambo/ivana-checkout-sdk` | `C:\Projects\ivana-checkout-sdk`             | npm `@habix/ivana-checkout`                            | —                                          |
-| Buyer checkout MCP              | `SteveTambo/wrhsebuyermcp`      | `C:\merchantwrhse\wrhsebuyermcp`             | Local stdio MCP (`wrhse-buyer-mcp`, `main` is 0.1.18)  | The customer's machine                     |
+| Buyer checkout MCPs             | `SteveTambo/wrhsebuyermcp`, `SteveTambo/wrhsearcbuyermcp` | `C:\merchantwrhse\wrhsebuyermcp`, `C:\merchantwrhse\wrhsearcbuyermcp` | Local stdio MCPs (`wrhse-buyer-mcp` 0.1.19, `wrhse-arc-buyer-mcp` 0.1.8) | The customer's machine |
 
 IVANA is a separate product with its own database. WRHSE depends on it for
 every payment but owns none of its data; its own operating documents live in
@@ -2790,14 +2790,16 @@ local, independently versioned packages:
 | Package               | Local source                                                                       | Network and payment       |
 | --------------------- | ---------------------------------------------------------------------------------- | ------------------------- |
 | `wrhse-buyer-mcp`     | `C:\merchantwrhse\wrhsebuyermcp` (`SteveTambo/wrhsebuyermcp`)                      | Solana Devnet checkout    |
-| `wrhse-arc-buyer-mcp` | `C:\merchantwrhse\wrhsearcbuyermcp` (local source copy; Git remote not configured) | Arc Testnet USDC checkout |
+| `wrhse-arc-buyer-mcp` | `C:\merchantwrhse\wrhsearcbuyermcp` (`SteveTambo/wrhsearcbuyermcp`) | Arc Testnet USDC checkout |
 
 The customer runs the selected MCP locally. A WRHSE agent key with
 `checkout:purchase` authorizes intent creation; each package uses its own
 network-specific burner-wallet secret. Secrets stay in the local process.
-Both packages require explicit MCP form approval before signing. The local
-Arc package is version `0.1.4`; its setup commands and current Solana package
-version are maintained in `src/pages/WhatIsAgenticAi/BuyerMcpInstallOptions.tsx`.
+Both packages require explicit MCP form approval before signing. Their
+TypeScript sources build to compiled JavaScript for publishing; current
+versions and setup commands are maintained in
+`src/pages/WhatIsAgenticAi/BuyerMcpInstallOptions.tsx` (Solana `0.1.19`, Arc
+`0.1.8`).
 
 Arc `prepare_checkout` returns server-priced items, an item subtotal, VAT,
 transaction fee, full USDC total, the payer wallet and quote expiry. The order
@@ -3296,17 +3298,18 @@ so treat that page as Payments-owned.
 
 Two separately installed npm packages run beside Codex or Copilot. The
 Solana package is `wrhse-buyer-mcp` in `C:\merchantwrhse\wrhsebuyermcp`; the
-Arc package is `wrhse-arc-buyer-mcp` in the local source copy at
-`C:\merchantwrhse\wrhsearcbuyermcp` (version `0.1.4`; no Git remote is
-configured in this checkout). Both use a WRHSE agent
+Arc package is `wrhse-arc-buyer-mcp` in
+`C:\merchantwrhse\wrhsearcbuyermcp` (`SteveTambo/wrhsearcbuyermcp`). Both
+packages are authored in TypeScript and publish compiled JavaScript. Their
+current versions are Solana `0.1.19` and Arc `0.1.8`. They use a WRHSE agent
 key with `checkout:purchase` to create intents, then sign from a local,
 network-specific burner wallet only after explicit MCP form approval.
 
 | Module                    | Files                                                                                                        | Public surface                                                                                                                     | Free to change on its own                                                  |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| **Solana buyer checkout** | `src/buyer-checkout.js`, `src/transaction-guard.js`, `src/main.js`, `src/tools.js`                           | Tool names and the rule that a declined or unavailable approval signs nothing                                                      | Receipt layout, logging, recovery copy                                     |
-| **Arc buyer checkout**    | `src/buyer.js`, `src/arc-payment.js`, `src/local-wallet.js`, `src/main.js`, `src/tools.js`, `src/receipt.js` | Arc Testnet USDC intent, exact allowance and quote-bound payment; approval and recovery guarantees                                 | Receipt layout and safe user-facing copy                                   |
-| **Client setup**          | `src/codex-config.js`, `src/copilot-config.js`, `src/cli.js`                                                 | `setup codex` and `setup copilot`; Codex `purchase_checkout` stays `approval_mode = "prompt"` and `mcp_elicitations` stays enabled | Prompt wording, as long as setup still refuses to copy secrets into config |
+| **Solana buyer checkout** | `src/buyer-checkout.ts`, `src/transaction-guard.ts`, `src/main.ts`, `src/tools.ts`                           | Tool names and the rule that a declined or unavailable approval signs nothing                                                      | Receipt layout, logging, recovery copy                                     |
+| **Arc buyer checkout**    | `src/buyer.ts`, `src/arc-payment.ts`, `src/local-wallet.ts`, `src/main.ts`, `src/tools.ts`, `src/receipt.ts` | Arc Testnet USDC intent, exact allowance and quote-bound payment; approval and recovery guarantees                                 | Receipt layout and safe user-facing copy                                   |
+| **Client setup**          | `src/codex-config.ts`, `src/copilot-config.ts`, `src/cli.ts`                                                 | `setup codex` and `setup copilot`; Codex `purchase_checkout` stays `approval_mode = "prompt"` and `mcp_elicitations` stays enabled | Prompt wording, as long as setup still refuses to copy secrets into config |
 
 Codex Full access records the thread as `approval_policy: "never"`. That
 policy answers the buyer form immediately as a decline, so purchase tools send

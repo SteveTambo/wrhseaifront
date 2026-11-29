@@ -76,6 +76,107 @@ function WishlistEmpty({ tab }: { tab: WishlistTab }) {
   );
 }
 
+function WishlistProductGroups({
+  products,
+  groups,
+  groupName,
+  groupError,
+  creatingGroup,
+  movingProduct,
+  onGroupNameChange,
+  onCreateGroup,
+  onMoveProduct,
+}: {
+  products: WishlistProductItem[];
+  groups: WishlistProductGroup[];
+  groupName: string;
+  groupError: "groupCreateError" | "groupMoveError" | null;
+  creatingGroup: boolean;
+  movingProduct: boolean;
+  onGroupNameChange: (name: string) => void;
+  onCreateGroup: () => void;
+  onMoveProduct: (productId: string, groupId: string) => void;
+}) {
+  const { t } = useTranslation();
+  const generalGroupId = groups.find((group) => group.name === "General")?.id;
+  const groupedProducts = groups.map((group) => ({
+    group,
+    items: products.filter(
+      (item) => (item.groupId ?? generalGroupId) === group.id,
+    ),
+  }));
+
+  return (
+    <>
+      <form
+        className="wishlistGroupToolbar"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onCreateGroup();
+        }}
+      >
+        <div className="wishlistGroupNameField">
+          <label htmlFor="wishlist-group-name">
+            {t("pagesText.wishlist.groupNameLabel")}
+          </label>
+          <input
+            id="wishlist-group-name"
+            value={groupName}
+            onChange={(event) => onGroupNameChange(event.target.value)}
+            maxLength={40}
+            placeholder={t("pagesText.wishlist.groupNamePlaceholder")}
+          />
+        </div>
+        <button type="submit" disabled={creatingGroup || !groupName.trim()}>
+          {creatingGroup
+            ? t("pagesText.wishlist.addingGroup")
+            : t("pagesText.wishlist.addGroup")}
+        </button>
+      </form>
+      {groupError && (
+        <p className="wishlistActionError" role="alert">
+          {groupError === "groupCreateError"
+            ? t("pagesText.wishlist.groupCreateError")
+            : t("pagesText.wishlist.groupMoveError")}
+        </p>
+      )}
+      {groupedProducts.map(({ group, items: groupItems }) => (
+        <section
+          className="wishlistGroupSection"
+          key={group.id}
+          aria-labelledby={`wishlist-group-${group.id}`}
+        >
+          <header className="wishlistGroupHeader">
+            <h3 id={`wishlist-group-${group.id}`}>{group.name}</h3>
+            <span>
+              {t("pagesText.wishlist.groupItemCount", {
+                count: groupItems.length,
+              })}
+            </span>
+          </header>
+          {groupItems.length > 0 ? (
+            <div className="wishlistGrid">
+              {groupItems.map((item) => (
+                <WishlistProductCard
+                  key={item.id}
+                  item={item}
+                  groups={groups}
+                  onGroupChange={(groupId) => onMoveProduct(item.id, groupId)}
+                  updatingGroup={movingProduct}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="wishlistGroupEmpty">
+              {t("pagesText.wishlist.groupEmpty")}
+            </p>
+          )}
+        </section>
+      ))}
+    </>
+  );
+}
+
 function WishlistCollection({
   items,
   tab,
@@ -117,13 +218,6 @@ function WishlistCollection({
     tab === "products"
       ? t("pagesText.wishlist.productsTab")
       : t("pagesText.wishlist.storesTab");
-  const generalGroupId = groups.find((group) => group.name === "General")?.id;
-  const groupedProducts = groups.map((group) => ({
-    group,
-    items: productItems.filter(
-      (item) => (item.groupId ?? generalGroupId) === group.id,
-    ),
-  }));
   const storesByArea = new Map<string, WishlistStoreItem[]>();
   for (const item of storeItems) {
     const areaName = item.areaName?.trim() || t("pagesText.wishlist.otherArea");
@@ -170,78 +264,17 @@ function WishlistCollection({
           <WishlistEmpty tab={tab} />
         )}
         {loadState === "ready" && tab === "products" && (
-          <>
-            <form
-              className="wishlistGroupToolbar"
-              onSubmit={(event) => {
-                event.preventDefault();
-                onCreateGroup();
-              }}
-            >
-              <div className="wishlistGroupNameField">
-                <label htmlFor="wishlist-group-name">
-                  {t("pagesText.wishlist.groupNameLabel")}
-                </label>
-                <input
-                  id="wishlist-group-name"
-                  value={groupName}
-                  onChange={(event) => onGroupNameChange(event.target.value)}
-                  maxLength={40}
-                  placeholder={t("pagesText.wishlist.groupNamePlaceholder")}
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={creatingGroup || !groupName.trim()}
-              >
-                {creatingGroup
-                  ? t("pagesText.wishlist.addingGroup")
-                  : t("pagesText.wishlist.addGroup")}
-              </button>
-            </form>
-            {groupError && (
-              <p className="wishlistActionError" role="alert">
-                {groupError === "groupCreateError"
-                  ? t("pagesText.wishlist.groupCreateError")
-                  : t("pagesText.wishlist.groupMoveError")}
-              </p>
-            )}
-            {groupedProducts.map(({ group, items: groupItems }) => (
-              <section
-                className="wishlistGroupSection"
-                key={group.id}
-                aria-labelledby={`wishlist-group-${group.id}`}
-              >
-                <header className="wishlistGroupHeader">
-                  <h3 id={`wishlist-group-${group.id}`}>{group.name}</h3>
-                  <span>
-                    {t("pagesText.wishlist.groupItemCount", {
-                      count: groupItems.length,
-                    })}
-                  </span>
-                </header>
-                {groupItems.length > 0 ? (
-                  <div className="wishlistGrid">
-                    {groupItems.map((item) => (
-                      <WishlistProductCard
-                        key={item.id}
-                        item={item}
-                        groups={groups}
-                        onGroupChange={(groupId) =>
-                          onMoveProduct(item.id, groupId)
-                        }
-                        updatingGroup={movingProduct}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="wishlistGroupEmpty">
-                    {t("pagesText.wishlist.groupEmpty")}
-                  </p>
-                )}
-              </section>
-            ))}
-          </>
+          <WishlistProductGroups
+            products={productItems}
+            groups={groups}
+            groupName={groupName}
+            groupError={groupError}
+            creatingGroup={creatingGroup}
+            movingProduct={movingProduct}
+            onGroupNameChange={onGroupNameChange}
+            onCreateGroup={onCreateGroup}
+            onMoveProduct={onMoveProduct}
+          />
         )}
         {loadState === "ready" && tab === "stores" && storeItems.length > 0 && (
           <div className="wishlistAreaGroups">

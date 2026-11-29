@@ -36,20 +36,43 @@ const statusResponseSchema = z.object({
   }),
 });
 
+const priceTrendsResponseSchema = z.object({
+  generatedAt: z.string(),
+  currency: z.literal("USDC"),
+  areas: z.array(
+    z.object({
+      id: z.number().check(z.int(), z.positive()),
+      slug: z.string().check(z.minLength(1)),
+      name: z.string().check(z.minLength(1)),
+      productCount: z.number().check(z.int(), z.nonnegative()),
+      points: z.array(
+        z.object({
+          date: z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/)),
+          averagePrice: z.number().check(z.nonnegative()),
+          productCount: z.number().check(z.int(), z.nonnegative()),
+        }),
+      ),
+    }),
+  ),
+});
+
 export type StatusIncident = z.infer<typeof incidentSchema>;
 export type StatusResponse = z.infer<typeof statusResponseSchema>;
 export type ServiceState = StatusResponse["ivana"]["state"];
+export type PriceTrendDays = 7 | 30 | 90 | 365;
+export type PriceTrendsResponse = z.infer<typeof priceTrendsResponseSchema>;
 
-export async function fetchStatus({
-  signal,
-}: { signal?: AbortSignal } = {}): Promise<StatusResponse> {
+async function fetchPublicJson(
+  url: string,
+  signal?: AbortSignal,
+): Promise<unknown> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   const forward = () => controller.abort();
   if (signal?.aborted) controller.abort();
   signal?.addEventListener("abort", forward, { once: true });
   try {
-    const response = await fetch(`${config.apiUrl}/status`, {
+    const response = await fetch(url, {
       method: "GET",
       credentials: "omit",
       headers: { Accept: "application/json" },
@@ -57,20 +80,46 @@ export async function fetchStatus({
     });
     if (!response.ok)
       throw new Error(`Status request failed (${response.status})`);
-    const parsed = statusResponseSchema.parse(await response.json());
-    return {
-      ...parsed,
-      wrhse: {
-        ...parsed.wrhse,
-        incidents: parsed.wrhse.incidents.slice(0, MAX_INCIDENTS),
-      },
-      ivana: {
-        ...parsed.ivana,
-        incidents: parsed.ivana.incidents.slice(0, MAX_INCIDENTS),
-      },
-    };
+    return await response.json();
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener("abort", forward);
   }
+}
+
+const publicStatusUrl = import.meta.env.DEV
+  ? "/api/mock/status"
+  : `${config.apiUrl}/status`;
+
+export async function fetchStatus({
+  signal,
+}: { signal?: AbortSignal } = {}): Promise<StatusResponse> {
+  const parsed = statusResponseSchema.parse(
+    await fetchPublicJson(publicStatusUrl, signal),
+  );
+  return {
+    ...parsed,
+    wrhse: {
+      ...parsed.wrhse,
+      incidents: parsed.wrhse.incidents.slice(0, MAX_INCIDENTS),
+    },
+    ivana: {
+      ...parsed.ivana,
+      incidents: parsed.ivana.incidents.slice(0, MAX_INCIDENTS),
+    },
+  };
+}
+
+export async function fetchPriceTrends({
+  days = 30,
+  signal,
+}: {
+  days?: PriceTrendDays;
+  signal?: AbortSignal;
+} = {}): Promise<PriceTrendsResponse> {
+  const params = new URLSearchParams({ days: String(days) });
+  const url = import.meta.env.DEV
+    ? `/api/mock/status/price-trends?${params}`
+    : `${config.apiUrl}/status/price-trends?${params}`;
+  return priceTrendsResponseSchema.parse(await fetchPublicJson(url, signal));
 }

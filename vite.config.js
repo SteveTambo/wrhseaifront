@@ -16,6 +16,7 @@ import {
 import { WALLETCONNECT_PROJECT_ID } from "./scripts/public-build-config.mjs";
 
 const wishlistMockPort = process.env.WRHSE_WISHLIST_MOCK_PORT || "4178";
+const statusMockPort = process.env.WRHSE_STATUS_MOCK_PORT || "4180";
 
 // `npm run dev` bypasses server.js and the Worker, so serve store
 // manifests here too.
@@ -62,8 +63,18 @@ export default defineConfig((configEnv) => {
   return {
     server: {
       proxy: {
+        "/api/mock/areas": {
+          target: `http://127.0.0.1:${statusMockPort}`,
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/api\/mock/, ""),
+        },
         "/api/mock/wishlist": {
           target: `http://127.0.0.1:${wishlistMockPort}`,
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/api\/mock/, ""),
+        },
+        "/api/mock/status": {
+          target: `http://127.0.0.1:${statusMockPort}`,
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/api\/mock/, ""),
         },

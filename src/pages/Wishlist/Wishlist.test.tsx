@@ -71,6 +71,23 @@ function renderWishlist() {
   );
 }
 
+function deferProductGroupMove() {
+  let finishMove: (() => void) | undefined;
+  mocks.assignWishlistProductGroup.mockImplementation(
+    async (productId, groupId) => {
+      await new Promise<void>((resolve) => {
+        finishMove = resolve;
+      });
+      wishlistItems = wishlistItems.map((item) =>
+        item.type === "product" && item.id === productId
+          ? { ...item, groupId }
+          : item,
+      );
+    },
+  );
+  return () => finishMove?.();
+}
+
 describe("Wishlist", () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -154,19 +171,7 @@ describe("Wishlist", () => {
   });
 
   it("creates product groups and moves saved products between them", async () => {
-    let finishMove: (() => void) | undefined;
-    mocks.assignWishlistProductGroup.mockImplementation(
-      async (productId, groupId) => {
-        await new Promise<void>((resolve) => {
-          finishMove = resolve;
-        });
-        wishlistItems = wishlistItems.map((item) =>
-          item.type === "product" && item.id === productId
-            ? { ...item, groupId }
-            : item,
-        );
-      },
-    );
+    const finishMove = deferProductGroupMove();
     renderWishlist();
 
     expect(
@@ -202,7 +207,7 @@ describe("Wishlist", () => {
       screen.getByRole("status", { name: "Moving product between groups" }),
     ).toBeVisible();
     expect(screen.getByRole("article")).toHaveAttribute("aria-busy", "true");
-    finishMove?.();
+    finishMove();
     expect(
       await within(
         screen.getByRole("region", { name: "Gift ideas" }),

@@ -55,6 +55,36 @@ const ListProductCards = memo(function ListProductCards({
   );
 });
 
+const ListFreshnessStatus = ({
+  refreshFailed,
+  refreshing,
+  onRetry,
+}: {
+  refreshFailed: boolean;
+  refreshing: boolean;
+  onRetry: () => void;
+}) => {
+  const { t } = useTranslation();
+  if (refreshFailed) {
+    return (
+      <div className="listFreshnessNotice">
+        <span role="status">{t("list.refreshFailed")}</span>
+        <button type="button" onClick={onRetry}>
+          {t("list.tryAgain")}
+        </button>
+      </div>
+    );
+  }
+  if (refreshing) {
+    return (
+      <p className="listRefreshing" role="status">
+        {t("list.refreshing")}
+      </p>
+    );
+  }
+  return null;
+};
+
 const List = ({
   tenantSlug,
   shareToken,
@@ -166,18 +196,12 @@ const List = ({
         <span className="srOnly" role="status">
           {t("list.loading")}
         </span>
-      ) : refreshFailed ? (
-        <div className="listFreshnessNotice">
-          <span role="status">{t("list.refreshFailed")}</span>
-          <button type="button" onClick={() => productsQuery.refetch()}>
-            {t("list.tryAgain")}
-          </button>
-        </div>
-      ) : refreshing ? (
-        <p className="listRefreshing" role="status">
-          {t("list.refreshing")}
-        </p>
       ) : null}
+      <ListFreshnessStatus
+        refreshFailed={refreshFailed}
+        refreshing={refreshing}
+        onRetry={() => productsQuery.refetch()}
+      />
       <div
         className={`list${updating ? " listUpdating" : ""}`}
         aria-busy={loading || updating || refreshing}

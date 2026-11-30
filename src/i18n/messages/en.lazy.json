@@ -620,6 +620,8 @@
       "storesEmptyAction": "Explore stores",
       "groupNameLabel": "New product group",
       "groupNamePlaceholder": "e.g. Summer gifts",
+      "groupOrganizerTitle": "Keep your wishlist in order",
+      "groupOrganizerBody": "Create a group for a shopping list. New products start in General.",
       "addGroup": "Add group",
       "addingGroup": "Adding…",
       "productGroup": "Product group",

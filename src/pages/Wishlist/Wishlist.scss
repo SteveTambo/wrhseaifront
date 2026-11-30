@@ -261,71 +261,148 @@
   }
 
   .wishlistGroupToolbar {
-    display: flex;
-    align-items: end;
-    gap: 12px;
-    width: fit-content;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 430px);
+    align-items: center;
+    gap: 22px;
+    width: 100%;
     max-width: 100%;
-    margin: 0 0 26px;
+    margin: 0 0 30px;
+    padding: 18px 20px;
+    border: 1px solid var(--wishlist-border);
+    border-radius: 16px;
+    background:
+      radial-gradient(
+        90% 150% at 0% 0%,
+        var(--color-accent-soft),
+        transparent 70%
+      ),
+      var(--color-paper);
+    box-shadow: 0 8px 26px var(--color-nav-border);
 
-    .wishlistGroupNameField {
+    .wishlistGroupToolbarIntro {
       display: flex;
-      flex: 0 1 320px;
-      flex-direction: column;
+      align-items: center;
+      gap: 13px;
       min-width: 0;
     }
 
-    .wishlistGroupNameField label {
+    .wishlistGroupToolbarIcon {
+      display: grid;
+      flex: 0 0 44px;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--color-profile-divider);
+      border-radius: 13px;
+      color: var(--color-accent);
+      background: var(--color-paper);
+
+      svg {
+        width: 23px;
+        height: 23px;
+      }
+    }
+
+    .wishlistGroupToolbarIntro strong {
       display: block;
-      margin-bottom: 7px;
+      margin-bottom: 4px;
+      color: var(--wishlist-ink);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .wishlistGroupToolbarIntro p {
+      margin: 0;
       color: var(--wishlist-muted);
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .wishlistGroupCreateFields {
+      display: flex;
+      align-items: end;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .wishlistGroupNameField {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+
+      > span {
+        color: var(--wishlist-muted);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
     }
 
     input {
       box-sizing: border-box;
-      width: min(320px, 42vw);
+      width: 100%;
       max-width: 100%;
       min-width: 0;
-      min-height: 46px;
-      padding: 0 13px;
+      min-height: 44px;
+      padding: 0 12px;
       border: 1px solid var(--wishlist-border);
-      border-radius: 10px;
+      border-radius: 11px;
       color: var(--wishlist-ink);
       background: var(--color-paper);
       font: inherit;
       font-size: 13px;
       transition:
         border-color 150ms ease,
-        box-shadow 150ms ease;
+        box-shadow 150ms ease,
+        background-color 150ms ease;
 
       &:focus-visible {
         outline: 0;
         border-color: var(--color-accent);
         box-shadow: 0 0 0 3px var(--color-accent-soft);
       }
+
+      &::placeholder {
+        color: var(--wishlist-muted);
+        opacity: 0.75;
+      }
     }
 
     button {
-      min-height: 46px;
-      padding: 0 19px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 15px;
       border: 0;
-      border-radius: 10px;
+      border-radius: 11px;
       color: var(--color-paper);
       background: var(--wishlist-ink);
       font: inherit;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       transition:
         background-color 150ms ease,
-        transform 150ms ease;
+        transform 150ms ease,
+        box-shadow 150ms ease;
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
 
       &:hover:not(:disabled) {
         background: var(--color-accent);
         transform: translateY(-1px);
+        box-shadow: 0 7px 16px var(--color-nav-border);
       }
 
       &:focus-visible {
@@ -377,30 +454,74 @@
   }
 
   .wishlistProductGroupControl {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-top: 13px;
+    gap: 12px;
+    margin-top: 0;
+    padding: 11px 12px;
+    border: 1px solid var(--wishlist-border);
+    border-radius: 12px;
     color: var(--wishlist-muted);
     font-size: 11px;
     font-weight: 700;
+    background: var(--color-surface-neutral);
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+
+    &:focus-within {
+      border-color: var(--color-accent);
+      background: var(--color-paper);
+    }
+
+    .wishlistProductGroupLabel {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+
+      svg {
+        width: 17px;
+        height: 17px;
+        color: var(--color-accent);
+      }
+    }
+
+    .wishlistProductGroupSelect {
+      position: relative;
+      display: block;
+      min-width: 0;
+    }
 
     select {
+      box-sizing: border-box;
+      width: 100%;
       min-width: 0;
-      max-width: 62%;
       min-height: 34px;
-      padding: 0 26px 0 10px;
-      border: 1px solid var(--wishlist-border);
+      padding: 0 10px;
+      border: 1px solid transparent;
       border-radius: 8px;
       color: var(--wishlist-ink);
       background: var(--color-paper);
       font: inherit;
-      font-size: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition:
+        border-color 150ms ease,
+        box-shadow 150ms ease;
 
       &:focus-visible {
-        outline: 2px solid var(--color-accent);
-        outline-offset: 2px;
+        outline: 0;
+        border-color: var(--color-accent);
+        box-shadow: 0 0 0 3px var(--color-accent-soft);
+      }
+
+      &:disabled {
+        cursor: wait;
+        opacity: 0.65;
       }
     }
   }
@@ -932,6 +1053,10 @@
       padding: 38px 16px 72px;
     }
 
+    .wishlistGroupToolbar {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .wishlistCollectionHead {
       align-items: center;
       gap: 12px;
@@ -968,13 +1093,12 @@
     }
 
     .wishlistGroupToolbar {
-      width: 100%;
-      align-items: stretch;
-      flex-wrap: wrap;
-      max-width: none;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      padding: 15px;
 
-      .wishlistGroupNameField {
-        flex: 1 1 100%;
+      .wishlistGroupCreateFields {
+        align-items: end;
       }
 
       input {
@@ -983,7 +1107,12 @@
     }
 
     .wishlistGroupToolbar button {
-      margin-left: auto;
+      padding: 0 12px;
+    }
+
+    .wishlistProductGroupControl {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 7px;
     }
 
     .wishlistGroupHeader h3 {

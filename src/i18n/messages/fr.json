@@ -778,6 +778,9 @@
     "addFailed": "Impossible d'ajouter cet article à votre panier. Réessayez."
   },
   "list": {
+    "loading": "Chargement des produits…",
+    "refreshing": "Actualisation des informations sur les produits…",
+    "refreshFailed": "Impossible d’actualiser les informations sur les produits. Les prix et la disponibilité peuvent être obsolètes ; ils seront vérifiés à nouveau au paiement.",
     "tryAgainLater": "Veuillez réessayer dans un instant.",
     "tryAgain": "Réessayer",
     "noMatch": "Aucun produit ne correspond à ces filtres."

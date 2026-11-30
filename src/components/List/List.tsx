@@ -154,44 +154,67 @@ const List = ({
   const loading = productsQuery.isPending;
   const error = productsQuery.isError && !data;
   const updating = productsQuery.isPlaceholderData;
+  const refreshing =
+    productsQuery.isRefetching &&
+    !productsQuery.isFetchingNextPage &&
+    Boolean(data?.length);
+  const refreshFailed = productsQuery.isRefetchError && Boolean(data?.length);
 
   return (
-    <div
-      className={`list${updating ? " listUpdating" : ""}`}
-      aria-busy={updating}
-    >
-      {error ? (
-        <ErrorState compact message={t("list.tryAgainLater")}>
+    <>
+      {loading && !data ? (
+        <span className="srOnly" role="status">
+          {t("list.loading")}
+        </span>
+      ) : refreshFailed ? (
+        <div className="listFreshnessNotice">
+          <span role="status">{t("list.refreshFailed")}</span>
           <button type="button" onClick={() => productsQuery.refetch()}>
             {t("list.tryAgain")}
           </button>
-        </ErrorState>
-      ) : loading ? (
-        Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)
-      ) : data?.length === 0 ? (
-        <p>{t("list.noMatch")}</p>
-      ) : (
-        <>
-          <ListProductCards data={data} shareToken={shareToken} />
-          {!updating &&
-            (productsQuery.hasNextPage ||
-              productsQuery.isFetchNextPageError) && (
-              <button
-                type="button"
-                className="listLoadMore"
-                onClick={() => productsQuery.fetchNextPage()}
-                disabled={productsQuery.isFetchingNextPage}
-              >
-                {productsQuery.isFetchingNextPage
-                  ? "Loading…"
-                  : productsQuery.isFetchNextPageError
-                    ? "Couldn't load more. Try again"
-                    : "Load more products"}
-              </button>
-            )}
-        </>
-      )}
-    </div>
+        </div>
+      ) : refreshing ? (
+        <p className="listRefreshing" role="status">
+          {t("list.refreshing")}
+        </p>
+      ) : null}
+      <div
+        className={`list${updating ? " listUpdating" : ""}`}
+        aria-busy={loading || updating || refreshing}
+      >
+        {error ? (
+          <ErrorState compact message={t("list.tryAgainLater")}>
+            <button type="button" onClick={() => productsQuery.refetch()}>
+              {t("list.tryAgain")}
+            </button>
+          </ErrorState>
+        ) : loading ? (
+          Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)
+        ) : data?.length === 0 ? (
+          <p role="status">{t("list.noMatch")}</p>
+        ) : (
+          <>
+            <ListProductCards data={data} shareToken={shareToken} />
+            {!updating &&
+              (productsQuery.hasNextPage ||
+                productsQuery.isFetchNextPageError) && (
+                <button
+                  type="button"
+                  className="listLoadMore"
+                  onClick={() => productsQuery.fetchNextPage()}
+                  disabled={productsQuery.isFetchingNextPage}
+                >
+                  {productsQuery.isFetchingNextPage
+                    ? "Loading…"
+                    : productsQuery.isFetchNextPageError
+                      ? "Couldn't load more. Try again"
+                      : "Load more products"}
+                </button>
+              )}
+          </>
+        )}
+      </div>
+    </>
   );
 };
 

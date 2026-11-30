@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { scan as scanAccessibility } from "./a11y";
 
 const areas = [
   { id: 1, slug: "events", name: "Events" },
@@ -70,7 +71,7 @@ async function fitsViewport(locator, width) {
   }
 }
 
-for (const width of [320, 375, 1280]) {
+for (const width of [320, 375, 1280, 1440]) {
   test(`store editors preserve visible tabs, brand accents and usable controls at ${width}px`, async ({
     page,
   }) => {
@@ -82,6 +83,11 @@ for (const width of [320, 375, 1280]) {
     // The first lazy merchant-route transform and data load can take longer on
     // a cold Vite server, so wait for the actual editor panel to render.
     await expect(details).toBeVisible({ timeout: 20_000 });
+    if (width === 375) {
+      await scanAccessibility(page, "merchant store details", {
+        include: ".storeProfileEditor",
+      });
+    }
     // Snapshots are Windows-specific; behavior assertions run everywhere.
     if (width === 1280 && process.platform === "win32") {
       await expect(page).toHaveScreenshot("store-editor.png", {
@@ -146,6 +152,11 @@ for (const width of [320, 375, 1280]) {
     await expect(
       page.getByRole("heading", { name: "Add a category", exact: true }),
     ).toBeVisible({ timeout: 20_000 });
+    if (width === 375) {
+      await scanAccessibility(page, "merchant category editor", {
+        include: ".storeCategoryEditor",
+      });
+    }
     await fitsViewport(
       page.locator(
         ".storeCategoryEditor .storeCategoryComposer, .storeCategoryEditor li, .storeCategoryEditor input, .storeCategoryEditor select",
@@ -167,5 +178,15 @@ for (const width of [320, 375, 1280]) {
     else expect(composer.x).toBeGreaterThan(collection.x);
     for (const badge of await page.locator(".storeEditorGraphic").all())
       await expect(badge).toHaveAttribute("aria-hidden", "true");
+
+    await page.goto("/account/store/products/new");
+    await expect(
+      page.getByRole("heading", { name: /add product/i }),
+    ).toBeVisible({ timeout: 20_000 });
+    if (width === 375) {
+      await scanAccessibility(page, "merchant product editor", {
+        include: ".productFormPage",
+      });
+    }
   });
 }

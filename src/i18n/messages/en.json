@@ -778,6 +778,9 @@
     "addFailed": "Couldn't add that to your cart. Try again."
   },
   "list": {
+    "loading": "Loading products…",
+    "refreshing": "Updating product information…",
+    "refreshFailed": "Product information couldn't be refreshed. Prices and availability may be out of date; checkout will check them again.",
     "tryAgainLater": "Please try again in a moment.",
     "tryAgain": "Try again",
     "noMatch": "No products match those filters."

@@ -2537,16 +2537,23 @@
     },
     "marketPrices": {
       "eyebrow": "Tendências do marketplace",
-      "heading": "Preços diários por área",
+      "heading": "Tendências diárias do marketplace por área",
       "lead": "Acompanhe o preço médio diário que os compradores pagariam em cada área. Apenas anúncios públicos ativos são incluídos.",
+      "quantityLead": "Acompanhe o estoque médio diário por anúncio público ativo em cada área de produtos. Anúncios sem quantidade registrada são excluídos.",
+      "metricFilter": "Escolha uma métrica do marketplace",
+      "priceMetric": "Preço",
+      "quantityMetric": "Quantidade",
       "localPreview": "Dados de demonstração locais",
       "dailyAverage": "Média diária - USDC",
+      "dailyQuantityAverage": "Estoque médio diário",
       "loading": "Carregando histórico diário de preços",
       "error": "Não foi possível carregar o histórico de preços do marketplace.",
       "noHistory": "As médias diárias estão sendo coletadas. Volte depois do primeiro registro.",
       "chooseArea": "Escolha uma área de produtos",
       "selectArea": "Mostrar tendência de preço para {{area}}",
+      "selectQuantityArea": "Mostrar tendência de quantidade para {{area}}",
       "currentAverage": "Preço médio atual",
+      "currentAverageQuantity": "Estoque médio por anúncio",
       "periodMovement": "variação no período selecionado",
       "range": "Período do gráfico",
       "ranges": {
@@ -2556,8 +2563,13 @@
         "365": "1 ano"
       },
       "chartLabel": "Preço médio diário",
+      "quantityChartLabel": "Estoque médio diário por anúncio",
+      "quantityUnit": "unidades / anúncio",
       "productsCount_one": "{{count}} anúncio público ativo incluído",
       "productsCount_other": "{{count}} anúncios públicos ativos incluídos",
+      "quantityCount_one": "{{count}} anúncio ativo com estoque registrado",
+      "quantityCount_other": "{{count}} anúncios ativos com estoque registrado",
+      "noQuantityHistory": "O histórico de quantidades é coletado diariamente. Volte após o primeiro registro.",
       "updated": "Último registro: {{date}}"
     },
     "components": {

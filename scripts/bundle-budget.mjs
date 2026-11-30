@@ -53,7 +53,9 @@ export const LIMITS = {
   // WalletConnect pairing adds a ~424 KB lazy chunk used only when desktop
   // checkout starts an Arc scan. The 5.49 MB measured total includes it; the
   // initial storefront and largest-chunk budget remain unchanged.
-  jsTotal: 5.55 * KB * KB,
+  // 2026-11-30: daily quantity trends add about 5 KB across the status route
+  // and localized labels; keep roughly 5 KB of headroom for small changes.
+  jsTotal: 5.56 * KB * KB,
   largestJs: 600 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.

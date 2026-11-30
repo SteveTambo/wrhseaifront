@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { renderWithQueryClient } from "../../test/renderWithQueryClient";
 
@@ -110,6 +110,70 @@ describe("List while a filter changes", () => {
       expect(screen.queryByText("Acme hoodie")).not.toBeInTheDocument(),
     );
     expect(screen.getAllByTestId("card-skeleton").length).toBeGreaterThan(0);
+  });
+});
+
+describe("List loading and empty states", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("announces the initial load while skeletons are visible", () => {
+    mocks.fetchProducts.mockImplementation(() => new Promise(() => {}));
+    renderWithQueryClient(
+      <List tenantSlug="acme" maxPrice={null} sort="asc" />,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent("Loading products…");
+    expect(document.querySelector(".list")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    expect(screen.getAllByTestId("card-skeleton")).toHaveLength(6);
+  });
+
+  it("announces an empty catalog as a status", async () => {
+    mocks.fetchProducts.mockResolvedValue([]);
+    renderWithQueryClient(
+      <List tenantSlug="acme" maxPrice={null} sort="asc" />,
+    );
+
+    expect(
+      await screen.findByText("No products match those filters."),
+    ).toHaveAttribute("role", "status");
+  });
+});
+
+describe("cached product refresh feedback", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.__WRHSE_EARLY_STORE_PRODUCTS__ = undefined;
+  });
+
+  it("keeps cached products visible after a failed refresh and offers retry", async () => {
+    mocks.fetchProducts
+      .mockResolvedValueOnce([{ id: 1, title: "Cached hoodie" }])
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce([{ id: 1, title: "Current hoodie" }]);
+    const { queryClient } = renderWithQueryClient(
+      <List tenantSlug="acme" maxPrice={null} sort="asc" />,
+    );
+
+    expect(await screen.findByText("Cached hoodie")).toBeInTheDocument();
+    await queryClient.invalidateQueries({
+      queryKey: ["products", "infinite"],
+    });
+
+    expect(
+      await screen.findByText(/product information couldn't be refreshed/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Cached hoodie")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Current hoodie")).toBeInTheDocument();
+    expect(
+      screen.queryByText(/product information couldn't be refreshed/i),
+    ).not.toBeInTheDocument();
   });
 });
 

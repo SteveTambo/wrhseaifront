@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { contrastRatio, scan } from "./a11y";
 
 // Automated WCAG 2.1 A/AA checks with axe-core on the pages a visitor or
 // merchant meets first. Hermetic like the other smoke tests: every API call
@@ -13,8 +13,6 @@ import AxeBuilder from "@axe-core/playwright";
 // suite is green today and still fails on anything new. Fix one, delete its
 // entry. An entry that no longer reproduces fails the run, like the other
 // baselines in this repo (typecheck-baseline.json, stylelint-baseline.json).
-
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 /** @type {Record<string, string[]>} page name -> axe rule ids to tolerate */
 const KNOWN_VIOLATIONS = {};
@@ -51,33 +49,6 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-async function scan(page, name) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(WCAG_TAGS)
-    .analyze();
-  const known = new Set(KNOWN_VIOLATIONS[name] ?? []);
-  const found = new Set(violations.map((violation) => violation.id));
-
-  const unexpected = violations.filter((violation) => !known.has(violation.id));
-  expect(
-    unexpected.map(
-      ({ id, impact, help, nodes }) =>
-        `${id} (${impact}): ${help}\n` +
-        nodes
-          .slice(0, 3)
-          .map((node) => `    ${node.target.join(" ")}`)
-          .join("\n"),
-    ),
-    `New accessibility violations on ${name}`,
-  ).toEqual([]);
-
-  const fixed = [...known].filter((id) => !found.has(id));
-  expect(
-    fixed,
-    `${name}: these violations no longer reproduce, remove them from KNOWN_VIOLATIONS`,
-  ).toEqual([]);
-}
-
 const PUBLIC_PAGES = [
   ["home", "/"],
   ["login", "/login"],
@@ -88,11 +59,39 @@ const PUBLIC_PAGES = [
   ["what is WRHSE", "/what-is-wrhse"],
 ];
 
+test("core text tokens meet WCAG contrast in the supported light theme", async ({
+  page,
+}) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const tokens = await page.evaluate(() => {
+    const style = getComputedStyle(document.documentElement);
+    return {
+      ink: style.getPropertyValue("--color-ink").trim(),
+      muted: style.getPropertyValue("--color-ink-muted").trim(),
+      paper: style.getPropertyValue("--color-paper").trim(),
+      softSurface: style.getPropertyValue("--color-surface-soft").trim(),
+      notification: style.getPropertyValue("--color-notification").trim(),
+      notificationText: style
+        .getPropertyValue("--color-notification-on")
+        .trim(),
+    };
+  });
+
+  expect(contrastRatio(tokens.ink, tokens.paper)).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatio(tokens.muted, tokens.paper)).toBeGreaterThanOrEqual(4.5);
+  expect(
+    contrastRatio(tokens.muted, tokens.softSurface),
+  ).toBeGreaterThanOrEqual(4.5);
+  expect(
+    contrastRatio(tokens.notificationText, tokens.notification),
+  ).toBeGreaterThanOrEqual(4.5);
+});
+
 for (const [name, path] of PUBLIC_PAGES) {
   test(`${name} has no new accessibility violations`, async ({ page }) => {
     await page.goto(path, { waitUntil: "domcontentloaded" });
     await expect(page.locator("main").first()).toBeVisible();
-    await scan(page, name);
+    await scan(page, name, { knownViolations: KNOWN_VIOLATIONS[name] ?? [] });
   });
 }
 
@@ -102,7 +101,9 @@ test("the wallet picker dialog has no new accessibility violations", async ({
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Connect Wallet" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await scan(page, "wallet picker");
+  await scan(page, "wallet picker", {
+    knownViolations: KNOWN_VIOLATIONS["wallet picker"] ?? [],
+  });
 });
 
 test("the assistant panel has no new accessibility violations", async ({
@@ -113,7 +114,9 @@ test("the assistant panel has no new accessibility violations", async ({
   await expect(
     page.getByRole("dialog", { name: "WRHSE assistant" }),
   ).toBeVisible();
-  await scan(page, "assistant");
+  await scan(page, "assistant", {
+    knownViolations: KNOWN_VIOLATIONS.assistant ?? [],
+  });
 });
 
 test("the assistant keeps mobile zoom available while its input is focused", async ({

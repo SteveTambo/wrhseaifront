@@ -778,6 +778,9 @@
     "addFailed": "Das konnte nicht zu Ihrem Warenkorb hinzugefügt werden. Versuchen Sie es erneut."
   },
   "list": {
+    "loading": "Produkte werden geladen…",
+    "refreshing": "Produktinformationen werden aktualisiert…",
+    "refreshFailed": "Produktinformationen konnten nicht aktualisiert werden. Preise und Verfügbarkeit sind möglicherweise veraltet; beim Checkout werden sie erneut geprüft.",
     "tryAgainLater": "Bitte versuchen Sie es gleich noch einmal.",
     "tryAgain": "Versuchen Sie es erneut",
     "noMatch": "Keine Produkte entsprechen diesen Filtern."

@@ -778,6 +778,9 @@
     "addFailed": "Imeshindwa kuweka kwenye kikapu. Jaribu tena."
   },
   "list": {
+    "loading": "Inapakia bidhaa…",
+    "refreshing": "Inasasisha maelezo ya bidhaa…",
+    "refreshFailed": "Maelezo ya bidhaa hayakuweza kusasishwa. Bei na upatikanaji huenda vimepitwa na wakati; vitakaguliwa tena wakati wa malipo.",
     "tryAgainLater": "Tafadhali jaribu tena baada ya muda mfupi.",
     "tryAgain": "Jaribu tena",
     "noMatch": "Hakuna bidhaa zinazolingana na vichujio hivyo."

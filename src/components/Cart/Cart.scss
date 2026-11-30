@@ -21,7 +21,7 @@
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--color-ink-faintest);
+    color: var(--color-ink-muted);
   }
   .checkoutPaymentModeOptions {
     display: grid;
@@ -1304,7 +1304,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: var(--color-ink-faintest);
+    color: var(--color-ink-muted);
   }
 
   .walletStatusValue {
@@ -1353,7 +1353,7 @@
 
   .summaryNote {
     font-size: 11px;
-    color: var(--color-ink-faintest);
+    color: var(--color-ink-muted);
     margin-top: 6px;
     line-height: 1.4;
   }

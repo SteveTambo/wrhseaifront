@@ -498,11 +498,13 @@
   }
 
   .stsPriceArea strong {
+    max-width: 100%;
     font-size: 1.125rem;
     font-weight: 800;
     letter-spacing: -0.035em;
     line-height: 1.1;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   .stsPriceChange {

@@ -620,6 +620,8 @@
       "storesEmptyAction": "Explorar lojas",
       "groupNameLabel": "Novo grupo de produtos",
       "groupNamePlaceholder": "ex.: presentes de verão",
+      "groupOrganizerTitle": "Organize sua lista de desejos",
+      "groupOrganizerBody": "Crie um grupo para uma lista de compras. Novos produtos começam em Geral.",
       "addGroup": "Adicionar grupo",
       "addingGroup": "Adicionando…",
       "productGroup": "Grupo de produtos",

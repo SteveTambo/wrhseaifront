@@ -620,6 +620,8 @@
       "storesEmptyAction": "Vinjari maduka",
       "groupNameLabel": "Kikundi kipya cha bidhaa",
       "groupNamePlaceholder": "mf. zawadi za majira ya joto",
+      "groupOrganizerTitle": "Panga orodha yako ya matamanio",
+      "groupOrganizerBody": "Unda kikundi cha orodha ya ununuzi. Bidhaa mpya huanza kwenye Jumla.",
       "addGroup": "Ongeza kikundi",
       "addingGroup": "Inaongeza…",
       "productGroup": "Kikundi cha bidhaa",

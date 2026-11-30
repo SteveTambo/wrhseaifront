@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
 import {
   type WishlistProductGroup,
   type WishlistProductItem,
@@ -80,21 +81,26 @@ export function WishlistProductCard({
       </Link>
       <div className="wishlistCardGroupBody">
         <label className="wishlistProductGroupControl">
-          <span>{t("pagesText.wishlist.productGroup")}</span>
-          <select
-            aria-label={t("pagesText.wishlist.moveToGroup", {
-              name: item.title,
-            })}
-            value={item.groupId ?? generalGroupId ?? ""}
-            onChange={(event) => onGroupChange(event.target.value)}
-            disabled={updatingGroup}
-          >
-            {groups.map((group) => (
-              <option key={group.id} value={group.id}>
-                {group.name}
-              </option>
-            ))}
-          </select>
+          <span className="wishlistProductGroupLabel">
+            <FolderOutlinedIcon aria-hidden="true" />
+            {t("pagesText.wishlist.productGroup")}
+          </span>
+          <span className="wishlistProductGroupSelect">
+            <select
+              aria-label={t("pagesText.wishlist.moveToGroup", {
+                name: item.title,
+              })}
+              value={item.groupId ?? generalGroupId ?? ""}
+              onChange={(event) => onGroupChange(event.target.value)}
+              disabled={updatingGroup}
+            >
+              {groups.map((group) => (
+                <option key={group.id} value={group.id}>
+                  {group.name}
+                </option>
+              ))}
+            </select>
+          </span>
         </label>
       </div>
       <WishlistFavoriteButton

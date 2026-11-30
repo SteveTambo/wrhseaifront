@@ -620,6 +620,8 @@
       "storesEmptyAction": "Shops entdecken",
       "groupNameLabel": "Neue Produktgruppe",
       "groupNamePlaceholder": "z. B. Sommergeschenke",
+      "groupOrganizerTitle": "Behalte deine Wunschliste im Blick",
+      "groupOrganizerBody": "Erstelle eine Gruppe für eine Einkaufsliste. Neue Produkte landen zuerst unter Allgemein.",
       "addGroup": "Gruppe hinzufügen",
       "addingGroup": "Wird hinzugefügt…",
       "productGroup": "Produktgruppe",

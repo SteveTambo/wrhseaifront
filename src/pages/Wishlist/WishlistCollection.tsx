@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import CreateNewFolderOutlinedIcon from "@mui/icons-material/CreateNewFolderOutlined";
 import FavoriteBorderRoundedIcon from "@mui/icons-material/FavoriteBorderRounded";
 import {
   type WishlistItem,
@@ -8,6 +10,7 @@ import {
   type WishlistStoreItem,
 } from "../../api/wishlistApi";
 import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { WishlistProductCard, WishlistStoreCard } from "./WishlistCards";
 import WishlistTabs, { type WishlistTab } from "./WishlistTabs";
 
@@ -115,23 +118,36 @@ function WishlistProductGroups({
           onCreateGroup();
         }}
       >
-        <div className="wishlistGroupNameField">
-          <label htmlFor="wishlist-group-name">
-            {t("pagesText.wishlist.groupNameLabel")}
-          </label>
-          <input
-            id="wishlist-group-name"
-            value={groupName}
-            onChange={(event) => onGroupNameChange(event.target.value)}
-            maxLength={40}
-            placeholder={t("pagesText.wishlist.groupNamePlaceholder")}
-          />
+        <div className="wishlistGroupToolbarIntro">
+          <span className="wishlistGroupToolbarIcon" aria-hidden="true">
+            <CreateNewFolderOutlinedIcon />
+          </span>
+          <div>
+            <strong>{t("pagesText.wishlist.groupOrganizerTitle")}</strong>
+            <p>{t("pagesText.wishlist.groupOrganizerBody")}</p>
+          </div>
         </div>
-        <button type="submit" disabled={creatingGroup || !groupName.trim()}>
-          {creatingGroup
-            ? t("pagesText.wishlist.addingGroup")
-            : t("pagesText.wishlist.addGroup")}
-        </button>
+        <div className="wishlistGroupCreateFields">
+          <label
+            className="wishlistGroupNameField"
+            htmlFor="wishlist-group-name"
+          >
+            <span>{t("pagesText.wishlist.groupNameLabel")}</span>
+            <input
+              id="wishlist-group-name"
+              value={groupName}
+              onChange={(event) => onGroupNameChange(event.target.value)}
+              maxLength={40}
+              placeholder={t("pagesText.wishlist.groupNamePlaceholder")}
+            />
+          </label>
+          <button type="submit" disabled={creatingGroup || !groupName.trim()}>
+            <AddRoundedIcon aria-hidden="true" />
+            {creatingGroup
+              ? t("pagesText.wishlist.addingGroup")
+              : t("pagesText.wishlist.addGroup")}
+          </button>
+        </div>
       </form>
       {groupError && (
         <p className="wishlistActionError" role="alert">

@@ -152,6 +152,9 @@ describe("Wishlist", () => {
   it("creates product groups and moves saved products between them", async () => {
     renderWishlist();
 
+    expect(
+      await screen.findByText(/New products start in General/),
+    ).toBeVisible();
     await screen.findByRole("heading", { name: "Coastline Woven Tote" });
     fireEvent.change(screen.getByLabelText("New product group"), {
       target: { value: "Gift ideas" },

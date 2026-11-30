@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { PublicKey, Transaction, Keypair } from "@solana/web3.js";
+import { scan as scanAccessibility } from "./a11y";
 
 const WALLET = "11111111111111111111111111111111";
 const SIGNATURE =
@@ -359,6 +360,9 @@ for (const { loseResponse, scan, paymentMethod } of [
     await expect(
       page.getByRole("heading", { name: "Smoke Test Pass" }),
     ).toBeVisible();
+    await scanAccessibility(page, "buyer store product list", {
+      include: ".list",
+    });
 
     await page.locator('a[href="/product/7"]').first().click();
     await expect(
@@ -403,11 +407,20 @@ for (const { loseResponse, scan, paymentMethod } of [
         await page.getByRole("option", { name: "$HBX", exact: true }).click();
       }
     }
+    await scanAccessibility(page, "checkout payment method", {
+      include: ".paymentDialogPaper",
+    });
     await checkout.getByRole("button", { name: /Continue|Next/ }).click();
 
     await expect(page.getByLabel(/Full name/i)).toBeVisible();
+    await scanAccessibility(page, "checkout details", {
+      include: ".paymentDialogPaper",
+    });
     await page.getByLabel(/Full name/i).fill("E2E Buyer");
-    await page.getByLabel(/Email/i).fill("e2e@example.com");
+    const email = page.getByLabel(/Email/i);
+    await email.fill(
+      !scan && !loseResponse ? "not-an-email" : "e2e@example.com",
+    );
     await page.getByLabel(/Phone/i).fill("0712345678");
 
     await page.getByLabel(/Province|State/i).click();
@@ -416,6 +429,17 @@ for (const { loseResponse, scan, paymentMethod } of [
     await page.getByRole("option", { name: "Nairobi", exact: true }).click();
     await page.getByLabel(/Street address/i).fill("1 Test Street");
     await page.getByRole("checkbox").check();
+
+    if (!scan && !loseResponse) {
+      await checkout.getByRole("button", { name: /Pay & confirm/i }).click();
+      await expect(email).toHaveAttribute("aria-invalid", "true");
+      await expect(checkout.getByRole("alert")).toBeVisible();
+      await scanAccessibility(page, "checkout validation error", {
+        include: ".paymentDialogPaper",
+      });
+      expect(intentRequest).toBeNull();
+      await email.fill("e2e@example.com");
+    }
 
     await expect(
       checkout.getByRole("button", {
@@ -428,18 +452,14 @@ for (const { loseResponse, scan, paymentMethod } of [
       })
       .click();
     if (scan) {
-      await expect(
-        checkout.getByRole("img", { name: /Scan to pay/ }),
-      ).toBeVisible();
+      await expect(checkout.getByRole("img", { name: /QR/ })).toBeVisible();
       await page.screenshot({ path: `test-results/scan-${paymentMethod}.png` });
       expect(intentRequest.walletAddress).toBeUndefined();
       expect(intentRequest.paymentMethod).toBe(paymentMethod);
       if (paymentMethod === "HBX") {
         await page.reload({ waitUntil: "domcontentloaded" });
         await page.getByRole("button", { name: /Cart \(1 items\)/ }).click();
-        await expect(
-          page.getByRole("img", { name: /Scan to pay/ }),
-        ).toBeVisible();
+        await expect(page.getByRole("img", { name: /QR/ })).toBeVisible();
       }
       await page.evaluate(
         async ({ account, method }) => {

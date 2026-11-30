@@ -778,6 +778,9 @@
     "addFailed": "Não foi possível adicionar ao carrinho. Tente novamente."
   },
   "list": {
+    "loading": "Carregando produtos…",
+    "refreshing": "Atualizando as informações dos produtos…",
+    "refreshFailed": "Não foi possível atualizar as informações dos produtos. Os preços e a disponibilidade podem estar desatualizados; serão verificados novamente no checkout.",
     "tryAgainLater": "Por favor, tente novamente em alguns instantes.",
     "tryAgain": "Tente novamente",
     "noMatch": "Nenhum produto corresponde a esses filtros."

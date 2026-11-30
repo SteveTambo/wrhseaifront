@@ -626,6 +626,7 @@
       "addingGroup": "Inaongeza…",
       "productGroup": "Kikundi cha bidhaa",
       "moveToGroup": "Hamisha {{name}} kwenye kikundi",
+      "movingProduct": "Inahamisha bidhaa kati ya vikundi",
       "groupItemCount": "Vipengee {{count}}",
       "groupEmpty": "Hakuna bidhaa kwenye kikundi hiki bado.",
       "groupCreateError": "Kikundi hiki hakikuweza kuundwa. Tafadhali jaribu tena.",

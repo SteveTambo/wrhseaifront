@@ -212,6 +212,7 @@
 
   .wishlistTabs {
     display: flex;
+    position: relative;
     gap: 7px;
     width: fit-content;
     margin: 0 0 26px;
@@ -222,6 +223,7 @@
 
     button {
       display: inline-flex;
+      position: relative;
       align-items: center;
       gap: 9px;
       min-height: 42px;
@@ -251,6 +253,19 @@
         color: var(--wishlist-ink);
         background: var(--color-paper);
         box-shadow: 0 2px 8px var(--color-nav-border);
+
+        &::after {
+          position: absolute;
+          right: 16px;
+          bottom: 3px;
+          left: 16px;
+          height: 2px;
+          border-radius: 999px;
+          background: var(--color-accent);
+          content: "";
+          transform-origin: left;
+          animation: wishlistTabProgress 280ms ease-out both;
+        }
       }
 
       &:focus-visible {
@@ -491,13 +506,16 @@
 
     .wishlistProductGroupSelect {
       position: relative;
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 8px;
       min-width: 0;
     }
 
     select {
       box-sizing: border-box;
-      width: 100%;
+      flex: 1 1 0;
+      width: 0;
       min-width: 0;
       min-height: 34px;
       padding: 0 10px;
@@ -524,6 +542,18 @@
         opacity: 0.65;
       }
     }
+
+    .wishlistGroupMoveProgress {
+      display: inline-flex;
+      flex: 0 0 15px;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-accent);
+    }
+  }
+
+  .wishlistTabPanel {
+    animation: wishlistPanelEnter 240ms ease-out both;
   }
 
   .wishlistTabPanel:focus-visible {
@@ -574,6 +604,19 @@
     transition:
       transform 180ms ease,
       box-shadow 180ms ease;
+
+    &--moving::before {
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      left: 0;
+      width: 42%;
+      height: 3px;
+      border-radius: 0 999px 999px 0;
+      background: var(--color-accent);
+      content: "";
+      animation: wishlistGroupMoveProgress 900ms ease-in-out infinite;
+    }
 
     @media (hover: hover) {
       &:hover {
@@ -1129,11 +1172,18 @@
     .wishlistCard,
     .wishlistStoreCard,
     .wishlistBrowseLink svg,
-    .wishlistCardImage img {
+    .wishlistCardImage img,
+    .wishlistTabPanel {
       transition: none;
+      animation: none;
     }
 
     .wishlistSkeleton {
+      animation: none;
+    }
+
+    .wishlistTabs button[aria-selected="true"]::after,
+    .wishlistCard--moving::before {
       animation: none;
     }
   }
@@ -1142,5 +1192,37 @@
 @keyframes wishlistShimmer {
   to {
     background-position-x: -200%;
+  }
+}
+
+@keyframes wishlistTabProgress {
+  from {
+    transform: scaleX(0.15);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes wishlistPanelEnter {
+  from {
+    opacity: 0.65;
+    transform: translateY(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes wishlistGroupMoveProgress {
+  from {
+    transform: translateX(-110%);
+  }
+
+  to {
+    transform: translateX(250%);
   }
 }

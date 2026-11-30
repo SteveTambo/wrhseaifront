@@ -139,6 +139,10 @@ describe("Wishlist", () => {
     fireEvent.click(storesTab);
 
     expect(storesTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel")).toHaveAttribute(
+      "id",
+      "wishlist-panel-stores",
+    );
     expect(
       await screen.findByRole("heading", { name: "Nia Studio" }),
     ).toBeVisible();
@@ -150,6 +154,19 @@ describe("Wishlist", () => {
   });
 
   it("creates product groups and moves saved products between them", async () => {
+    let finishMove: (() => void) | undefined;
+    mocks.assignWishlistProductGroup.mockImplementation(
+      async (productId, groupId) => {
+        await new Promise<void>((resolve) => {
+          finishMove = resolve;
+        });
+        wishlistItems = wishlistItems.map((item) =>
+          item.type === "product" && item.id === productId
+            ? { ...item, groupId }
+            : item,
+        );
+      },
+    );
     renderWishlist();
 
     expect(
@@ -182,10 +199,18 @@ describe("Wishlist", () => {
       ),
     );
     expect(
+      screen.getByRole("status", { name: "Moving product between groups" }),
+    ).toBeVisible();
+    expect(screen.getByRole("article")).toHaveAttribute("aria-busy", "true");
+    finishMove?.();
+    expect(
       await within(
         screen.getByRole("region", { name: "Gift ideas" }),
       ).findByRole("heading", { name: "Coastline Woven Tote" }),
     ).toBeVisible();
+    expect(
+      screen.queryByRole("status", { name: "Moving product between groups" }),
+    ).not.toBeInTheDocument();
   });
 
   it("removes a saved item after the API confirms the change", async () => {

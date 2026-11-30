@@ -626,6 +626,7 @@
       "addingGroup": "Adicionando…",
       "productGroup": "Grupo de produtos",
       "moveToGroup": "Mover {{name}} para um grupo",
+      "movingProduct": "Movendo produto entre grupos",
       "groupItemCount": "{{count}} itens",
       "groupEmpty": "Ainda não há produtos neste grupo.",
       "groupCreateError": "Não foi possível criar este grupo. Tente novamente.",

@@ -86,6 +86,7 @@ function WishlistProductGroups({
   groupError,
   creatingGroup,
   movingProduct,
+  movingProductId,
   onGroupNameChange,
   onCreateGroup,
   onMoveProduct,
@@ -96,6 +97,7 @@ function WishlistProductGroups({
   groupError: "groupCreateError" | "groupMoveError" | null;
   creatingGroup: boolean;
   movingProduct: boolean;
+  movingProductId: string | null;
   onGroupNameChange: (name: string) => void;
   onCreateGroup: () => void;
   onMoveProduct: (productId: string, groupId: string) => void;
@@ -178,7 +180,8 @@ function WishlistProductGroups({
                   item={item}
                   groups={groups}
                   onGroupChange={(groupId) => onMoveProduct(item.id, groupId)}
-                  updatingGroup={movingProduct}
+                  updatingGroup={movingProductId === item.id}
+                  groupChangeDisabled={movingProduct}
                 />
               ))}
             </div>
@@ -202,6 +205,7 @@ function WishlistCollection({
   groupError,
   creatingGroup,
   movingProduct,
+  movingProductId,
   onSelectTab,
   onGroupNameChange,
   onCreateGroup,
@@ -216,6 +220,7 @@ function WishlistCollection({
   groupError: "groupCreateError" | "groupMoveError" | null;
   creatingGroup: boolean;
   movingProduct: boolean;
+  movingProductId: string | null;
   onSelectTab: (tab: WishlistTab) => void;
   onGroupNameChange: (name: string) => void;
   onCreateGroup: () => void;
@@ -267,6 +272,7 @@ function WishlistCollection({
       />
       <div
         className="wishlistTabPanel"
+        key={tab}
         role="tabpanel"
         id={`wishlist-panel-${tab}`}
         aria-labelledby={`wishlist-tab-${tab}`}
@@ -287,6 +293,7 @@ function WishlistCollection({
             groupError={groupError}
             creatingGroup={creatingGroup}
             movingProduct={movingProduct}
+            movingProductId={movingProductId}
             onGroupNameChange={onGroupNameChange}
             onCreateGroup={onCreateGroup}
             onMoveProduct={onMoveProduct}

@@ -2537,16 +2537,23 @@
     },
     "marketPrices": {
       "eyebrow": "Mwenendo wa soko",
-      "heading": "Bei za kila siku kwa eneo",
+      "heading": "Mwenendo wa soko wa kila siku kwa eneo",
       "lead": "Fuatilia wastani wa bei ya kila siku ambayo wanunuzi wangelipa katika kila eneo. Bidhaa za umma zinazouzwa pekee ndizo zinajumuishwa.",
+      "quantityLead": "Fuatilia wastani wa bidhaa zilizopo kwa kila tangazo la umma linalotumika katika kila eneo. Matangazo yasiyo na kiasi kilichorekodiwa hayajumuishwi.",
+      "metricFilter": "Chagua kipimo cha soko",
+      "priceMetric": "Bei",
+      "quantityMetric": "Kiasi",
       "localPreview": "Data ya mfano ya hapa",
       "dailyAverage": "Wastani wa kila siku - USDC",
+      "dailyQuantityAverage": "Wastani wa bidhaa zilizopo kila siku",
       "loading": "Inapakia historia ya bei za kila siku",
       "error": "Historia ya bei za soko haikuweza kupakiwa.",
       "noHistory": "Wastani wa kila siku unakusanywa. Rudi baada ya rekodi ya kwanza.",
       "chooseArea": "Chagua eneo la bidhaa",
       "selectArea": "Onyesha mwenendo wa bei wa {{area}}",
+      "selectQuantityArea": "Onyesha mwenendo wa kiasi wa {{area}}",
       "currentAverage": "Wastani wa bei wa sasa",
+      "currentAverageQuantity": "Wastani wa bidhaa kwa tangazo",
       "periodMovement": "mabadiliko katika kipindi kilichochaguliwa",
       "range": "Kipindi cha chati",
       "ranges": {
@@ -2556,8 +2563,13 @@
         "365": "Mwaka 1"
       },
       "chartLabel": "Wastani wa bei wa kila siku",
+      "quantityChartLabel": "Wastani wa bidhaa kwa tangazo kila siku",
+      "quantityUnit": "bidhaa / tangazo",
       "productsCount_one": "Bidhaa {{count}} ya umma imejumuishwa",
       "productsCount_other": "Bidhaa {{count}} za umma zimejumuishwa",
+      "quantityCount_one": "Tangazo {{count}} linalotumika lenye kiasi kilichorekodiwa",
+      "quantityCount_other": "Matangazo {{count}} yanayotumika yenye kiasi kilichorekodiwa",
+      "noQuantityHistory": "Historia ya kiasi hukusanywa kila siku. Rudi baada ya rekodi ya kwanza.",
       "updated": "Rekodi ya mwisho: {{date}}"
     },
     "components": {

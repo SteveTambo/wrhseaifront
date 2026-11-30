@@ -10,6 +10,8 @@ import {
   formatDate,
   formatNumber,
   formatPrice,
+  formatQuantity,
+  type PriceTrendMetric,
   StatusPriceChart,
 } from "./StatusPriceTrendChart";
 
@@ -18,11 +20,13 @@ const RANGES: PriceTrendDays[] = [7, 30, 90, 365];
 function StatusPriceAreaGrid({
   areas,
   selectedArea,
+  metric,
   locale,
   onSelect,
 }: {
   areas: PriceTrendsResponse["areas"];
   selectedArea: PriceTrendsResponse["areas"][number];
+  metric: PriceTrendMetric;
   locale: string;
   onSelect: (slug: string) => void;
 }) {
@@ -34,27 +38,60 @@ function StatusPriceAreaGrid({
       aria-label={t("status.marketPrices.chooseArea")}
     >
       {areas.map((area) => {
-        const latest = area.points.at(-1)?.averagePrice ?? 0;
-        const first = area.points[0]?.averagePrice ?? 0;
-        const change = first > 0 ? ((latest - first) / first) * 100 : 0;
+        const points =
+          metric === "price"
+            ? area.points
+            : area.points.filter((point) => point.averageQuantity !== null);
+        const valueFor = (point: (typeof points)[number]) =>
+          metric === "price" ? point.averagePrice : point.averageQuantity!;
+        const first = points.length > 0 ? valueFor(points[0]) : null;
+        const latest =
+          points.length > 0 ? valueFor(points[points.length - 1]) : null;
+        const change =
+          first !== null && first > 0 && latest !== null
+            ? ((latest - first) / first) * 100
+            : null;
         return (
           <button
             key={area.id}
             type="button"
             className="stsPriceArea"
             aria-pressed={selectedArea.slug === area.slug}
-            aria-label={t("status.marketPrices.selectArea", {
-              area: area.name,
-            })}
+            aria-label={t(
+              metric === "price"
+                ? "status.marketPrices.selectArea"
+                : "status.marketPrices.selectQuantityArea",
+              { area: area.name },
+            )}
             onClick={() => onSelect(area.slug)}
           >
             <span className="stsPriceAreaName">{area.name}</span>
-            <strong>{formatPrice(latest, locale)}</strong>
+            <strong>
+              {latest === null
+                ? "—"
+                : metric === "price"
+                  ? formatPrice(latest, locale)
+                  : formatQuantity(
+                      latest,
+                      locale,
+                      t("status.marketPrices.quantityUnit"),
+                    )}
+            </strong>
             <span
               className="stsPriceChange"
-              data-direction={change > 0 ? "up" : change < 0 ? "down" : "flat"}
+              data-direction={
+                change === null
+                  ? "flat"
+                  : change > 0
+                    ? "up"
+                    : change < 0
+                      ? "down"
+                      : "flat"
+              }
             >
-              {`${change > 0 ? "+" : ""}${formatNumber(change, locale, 1)}%`}
+              {change === null
+                ? "—"
+                : `${change > 0 ? "+" : ""}${formatNumber(change, locale, 1)}%`}
             </span>
           </button>
         );
@@ -66,40 +103,77 @@ function StatusPriceAreaGrid({
 function StatusPriceChartCard({
   area,
   days,
+  metric,
   locale,
   generatedAt,
   onDaysChange,
 }: {
   area: PriceTrendsResponse["areas"][number];
   days: PriceTrendDays;
+  metric: PriceTrendMetric;
   locale: string;
   generatedAt?: string;
   onDaysChange: (days: PriceTrendDays) => void;
 }) {
   const { t } = useTranslation();
-  const currentPoints = area.points;
-  const firstPrice = currentPoints[0]?.averagePrice ?? 0;
-  const latestPrice = currentPoints.at(-1)?.averagePrice ?? 0;
+  const currentPoints =
+    metric === "price"
+      ? area.points
+      : area.points.filter((point) => point.averageQuantity !== null);
+  const valueFor = (point: (typeof currentPoints)[number]) =>
+    metric === "price" ? point.averagePrice : point.averageQuantity!;
+  const firstValue =
+    currentPoints.length > 0 ? valueFor(currentPoints[0]) : null;
+  const latestValue =
+    currentPoints.length > 0
+      ? valueFor(currentPoints[currentPoints.length - 1])
+      : null;
   const changePercent =
-    firstPrice > 0 ? ((latestPrice - firstPrice) / firstPrice) * 100 : 0;
-  const changeText = `${changePercent > 0 ? "+" : ""}${formatNumber(changePercent, locale, 1)}%`;
+    firstValue !== null && firstValue > 0 && latestValue !== null
+      ? ((latestValue - firstValue) / firstValue) * 100
+      : null;
+  const changeText =
+    changePercent === null
+      ? "—"
+      : `${changePercent > 0 ? "+" : ""}${formatNumber(changePercent, locale, 1)}%`;
+  const currentAverage =
+    latestValue === null
+      ? "—"
+      : metric === "price"
+        ? formatPrice(latestValue, locale)
+        : formatQuantity(
+            latestValue,
+            locale,
+            t("status.marketPrices.quantityUnit"),
+          );
+  const latestPoint = currentPoints.at(-1);
+  const sampleCount =
+    metric === "price"
+      ? (latestPoint?.productCount ?? 0)
+      : (latestPoint?.quantityCount ?? 0);
 
   return (
     <div className="stsPriceChartCard">
       <div className="stsPriceChartHeader">
         <div>
           <p className="stsPriceChartLabel">
-            {t("status.marketPrices.currentAverage")}
+            {t(
+              metric === "price"
+                ? "status.marketPrices.currentAverage"
+                : "status.marketPrices.currentAverageQuantity",
+            )}
           </p>
           <h3>{area.name}</h3>
-          <strong className="stsPriceCurrent">
-            {formatPrice(latestPrice, locale)}
-          </strong>
+          <strong className="stsPriceCurrent">{currentAverage}</strong>
         </div>
         <div
           className="stsPriceChangeLarge"
           data-direction={
-            changePercent > 0 ? "up" : changePercent < 0 ? "down" : "flat"
+            changePercent !== null && changePercent > 0
+              ? "up"
+              : changePercent !== null && changePercent < 0
+                ? "down"
+                : "flat"
           }
         >
           <span>{changeText}</span>
@@ -129,19 +203,32 @@ function StatusPriceChartCard({
           <StatusPriceChart
             area={area}
             locale={locale}
-            label={t("status.marketPrices.chartLabel")}
+            label={t(
+              metric === "price"
+                ? "status.marketPrices.chartLabel"
+                : "status.marketPrices.quantityChartLabel",
+            )}
+            metric={metric}
+            quantityUnit={t("status.marketPrices.quantityUnit")}
           />
         ) : (
           <p className="stsPriceNoPoints">
-            {t("status.marketPrices.noHistory")}
+            {t(
+              metric === "price"
+                ? "status.marketPrices.noHistory"
+                : "status.marketPrices.noQuantityHistory",
+            )}
           </p>
         )}
       </div>
       <div className="stsPriceChartFooter">
         <span>
-          {t("status.marketPrices.productsCount", {
-            count: area.productCount,
-          })}
+          {t(
+            metric === "price"
+              ? "status.marketPrices.productsCount"
+              : "status.marketPrices.quantityCount",
+            { count: sampleCount },
+          )}
         </span>
         {generatedAt ? (
           <time dateTime={generatedAt}>
@@ -158,6 +245,7 @@ function StatusPriceChartCard({
 export default function StatusPriceTrends() {
   const { t, i18n } = useTranslation();
   const [days, setDays] = useState<PriceTrendDays>(30);
+  const [metric, setMetric] = useState<PriceTrendMetric>("price");
   const [selectedSlug, setSelectedSlug] = useState("");
   const [reload, setReload] = useState(0);
   const [phase, setPhase] = useState<"loading" | "ready" | "error">("loading");
@@ -197,7 +285,13 @@ export default function StatusPriceTrends() {
           <h2 className="stsHeading" id="sts-price-heading">
             {t("status.marketPrices.heading")}
           </h2>
-          <p className="stsPriceLead">{t("status.marketPrices.lead")}</p>
+          <p className="stsPriceLead">
+            {t(
+              metric === "price"
+                ? "status.marketPrices.lead"
+                : "status.marketPrices.quantityLead",
+            )}
+          </p>
         </div>
         <div className="stsPriceBadges">
           {import.meta.env.DEV ? (
@@ -206,10 +300,31 @@ export default function StatusPriceTrends() {
             </span>
           ) : null}
           <span className="stsPriceUnit">
-            {t("status.marketPrices.dailyAverage")}
+            {t(
+              metric === "price"
+                ? "status.marketPrices.dailyAverage"
+                : "status.marketPrices.dailyQuantityAverage",
+            )}
           </span>
         </div>
       </header>
+
+      <div
+        className="stsPriceMetric"
+        role="group"
+        aria-label={t("status.marketPrices.metricFilter")}
+      >
+        {(["price", "quantity"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={metric === option}
+            onClick={() => setMetric(option)}
+          >
+            {t(`status.marketPrices.${option}Metric`)}
+          </button>
+        ))}
+      </div>
 
       {phase === "loading" ? (
         <div
@@ -247,12 +362,14 @@ export default function StatusPriceTrends() {
           <StatusPriceAreaGrid
             areas={areas}
             selectedArea={selectedArea}
+            metric={metric}
             locale={locale}
             onSelect={setSelectedSlug}
           />
           <StatusPriceChartCard
             area={selectedArea}
             days={days}
+            metric={metric}
             locale={locale}
             generatedAt={data?.generatedAt}
             onDaysChange={setDays}

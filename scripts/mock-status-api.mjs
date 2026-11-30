@@ -3,14 +3,32 @@ import { createServer } from "node:http";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MOCK_START = Date.parse("2026-01-01T00:00:00.000Z");
 const areas = [
-  { id: 1, slug: "food", name: "Food", base: 14.8, drift: 0.004 },
-  { id: 2, slug: "fashion", name: "Fashion", base: 82.4, drift: 0.012 },
+  {
+    id: 1,
+    slug: "food",
+    name: "Food",
+    base: 14.8,
+    drift: 0.004,
+    baseQuantity: 42,
+    quantityDrift: -0.015,
+  },
+  {
+    id: 2,
+    slug: "fashion",
+    name: "Fashion",
+    base: 82.4,
+    drift: 0.012,
+    baseQuantity: 58,
+    quantityDrift: -0.025,
+  },
   {
     id: 3,
     slug: "accessories",
     name: "Accessories",
     base: 35.2,
     drift: 0.001,
+    baseQuantity: 36,
+    quantityDrift: -0.008,
   },
   {
     id: 4,
@@ -18,6 +36,8 @@ const areas = [
     name: "Beauty",
     base: 26.4,
     drift: -0.003,
+    baseQuantity: 64,
+    quantityDrift: -0.03,
   },
   {
     id: 5,
@@ -25,6 +45,8 @@ const areas = [
     name: "Books and Comics",
     base: 18.9,
     drift: -0.006,
+    baseQuantity: 27,
+    quantityDrift: 0.006,
   },
 ];
 
@@ -40,10 +62,21 @@ function pricePoints(area, days, today) {
       Math.round(
         (area.base + area.drift * dayIndex + cycle + smallerCycle) * 100,
       ) / 100;
+    const quantityCycle =
+      Math.cos((dayIndex + area.id * 3) / 5.4) * area.baseQuantity * 0.08;
+    const averageQuantity =
+      Math.round(
+        (area.baseQuantity + area.quantityDrift * dayIndex + quantityCycle) *
+          10,
+      ) / 10;
+    const productCount =
+      34 + area.id * 11 + ((dayIndex * 7 + area.id * 3) % 17);
     return {
       date: date.toISOString().slice(0, 10),
       averagePrice,
-      productCount: 34 + area.id * 11 + ((dayIndex * 7 + area.id * 3) % 17),
+      productCount,
+      averageQuantity,
+      quantityCount: Math.max(1, productCount - ((dayIndex + area.id) % 6)),
     };
   });
 }

@@ -160,6 +160,11 @@ function Wishlist() {
           }
           creatingGroup={createGroupMutation.isPending}
           movingProduct={moveProductMutation.isPending}
+          movingProductId={
+            moveProductMutation.isPending
+              ? moveProductMutation.variables.productId
+              : null
+          }
           onSelectTab={setActiveTab}
           onGroupNameChange={setGroupName}
           onCreateGroup={() => createGroupMutation.mutate(groupName.trim())}

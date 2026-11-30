@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
+import CircularProgress from "@mui/material/CircularProgress";
 import {
   type WishlistProductGroup,
   type WishlistProductItem,
@@ -29,11 +30,13 @@ export function WishlistProductCard({
   groups,
   onGroupChange,
   updatingGroup,
+  groupChangeDisabled,
 }: {
   item: WishlistProductItem;
   groups: WishlistProductGroup[];
   onGroupChange: (groupId: string) => void;
   updatingGroup: boolean;
+  groupChangeDisabled: boolean;
 }) {
   const { t } = useTranslation();
   const hasPriceDrop = item.oldPrice !== null && item.oldPrice > item.price;
@@ -41,7 +44,10 @@ export function WishlistProductCard({
   const generalGroupId = groups.find((group) => group.name === "General")?.id;
 
   return (
-    <article className="wishlistCard">
+    <article
+      className={`wishlistCard${updatingGroup ? " wishlistCard--moving" : ""}`}
+      aria-busy={updatingGroup}
+    >
       <Link to={productPath} className="wishlistCardLink">
         <div className="wishlistCardImage">
           {item.image && (
@@ -92,7 +98,8 @@ export function WishlistProductCard({
               })}
               value={item.groupId ?? generalGroupId ?? ""}
               onChange={(event) => onGroupChange(event.target.value)}
-              disabled={updatingGroup}
+              disabled={groupChangeDisabled}
+              aria-busy={updatingGroup}
             >
               {groups.map((group) => (
                 <option key={group.id} value={group.id}>
@@ -100,6 +107,15 @@ export function WishlistProductCard({
                 </option>
               ))}
             </select>
+            {updatingGroup && (
+              <span
+                className="wishlistGroupMoveProgress"
+                role="status"
+                aria-label={t("pagesText.wishlist.movingProduct")}
+              >
+                <CircularProgress size={15} aria-hidden="true" />
+              </span>
+            )}
           </span>
         </label>
       </div>

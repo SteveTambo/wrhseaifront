@@ -1,5 +1,7 @@
 import type { PriceTrendsResponse } from "../../api/statusApi";
 
+export type PriceTrendMetric = "price" | "quantity";
+
 const CHART = {
   width: 760,
   height: 260,
@@ -38,17 +40,29 @@ export function formatPrice(value: number, locale: string) {
   return `${formatNumber(value, locale)} USDC`;
 }
 
+export function formatQuantity(value: number, locale: string, unit: string) {
+  return `${formatNumber(value, locale, 1)} ${unit}`;
+}
+
 export function StatusPriceChart({
   area,
   locale,
   label,
+  metric,
+  quantityUnit,
 }: {
   area: PriceTrendsResponse["areas"][number];
   locale: string;
   label: string;
+  metric: PriceTrendMetric;
+  quantityUnit: string;
 }) {
-  const points = [...area.points].sort((a, b) => a.date.localeCompare(b.date));
-  const values = points.map((point) => point.averagePrice);
+  const points = [...area.points]
+    .filter((point) => metric === "price" || point.averageQuantity !== null)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const values = points.map((point) =>
+    metric === "price" ? point.averagePrice : (point.averageQuantity ?? 0),
+  );
   const minimum = Math.min(...values);
   const maximum = Math.max(...values);
   const spread = maximum - minimum;
@@ -57,14 +71,12 @@ export function StatusPriceChart({
   const high = maximum + padding || 1;
   const plotWidth = CHART.width - CHART.left - CHART.right;
   const plotHeight = CHART.bottom - CHART.top;
-  const coordinates = points.map((point, index) => ({
+  const coordinates = values.map((value, index) => ({
     x:
       points.length === 1
         ? CHART.left + plotWidth / 2
         : CHART.left + (index / (points.length - 1)) * plotWidth,
-    y:
-      CHART.bottom -
-      ((point.averagePrice - low) / (high - low || 1)) * plotHeight,
+    y: CHART.bottom - ((value - low) / (high - low || 1)) * plotHeight,
   }));
   const linePath = coordinates
     .map(({ x, y }, index) => `${index === 0 ? "M" : "L"} ${x} ${y}`)
@@ -80,7 +92,12 @@ export function StatusPriceChart({
       : points.length === 2
         ? [points[0], points.at(-1)]
         : [points[0]];
-  const titleId = `sts-price-chart-${area.slug.replace(/[^a-z0-9-]/gi, "-")}`;
+  const titleId = `sts-${metric}-chart-${area.slug.replace(/[^a-z0-9-]/gi, "-")}`;
+  const latestValue = values.at(-1)!;
+  const latestLabel =
+    metric === "price"
+      ? formatPrice(latestValue, locale)
+      : formatQuantity(latestValue, locale, quantityUnit);
 
   return (
     <svg
@@ -91,7 +108,7 @@ export function StatusPriceChart({
       focusable="false"
     >
       <title id={titleId}>
-        {label}: {area.name}, {formatPrice(values.at(-1)!, locale)}
+        {label}: {area.name}, {latestLabel}
       </title>
       {Array.from({ length: tickCount }, (_, index) => {
         const ratio = index / (tickCount - 1);
@@ -107,7 +124,11 @@ export function StatusPriceChart({
               className="stsPriceGridLine"
             />
             <text x={CHART.left - 10} y={y + 4} textAnchor="end">
-              {formatNumber(value, locale, high - low < 20 ? 2 : 0)}
+              {formatNumber(
+                value,
+                locale,
+                metric === "quantity" ? 1 : high - low < 20 ? 2 : 0,
+              )}
             </text>
           </g>
         );

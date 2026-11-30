@@ -2537,16 +2537,23 @@
     },
     "marketPrices": {
       "eyebrow": "Marktplatztrends",
-      "heading": "Tagespreise nach Bereich",
+      "heading": "Tägliche Markttrends nach Bereich",
       "lead": "Verfolgen Sie den täglichen Durchschnittspreis, den Käufer in den Produktbereichen zahlen würden. Berücksichtigt werden nur aktive, öffentliche Angebote.",
+      "quantityLead": "Verfolgen Sie den täglichen durchschnittlichen Lagerbestand pro aktivem, öffentlichem Angebot in jedem Produktbereich. Angebote ohne erfasste Mengen werden ausgeschlossen.",
+      "metricFilter": "Marktkennzahl auswählen",
+      "priceMetric": "Preis",
+      "quantityMetric": "Menge",
       "localPreview": "Lokale Demodaten",
       "dailyAverage": "Tagesdurchschnitt - USDC",
+      "dailyQuantityAverage": "Täglicher Durchschnittsbestand",
       "loading": "Täglicher Preisverlauf wird geladen",
       "error": "Der Preisverlauf des Marktplatzes konnte nicht geladen werden.",
       "noHistory": "Die täglichen Durchschnittswerte werden erfasst. Schauen Sie nach der ersten Erfassung wieder vorbei.",
       "chooseArea": "Produktbereich auswählen",
       "selectArea": "Preisentwicklung für {{area}} anzeigen",
+      "selectQuantityArea": "Mengenentwicklung für {{area}} anzeigen",
       "currentAverage": "Aktueller Durchschnittspreis",
+      "currentAverageQuantity": "Durchschnittsbestand pro Angebot",
       "periodMovement": "Änderung im ausgewählten Zeitraum",
       "range": "Diagrammzeitraum",
       "ranges": {
@@ -2556,8 +2563,13 @@
         "365": "1 Jahr"
       },
       "chartLabel": "Täglicher Durchschnittspreis",
+      "quantityChartLabel": "Täglicher Durchschnittsbestand pro Angebot",
+      "quantityUnit": "Einheiten / Angebot",
       "productsCount_one": "{{count}} aktives öffentliches Angebot erfasst",
       "productsCount_other": "{{count}} aktive öffentliche Angebote erfasst",
+      "quantityCount_one": "{{count}} aktives Angebot mit erfasstem Bestand",
+      "quantityCount_other": "{{count}} aktive Angebote mit erfasstem Bestand",
+      "noQuantityHistory": "Der Mengenverlauf wird täglich erfasst. Schauen Sie nach der ersten Erfassung wieder vorbei.",
       "updated": "Letzte Erfassung: {{date}}"
     },
     "components": {

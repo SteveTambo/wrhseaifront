@@ -50,6 +50,8 @@ const priceTrendsResponseSchema = z.object({
           date: z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/)),
           averagePrice: z.number().check(z.nonnegative()),
           productCount: z.number().check(z.int(), z.nonnegative()),
+          averageQuantity: z.nullable(z.number().check(z.nonnegative())),
+          quantityCount: z.number().check(z.int(), z.nonnegative()),
         }),
       ),
     }),

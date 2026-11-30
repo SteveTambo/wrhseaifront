@@ -16,8 +16,20 @@ const payload = {
       name: "Food & Drink",
       productCount: 24,
       points: [
-        { date: "2026-11-27", averagePrice: 24, productCount: 23 },
-        { date: "2026-11-28", averagePrice: 25.2, productCount: 24 },
+        {
+          date: "2026-11-27",
+          averagePrice: 24,
+          productCount: 23,
+          averageQuantity: 32,
+          quantityCount: 18,
+        },
+        {
+          date: "2026-11-28",
+          averagePrice: 25.2,
+          productCount: 24,
+          averageQuantity: 35.5,
+          quantityCount: 20,
+        },
       ],
     },
     {
@@ -26,8 +38,20 @@ const payload = {
       name: "Fashion",
       productCount: 12,
       points: [
-        { date: "2026-11-27", averagePrice: 80, productCount: 11 },
-        { date: "2026-11-28", averagePrice: 78, productCount: 12 },
+        {
+          date: "2026-11-27",
+          averagePrice: 80,
+          productCount: 11,
+          averageQuantity: 18,
+          quantityCount: 9,
+        },
+        {
+          date: "2026-11-28",
+          averagePrice: 78,
+          productCount: 12,
+          averageQuantity: 16.5,
+          quantityCount: 10,
+        },
       ],
     },
   ],
@@ -77,5 +101,32 @@ describe("Status price trends", () => {
       expect(fetchMock).toHaveBeenCalledTimes(2);
       expect(String(fetchMock.mock.calls[1][0])).toMatch(/days=90$/);
     });
+  });
+
+  it("switches to the average quantity trend and uses quantity sample counts", async () => {
+    render(<StatusPriceTrends />);
+    await screen.findByRole("button", {
+      name: "Show price trend for Food & Drink",
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Quantity" }));
+
+    const food = screen.getByRole("button", {
+      name: "Show quantity trend for Food & Drink",
+    });
+    expect(food).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getAllByText("35.5 units / listing")).toHaveLength(2);
+    expect(
+      screen.getByRole("img", {
+        name: /Daily average stock per listing: Food & Drink, 35\.5 units/,
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByText("20 active listings with recorded stock"),
+    ).toBeVisible();
+    expect(screen.getByRole("button", { name: "Quantity" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 });

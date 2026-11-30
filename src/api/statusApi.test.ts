@@ -42,6 +42,8 @@ const priceTrends = {
           date: "2026-11-28",
           averagePrice: 42.5,
           productCount: 18,
+          averageQuantity: 25.75,
+          quantityCount: 16,
         },
       ],
     },
@@ -117,6 +119,7 @@ describe("fetchPriceTrends", () => {
     respond(priceTrends);
     const result = await fetchPriceTrends({ days: 90 });
     expect(result.areas[0].points[0].averagePrice).toBe(42.5);
+    expect(result.areas[0].points[0].averageQuantity).toBe(25.75);
     expect(String(fetchMock.mock.calls[0][0])).toMatch(
       /price-trends\?days=90$/,
     );
@@ -131,10 +134,38 @@ describe("fetchPriceTrends", () => {
       areas: [
         {
           ...priceTrends.areas[0],
-          points: [{ date: "not-a-day", averagePrice: -1, productCount: 0 }],
+          points: [
+            {
+              date: "not-a-day",
+              averagePrice: -1,
+              productCount: 0,
+              averageQuantity: null,
+              quantityCount: 0,
+            },
+          ],
         },
       ],
     });
     await expect(fetchPriceTrends()).rejects.toThrow();
+  });
+
+  it("accepts legacy price snapshots without quantity history", async () => {
+    respond({
+      ...priceTrends,
+      areas: [
+        {
+          ...priceTrends.areas[0],
+          points: [
+            {
+              ...priceTrends.areas[0].points[0],
+              averageQuantity: null,
+              quantityCount: 0,
+            },
+          ],
+        },
+      ],
+    });
+    const result = await fetchPriceTrends();
+    expect(result.areas[0].points[0].averageQuantity).toBeNull();
   });
 });

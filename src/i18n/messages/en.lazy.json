@@ -2537,16 +2537,23 @@
     },
     "marketPrices": {
       "eyebrow": "Marketplace trends",
-      "heading": "Daily prices by area",
+      "heading": "Daily market trends by area",
       "lead": "Track the daily average price buyers would pay across product areas. Only active public listings are included.",
+      "quantityLead": "Track the daily average stock per active public listing in each product area. Listings without recorded quantities are excluded.",
+      "metricFilter": "Choose a marketplace metric",
+      "priceMetric": "Price",
+      "quantityMetric": "Quantity",
       "localPreview": "Local demo data",
       "dailyAverage": "Daily average - USDC",
+      "dailyQuantityAverage": "Daily average stock",
       "loading": "Loading daily price history",
       "error": "Market price history could not be loaded.",
       "noHistory": "Daily area averages are being collected. Check back after the first snapshot.",
       "chooseArea": "Choose a product area",
       "selectArea": "Show price trend for {{area}}",
+      "selectQuantityArea": "Show quantity trend for {{area}}",
       "currentAverage": "Current average price",
+      "currentAverageQuantity": "Average stock per listing",
       "periodMovement": "change in selected period",
       "range": "Chart period",
       "ranges": {
@@ -2556,8 +2563,13 @@
         "365": "1 year"
       },
       "chartLabel": "Daily average price",
+      "quantityChartLabel": "Daily average stock per listing",
+      "quantityUnit": "units / listing",
       "productsCount_one": "{{count}} active public listing sampled",
       "productsCount_other": "{{count}} active public listings sampled",
+      "quantityCount_one": "{{count}} active listing with recorded stock",
+      "quantityCount_other": "{{count}} active listings with recorded stock",
+      "noQuantityHistory": "Quantity history is collected daily; check back after the first snapshot.",
       "updated": "Latest sample: {{date}}"
     },
     "components": {

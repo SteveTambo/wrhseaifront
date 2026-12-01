@@ -1,4 +1,5 @@
 import type { AxiosError } from "axios";
+import i18n from "../i18n";
 
 const INVALID_TENANT_API_KEY_MESSAGE =
   "The merchant payment key is invalid or has been rotated. Please ask the store owner to update it in the merchant account settings.";
@@ -29,19 +30,43 @@ function responseBody(
     : undefined;
 }
 
+function responseCode(data: PaymentErrorBody | undefined): string | undefined {
+  const responseError = data?.error;
+  if (typeof responseError === "object" && responseError !== null) {
+    if (typeof responseError.code === "string") return responseError.code;
+    const details = responseError.details;
+    if (
+      typeof details === "object" &&
+      details !== null &&
+      typeof details.code === "string"
+    ) {
+      return details.code;
+    }
+  }
+  return typeof data?.code === "string" ? data.code : undefined;
+}
+
 function collectErrorText(error: AxiosError<unknown>): string {
   const data = responseBody(error);
   const responseError = data?.error;
   const details =
-    typeof responseError === "object" ? responseError.details : undefined;
+    typeof responseError === "object" && responseError !== null
+      ? responseError.details
+      : undefined;
+  const errorObject =
+    typeof responseError === "object" && responseError !== null
+      ? responseError
+      : undefined;
+  const detailsObject =
+    typeof details === "object" && details !== null ? details : undefined;
   const values = [
     data?.message,
     responseError,
-    typeof responseError === "object" ? responseError.code : undefined,
-    typeof responseError === "object" ? responseError.message : undefined,
+    errorObject?.code,
+    errorObject?.message,
     details,
-    typeof details === "object" ? details.message : undefined,
-    typeof details === "object" ? details.code : undefined,
+    detailsObject?.message,
+    detailsObject?.code,
     data?.code,
   ];
 
@@ -53,12 +78,31 @@ function collectErrorText(error: AxiosError<unknown>): string {
 export function getPaymentErrorMessage(error: AxiosError<unknown>): string {
   const data = responseBody(error);
   const responseError = data?.error;
-  const errorCode =
-    typeof responseError === "object" ? responseError.code : undefined;
+  const errorCode = responseCode(data);
   const errorText = collectErrorText(error);
+  const responseMessage =
+    typeof data?.message === "string"
+      ? data.message
+      : typeof responseError === "string"
+        ? responseError
+        : typeof responseError === "object" &&
+            responseError !== null &&
+            typeof responseError.message === "string"
+          ? responseError.message
+          : undefined;
 
   if (errorCode === "INVALID_TENANT_API_KEY") {
     return INVALID_TENANT_API_KEY_MESSAGE;
+  }
+
+  if (errorCode === "INSUFFICIENT_SOL") {
+    return (
+      responseMessage || i18n.t("ui.walletPaymentErrors.solNeededForNetworkFee")
+    );
+  }
+
+  if (errorCode === "HBX_TOKEN_ACCOUNT_REQUIRED") {
+    return HBX_ATA_MESSAGE;
   }
 
   if (
@@ -83,11 +127,5 @@ export function getPaymentErrorMessage(error: AxiosError<unknown>): string {
     return HBX_ATA_MESSAGE;
   }
 
-  return (
-    data?.message ||
-    (typeof responseError === "object"
-      ? responseError.message
-      : responseError) ||
-    "Could not verify eligibility. Please try again."
-  );
+  return responseMessage || "Could not verify eligibility. Please try again.";
 }

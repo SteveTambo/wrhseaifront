@@ -27,11 +27,16 @@ import {
 import useMerchantAgentAccess, {
   isFreeAgentScope,
 } from "./useMerchantAgentAccess";
+import {
+  AgentListPagination,
+  useAgentListPage,
+} from "./MerchantAgentPagination";
 
 type AgentAccess = ReturnType<typeof useMerchantAgentAccess>;
 
 export function AgentActivity({ access }: { access: AgentAccess }) {
   const { t } = useTranslation();
+  const page = useAgentListPage(access.actions);
   return (
     <>
       <Divider className="merchantAgentDivider" />
@@ -40,7 +45,7 @@ export function AgentActivity({ access }: { access: AgentAccess }) {
       </Typography>
       {access.actions.length ? (
         <Stack spacing={1} className="merchantAgentKeyList">
-          {access.actions.map((action) => (
+          {page.visibleItems.map((action) => (
             <Box key={action.id} className="merchantAgentKeyCard">
               <Typography variant="body2" fontWeight={700}>
                 {action.keyName}: {action.toolName}
@@ -54,6 +59,13 @@ export function AgentActivity({ access }: { access: AgentAccess }) {
               </Typography>
             </Box>
           ))}
+          <AgentListPagination
+            label="agentAccess.writeRequestsPagination"
+            page={page.page}
+            pageCount={page.pageCount}
+            total={access.actions.length}
+            onChange={page.setPage}
+          />
         </Stack>
       ) : (
         <Typography variant="body2" className="merchantAgentEmpty">
@@ -150,6 +162,7 @@ function AgentKeyCard({
 
 export function AgentKeyList({ access }: { access: AgentAccess }) {
   const { t } = useTranslation();
+  const page = useAgentListPage(access.keys);
   return (
     <>
       <Divider className="merchantAgentDivider" />
@@ -164,13 +177,20 @@ export function AgentKeyList({ access }: { access: AgentAccess }) {
         </Typography>
       ) : (
         <Stack spacing={1.5} className="merchantAgentKeyList">
-          {access.keys.map((agentKey) => (
+          {page.visibleItems.map((agentKey) => (
             <AgentKeyCard
               key={agentKey.id}
               access={access}
               agentKey={agentKey}
             />
           ))}
+          <AgentListPagination
+            label="agentAccess.integrationsPagination"
+            page={page.page}
+            pageCount={page.pageCount}
+            total={access.keys.length}
+            onChange={page.setPage}
+          />
         </Stack>
       )}
     </>

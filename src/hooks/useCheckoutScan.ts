@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import i18n from "../i18n";
+import { apiErrorMessage } from "../lib/apiErrorMessage";
 import {
   clearCheckoutScan,
   readCheckoutScan,
@@ -120,10 +121,13 @@ export default function useCheckoutScan<
       pendingRef.current = pending;
       setScanWaiting(true);
       await watch(pending, controller, latest.current.scope);
-    } catch {
+    } catch (error) {
       if (!controller.signal.aborted)
         latest.current.showError(
-          i18n.t("ui.useCheckoutScan.couldNotPrepareTheQr"),
+          apiErrorMessage(
+            error,
+            i18n.t("ui.useCheckoutScan.couldNotPrepareTheQr"),
+          ),
         );
     } finally {
       if (controllerRef.current === controller) {

@@ -191,7 +191,7 @@ keeps modal keyboard focus inside its active container. `src/lib/lazyRoute.ts`
 handles stale route chunks by allowing one session-scoped page reload after a
 failed import; preserve its storage-write guard to prevent reload loops.
 
-The EVM payment flow still owns wallet sequencing and attempt locking. WRHSE's current EVM checkout design uses Arc and USDC; Base and Polygon code remains for compatibility but is not part of the current buyer-facing design. Arc Testnet checkout connects MetaMask when that network is selected, keeps a dismissed account, and reuses the connection at pay time when the account is already on Arc. A wallet that cannot approve and pay in one confirmation is cleared before any payment is requested. Desktop scan uses a WalletConnect pairing QR; pairing is separate from the single atomic payment confirmation.
+The EVM payment flow still owns wallet sequencing and attempt locking. WRHSE's current EVM checkout design uses Arc and USDC; Base and Polygon code remains for compatibility but is not part of the current buyer-facing design. Arc Testnet checkout connects MetaMask when that network is selected, keeps a dismissed account, and reuses the connection at pay time when the account is already on Arc. A wallet that cannot approve and pay in one confirmation is cleared before any payment is requested. Arc checkout does not offer scan to pay. Scan to pay remains the Solana desktop Solana Pay QR.
 `evmPaymentRecovery.ts` owns durable-intent recovery and order recording, while
 `evmPaymentModel.ts` owns the public receipt and progress-stage types. Preserve
 the re-exports from `useEvmPaymentFlow.ts` because checkout views consume them.
@@ -324,8 +324,8 @@ session). EVM chain ids are limited to test networks until
 ## November 2026 checkout and security state
 
 Arc is the current WRHSE EVM checkout path. It is testnet-only and uses
-USDC, WalletConnect pairing, MetaMask Mobile, and one EIP-5792 atomic batch
-containing the exact approval and quote-bound router call. Solana Devnet
+USDC, MetaMask, and one EIP-5792 atomic batch containing the exact approval
+and quote-bound router call. Checkout does not offer Arc scan to pay. Solana Devnet
 remains the native Solana checkout path. Base and Polygon compatibility code
 is retained but not buyer-facing.
 

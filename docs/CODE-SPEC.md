@@ -110,31 +110,32 @@ hard-to-review files.
 The payment code is shared by purchases, donations and the store publication
 fee, and is type-checked:
 
-| Module                                                                                                                                           | Job                                                                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/hooks/usePaymentFlow.ts`, `src/createPaymentIntent.ts`                                                                                      | The purchase flow composition: creates/reuses one intent per checkout and preserves the established caller contract                     |
-| `src/hooks/payment/`, `src/lib/checkout/`                                                                                                        | Payment intent, scan and order-recording hooks plus pure checkout fingerprint and attempt helpers                                       |
-| `src/hooks/useCheckoutScan.ts`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.tsx`                                                | Desktop Solana scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, and the wait for the phone's payment    |
-| `src/components/Cart/useArcDesktopScan.ts`, `src/components/Cart/useArcWalletConnect.ts`, `src/lib/arcWalletConnect.ts`, `src/lib/arcScanPay.ts` | Arc Testnet desktop scan-to-pay: a WalletConnect pairing QR, payer-bound quote, one atomic USDC payment, and desktop settlement polling |
-| `src/hooks/payment/useDonationPayment.ts`, `useIntentPayment.ts`                                                                                 | Typed donation and existing-intent payment flows, with donation intent, wallet, error and order-recording helpers                       |
-| `src/lib/signSendConfirm.ts`                                                                                                                     | Build, sign and broadcast; the signature is saved before broadcast, then confirmed by bounded HTTP status polling                       |
-| `src/hooks/useWalletConnectionBalances.ts`                                                                                                       | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                                          |
-| `src/lib/solanaCluster.ts`                                                                                                                       | Builds Solscan links and derives Alchemy's streaming WebSocket host for remaining subscription-based RPC calls                          |
-| `src/lib/pendingPayment.ts`                                                                                                                      | Stores a payment in progress locally (never in a URL)                                                                                   |
-| `src/hooks/usePendingPaymentRecovery.ts`, `src/lib/recoverPendingPayment.ts`                                                                     | On the next visit, re-verify a payment that was sent but not recorded                                                                   |
-| `src/lib/verifyPaymentWithRetry.ts`                                                                                                              | Retries verification while the transaction isn't indexed yet                                                                            |
-| `src/lib/paymentTypes.ts`                                                                                                                        | A verification counts as paid only when `success` is literally `true`                                                                   |
+| Module                                                                                                                                           | Job                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/hooks/usePaymentFlow.ts`, `src/createPaymentIntent.ts`                                                                                      | The purchase flow composition: creates/reuses one intent per checkout and preserves the established caller contract                  |
+| `src/hooks/payment/`, `src/lib/checkout/`                                                                                                        | Payment intent, scan and order-recording hooks plus pure checkout fingerprint and attempt helpers                                    |
+| `src/hooks/useCheckoutScan.ts`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.tsx`                                                | Desktop Solana scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, and the wait for the phone's payment |
+| `src/components/Cart/useArcDesktopScan.ts`, `src/components/Cart/useArcWalletConnect.ts`, `src/lib/arcWalletConnect.ts`, `src/lib/arcScanPay.ts` | Retained for an Arc scan already in progress. Checkout no longer offers Arc scan to pay                                              |
+| `src/hooks/payment/useDonationPayment.ts`, `useIntentPayment.ts`                                                                                 | Typed donation and existing-intent payment flows, with donation intent, wallet, error and order-recording helpers                    |
+| `src/lib/signSendConfirm.ts`                                                                                                                     | Build, sign and broadcast; the signature is saved before broadcast, then confirmed by bounded HTTP status polling                    |
+| `src/hooks/useWalletConnectionBalances.ts`                                                                                                       | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                                       |
+| `src/lib/solanaCluster.ts`                                                                                                                       | Builds Solscan links and derives Alchemy's streaming WebSocket host for remaining subscription-based RPC calls                       |
+| `src/lib/pendingPayment.ts`                                                                                                                      | Stores a payment in progress locally (never in a URL)                                                                                |
+| `src/hooks/usePendingPaymentRecovery.ts`, `src/lib/recoverPendingPayment.ts`                                                                     | On the next visit, re-verify a payment that was sent but not recorded                                                                |
+| `src/lib/verifyPaymentWithRetry.ts`                                                                                                              | Retries verification while the transaction isn't indexed yet                                                                         |
+| `src/lib/paymentTypes.ts`                                                                                                                        | A verification counts as paid only when `success` is literally `true`                                                                |
 
 Rules: the client never prices anything (it sends product IDs and quantities);
 a buyer who may have paid is never asked to pay again; the checkout token is a
 bearer credential and is never logged, put in a URL or sent to analytics.
 
-Arc Testnet desktop scan-to-pay creates an unbound session, then displays the
-WalletConnect `wc:` pairing URI as a QR. MetaMask Mobile scans the pairing QR
-and approves the connection on a chain it already has. Checkout then adds and
-switches the session to Arc Testnet before any Arc-scoped RPC, receives the
-payer account, binds it to the session, creates the payer-specific IVANA quote,
-and requests one atomic payment confirmation on the phone. The session token is an unguessable bearer
+Checkout does not offer Arc scan to pay. Arc buyers connect MetaMask and
+confirm one atomic USDC payment. A scan session that was already started can
+still be resumed: MetaMask Mobile scans the pairing QR and approves the
+connection on a chain it already has. Checkout then adds and switches the
+session to Arc Testnet before any Arc-scoped RPC, receives the payer account,
+binds it to the session, creates the payer-specific IVANA quote, and requests
+one atomic payment confirmation on the phone. The session token is an unguessable bearer
 credential sent only to the session API. A transient failure can retry the
 existing pairing or payer-bound intent; it must not create another intent for
 the same account. WalletConnect pairing is a connection step, not payment

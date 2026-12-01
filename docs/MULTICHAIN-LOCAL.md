@@ -49,11 +49,12 @@ Implemented: independent EVM ledger shared by configured chains, shared merchant
 
 The engine retains Base (8453), Polygon (137), Base Sepolia (84532), Polygon Amoy (80002), Arc (5042), Arc Testnet (5042002), and local test-chain support (31337 and 31338). The current WRHSE EVM design uses Arc only; Base and Polygon are not current buyer-facing options. Mainnets are refused unless the operator sets `EVM_ALLOW_MAINNET=true`. Real chains accept only Circle's native USDC. The legacy non-Arc branches offer Phantom and MetaMask. Arc Testnet checkout offers MetaMask only: selecting the network opens MetaMask when it is detected, a dismissed prompt keeps the previous Arc account, and a wallet that cannot approve and pay in one confirmation is cleared with an update message. Pay reuses that account when it is already selected on Arc. The network fee message on Arc is USDC, including the Circle faucet. The local Arc entry is a UI mock only and cannot create or settle an Arc payment. One EVM address works across these EVM networks. EVM donations, Solana-native-app wallet bridges, fiat cash-out, and cross-chain transfers are outside this initial scope. Admission/collection QR codes work for paid EVM orders.
 
-Arc Testnet desktop scan-to-pay creates an unbound session and displays a
-WalletConnect `wc:` pairing QR. MetaMask Mobile scans and approves the pairing
-on a chain it already has; the desktop then adds and switches to Arc Testnet,
-binds the connected payer, creates the payer-specific Arc quote, and requests
-one atomic payment confirmation on the phone. A session
+Arc checkout does not offer scan to pay; connect MetaMask and pay in the
+browser. A scan session that was already started still displays a WalletConnect
+`wc:` pairing QR. MetaMask Mobile scans and approves the pairing on a chain it
+already has; the desktop then adds and switches to Arc Testnet, binds the
+connected payer, creates the payer-specific Arc quote, and requests one atomic
+payment confirmation on the phone. A session
 can be resumed only by the payer it first recorded. Set
 `VITE_WALLETCONNECT_PROJECT_ID` in local development and allow the storefront
 origin in the Reown project. Production builds use the public project ID in

@@ -86,7 +86,7 @@ export function useOrderRecording({
     order: CompletedOrder,
     payment: ConfirmedPayment,
     alreadyVerified = false,
-  ): Promise<void> => {
+  ): Promise<boolean> => {
     setCompletedOrder(order);
     setRecordingOrder(true);
     setOrderRecordFailed(false);
@@ -103,12 +103,14 @@ export function useOrderRecording({
       // can still be retried or recovered on the next load.
       const saved = await saveCompletedOrder(order, { manageBusy: false });
       if (saved) clearPendingPayment("checkout");
+      return saved;
     } catch (error) {
       console.warn(
         "Payment confirmed; order finalization will retry:",
         error instanceof Error ? error.message : String(error),
       );
       setOrderRecordFailed(true);
+      return false;
     } finally {
       setRecordingOrder(false);
     }
@@ -132,7 +134,7 @@ export function useOrderRecording({
   const completeConfirmedCheckout = (
     order: CompletedOrder,
     onSuccess?: () => void,
-  ): void => {
+  ): Promise<boolean> => {
     clearCinemaCheckoutAttempt();
     setTxSignature(order.txSignature);
     setCheckoutQuote(null);
@@ -140,7 +142,7 @@ export function useOrderRecording({
     requestWalletBalanceRefresh();
     resetCart();
     onSuccess?.();
-    void finalizeConfirmedOrder(
+    return finalizeConfirmedOrder(
       order,
       {
         intentId: order.intentId,

@@ -55,31 +55,10 @@ Arc and USDC only. The client and IVANA engine retain Base and Polygon code for
 compatibility, but those chains are not part of the current WRHSE buyer-facing
 design. Do not treat them as Arc fallbacks.
 
-The Arc scan QR is a WalletConnect pairing QR, not a payment URL. WalletConnect
-pairing and the later atomic payment confirmation are separate actions.
-
-```mermaid
-sequenceDiagram
-    participant Desktop as WRHSE desktop checkout
-    participant API as WRHSE API
-    participant Wallet as MetaMask Mobile
-    participant IVANA
-    participant Router as Arc payment router
-    Desktop->>API: Create unbound Arc scan session
-    API-->>Desktop: Session token and expiry
-    Desktop-->>Wallet: WalletConnect pairing QR
-    Wallet->>Desktop: Approve pairing and expose account
-    Desktop->>API: Bind payer to session
-    API->>IVANA: Create payer-bound Arc USDC quote
-    IVANA-->>API: Quote and intent
-    API-->>Desktop: Payer-bound quote
-    Desktop->>Wallet: Request one EIP-5792 atomic batch
-    Wallet->>Router: Exact USDC approval plus quote-bound payment call
-    Router-->>IVANA: Payout events
-    IVANA-->>API: Settlement event
-    Desktop->>API: Poll scan session
-    API-->>Desktop: Paid order and receipt
-```
+Arc checkout does not offer scan to pay. The buyer connects MetaMask, then
+approves one EIP-5792 atomic batch: the exact USDC allowance and the
+quote-bound router payment. Scan to pay remains Solana desktop only. The Arc
+scan session API is still present for a payment that was already started.
 
 **Compatible changes are free; breaking ones are coordinated.** Adding an
 optional response field, a new route or a new tool is a module-local change.

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { checkoutOffersScan } from "./checkoutScanMode";
 
 describe("checkoutOffersScan", () => {
-  it("offers Solana and Arc scan on desktop only", () => {
+  it("offers Solana scan on desktop and never offers Arc scan", () => {
     expect(
       checkoutOffersScan({
         isEvm: false,
@@ -18,7 +18,7 @@ describe("checkoutOffersScan", () => {
         mobile: false,
         androidWallet: false,
       }),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       checkoutOffersScan({
         isEvm: true,

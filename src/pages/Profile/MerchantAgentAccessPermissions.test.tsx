@@ -41,8 +41,18 @@ describe("Free merchant agent permissions", () => {
 
   it("keeps buyer data out of catalog reads and offers order reads on Free", async () => {
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
+    const user = userEvent.setup();
     render(<MerchantAgentAccessTab />);
 
+    await user.click(
+      await screen.findByRole("button", { name: /Catalog and listings/ }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: /Orders and checkout/ }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: /Buyer messages and wishlists/ }),
+    );
     const read = await screen.findByLabelText(/Read store data/);
     expect(read).toBeChecked();
     expect(
@@ -76,7 +86,11 @@ describe("Free agent order permissions", () => {
       periodDays: 30,
     });
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
+    const user = userEvent.setup();
     render(<MerchantAgentAccessTab />);
+    await user.click(
+      await screen.findByRole("button", { name: /Catalog and listings/ }),
+    );
     await screen.findByLabelText(/Create and edit drafts/);
     expect(screen.queryByLabelText(/Publish drafts/)).not.toBeInTheDocument();
     expect(
@@ -102,6 +116,9 @@ describe("Free agent order permissions", () => {
     const user = userEvent.setup();
     render(<MerchantAgentAccessTab />);
 
+    await user.click(
+      await screen.findByRole("button", { name: /Orders and checkout/ }),
+    );
     const orderRead = await screen.findByLabelText(/Read orders and tickets/);
     expect(orderRead).toBeEnabled();
     expect(orderRead).not.toBeChecked();

@@ -259,7 +259,9 @@ describe("usePaymentFlow checkout recovery", () => {
     expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
     restored.unmount();
   });
+});
 
+describe("usePaymentFlow scan order recovery", () => {
   it("keeps a completed scan recoverable until WRHSE records the order", async () => {
     mocks.recordOrder.mockRejectedValueOnce(new Error("order API unavailable"));
     mocks.getPaymentIntent.mockResolvedValue({

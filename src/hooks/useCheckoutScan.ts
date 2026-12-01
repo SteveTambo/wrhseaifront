@@ -33,7 +33,10 @@ export type CheckoutScanOptions<
   submissionRef: { current: boolean };
   setLoading: (value: boolean) => void;
   showError: (message: string) => void;
-  onPaid: (scan: PendingScan, payment: ScanPayment) => void;
+  onPaid: (
+    scan: PendingScan,
+    payment: ScanPayment,
+  ) => void | boolean | Promise<void | boolean>;
   recoverPaid: (scan: PendingScan) => Promise<ScanPayment>;
 };
 

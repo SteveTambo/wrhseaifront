@@ -123,7 +123,7 @@ describe("Arc wallet connection", () => {
     expect(config.setEvmConnecting).toHaveBeenLastCalledWith(false);
   });
 
-  it("offers Arc scan on desktop without connecting MetaMask", async () => {
+  it("connects MetaMask when Arc is selected on desktop", async () => {
     mocks.discoverEvmWallets.mockResolvedValue([wallet, metaMask]);
     const config = options();
     config.paymentChain = "solana";
@@ -131,8 +131,8 @@ describe("Arc wallet connection", () => {
     await actions.changeChain(arcChain.chain);
 
     expect(config.setPaymentChain).toHaveBeenCalledWith(arcChain.chain);
-    expect(config.setPaymentMode).toHaveBeenCalledWith("scan");
-    expect(mocks.connectEvmWallet).not.toHaveBeenCalled();
+    expect(config.setPaymentMode).toHaveBeenCalledWith("wallet");
+    expect(mocks.connectEvmWallet).toHaveBeenCalledWith(arcChain, metaMask);
   });
 
   it("connects MetaMask when Arc is selected on a phone", async () => {

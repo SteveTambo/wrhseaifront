@@ -2043,7 +2043,7 @@ fee, and is type-checked:
 | `src/hooks/usePaymentFlow.ts`, `src/createPaymentIntent.ts`                                                                                      | The purchase flow composition: creates/reuses one intent per checkout and preserves the established caller contract                     |
 | `src/hooks/payment/`, `src/lib/checkout/`                                                                                                        | Payment intent, scan and order-recording hooks plus pure checkout fingerprint and attempt helpers                                       |
 | `src/hooks/useCheckoutScan.ts`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.tsx`                                                | Desktop Solana scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, and the wait for the phone's payment    |
-| `src/components/Cart/useArcDesktopScan.ts`, `src/components/Cart/useArcWalletConnect.ts`, `src/lib/arcWalletConnect.ts`, `src/lib/arcScanPay.ts` | Arc Testnet desktop scan-to-pay: a WalletConnect pairing QR, payer-bound quote, one atomic USDC payment, and desktop settlement polling |
+| `src/components/Cart/useArcDesktopScan.ts`, `src/components/Cart/useArcWalletConnect.ts`, `src/lib/arcWalletConnect.ts`, `src/lib/arcScanPay.ts` | Retained for an Arc scan already in progress. Checkout no longer offers Arc scan to pay |
 | `src/hooks/payment/useDonationPayment.ts`, `useIntentPayment.ts`                                                                                 | Typed donation and existing-intent payment flows, with donation intent, wallet, error and order-recording helpers                       |
 | `src/lib/signSendConfirm.ts`                                                                                                                     | Build, sign and broadcast; the signature is saved before broadcast, then confirmed by bounded HTTP status polling                       |
 | `src/hooks/useWalletConnectionBalances.ts`                                                                                                       | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                                          |
@@ -2057,8 +2057,8 @@ Rules: the client never prices anything (it sends product IDs and quantities);
 a buyer who may have paid is never asked to pay again; the checkout token is a
 bearer credential and is never logged, put in a URL or sent to analytics.
 
-Arc Testnet desktop scan-to-pay creates an unbound session, then displays the
-WalletConnect `wc:` pairing URI as a QR. MetaMask Mobile scans the pairing QR
+Checkout does not offer Arc scan to pay. A scan session that was already
+started still displays the WalletConnect `wc:` pairing URI as a QR. MetaMask Mobile scans the pairing QR
 and approves the connection on a chain it already has. Checkout then adds and
 switches the session to Arc Testnet before any Arc-scoped RPC, receives the
 payer account, binds it to the session, creates the payer-specific IVANA quote,
@@ -3107,31 +3107,10 @@ Arc and USDC only. The client and IVANA engine retain Base and Polygon code for
 compatibility, but those chains are not part of the current WRHSE buyer-facing
 design. Do not treat them as Arc fallbacks.
 
-The Arc scan QR is a WalletConnect pairing QR, not a payment URL. WalletConnect
-pairing and the later atomic payment confirmation are separate actions.
-
-```mermaid
-sequenceDiagram
-    participant Desktop as WRHSE desktop checkout
-    participant API as WRHSE API
-    participant Wallet as MetaMask Mobile
-    participant IVANA
-    participant Router as Arc payment router
-    Desktop->>API: Create unbound Arc scan session
-    API-->>Desktop: Session token and expiry
-    Desktop-->>Wallet: WalletConnect pairing QR
-    Wallet->>Desktop: Approve pairing and expose account
-    Desktop->>API: Bind payer to session
-    API->>IVANA: Create payer-bound Arc USDC quote
-    IVANA-->>API: Quote and intent
-    API-->>Desktop: Payer-bound quote
-    Desktop->>Wallet: Request one EIP-5792 atomic batch
-    Wallet->>Router: Exact USDC approval plus quote-bound payment call
-    Router-->>IVANA: Payout events
-    IVANA-->>API: Settlement event
-    Desktop->>API: Poll scan session
-    API-->>Desktop: Paid order and receipt
-```
+Arc checkout does not offer scan to pay. The buyer connects MetaMask, then
+approves one EIP-5792 atomic batch: the exact USDC allowance and the
+quote-bound router payment. Scan to pay remains Solana desktop only. The Arc
+scan session API is still present for a payment that was already started.
 
 **Compatible changes are free; breaking ones are coordinated.** Adding an
 optional response field, a new route or a new tool is a module-local change.
@@ -3710,14 +3689,12 @@ funds never pass through an account WRHSE controls.
 
 ##### Arc EVM checkout
 
-The current WRHSE EVM design uses Arc and USDC. The desktop scan displays a
-WalletConnect pairing QR, not a payment URL. After the buyer pairs MetaMask
-Mobile, the checkout binds that payer and creates an IVANA quote. MetaMask then
-confirms one EIP-5792 atomic batch containing the exact USDC approval and the
-quote-bound Arc router call. Pairing is separate from payment approval, and
-Arc never falls back to separate transfers. Base and Polygon code remains in
-the client and IVANA engine for compatibility, but those networks are not part
-of the current WRHSE checkout design.
+The current WRHSE EVM design uses Arc and USDC through MetaMask. Checkout does
+not offer scan to pay on Arc. MetaMask confirms one EIP-5792 atomic batch
+containing the exact USDC approval and the quote-bound Arc router call. Arc
+never falls back to separate transfers. Base and Polygon code remains in the
+client and IVANA engine for compatibility, but those networks are not part of
+the current WRHSE checkout design.
 
 The payment hook boundaries and checkout invariants are documented in
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and the payments section of
@@ -3744,8 +3721,7 @@ the cart after a reload resumes that payment. Closing the dialog pauses checking
 it does not cancel a transaction on the phone. A replacement QR requires the old
 intent to expire and final network checks to show it cannot still be paid.
 
-Arc desktop scan-to-pay is a separate WalletConnect pairing flow; after pairing,
-the phone presents one atomic Arc USDC payment confirmation.
+Arc checkout does not offer scan to pay. Solana desktop scan-to-pay is unchanged.
 
 This has been run end to end on Solana mainnet: a 706 HBX order settled in one
 transaction ([`kM1ano…WHsRku`](https://solscan.io/tx/kM1anovpExt32wHUHzsS3x71Rkdsmz87yVjLnVxTXpH5AgZ8HsNqYc9kbpPd4aotZWnSFmiQ27amYnj4eWHsRku)) with three

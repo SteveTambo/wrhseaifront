@@ -61,6 +61,7 @@ describe("MerchantAgentAccessTab key actions", () => {
     const user = userEvent.setup();
     render(<MerchantAgentAccessTab />);
 
+    expect(await screen.findByText("Retired")).toBeInTheDocument();
     const buttons = await screen.findAllByRole("button", { name: "Delete" });
     expect(buttons).toHaveLength(1);
     await user.click(buttons[0]);

@@ -99,6 +99,67 @@
     text-transform: uppercase;
   }
 
+  .merchantAgentPermissionsIntro {
+    margin: 0;
+    color: var(--color-ink-muted);
+    font-size: 10px;
+  }
+
+  .merchantAgentPermissionGroups {
+    display: grid;
+    gap: 8px;
+  }
+
+  .merchantAgentPermissionGroup {
+    margin: 0 !important;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 11px !important;
+    background: var(--color-paper);
+    box-shadow: none;
+
+    &::before {
+      display: none;
+    }
+
+    .MuiAccordionSummary-root {
+      min-height: 46px;
+      padding: 0 12px;
+    }
+
+    .MuiAccordionSummary-content {
+      margin: 10px 0;
+    }
+
+    .MuiAccordionDetails-root {
+      display: grid;
+      gap: 8px;
+      padding: 0 12px 12px;
+    }
+
+    .MuiAccordionSummary-expandIconWrapper {
+      color: var(--color-ink-muted);
+    }
+  }
+
+  .merchantAgentPermissionGroupHeading {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    .MuiTypography-body2 {
+      color: var(--color-ink);
+      font-size: 11px;
+    }
+  }
+
+  .merchantAgentPermissionGroupCount {
+    flex: 0 0 auto;
+    color: var(--color-ink-muted);
+    font-size: 10px;
+  }
+
   .merchantAgentPermission {
     min-height: 58px;
     margin: 0;
@@ -277,6 +338,18 @@
 
   .merchantAgentKeyList {
     margin-top: 12px;
+  }
+
+  .merchantAgentPagination {
+    padding: 4px 2px 0;
+
+    .MuiPagination-ul {
+      flex-wrap: wrap;
+    }
+
+    .MuiPaginationItem-root {
+      font-size: 10px;
+    }
   }
 
   .merchantAgentKeyCard {

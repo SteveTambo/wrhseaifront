@@ -70,8 +70,12 @@ describe("MerchantAgentAccessTab", () => {
 
   it("describes free drafts and Pro live product publishing", async () => {
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
+    const user = userEvent.setup();
     render(<MerchantAgentAccessTab />);
 
+    await user.click(
+      await screen.findByRole("button", { name: /Catalog and listings/ }),
+    );
     expect(
       await screen.findByLabelText(/Create and edit drafts/),
     ).toBeInTheDocument();
@@ -86,11 +90,21 @@ describe("MerchantAgentAccessTab", () => {
 
   it("shows the Free badge and hides Pro permissions on the Free plan", async () => {
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
+    const user = userEvent.setup();
     render(<MerchantAgentAccessTab />);
 
     expect(
       await screen.findByLabelText("Subscription tier: Free"),
     ).toHaveTextContent("Free plan");
+    await user.click(
+      screen.getByRole("button", { name: /Catalog and listings/ }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: /Orders and checkout/ }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: /Buyer messages and wishlists/ }),
+    );
     expect(screen.queryByLabelText(/Edit store profile/)).toBeNull();
     expect(screen.getByLabelText(/Read buyer messages/)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Publish drafts/)).toBeNull();
@@ -99,6 +113,7 @@ describe("MerchantAgentAccessTab", () => {
 
   it("shows the Pro badge and every permission on the Pro plan", async () => {
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
+    const user = userEvent.setup();
     api.fetchMerchantAgentSubscription.mockResolvedValue({
       tier: "PRO",
       proUntil: "2099-01-01T00:00:00Z",
@@ -111,6 +126,15 @@ describe("MerchantAgentAccessTab", () => {
     expect(
       await screen.findByLabelText("Subscription tier: Pro"),
     ).toHaveTextContent("Pro plan");
+    for (const group of [
+      "Catalog and listings",
+      "Store profile",
+      "Orders and checkout",
+      "Buyer messages and wishlists",
+      "Agent chat",
+    ]) {
+      await user.click(screen.getByRole("button", { name: new RegExp(group) }));
+    }
     expect(
       await screen.findByLabelText(/Edit store profile/),
     ).toBeInTheDocument();

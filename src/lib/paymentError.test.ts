@@ -31,12 +31,28 @@ describe("getPaymentErrorMessage", () => {
     ).toBe("No payment config.");
   });
 
-  it("explains when HBX is not configured", () => {
+  it("keeps the legacy HBX configuration string handling", () => {
     expect(
       getPaymentErrorMessage(
-        apiError({ error: { code: "HBX_NOT_CONFIGURED" } }),
+        apiError({ error: "HBX payments are not configured for this store." }),
       ),
     ).toMatch(/HBX payments are not configured/i);
+  });
+
+  it("uses the current SOL fee message for IVANA's stable funding code", () => {
+    expect(
+      getPaymentErrorMessage(apiError({ error: { code: "INSUFFICIENT_SOL" } })),
+    ).toMatch(/small amount of SOL.*network fee/i);
+  });
+
+  it("maps the stable HBX token-account code", () => {
+    expect(
+      getPaymentErrorMessage(
+        apiError({ error: { code: "HBX_TOKEN_ACCOUNT_REQUIRED" } }),
+      ),
+    ).toBe(
+      "This wallet does not have an HBX token account yet. Create or fund the HBX token account, then try again.",
+    );
   });
 
   it("explains when the buyer has no HBX token account", () => {
@@ -49,5 +65,16 @@ describe("getPaymentErrorMessage", () => {
         }),
       ),
     ).toMatch(/HBX token account/i);
+  });
+
+  it("preserves the fallback for malformed and unknown errors", () => {
+    expect(
+      getPaymentErrorMessage(apiError({ error: null, code: "UNKNOWN" })),
+    ).toBe("Could not verify eligibility. Please try again.");
+    expect(
+      getPaymentErrorMessage(
+        apiError({ error: { code: "UNKNOWN" }, message: "Backend detail." }),
+      ),
+    ).toBe("Backend detail.");
   });
 });

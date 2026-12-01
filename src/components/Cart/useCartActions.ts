@@ -45,6 +45,30 @@ export interface CartActionsOptions {
   setStaleBuild: (stale: boolean) => void;
 }
 
+function handleCheckoutClick(options: CartActionsOptions) {
+  if (options.solanaPaymentFlow.hasPendingScan()) {
+    options.setStep(STEP.SCAN);
+    options.solanaPaymentFlow.resumeScan();
+  } else if (options.hasPendingArcScan) {
+    options.setStep(STEP.SCAN);
+  } else if (
+    !options.scanAvailable &&
+    !options.isEvm &&
+    !options.evmAvailable &&
+    (!getActiveProvider() || !options.walletAddress)
+  ) {
+    showToast(
+      i18n.t("ui.useCartActions.pleaseConnectYourWalletFirst"),
+      "error",
+    );
+    return;
+  }
+  options.setOpen(true);
+  preloadPdfTools()
+    .then(() => options.setStaleBuild(false))
+    .catch((error) => options.setStaleBuild(isStaleBuildError(error)));
+}
+
 export default function useCartActions(options: CartActionsOptions) {
   const evmFundsCheck = async () => {
     const target = options.chains.find(
@@ -179,29 +203,9 @@ export default function useCartActions(options: CartActionsOptions) {
     });
   };
 
-  const handleCheckoutClick = () => {
-    if (options.solanaPaymentFlow.hasPendingScan()) {
-      options.setStep(STEP.SCAN);
-      options.solanaPaymentFlow.resumeScan();
-    } else if (options.hasPendingArcScan) {
-      options.setStep(STEP.SCAN);
-    } else if (
-      !options.scanAvailable &&
-      !options.isEvm &&
-      !options.evmAvailable &&
-      (!getActiveProvider() || !options.walletAddress)
-    ) {
-      showToast(
-        i18n.t("ui.useCartActions.pleaseConnectYourWalletFirst"),
-        "error",
-      );
-      return;
-    }
-    options.setOpen(true);
-    preloadPdfTools()
-      .then(() => options.setStaleBuild(false))
-      .catch((error) => options.setStaleBuild(isStaleBuildError(error)));
+  return {
+    handleNext,
+    handlePayment,
+    handleCheckoutClick: () => handleCheckoutClick(options),
   };
-
-  return { handleNext, handlePayment, handleCheckoutClick };
 }

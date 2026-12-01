@@ -38,6 +38,8 @@ const sampleProduct = {
   savedAt: "2026-11-26T12:00:00.000Z",
   location: "Mombasa, Kenya",
   groupId: null,
+  quantity: 5,
+  availability: "IN_STOCK" as const,
 };
 
 const sampleStore = {
@@ -53,7 +55,10 @@ const sampleStore = {
   areaName: "Fashion",
 };
 
-let wishlistItems: Array<typeof sampleProduct | typeof sampleStore>;
+type TestWishlistProduct = Omit<typeof sampleProduct, "availability"> & {
+  availability: "IN_STOCK" | "OUT_OF_STOCK";
+};
+let wishlistItems: Array<TestWishlistProduct | typeof sampleStore>;
 let wishlistGroups: Array<{ id: string; name: string }>;
 
 function renderWishlist() {
@@ -138,6 +143,9 @@ describe("Wishlist", () => {
     expect(
       within(screen.getByRole("article")).getByText("48.00 USDC"),
     ).toBeVisible();
+    expect(
+      within(screen.getByRole("article")).getByText("In stock: 5"),
+    ).toBeVisible();
     expect(screen.getByText("Saved finds: 1")).toBeVisible();
     expect(screen.getByRole("tab", { name: /^Products/ })).toHaveAttribute(
       "aria-selected",
@@ -146,6 +154,17 @@ describe("Wishlist", () => {
     expect(
       screen.getByRole("link", { name: /Coastline Woven Tote/ }),
     ).toHaveAttribute("href", "/product/demo-tote");
+  });
+
+  it("shows sold-out stock instead of a static available label", async () => {
+    wishlistItems = [
+      { ...sampleProduct, quantity: 0, availability: "OUT_OF_STOCK" },
+    ];
+    renderWishlist();
+
+    const card = await screen.findByRole("article");
+    expect(within(card).getByText("Out of stock")).toBeVisible();
+    expect(within(card).queryByText("Available now")).not.toBeInTheDocument();
   });
 
   it("switches to the stores tab and shows saved stores", async () => {

@@ -17,6 +17,8 @@ let items = [
     savedAt: savedAt(2),
     location: "Mombasa, Kenya",
     groupId: "mock-group-general",
+    quantity: 24,
+    availability: "IN_STOCK",
   },
   {
     type: "product",
@@ -31,6 +33,8 @@ let items = [
     savedAt: savedAt(1),
     location: "Nairobi, Kenya",
     groupId: "mock-group-general",
+    quantity: 5,
+    availability: "IN_STOCK",
   },
   {
     type: "product",
@@ -45,6 +49,8 @@ let items = [
     savedAt: savedAt(4),
     location: "Accra, Ghana",
     groupId: "mock-group-general",
+    quantity: 0,
+    availability: "OUT_OF_STOCK",
   },
   {
     type: "product",
@@ -59,6 +65,8 @@ let items = [
     savedAt: savedAt(3),
     location: "Kigali, Rwanda",
     groupId: "mock-group-general",
+    quantity: 12,
+    availability: "IN_STOCK",
   },
   {
     type: "store",

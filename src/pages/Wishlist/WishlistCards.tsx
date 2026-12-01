@@ -40,6 +40,19 @@ export function WishlistProductCard({
 }) {
   const { t } = useTranslation();
   const hasPriceDrop = item.oldPrice !== null && item.oldPrice > item.price;
+  const inStock =
+    item.availability === "IN_STOCK" ||
+    (item.availability === undefined && (item.quantity ?? 0) > 0);
+  const outOfStock =
+    item.availability === "OUT_OF_STOCK" ||
+    (item.availability === undefined && item.quantity === 0);
+  const availabilityLabel = inStock
+    ? typeof item.quantity === "number"
+      ? t("pagesText.wishlist.inStockCount", { count: item.quantity })
+      : t("pagesText.wishlist.available")
+    : outOfStock
+      ? t("pagesText.wishlist.outOfStock")
+      : t("pagesText.wishlist.stockUnknown");
   const productPath = `/product/${encodeURIComponent(item.id)}`;
   const generalGroupId = groups.find((group) => group.name === "General")?.id;
 
@@ -73,9 +86,11 @@ export function WishlistProductCard({
                 <del>{formatPrice(item.oldPrice)} USDC</del>
               )}
             </div>
-            <span className="wishlistAvailability">
+            <span
+              className={`wishlistAvailability${outOfStock ? " wishlistAvailability--outOfStock" : ""}${!inStock && !outOfStock ? " wishlistAvailability--unknown" : ""}`}
+            >
               <i aria-hidden="true" />
-              {t("pagesText.wishlist.available")}
+              {availabilityLabel}
             </span>
           </div>
           <p className="wishlistSavedAt">

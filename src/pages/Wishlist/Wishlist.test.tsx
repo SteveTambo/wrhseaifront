@@ -93,46 +93,46 @@ function deferProductGroupMove() {
   return () => finishMove?.();
 }
 
-describe("Wishlist", () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-    wishlistItems = [sampleProduct];
-    wishlistGroups = [{ id: "group-general", name: "General" }];
-    mocks.fetchWishlist.mockImplementation(() =>
-      Promise.resolve(wishlistItems),
-    );
-    mocks.fetchWishlistProductGroups.mockImplementation(() =>
-      Promise.resolve(wishlistGroups),
-    );
-    mocks.removeWishlistItem.mockImplementation(async (type, id) => {
-      wishlistItems = wishlistItems.filter(
-        (item) => item.type !== type || item.id !== id,
-      );
-    });
-    mocks.addWishlistItem.mockResolvedValue(undefined);
-    mocks.createWishlistProductGroup.mockImplementation(async (name) => {
-      const existing = wishlistGroups.find(
-        (group) => group.name.toLowerCase() === name.toLowerCase(),
-      );
-      if (existing) return existing;
-      const group = {
-        id: `group-${name.toLowerCase().replace(/\s+/g, "-")}`,
-        name,
-      };
-      wishlistGroups = [...wishlistGroups, group];
-      return group;
-    });
-    mocks.assignWishlistProductGroup.mockImplementation(
-      async (productId, groupId) => {
-        wishlistItems = wishlistItems.map((item) =>
-          item.type === "product" && item.id === productId
-            ? { ...item, groupId }
-            : item,
-        );
-      },
+function resetWishlistMocks() {
+  vi.resetAllMocks();
+  wishlistItems = [sampleProduct];
+  wishlistGroups = [{ id: "group-general", name: "General" }];
+  mocks.fetchWishlist.mockImplementation(() => Promise.resolve(wishlistItems));
+  mocks.fetchWishlistProductGroups.mockImplementation(() =>
+    Promise.resolve(wishlistGroups),
+  );
+  mocks.removeWishlistItem.mockImplementation(async (type, id) => {
+    wishlistItems = wishlistItems.filter(
+      (item) => item.type !== type || item.id !== id,
     );
   });
+  mocks.addWishlistItem.mockResolvedValue(undefined);
+  mocks.createWishlistProductGroup.mockImplementation(async (name) => {
+    const existing = wishlistGroups.find(
+      (group) => group.name.toLowerCase() === name.toLowerCase(),
+    );
+    if (existing) return existing;
+    const group = {
+      id: `group-${name.toLowerCase().replace(/\s+/g, "-")}`,
+      name,
+    };
+    wishlistGroups = [...wishlistGroups, group];
+    return group;
+  });
+  mocks.assignWishlistProductGroup.mockImplementation(
+    async (productId, groupId) => {
+      wishlistItems = wishlistItems.map((item) =>
+        item.type === "product" && item.id === productId
+          ? { ...item, groupId }
+          : item,
+      );
+    },
+  );
+}
 
+beforeEach(resetWishlistMocks);
+
+describe("Wishlist", () => {
   it("renders saved products and their summary", async () => {
     renderWishlist();
 
@@ -154,17 +154,6 @@ describe("Wishlist", () => {
     expect(
       screen.getByRole("link", { name: /Coastline Woven Tote/ }),
     ).toHaveAttribute("href", "/product/demo-tote");
-  });
-
-  it("shows sold-out stock instead of a static available label", async () => {
-    wishlistItems = [
-      { ...sampleProduct, quantity: 0, availability: "OUT_OF_STOCK" },
-    ];
-    renderWishlist();
-
-    const card = await screen.findByRole("article");
-    expect(within(card).getByText("Out of stock")).toBeVisible();
-    expect(within(card).queryByText("Available now")).not.toBeInTheDocument();
   });
 
   it("switches to the stores tab and shows saved stores", async () => {
@@ -189,8 +178,7 @@ describe("Wishlist", () => {
     );
   });
 
-  it("creates product groups and moves saved products between them", async () => {
-    const finishMove = deferProductGroupMove();
+  it("creates product groups for organizing saved products", async () => {
     renderWishlist();
 
     expect(
@@ -208,7 +196,17 @@ describe("Wishlist", () => {
     expect(
       within(giftGroup).getByText("No products in this group yet."),
     ).toBeVisible();
+  });
 
+  it("moves a saved product between groups", async () => {
+    wishlistGroups = [
+      ...wishlistGroups,
+      { id: "group-gift-ideas", name: "Gift ideas" },
+    ];
+    const finishMove = deferProductGroupMove();
+    renderWishlist();
+
+    await screen.findByRole("heading", { name: "Coastline Woven Tote" });
     fireEvent.change(
       screen.getByRole("combobox", {
         name: "Move Coastline Woven Tote to a product group",
@@ -269,5 +267,25 @@ describe("Wishlist", () => {
     ).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(mocks.fetchWishlist).toHaveBeenCalledTimes(2));
+  });
+});
+
+describe("Wishlist availability", () => {
+  it("shows current stock quantity", async () => {
+    renderWishlist();
+
+    const card = await screen.findByRole("article");
+    expect(within(card).getByText("In stock: 5")).toBeVisible();
+  });
+
+  it("shows sold-out stock instead of a static available label", async () => {
+    wishlistItems = [
+      { ...sampleProduct, quantity: 0, availability: "OUT_OF_STOCK" },
+    ];
+    renderWishlist();
+
+    const card = await screen.findByRole("article");
+    expect(within(card).getByText("Out of stock")).toBeVisible();
+    expect(within(card).queryByText("Available now")).not.toBeInTheDocument();
   });
 });

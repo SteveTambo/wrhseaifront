@@ -919,6 +919,14 @@
       border-radius: 50%;
       background: currentColor;
     }
+
+    &--outOfStock {
+      color: var(--color-status-bad);
+    }
+
+    &--unknown {
+      color: var(--wishlist-muted);
+    }
   }
 
   .wishlistSavedAt {

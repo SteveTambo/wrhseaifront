@@ -28,9 +28,10 @@ import useMerchantAgentAccess, {
   isFreeAgentScope,
 } from "./useMerchantAgentAccess";
 import {
-  AgentListPagination,
+  AGENT_LIST_PAGE_SIZE,
   useAgentListPage,
 } from "./MerchantAgentPagination";
+import ListPager from "../StoreSetup/ListPager";
 
 type AgentAccess = ReturnType<typeof useMerchantAgentAccess>;
 
@@ -59,13 +60,18 @@ export function AgentActivity({ access }: { access: AgentAccess }) {
               </Typography>
             </Box>
           ))}
-          <AgentListPagination
-            label="agentAccess.writeRequestsPagination"
-            page={page.page}
-            pageCount={page.pageCount}
-            total={access.actions.length}
-            onChange={page.setPage}
-          />
+          {page.pageCount > 1 && (
+            <ListPager
+              page={page.page}
+              pageSize={AGENT_LIST_PAGE_SIZE}
+              totalCount={access.actions.length}
+              noun="write request"
+              ariaLabel={t("agentAccess.recentActions")}
+              onChange={page.setPage}
+              scrollOnChange={false}
+              className="merchantAgentPagination"
+            />
+          )}
         </Stack>
       ) : (
         <Typography variant="body2" className="merchantAgentEmpty">
@@ -184,13 +190,18 @@ export function AgentKeyList({ access }: { access: AgentAccess }) {
               agentKey={agentKey}
             />
           ))}
-          <AgentListPagination
-            label="agentAccess.integrationsPagination"
-            page={page.page}
-            pageCount={page.pageCount}
-            total={access.keys.length}
-            onChange={page.setPage}
-          />
+          {page.pageCount > 1 && (
+            <ListPager
+              page={page.page}
+              pageSize={AGENT_LIST_PAGE_SIZE}
+              totalCount={access.keys.length}
+              noun="integration"
+              ariaLabel={t("agentAccess.yourIntegrations")}
+              onChange={page.setPage}
+              scrollOnChange={false}
+              className="merchantAgentPagination"
+            />
+          )}
         </Stack>
       )}
     </>

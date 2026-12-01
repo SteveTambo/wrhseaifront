@@ -91,13 +91,14 @@ paying wallet. The current Arc path requires EIP-5792 atomic batches and never u
 
 Arc uses a separate router payment mode. IVANA signs the immutable quote and the Arc router verifies the signature, payer, token, expiry, intent, exact recipients and amounts before moving USDC. The buyer's atomic EIP-5792 batch approves the exact amount and calls the router together. A wallet without atomic-batch support is refused before submission; Arc never falls back to separate transfers. Router `Payout` events are the settlement evidence, and each unique intent hash can settle once. Base and Polygon retain their existing transfer/batch engine modes only for compatibility and other configured integrations; they are not the current WRHSE checkout path.
 
-The buyer path is MetaMask Mobile through WalletConnect. Desktop checkout offers
-an Arc scan mode; the API creates a short-lived session without calling IVANA
-or reserving cinema seats. The desktop displays the WalletConnect `wc:` pairing
-URI; MetaMask scans and approves the pairing on a chain it already has. The
-desktop then adds and switches to Arc Testnet, binds the connected address,
-creates its payer-specific quote, and requests one atomic payment confirmation
-on the phone. The same wallet can resume the saved
+The buyer path is MetaMask. Checkout does not offer Arc scan to pay. A scan
+session that was already started still uses WalletConnect: the API creates a
+short-lived session without calling IVANA or reserving cinema seats. The
+desktop displays the WalletConnect `wc:` pairing URI; MetaMask scans and
+approves the pairing on a chain it already has. The desktop then adds and
+switches to Arc Testnet, binds the connected address, creates its
+payer-specific quote, and requests one atomic payment confirmation on the
+phone. The same wallet can resume the saved
 intent; a different wallet is refused. Once bound, the session expiry follows
 the quote expiry. The desktop polls for the settled order and shows its
 receipt. Closing the desktop dialog does not cancel the payment. Mobile browser

@@ -27,8 +27,8 @@ import {
   AgentActivity,
   AgentKeyList,
   McpConnectionPanel,
-  WorkerChatPanel,
 } from "./MerchantAgentAccessSections";
+import { WorkerChatPanel } from "./MerchantAgentWorkerChatPanel";
 import "../StoreSetup/MerchantDocs.scss";
 import "./MerchantAgentAccess.scss";
 

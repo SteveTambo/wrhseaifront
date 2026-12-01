@@ -33,7 +33,6 @@ export interface CartActionsOptions {
   isEvm: boolean;
   evmAvailable: boolean;
   scanAvailable: boolean;
-  startArcScan?: (customer: Record<string, unknown>) => Promise<void>;
   hasPendingArcScan?: boolean;
   customer: DeliveryFormState["customer"];
   detectedCountry: DeliveryFormState["detectedCountry"];
@@ -44,31 +43,6 @@ export interface CartActionsOptions {
   setStep: (step: string) => void;
   setOpen: (open: boolean) => void;
   setStaleBuild: (stale: boolean) => void;
-}
-
-async function handleArcScanPayment(options: CartActionsOptions) {
-  if (readEvmAttempt() || options.hasPendingArcScan) {
-    options.paymentFlow.showError(i18n.t("checkout.scan.arcPending"));
-    return;
-  }
-  const scanError = options.validateForm();
-  if (scanError) {
-    options.setAttemptedPay(true);
-    options.paymentFlow.showError(scanError);
-    return;
-  }
-  try {
-    await options.startArcScan?.({
-      ...options.customer,
-      country: options.detectedCountry,
-    });
-  } catch (error) {
-    options.paymentFlow.showError(
-      error instanceof Error
-        ? error.message
-        : i18n.t("ui.useCartActions.couldNotCheckWalletFunds"),
-    );
-  }
 }
 
 export default function useCartActions(options: CartActionsOptions) {
@@ -93,6 +67,12 @@ export default function useCartActions(options: CartActionsOptions) {
     if (!options.availablePaymentMethods.length) {
       options.paymentFlow.showError(
         i18n.t("ui.useCartActions.theseProductsDoNotShare"),
+      );
+      return;
+    }
+    if (options.isEvm && options.paymentMode === "scan") {
+      options.paymentFlow.showError(
+        i18n.t("ui.useCartActions.pleaseConnectYourWalletFirst"),
       );
       return;
     }
@@ -128,7 +108,11 @@ export default function useCartActions(options: CartActionsOptions) {
       return;
     }
     if (options.isEvm && options.paymentMode === "scan") {
-      await handleArcScanPayment(options);
+      options.paymentFlow.showError(
+        options.hasPendingArcScan
+          ? i18n.t("checkout.scan.arcPending")
+          : i18n.t("ui.useCartActions.pleaseConnectYourWalletFirst"),
+      );
       return;
     }
     if (options.isEvm && options.hasPendingArcScan) {

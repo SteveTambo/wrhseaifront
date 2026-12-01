@@ -63,7 +63,7 @@ type Dependencies = {
   completeConfirmedCheckout: (
     order: CompletedOrder,
     onSuccess?: () => void,
-  ) => void;
+  ) => void | Promise<boolean>;
   showToast: (message: string, severity: ToastType) => void;
 };
 

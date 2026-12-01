@@ -15,7 +15,7 @@ type Dependencies = {
   setLoading: (value: boolean) => void;
   showError: (message: string) => void;
   setEligibilityApproved: () => void;
-  completeConfirmedCheckout: (order: CompletedOrder) => void;
+  completeConfirmedCheckout: (order: CompletedOrder) => Promise<boolean>;
 };
 
 export function useCheckoutScanFlow(dependencies: Dependencies) {
@@ -23,10 +23,10 @@ export function useCheckoutScanFlow(dependencies: Dependencies) {
     submissionRef: dependencies.submissionRef,
     setLoading: dependencies.setLoading,
     showError: dependencies.showError,
-    onPaid: (pending: PendingCheckoutScan, payment: ScanPayment) => {
+    onPaid: async (pending: PendingCheckoutScan, payment: ScanPayment) => {
       dependencies.setEligibilityApproved();
       const paidAmount = Number(payment.verification.totalPaid);
-      dependencies.completeConfirmedCheckout({
+      return dependencies.completeConfirmedCheckout({
         ...pending.order,
         date: new Date(pending.order.date),
         txSignature: payment.signature,

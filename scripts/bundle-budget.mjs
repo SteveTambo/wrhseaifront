@@ -55,7 +55,9 @@ export const LIMITS = {
   // initial storefront and largest-chunk budget remain unchanged.
   // 2026-11-30: daily quantity trends add about 5 KB across the status route
   // and localized labels; keep roughly 5 KB of headroom for small changes.
-  jsTotal: 5.56 * KB * KB,
+  // 2026-12-01: grouped agent permissions and shared list pagination take the
+  // total just over the previous limit; add 5 KB and retain the same headroom.
+  jsTotal: 5.565 * KB * KB,
   largestJs: 600 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.

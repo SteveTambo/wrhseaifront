@@ -91,4 +91,26 @@ describe("ListPager", () => {
     await user.click(screen.getByRole("button", { name: /page 3/i }));
     expect(onChange).toHaveBeenCalledWith(3);
   });
+
+  it("can keep the current scroll position when changing pages", async () => {
+    const user = userEvent.setup();
+    const scrollIntoView = vi.fn();
+    render(
+      <>
+        <div data-testid="list" />
+        <ListPager
+          page={1}
+          pageSize={10}
+          totalCount={34}
+          noun="ticket"
+          onChange={() => {}}
+          scrollOnChange={false}
+        />
+      </>,
+    );
+    screen.getByTestId("list").scrollIntoView = scrollIntoView;
+
+    await user.click(screen.getByRole("button", { name: /page 2/i }));
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
 });

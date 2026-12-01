@@ -65,10 +65,10 @@ describe("AI agent list pagination", () => {
     expect(screen.queryByText("Agent 6: write_6")).not.toBeInTheDocument();
 
     const writeRequestPages = screen.getByRole("navigation", {
-      name: "Write request pages",
+      name: "Recent agent write requests",
     });
     const integrationPages = screen.getByRole("navigation", {
-      name: "Integration pages",
+      name: "Your integrations",
     });
     await user.click(
       within(writeRequestPages).getByRole("button", { name: "Go to page 2" }),

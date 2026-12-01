@@ -14,6 +14,8 @@ const wishlistProductSchema = z.looseObject({
   savedAt: z.string().check(z.minLength(1)),
   location: z.string(),
   groupId: z.optional(z.nullable(z.string())),
+  quantity: z.optional(z.number()),
+  availability: z.optional(z.enum(["IN_STOCK", "OUT_OF_STOCK"])),
 });
 
 const wishlistStoreSchema = z.looseObject({
@@ -60,6 +62,8 @@ export type WishlistProductItem = {
   savedAt: string;
   location: string;
   groupId: string | null;
+  quantity?: number;
+  availability?: "IN_STOCK" | "OUT_OF_STOCK";
 };
 export type WishlistStoreItem = {
   type: "store";

@@ -69,6 +69,35 @@ describe("cancelling a QR before it expires", () => {
     );
   });
 
+  it("shows an API error when preparing a QR fails", async () => {
+    const showError = vi.fn();
+    const hook = renderHook(() =>
+      useCheckoutScan({
+        storage: {
+          read: () => null,
+          save: () => true,
+          clear: vi.fn(),
+        },
+        scope: "shop",
+        submissionRef: { current: false },
+        setLoading: vi.fn(),
+        showError,
+        onPaid: vi.fn(),
+        recoverPaid: vi.fn(),
+      }),
+    );
+
+    await act(async () => {
+      await hook.result.current.startScan(async () => {
+        throw {
+          response: { data: { message: "Store profile is required." } },
+        };
+      });
+    });
+
+    expect(showError).toHaveBeenCalledWith("Store profile is required.");
+  });
+
   it("clears the code at once when the payment service retires it", async () => {
     const { hook, storage } = setup();
     await vi.waitFor(() => expect(hook.result.current.scan).not.toBeNull());

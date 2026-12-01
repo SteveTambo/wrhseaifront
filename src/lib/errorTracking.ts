@@ -15,7 +15,7 @@ type SentryApi = Pick<typeof import("@sentry/react"), "captureException">;
 let sentry: Promise<SentryApi | null> | null = null;
 
 // URLs carry credentials: ticket and collection codes, private-store
-// tokens, intent ids, reset tokens. Redact the segment after a known
+// tokens, intent ids, Arc scan tokens, reset tokens. Redact the segment after a known
 // credential parent, and any other 20+ character id-like segment that
 // contains a digit (so long route names survive). Only the path is kept;
 // query and fragment are dropped. Same rule as wrhseapi's errorTracking.
@@ -37,13 +37,18 @@ export function scrubUrl(url: string | undefined): string | undefined {
   return (
     origin +
     segments
-      .map((seg, i) =>
-        seg &&
-        (LONG_ID.test(seg) ||
-          (i > 0 && CREDENTIAL_PARENTS.has(segments[i - 1])))
+      .map((seg, i) => {
+        const isArcPayToken =
+          i > 1 &&
+          segments[i - 2].toLowerCase() === "pay" &&
+          segments[i - 1].toLowerCase() === "arc";
+        return seg &&
+          (LONG_ID.test(seg) ||
+            isArcPayToken ||
+            (i > 0 && CREDENTIAL_PARENTS.has(segments[i - 1])))
           ? "[redacted]"
-          : seg,
-      )
+          : seg;
+      })
       .join("/")
   );
 }

@@ -259,4 +259,45 @@ describe("usePaymentFlow checkout recovery", () => {
     expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
     restored.unmount();
   });
+
+  it("keeps a completed scan recoverable until WRHSE records the order", async () => {
+    mocks.recordOrder.mockRejectedValueOnce(new Error("order API unavailable"));
+    mocks.getPaymentIntent.mockResolvedValue({
+      status: "created",
+      expiresAt: new Date(Date.now() + 900_000).toISOString(),
+    });
+    const first = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await act(async () => first.result.current.scanPay(payArgs()));
+    await waitFor(() =>
+      expect(first.result.current.orderRecordFailed).toBe(true),
+    );
+    expect(first.result.current.hasPendingScan()).toBe(true);
+    expect(
+      sessionStorage.getItem("wrhse.pending-payment.checkout-scan"),
+    ).not.toBeNull();
+
+    first.unmount();
+    mocks.getPaymentIntent.mockResolvedValue({ status: "completed" });
+    mocks.recordOrder.mockResolvedValue({
+      txSignature: "scan-signature",
+      walletAddress: "phone-wallet",
+    });
+    const second = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await waitFor(() =>
+      expect(second.result.current.completedOrder?.txSignature).toBe(
+        "scan-signature",
+      ),
+    );
+    await waitFor(() =>
+      expect(
+        sessionStorage.getItem("wrhse.pending-payment.checkout-scan"),
+      ).toBeNull(),
+    );
+    expect(mocks.waitForSolanaPayment).toHaveBeenCalledOnce();
+    second.unmount();
+  });
 });

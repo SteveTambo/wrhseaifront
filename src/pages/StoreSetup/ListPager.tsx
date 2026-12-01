@@ -11,6 +11,8 @@ type ListPagerProps = {
   onChange: (page: number) => void;
   summaryIcon?: ReactNode;
   className?: string;
+  ariaLabel?: string;
+  scrollOnChange?: boolean;
   disabled?: boolean;
 };
 
@@ -25,6 +27,8 @@ export default function ListPager({
   onChange,
   summaryIcon = null,
   className = "",
+  ariaLabel,
+  scrollOnChange = true,
   // While a page is loading, so a second click can't skip past it.
   disabled = false,
 }: ListPagerProps) {
@@ -47,13 +51,13 @@ export default function ListPager({
 
   const goTo = (_event: ChangeEvent<unknown>, value: number) => {
     onChange(value);
-    // The controls sit at the bottom of the list, so without this a phone
-    // lands on the new page already scrolled to its end. The list is the
-    // element just before this footer.
-    rootRef.current?.previousElementSibling?.scrollIntoView?.({
-      block: "start",
-      behavior: "smooth",
-    });
+    if (scrollOnChange) {
+      // The list is the element just before this footer.
+      rootRef.current?.previousElementSibling?.scrollIntoView?.({
+        block: "start",
+        behavior: "smooth",
+      });
+    }
   };
 
   return (
@@ -68,6 +72,7 @@ export default function ListPager({
           page={page}
           onChange={goTo}
           size="small"
+          aria-label={ariaLabel}
           disabled={disabled}
         />
       )}

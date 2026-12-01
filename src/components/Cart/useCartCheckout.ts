@@ -37,7 +37,6 @@ export default function useCartCheckout(onClose: () => void) {
     paymentFlow,
     solanaPaymentFlow,
     arcReceipt,
-    startArcScan,
     hasPendingArcScan,
   } = paymentState;
   const { loading, recordingOrder } = paymentFlow;
@@ -91,7 +90,6 @@ export default function useCartCheckout(onClose: () => void) {
     isEvm,
     evmAvailable,
     scanAvailable,
-    startArcScan,
     hasPendingArcScan,
     customer,
     detectedCountry,

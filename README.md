@@ -43,14 +43,12 @@ funds never pass through an account WRHSE controls.
 
 ### Arc EVM checkout
 
-The current WRHSE EVM design uses Arc and USDC. The desktop scan displays a
-WalletConnect pairing QR, not a payment URL. After the buyer pairs MetaMask
-Mobile, the checkout binds that payer and creates an IVANA quote. MetaMask then
-confirms one EIP-5792 atomic batch containing the exact USDC approval and the
-quote-bound Arc router call. Pairing is separate from payment approval, and
-Arc never falls back to separate transfers. Base and Polygon code remains in
-the client and IVANA engine for compatibility, but those networks are not part
-of the current WRHSE checkout design.
+The current WRHSE EVM design uses Arc and USDC through MetaMask. Checkout does
+not offer scan to pay on Arc. MetaMask confirms one EIP-5792 atomic batch
+containing the exact USDC approval and the quote-bound Arc router call. Arc
+never falls back to separate transfers. Base and Polygon code remains in the
+client and IVANA engine for compatibility, but those networks are not part of
+the current WRHSE checkout design.
 
 The payment hook boundaries and checkout invariants are documented in
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and the payments section of
@@ -77,8 +75,7 @@ the cart after a reload resumes that payment. Closing the dialog pauses checking
 it does not cancel a transaction on the phone. A replacement QR requires the old
 intent to expire and final network checks to show it cannot still be paid.
 
-Arc desktop scan-to-pay is a separate WalletConnect pairing flow; after pairing,
-the phone presents one atomic Arc USDC payment confirmation.
+Arc checkout does not offer scan to pay. Solana desktop scan-to-pay is unchanged.
 
 This has been run end to end on Solana mainnet: a 706 HBX order settled in one
 transaction ([`kM1ano…WHsRku`](https://solscan.io/tx/kM1anovpExt32wHUHzsS3x71Rkdsmz87yVjLnVxTXpH5AgZ8HsNqYc9kbpPd4aotZWnSFmiQ27amYnj4eWHsRku)) with three

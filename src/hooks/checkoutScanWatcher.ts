@@ -111,7 +111,11 @@ export default function createCheckoutScanWatcher<
           i18n.t("ui.checkoutScanWatcher.yourPaymentIsStillBeing"),
         );
       }
-      latest.current.onPaid(pending, payment);
+      const orderRecorded = await latest.current.onPaid(pending, payment);
+      if (orderRecorded === false) {
+        setScan(null);
+        return;
+      }
       storage.clear();
       pendingRef.current = null;
       setScan(null);

@@ -17,6 +17,23 @@ describe("error-report scrubbing", () => {
     ).toBe("/api/webthree/payment-intents/[redacted]");
   });
 
+  it("redacts Arc scan tokens even when the token contains no digits", () => {
+    const token = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopq";
+    const url = `https://www.wrhse.top/pay/arc/${token}`;
+    const redacted = "https://www.wrhse.top/pay/arc/[redacted]";
+
+    expect(scrubUrl(url)).toBe(redacted);
+    const event = scrubEvent({
+      type: undefined,
+      request: { url },
+      transaction: url,
+      breadcrumbs: [{ category: "navigation", data: { url } }],
+    });
+    expect(event.request?.url).toBe(redacted);
+    expect(event.transaction).toBe(redacted);
+    expect(event.breadcrumbs?.[0].data?.url).toBe(redacted);
+  });
+
   it("drops query strings, which carry reset tokens and wallet addresses", () => {
     expect(scrubUrl("/reset-password?token=abc")).toBe("/reset-password");
     expect(

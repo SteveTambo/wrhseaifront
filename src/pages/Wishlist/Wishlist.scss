@@ -469,37 +469,32 @@
   }
 
   .wishlistProductGroupControl {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-top: 0;
-    padding: 11px 12px;
-    border: 1px solid var(--wishlist-border);
-    border-radius: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
     color: var(--wishlist-muted);
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
-    background: var(--color-surface-neutral);
-    transition:
-      border-color 150ms ease,
-      background-color 150ms ease;
-
-    &:focus-within {
-      border-color: var(--color-accent);
-      background: var(--color-paper);
-    }
 
     .wishlistProductGroupLabel {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 7px;
+      min-width: 0;
+      overflow: hidden;
+      letter-spacing: 0.045em;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
       white-space: nowrap;
 
       svg {
-        width: 17px;
-        height: 17px;
+        flex: 0 0 16px;
+        width: 16px;
+        height: 16px;
         color: var(--color-accent);
       }
     }
@@ -507,29 +502,36 @@
     .wishlistProductGroupSelect {
       position: relative;
       display: flex;
+      flex: 0 1 56%;
       align-items: center;
-      gap: 8px;
       min-width: 0;
+      max-width: 180px;
     }
 
     select {
       box-sizing: border-box;
-      flex: 1 1 0;
-      width: 0;
+      width: 100%;
       min-width: 0;
-      min-height: 34px;
-      padding: 0 10px;
-      border: 1px solid transparent;
-      border-radius: 8px;
+      min-height: 36px;
+      padding: 0 32px 0 12px;
+      appearance: none;
+      border: 1px solid var(--wishlist-border);
+      border-radius: 10px;
       color: var(--wishlist-ink);
-      background: var(--color-paper);
+      background: var(--color-surface-neutral);
       font: inherit;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
       transition:
         border-color 150ms ease,
+        background-color 150ms ease,
         box-shadow 150ms ease;
+
+      &:hover:not(:disabled) {
+        border-color: var(--color-marketing-border);
+        background: var(--color-paper);
+      }
 
       &:focus-visible {
         outline: 0;
@@ -543,12 +545,25 @@
       }
     }
 
+    .wishlistGroupSelectChevron {
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      width: 18px;
+      height: 18px;
+      color: var(--wishlist-muted);
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+
     .wishlistGroupMoveProgress {
+      position: absolute;
+      top: 50%;
+      right: 9px;
       display: inline-flex;
-      flex: 0 0 15px;
-      align-items: center;
-      justify-content: center;
+      transform: translateY(-50%);
       color: var(--color-accent);
+      pointer-events: none;
     }
   }
 
@@ -930,15 +945,15 @@
   }
 
   .wishlistSavedAt {
-    margin: 14px 0 0;
-    padding-top: 11px;
-    border-top: 1px solid var(--wishlist-border);
+    margin: 11px 0 0;
     color: var(--wishlist-muted);
     font-size: 11px;
   }
 
   .wishlistCardGroupBody {
-    padding: 0 18px 16px;
+    margin: 0 18px;
+    padding: 11px 0 14px;
+    border-top: 1px solid var(--wishlist-border);
   }
 
   .wishlistActionError {
@@ -1162,8 +1177,11 @@
     }
 
     .wishlistProductGroupControl {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 7px;
+      gap: 8px;
+    }
+
+    .wishlistProductGroupControl .wishlistProductGroupSelect {
+      flex-basis: 54%;
     }
 
     .wishlistGroupHeader h3 {

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
+import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
 import CircularProgress from "@mui/material/CircularProgress";
 import {
   type WishlistProductGroup,
@@ -122,7 +123,7 @@ export function WishlistProductCard({
                 </option>
               ))}
             </select>
-            {updatingGroup && (
+            {updatingGroup ? (
               <span
                 className="wishlistGroupMoveProgress"
                 role="status"
@@ -130,6 +131,11 @@ export function WishlistProductCard({
               >
                 <CircularProgress size={15} aria-hidden="true" />
               </span>
+            ) : (
+              <KeyboardArrowDownRoundedIcon
+                className="wishlistGroupSelectChevron"
+                aria-hidden="true"
+              />
             )}
           </span>
         </label>

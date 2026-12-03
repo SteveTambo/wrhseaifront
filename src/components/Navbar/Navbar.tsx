@@ -14,13 +14,13 @@ import "./Navbar.scss";
 
 const Cart = lazy(() => import("../Cart/Cart"));
 
-// The mobile menu lists Contact and Status after the info pages; on desktop
+// The mobile menu lists Contact and Analytics after the info pages; on desktop
 // they are separate navbar items (DesktopNavLinks).
 function withSupportLinks(links: { to: string; label: string }[]) {
   return [
     ...links,
     { to: "/contact", label: i18n.t("nav.contact") },
-    { to: "/status", label: i18n.t("nav.status") },
+    { to: "/status", label: i18n.t("nav.analytics") },
   ];
 }
 

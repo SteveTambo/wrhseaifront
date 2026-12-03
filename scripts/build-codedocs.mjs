@@ -9,6 +9,7 @@
 // elsewhere.
 import fs from "node:fs";
 import path from "node:path";
+import { format } from "prettier";
 
 const root = process.cwd();
 const sibling = (name, envName, fallback) =>
@@ -169,7 +170,10 @@ ${contents}
 
 ${body}`;
 
-fs.writeFileSync("CODEDOCS.md", output);
+fs.writeFileSync(
+  "CODEDOCS.md",
+  await format(output, { filepath: "CODEDOCS.md" }),
+);
 console.log(
   `CODEDOCS.md written: ${GROUPS.reduce((n, g) => n + g.sections.length, 0)} sections.`,
 );

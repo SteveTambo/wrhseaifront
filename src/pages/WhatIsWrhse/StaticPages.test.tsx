@@ -95,10 +95,10 @@ describe("static pages", () => {
     expect(section).toHaveTextContent(/WRHSE_ARC_BUYER_AGENT_KEY/);
     expect(section).toHaveTextContent(/WRHSE_ARC_BUYER_PRIVATE_KEY/);
     expect(section).toHaveTextContent(
-      /npx --yes wrhse-buyer-mcp@0\.1\.19 setup codex[\s\S]*npx --yes wrhse-buyer-mcp@0\.1\.19 setup copilot/,
+      /npx --yes wrhse-buyer-mcp@0\.2\.0 setup codex[\s\S]*npx --yes wrhse-buyer-mcp@0\.2\.0 setup copilot/,
     );
     expect(section).toHaveTextContent(
-      /npx --yes wrhse-arc-buyer-mcp@0\.1\.8 setup codex[\s\S]*npx --yes wrhse-arc-buyer-mcp@0\.1\.8 setup copilot/,
+      /npx --yes wrhse-arc-buyer-mcp@0\.2\.0 setup codex[\s\S]*npx --yes wrhse-arc-buyer-mcp@0\.2\.0 setup copilot/,
     );
     expect(section).toHaveTextContent(/check availability first/i);
     expect(section).toHaveTextContent(/exact available seat IDs/i);

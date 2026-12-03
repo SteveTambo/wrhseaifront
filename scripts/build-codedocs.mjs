@@ -5,7 +5,8 @@
 // the file. Headings inside code fences are left alone.
 //
 // Sibling checkouts are found next to this repository; set WRHSE_API_DIR,
-// WRHSE_ADMIN_DIR, IVANA_DIR or IVANA_SDK_DIR to point elsewhere.
+// WRHSE_ADMIN_DIR, IVANA_DIR, IVANA_SDK_DIR or IVANA_EVM_SDK_DIR to point
+// elsewhere.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -38,6 +39,14 @@ const REPOS = {
       "C:/Projects/ivana-checkout-sdk",
     ),
     label: "Projects/ivana-checkout-sdk",
+  },
+  evmSdk: {
+    dir: sibling(
+      "ivana-evm-checkout-sdk",
+      "IVANA_EVM_SDK_DIR",
+      "C:/Projects/ivana-evm-checkout-sdk",
+    ),
+    label: "Projects/ivana-evm-checkout-sdk",
   },
 };
 
@@ -82,6 +91,11 @@ const GROUPS = [
       ["IVANA payments server (ivanaservertenant)", "ivana", "README.md"],
       ["IVANA: testing", "ivana", "TESTING.md"],
       ["IVANA checkout SDK (@habix/ivana-checkout)", "sdk", "README.md"],
+      [
+        "IVANA EVM checkout SDK (@habix/ivana-evm-checkout)",
+        "evmSdk",
+        "README.md",
+      ],
     ],
   },
 ];
@@ -143,7 +157,7 @@ const contents = GROUPS.map(
 const today = new Date().toISOString().slice(0, 10);
 const output = `# WRHSE stack code documentation
 
-Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
+Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and both IVANA checkout SDKs.
 
 Compiled ${today} by \`npm run codedocs\` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
 

@@ -321,19 +321,32 @@ not passed through to the browser (a 401 from IVANA would read as an ended
 session). EVM chain ids are limited to test networks until
 `WRHSE_ALLOW_EVM_MAINNET=true`.
 
-## November 2026 checkout and security state
+## December 2026 checkout and security state
 
 Arc is the current WRHSE EVM checkout path. It is testnet-only and uses
 USDC, MetaMask, and one EIP-5792 atomic batch containing the exact approval
-and quote-bound router call. Checkout does not offer Arc scan to pay. Solana Devnet
-remains the native Solana checkout path. Base and Polygon compatibility code
-is retained but not buyer-facing.
+and quote-bound router call. Checkout does not offer Arc scan to pay; an
+already-issued Arc scan session can still be resumed. Solana scan-to-pay
+remains the native QR path on the configured Solana cluster. The README records
+a settled Solana mainnet order; that transaction is evidence of a mainnet
+checkout, not a statement about legal readiness or every deployment's config.
 
 The API and IVANA now have explicit recovery behavior for reloads, cancelled
 scans, provider cold starts, late settlements and duplicate settlement events.
 The payment snapshot is authoritative for the order's tenant, amount,
 reference and items. Settlement webhooks and the fallback feed both converge
 through the same idempotent order path.
+
+Solana scan preparation errors retain the API's error message when one is
+returned, rather than always replacing it with a generic QR error.
+
+The wishlist supports user-created product groups. Buyer-agent integrations
+with the `wishlist:track` scope can enable daily price snapshots per product or
+group and read up to 365 days of price and availability history. The storefront
+shows live inventory quantity (including remaining cinema capacity) or an
+out-of-stock state. Tracking controls and history charts remain buyer-agent
+features; snapshots captured before availability tracking was added have no
+historical stock data.
 
 Recent dependency and hardening work upgraded Zod to 4.6.7 and pinned patched
 Hono/MCP transitive versions. Tenant verification caches expire entries after

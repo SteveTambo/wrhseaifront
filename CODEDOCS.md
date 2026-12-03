@@ -129,7 +129,7 @@ approval and buyer-country visibility. The endpoint details are in
 | IVANA payments service          | `ivanaservertenant`             | `C:\Projects\ivanaservertenant`              | Render web service                                     | https://ivanaservertenant.onrender.com/api |
 | IVANA merchant dashboard        | `ivanaueyetenantdashboard`      | `C:\DASHBOARDIVANA\ivanaueyetenantdashboard` | Cloudflare Worker (static SPA)                         | https://ivanabeta.habixgroup.top           |
 | IVANA Checkout SDK              | `SteveTambo/ivana-checkout-sdk` | `C:\Projects\ivana-checkout-sdk`             | npm `@habix/ivana-checkout`                            | —                                          |
-| Buyer checkout MCPs             | `SteveTambo/wrhsebuyermcp`, `SteveTambo/wrhsearcbuyermcp` | `C:\merchantwrhse\wrhsebuyermcp`, `C:\merchantwrhse\wrhsearcbuyermcp` | Local stdio MCPs (`wrhse-buyer-mcp` 0.1.19, `wrhse-arc-buyer-mcp` 0.1.8) | The customer's machine |
+| Buyer checkout MCPs             | `SteveTambo/wrhsebuyermcp`, `SteveTambo/wrhsearcbuyermcp` | `C:\merchantwrhse\wrhsebuyermcp`, `C:\merchantwrhse\wrhsearcbuyermcp` | Local stdio MCPs (`wrhse-buyer-mcp` 0.2.0, `wrhse-arc-buyer-mcp` 0.2.0) | The customer's machine |
 
 IVANA is a separate product with its own database. WRHSE depends on it for
 every payment but owns none of its data; its own operating documents live in
@@ -2798,8 +2798,8 @@ network-specific burner-wallet secret. Secrets stay in the local process.
 Both packages require explicit MCP form approval before signing. Their
 TypeScript sources build to compiled JavaScript for publishing; current
 versions and setup commands are maintained in
-`src/pages/WhatIsAgenticAi/BuyerMcpInstallOptions.tsx` (Solana `0.1.19`, Arc
-`0.1.8`).
+`src/pages/WhatIsAgenticAi/BuyerMcpInstallOptions.tsx` (Solana `0.2.0`, Arc
+`0.2.0`).
 
 Arc `prepare_checkout` returns server-priced items, an item subtotal, VAT,
 transaction fee, full USDC total, the payer wallet and quote expiry. The order
@@ -3280,7 +3280,7 @@ Solana package is `wrhse-buyer-mcp` in `C:\merchantwrhse\wrhsebuyermcp`; the
 Arc package is `wrhse-arc-buyer-mcp` in
 `C:\merchantwrhse\wrhsearcbuyermcp` (`SteveTambo/wrhsearcbuyermcp`). Both
 packages are authored in TypeScript and publish compiled JavaScript. Their
-current versions are Solana `0.1.19` and Arc `0.1.8`. They use a WRHSE agent
+current versions are Solana `0.2.0` and Arc `0.2.0`. They use a WRHSE agent
 key with `checkout:purchase` to create intents, then sign from a local,
 network-specific burner wallet only after explicit MCP form approval.
 

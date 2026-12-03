@@ -43,7 +43,22 @@ const frenchDictionary = JSON.parse(await readFile(frenchUrl, "utf8"));
 const frenchLazyDictionary = JSON.parse(await readFile(frenchLazyUrl, "utf8"));
 const germanDictionary = JSON.parse(await readFile(germanUrl, "utf8"));
 const germanLazyDictionary = JSON.parse(await readFile(germanLazyUrl, "utf8"));
-const dictionary = { ...eagerDictionary, ...lazyDictionary };
+function mergeDictionaries(base, additions) {
+  const merged = { ...base };
+  for (const [key, value] of Object.entries(additions)) {
+    const current = merged[key];
+    merged[key] =
+      value && typeof value === "object" && !Array.isArray(value)
+        ? mergeDictionaries(
+            current && typeof current === "object" ? current : {},
+            value,
+          )
+        : value;
+  }
+  return merged;
+}
+
+const dictionary = mergeDictionaries(eagerDictionary, lazyDictionary);
 const lazySections = Object.keys(lazyDictionary);
 const requiredMessages = [
   "nav.shop",
@@ -170,6 +185,16 @@ const requiredMessages = [
   "contactPage.sendFailed",
   "contactPage.emailDirectly",
   "card.screening",
+  "pagesText.wishlist.productCategory",
+  "pagesText.wishlist.marketplace",
+  "pagesText.wishlist.saveProduct",
+  "pagesText.wishlist.removeProduct",
+  "pagesText.wishlist.saveStore",
+  "pagesText.wishlist.removeStore",
+  "pagesText.wishlist.favoriteSaving",
+  "pagesText.wishlist.favoriteSaved",
+  "pagesText.wishlist.favoriteRemoved",
+  "pagesText.wishlist.favoriteError",
   "list.noMatch",
   "errors.somethingWrong",
   "errors.chunkMessage",
@@ -209,6 +234,12 @@ const requiredPlaceholders = {
   "install.step2": ["<b>"],
   "contactPage.sendFailed": ["{{email}}"],
   "contactPage.emailDirectly": ["<email>", "{{email}}"],
+  "pagesText.wishlist.saveProduct": ["{{name}}"],
+  "pagesText.wishlist.removeProduct": ["{{name}}"],
+  "pagesText.wishlist.saveStore": ["{{name}}"],
+  "pagesText.wishlist.removeStore": ["{{name}}"],
+  "pagesText.wishlist.favoriteSaved": ["{{name}}"],
+  "pagesText.wishlist.favoriteRemoved": ["{{name}}"],
 };
 
 function collectInvalidMessages(value, prefix = "") {
@@ -225,7 +256,11 @@ function collectInvalidMessages(value, prefix = "") {
 }
 
 function getMessage(key) {
-  return key.split(".").reduce((value, part) => value?.[part], dictionary);
+  return getMessageFrom(dictionary, key);
+}
+
+function getMessageFrom(source, key) {
+  return key.split(".").reduce((value, part) => value?.[part], source);
 }
 
 const missing = requiredMessages.filter((key) => {
@@ -327,9 +362,14 @@ for (const file of await sourceFiles(srcRoot)) {
     const known = [key, `${key}_one`, `${key}_other`].some(
       (candidate) => typeof getMessage(candidate) === "string",
     );
+    const eagerlyAvailable = [key, `${key}_one`, `${key}_other`].some(
+      (candidate) =>
+        typeof getMessageFrom(eagerDictionary, candidate) === "string",
+    );
     if (!known) unknownKeys.push(`${key} (${path.relative(srcRoot, file)})`);
     if (
       lazySections.includes(key.split(".")[0]) &&
+      !eagerlyAvailable &&
       !text.includes('i18n/lazy"') &&
       !missingLazyImport.includes(path.relative(srcRoot, file))
     )

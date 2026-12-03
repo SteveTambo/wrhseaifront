@@ -768,6 +768,20 @@
     "intro": "Una swali kuhusu oda, tatizo la uwasilishaji, au unataka kuuza kwenye WRHSE. Ujumbe wako utatufikia vyovyote vile.",
     "emailDirectly": "Au tuandikie email moja kwa moja kupitia <email>{{email}}</email>."
   },
+  "pagesText": {
+    "wishlist": {
+      "productCategory": "Bidhaa",
+      "marketplace": "Soko la WRHSE",
+      "saveProduct": "Ongeza {{name}} kwenye vipendwa vyako",
+      "removeProduct": "Ondoa {{name}} kwenye vipendwa vyako",
+      "saveStore": "Ongeza {{name}} kwenye maduka unayopenda",
+      "removeStore": "Ondoa {{name}} kwenye maduka unayopenda",
+      "favoriteSaving": "Inahifadhi kwenye orodha yako",
+      "favoriteSaved": "{{name}} imehifadhiwa kwenye orodha yako.",
+      "favoriteRemoved": "{{name}} imeondolewa kwenye orodha yako.",
+      "favoriteError": "Vipendwa havikuweza kusasishwa. Tafadhali jaribu tena."
+    }
+  },
   "card": {
     "screening": "Onyesho",
     "newSeason": "Msimu Mpya",

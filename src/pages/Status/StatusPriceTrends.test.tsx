@@ -103,6 +103,44 @@ describe("Status price trends", () => {
     });
   });
 
+  it("keeps quantity points on the same historical date axis as price", async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        ...payload,
+        areas: [
+          {
+            ...payload.areas[0],
+            points: [
+              {
+                ...payload.areas[0].points[0],
+                averageQuantity: null,
+                quantityCount: 0,
+              },
+              payload.areas[0].points[1],
+            ],
+          },
+        ],
+      }),
+    });
+    render(<StatusPriceTrends />);
+    await screen.findByRole("button", {
+      name: "Show price trend for Food & Drink",
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Quantity" }));
+
+    const chart = screen.getByRole("img", {
+      name: /Daily average stock per listing: Food & Drink, 35\.5 units/,
+    });
+    expect(chart).toHaveTextContent("Nov 27");
+    expect(chart.querySelector(".stsPriceLastPoint")).toHaveAttribute(
+      "cx",
+      "740",
+    );
+  });
+
   it("switches to the average quantity trend and uses quantity sample counts", async () => {
     render(<StatusPriceTrends />);
     await screen.findByRole("button", {

@@ -1,6 +1,19 @@
 import type { PriceTrendsResponse } from "../../api/statusApi";
 
-export type PriceTrendMetric = "price" | "quantity";
+export type PriceTrendMetric = "price" | "quantity" | "priceQuantity";
+
+type PriceTrendPoint = PriceTrendsResponse["areas"][number]["points"][number];
+
+export function getPriceTrendValue(
+  point: PriceTrendPoint,
+  metric: PriceTrendMetric,
+): number | null {
+  if (metric === "price") return point.averagePrice;
+  if (point.averageQuantity === null) return null;
+  return metric === "quantity"
+    ? point.averageQuantity
+    : point.averagePrice * point.averageQuantity;
+}
 
 const CHART = {
   width: 760,
@@ -58,11 +71,9 @@ export function StatusPriceChart({
   quantityUnit: string;
 }) {
   const points = [...area.points]
-    .filter((point) => metric === "price" || point.averageQuantity !== null)
+    .filter((point) => getPriceTrendValue(point, metric) !== null)
     .sort((a, b) => a.date.localeCompare(b.date));
-  const values = points.map((point) =>
-    metric === "price" ? point.averagePrice : (point.averageQuantity ?? 0),
-  );
+  const values = points.map((point) => getPriceTrendValue(point, metric)!);
   const minimum = Math.min(...values);
   const maximum = Math.max(...values);
   const spread = maximum - minimum;
@@ -97,7 +108,9 @@ export function StatusPriceChart({
   const latestLabel =
     metric === "price"
       ? formatPrice(latestValue, locale)
-      : formatQuantity(latestValue, locale, quantityUnit);
+      : metric === "quantity"
+        ? formatQuantity(latestValue, locale, quantityUnit)
+        : `${formatNumber(latestValue, locale)} ${quantityUnit}`;
 
   return (
     <svg

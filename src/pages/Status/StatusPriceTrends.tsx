@@ -11,6 +11,7 @@ import {
   formatNumber,
   formatPrice,
   formatQuantity,
+  getPriceTrendValue,
   type PriceTrendMetric,
   StatusPriceChart,
 } from "./StatusPriceTrendChart";
@@ -38,12 +39,11 @@ function StatusPriceAreaGrid({
       aria-label={t("status.marketPrices.chooseArea")}
     >
       {areas.map((area) => {
-        const points =
-          metric === "price"
-            ? area.points
-            : area.points.filter((point) => point.averageQuantity !== null);
+        const points = area.points.filter(
+          (point) => getPriceTrendValue(point, metric) !== null,
+        );
         const valueFor = (point: (typeof points)[number]) =>
-          metric === "price" ? point.averagePrice : point.averageQuantity!;
+          getPriceTrendValue(point, metric)!;
         const first = points.length > 0 ? valueFor(points[0]) : null;
         const latest =
           points.length > 0 ? valueFor(points[points.length - 1]) : null;
@@ -60,7 +60,9 @@ function StatusPriceAreaGrid({
             aria-label={t(
               metric === "price"
                 ? "status.marketPrices.selectArea"
-                : "status.marketPrices.selectQuantityArea",
+                : metric === "quantity"
+                  ? "status.marketPrices.selectQuantityArea"
+                  : "status.marketPrices.selectPriceQuantityArea",
               { area: area.name },
             )}
             onClick={() => onSelect(area.slug)}
@@ -71,11 +73,13 @@ function StatusPriceAreaGrid({
                 ? "—"
                 : metric === "price"
                   ? formatPrice(latest, locale)
-                  : formatQuantity(
-                      latest,
-                      locale,
-                      t("status.marketPrices.quantityUnit"),
-                    )}
+                  : metric === "quantity"
+                    ? formatQuantity(
+                        latest,
+                        locale,
+                        t("status.marketPrices.quantityUnit"),
+                      )
+                    : `${formatNumber(latest, locale)} ${t("status.marketPrices.priceQuantityUnit")}`}
             </strong>
             <span
               className="stsPriceChange"
@@ -116,12 +120,11 @@ function StatusPriceChartCard({
   onDaysChange: (days: PriceTrendDays) => void;
 }) {
   const { t } = useTranslation();
-  const currentPoints =
-    metric === "price"
-      ? area.points
-      : area.points.filter((point) => point.averageQuantity !== null);
+  const currentPoints = area.points.filter(
+    (point) => getPriceTrendValue(point, metric) !== null,
+  );
   const valueFor = (point: (typeof currentPoints)[number]) =>
-    metric === "price" ? point.averagePrice : point.averageQuantity!;
+    getPriceTrendValue(point, metric)!;
   const firstValue =
     currentPoints.length > 0 ? valueFor(currentPoints[0]) : null;
   const latestValue =
@@ -141,16 +144,28 @@ function StatusPriceChartCard({
       ? "—"
       : metric === "price"
         ? formatPrice(latestValue, locale)
-        : formatQuantity(
-            latestValue,
-            locale,
-            t("status.marketPrices.quantityUnit"),
-          );
+        : metric === "quantity"
+          ? formatQuantity(
+              latestValue,
+              locale,
+              t("status.marketPrices.quantityUnit"),
+            )
+          : `${formatNumber(latestValue, locale)} ${t("status.marketPrices.priceQuantityUnit")}`;
   const latestPoint = currentPoints.at(-1);
   const sampleCount =
     metric === "price"
       ? (latestPoint?.productCount ?? 0)
       : (latestPoint?.quantityCount ?? 0);
+  const chartLabelTranslation =
+    metric === "price"
+      ? "chartLabel"
+      : metric === "quantity"
+        ? "quantityChartLabel"
+        : "priceQuantityChartLabel";
+  const noHistoryTranslation =
+    metric === "price" ? "noHistory" : "noQuantityHistory";
+  const sampleCountTranslation =
+    metric === "price" ? "productsCount" : "quantityCount";
 
   return (
     <div className="stsPriceChartCard">
@@ -160,7 +175,9 @@ function StatusPriceChartCard({
             {t(
               metric === "price"
                 ? "status.marketPrices.currentAverage"
-                : "status.marketPrices.currentAverageQuantity",
+                : metric === "quantity"
+                  ? "status.marketPrices.currentAverageQuantity"
+                  : "status.marketPrices.currentAveragePriceQuantity",
             )}
           </p>
           <h3>{area.name}</h3>
@@ -203,32 +220,25 @@ function StatusPriceChartCard({
           <StatusPriceChart
             area={area}
             locale={locale}
-            label={t(
-              metric === "price"
-                ? "status.marketPrices.chartLabel"
-                : "status.marketPrices.quantityChartLabel",
-            )}
+            label={t(`status.marketPrices.${chartLabelTranslation}`)}
             metric={metric}
-            quantityUnit={t("status.marketPrices.quantityUnit")}
+            quantityUnit={t(
+              metric === "priceQuantity"
+                ? "status.marketPrices.priceQuantityUnit"
+                : "status.marketPrices.quantityUnit",
+            )}
           />
         ) : (
           <p className="stsPriceNoPoints">
-            {t(
-              metric === "price"
-                ? "status.marketPrices.noHistory"
-                : "status.marketPrices.noQuantityHistory",
-            )}
+            {t(`status.marketPrices.${noHistoryTranslation}`)}
           </p>
         )}
       </div>
       <div className="stsPriceChartFooter">
         <span>
-          {t(
-            metric === "price"
-              ? "status.marketPrices.productsCount"
-              : "status.marketPrices.quantityCount",
-            { count: sampleCount },
-          )}
+          {t(`status.marketPrices.${sampleCountTranslation}`, {
+            count: sampleCount,
+          })}
         </span>
         {generatedAt ? (
           <time dateTime={generatedAt}>
@@ -289,7 +299,9 @@ export default function StatusPriceTrends() {
             {t(
               metric === "price"
                 ? "status.marketPrices.lead"
-                : "status.marketPrices.quantityLead",
+                : metric === "quantity"
+                  ? "status.marketPrices.quantityLead"
+                  : "status.marketPrices.priceQuantityLead",
             )}
           </p>
         </div>
@@ -303,7 +315,9 @@ export default function StatusPriceTrends() {
             {t(
               metric === "price"
                 ? "status.marketPrices.dailyAverage"
-                : "status.marketPrices.dailyQuantityAverage",
+                : metric === "quantity"
+                  ? "status.marketPrices.dailyQuantityAverage"
+                  : "status.marketPrices.dailyPriceQuantityAverage",
             )}
           </span>
         </div>
@@ -314,7 +328,7 @@ export default function StatusPriceTrends() {
         role="group"
         aria-label={t("status.marketPrices.metricFilter")}
       >
-        {(["price", "quantity"] as const).map((option) => (
+        {(["price", "quantity", "priceQuantity"] as const).map((option) => (
           <button
             key={option}
             type="button"

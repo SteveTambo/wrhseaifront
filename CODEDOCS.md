@@ -1,8 +1,8 @@
 # WRHSE stack code documentation
 
-Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
+Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and both IVANA checkout SDKs.
 
-Compiled 2026-11-28 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
+Compiled 2026-12-03 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -28,6 +28,7 @@ Compiled 2026-11-28 by `npm run codedocs` from the repositories' own documents, 
   - [IVANA payments server (ivanaservertenant)](#ivana-payments-server-ivanaservertenant)
   - [IVANA: testing](#ivana-testing)
   - [IVANA checkout SDK (@habix/ivana-checkout)](#ivana-checkout-sdk-habixivana-checkout)
+  - [IVANA EVM checkout SDK (@habix/ivana-evm-checkout)](#ivana-evm-checkout-sdk-habixivana-evm-checkout)
 
 ---
 
@@ -48,11 +49,12 @@ API's internals see [API-SPEC.md](API-SPEC.md).
 
 ##### November 2026 platform state
 
-The API now supports the current Arc USDC checkout path alongside Solana.
-Arc scan sessions, atomic batch payments and settlement events pass through
-the same durable checkout snapshot and order-idempotency controls as Solana.
-Base and Polygon remain compatibility implementations rather than the
-buyer-facing WRHSE default.
+The API supports Arc USDC checkout alongside Solana. The current buyer-facing
+Arc path uses MetaMask and an atomic EIP-5792 payment; Arc scan-session
+endpoints remain for sessions already issued. Atomic payments and settlement
+events pass through the same durable checkout snapshot and order-idempotency
+controls as Solana. Base and Polygon remain compatibility implementations
+rather than the buyer-facing WRHSE default.
 
 Tenant verification uses a 30-second in-process cache bounded to 1,000
 entries. Expired entries are pruned on lookup, and revoked or invalid keys
@@ -74,6 +76,24 @@ rounds to two decimal places, and records that price in the durable checkout
 snapshot; clients cannot choose the amount. The schema changes are
 `20261128190000_add_wishlist_items` and
 `20261128204800_add_product_discount_percentage`.
+
+Product wishlist entries can be organized into user-owned groups; `General`
+is created automatically and store favorites remain outside product groups.
+The buyer-agent API can enable daily price snapshots for a saved product or
+group with `wishlist:track`; price and availability history is user-scoped and
+retained for 365 days. The wishlist response includes current quantity and
+availability: regular products use catalog quantity, events also respect
+sold-out/ended state, and cinema uses capacity minus sold and held tickets while
+sales remain open. The storefront shows stock quantity, but does not expose
+tracking controls or history charts; `oldPrice` remains `null`. Snapshots
+captured before the availability migration have no historical stock value.
+
+Separately, the API captures daily public market-area snapshots. These contain
+the discount-adjusted average USDC price and, when catalog quantities exist,
+average quantity. `GET /api/status/price-trends?days=7|30|90|365` returns these
+area aggregates with a five-minute cache; snapshots are retained for 365 days.
+They describe area-level averages, not an individual product's availability
+history.
 
 ##### Cinema
 
@@ -119,17 +139,17 @@ merchant's merchandising flag. Both feeds continue to enforce public-store
 approval and buyer-country visibility. The endpoint details are in
 [API-SPEC.md](API-SPEC.md#homepage-product-feeds).
 
-| Component                       | Repo (GitHub)                   | Local checkout                               | Runs on                                                | Address                                    |
-| ------------------------------- | ------------------------------- | -------------------------------------------- | ------------------------------------------------------ | ------------------------------------------ |
-| Storefront and merchant console | `SteveTambo/wrhseaifront`       | `wrhseclient`                                | Cloudflare Worker `wrhseaifront` (SSR + static assets) | https://www.wrhse.top                      |
-| Android app                     | same repo, `android/`           | `wrhseclient`                                | Capacitor APK, served from the storefront              | https://www.wrhse.top/downloads/wrhse.apk  |
-| Commerce API                    | `SteveTambo/wrhseaiback`        | `wrhseapi`                                   | Render web service, Node 22                            | https://api.wrhse.top                      |
-| WRHSE database                  | —                               | —                                            | Neon Postgres                                          | `DATABASE_URL` on the API                  |
-| Operator admin (BigB)           | `SteveTambo/bigbwrhse`          | `wrhseadmin`                                 | Cloudflare Worker `bigbwrhse` (static SPA)             | https://bigb.wrhse.top                     |
-| IVANA payments service          | `ivanaservertenant`             | `C:\Projects\ivanaservertenant`              | Render web service                                     | https://ivanaservertenant.onrender.com/api |
-| IVANA merchant dashboard        | `ivanaueyetenantdashboard`      | `C:\DASHBOARDIVANA\ivanaueyetenantdashboard` | Cloudflare Worker (static SPA)                         | https://ivanabeta.habixgroup.top           |
-| IVANA Checkout SDK              | `SteveTambo/ivana-checkout-sdk` | `C:\Projects\ivana-checkout-sdk`             | npm `@habix/ivana-checkout`                            | —                                          |
-| Buyer checkout MCPs             | `SteveTambo/wrhsebuyermcp`, `SteveTambo/wrhsearcbuyermcp` | `C:\merchantwrhse\wrhsebuyermcp`, `C:\merchantwrhse\wrhsearcbuyermcp` | Local stdio MCPs (`wrhse-buyer-mcp` 0.2.0, `wrhse-arc-buyer-mcp` 0.2.0) | The customer's machine |
+| Component                       | Repo (GitHub)                                             | Local checkout                                                        | Runs on                                                                 | Address                                    |
+| ------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------ |
+| Storefront and merchant console | `SteveTambo/wrhseaifront`                                 | `wrhseclient`                                                         | Cloudflare Worker `wrhseaifront` (SSR + static assets)                  | https://www.wrhse.top                      |
+| Android app                     | same repo, `android/`                                     | `wrhseclient`                                                         | Capacitor APK, served from the storefront                               | https://www.wrhse.top/downloads/wrhse.apk  |
+| Commerce API                    | `SteveTambo/wrhseaiback`                                  | `wrhseapi`                                                            | Render web service, Node 22                                             | https://api.wrhse.top                      |
+| WRHSE database                  | —                                                         | —                                                                     | Neon Postgres                                                           | `DATABASE_URL` on the API                  |
+| Operator admin (BigB)           | `SteveTambo/bigbwrhse`                                    | `wrhseadmin`                                                          | Cloudflare Worker `bigbwrhse` (static SPA)                              | https://bigb.wrhse.top                     |
+| IVANA payments service          | `ivanaservertenant`                                       | `C:\Projects\ivanaservertenant`                                       | Render web service                                                      | https://ivanaservertenant.onrender.com/api |
+| IVANA merchant dashboard        | `ivanaueyetenantdashboard`                                | `C:\DASHBOARDIVANA\ivanaueyetenantdashboard`                          | Cloudflare Worker (static SPA)                                          | https://ivanabeta.habixgroup.top           |
+| IVANA Checkout SDK              | `SteveTambo/ivana-checkout-sdk`                           | `C:\Projects\ivana-checkout-sdk`                                      | npm `@habix/ivana-checkout`                                             | —                                          |
+| Buyer checkout MCPs             | `SteveTambo/wrhsebuyermcp`, `SteveTambo/wrhsearcbuyermcp` | `C:\merchantwrhse\wrhsebuyermcp`, `C:\merchantwrhse\wrhsearcbuyermcp` | Local stdio MCPs (`wrhse-buyer-mcp` 0.2.0, `wrhse-arc-buyer-mcp` 0.2.0) | The customer's machine                     |
 
 IVANA is a separate product with its own database. WRHSE depends on it for
 every payment but owns none of its data; its own operating documents live in
@@ -599,6 +619,17 @@ signature and claim ID so a retry can't pay twice. IVANA computes the HBX
 amount from points and its configured conversion rate, enforces per-claim,
 per-wallet daily, and global daily caps, and returns the settled amount that
 WRHSE stores; WRHSE does not send an amount as payout authority.
+
+These are reward-claim payout limits, not checkout spending limits. Separately,
+IVANA now enforces a 30,000-HBX daily cap per payer wallet for WRHSE HBX
+transaction builds across WRHSE merchant-reference prefixes. The wallet/day
+reservation and intent claim share a Postgres advisory transaction lock;
+completed payments and active pending or signed attempts count, while expired
+or failed attempts release only after any signed-attempt lease is cleared.
+This limit uses the existing payment amount and mint-decimal fields and adds no
+runtime variable. WRHSE's current EVM checkout accepts USDC only. Tenant-funded
+loyalty accruals after eligible payments are a separate flow; IVANA caps them
+at 1,000 tokens per payment and 1,000 tokens per tenant per UTC day.
 
 The 1,000-point sign-up bonus is given once per inbox, not once per address.
 `normalizeEmailAlias` folds `+tag` suffixes and, for Gmail and Googlemail, dots,
@@ -1083,6 +1114,10 @@ npx prisma migrate deploy
 - `20261128204800_add_product_discount_percentage` adds the product discount
   percentage column with a default of zero. Apply it before releasing API code
   that accepts discounts or calculates discounted checkout prices.
+- `20261201161200_wishlist_availability_history` adds nullable daily stock
+  quantity and availability fields to wishlist price snapshots. Apply it before
+  releasing code that writes or reads availability history; existing rows stay
+  null because historical inventory cannot be reconstructed.
 - Write migrations to be additive (new tables, new nullable columns, new
   indexes, widened enums). To remove or rename something: ship code that no
   longer uses it, then remove it in a later migration.
@@ -1400,14 +1435,17 @@ Node 22. No build step: `npm start` runs `app.ts`.
 
 #### Routes
 
-Everything is under `/api`. Write routes need a signed-in account unless
-noted.
+Most application routes are under `/api`. The status route is also mounted at
+`/status`, and `/mcp` and the health routes are documented separately below.
+Write routes need a signed-in account unless noted.
 
 | Prefix                                                               | Purpose                                                                                                            | Access                                                                  |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
 | `/auth`                                                              | Sign-up, OTP login, password reset, admin login                                                                    | Public, rate-limited                                                    |
 | `/account`                                                           | Profile, password, rewards check and claim, team members                                                           | Account                                                                 |
-| `/wishlist`                                                          | List, save and remove the authenticated user's public product and store favorites                                | Account                                                                 |
+| `/wishlist`                                                          | List, save and remove public product/store favorites; create product groups and move saved products                | Account                                                                 |
+| `/agent/wishlist`                                                    | Read buyer wishlist and price/availability history; manage product/group price tracking                            | Merchant agent key with `wishlist:read` or `wishlist:track`             |
+| `/status`, `/api/status`                                             | Public service status and aggregated market-area price/quantity trends                                             | Public, rate-limited                                                    |
 | `/products`, `/categories`, `/sub-categories`, `/areas`              | Catalog. Reads public; writes scoped to the merchant's tenant                                                      | Public reads; merchant writes                                           |
 | `/stores`                                                            | Store directory and pages; the merchant's own store, publication renewal                                           | Public reads; merchant writes                                           |
 | `/webthree`                                                          | Payment intents, Arc scan sessions, publication-fee intents, the merchant's IVANA key, the settlement webhook      | Public intent creation; merchant key; HMAC webhook                      |
@@ -1425,10 +1463,12 @@ noted.
 | `/mcp` and `/api/merchant-agent/images` (outside `/api` for `/mcp`)  | The merchant MCP endpoint and agent image upload ([MERCHANT-MCP.md](MERCHANT-MCP.md))                              | Agent key (bearer), gated before the body is read                       |
 | `/admin`                                                             | Store review, accounts, payment resolution, rewards, reviews, support, mailing list                                | `isAdmin` (some routes allow a staff role)                              |
 
-##### Arc scan-to-pay sessions
+##### Retained Arc scan-to-pay session endpoints
 
-The current WRHSE EVM checkout design uses Arc Testnet (`evm:5042002`) and
-USDC. `POST /api/webthree/evm/arc-scan` validates catalog line items and creates a
+The current buyer-facing WRHSE EVM checkout uses Arc Testnet
+(`evm:5042002`), MetaMask and USDC; it does not offer Arc scan to pay. These
+session endpoints remain for previously issued sessions and QR links.
+`POST /api/webthree/evm/arc-scan` validates catalog line items and creates a
 15-minute, unbound session; it does not call IVANA or reserve cinema seats.
 The response contains the bearer `token`, `expiresAt` and `/pay/arc/:token`
 path. Donations are rejected.
@@ -1478,10 +1518,38 @@ snapshot. A client-supplied price is never authoritative.
 
 The authenticated wishlist routes are `GET /api/wishlist`,
 `POST /api/wishlist` with `{ "type": "product" | "store", "id": "<id>" }`,
-and `DELETE /api/wishlist/:type/:id`. Writes are idempotent per user and
-target. Only non-draft, non-archived products and approved public stores can
-be saved; listing omits targets that are no longer public. Wishlist entries
-are user-scoped and cascade when their user or target is deleted.
+`DELETE /api/wishlist/:type/:id`, `GET /api/wishlist/groups`,
+`POST /api/wishlist/groups` with `{ "name": "<name>" }`, and
+`PATCH /api/wishlist/product/:id/group` with `{ "groupId": "<id>" }`.
+`General` is created automatically for each user. Writes are idempotent per
+user and target. Only non-draft, non-archived products and approved public
+stores can be saved; listing omits targets that are no longer public.
+Wishlist entries are user-scoped and cascade when their user or target is
+deleted; product groups are user-scoped and cascade with their user.
+
+The agent-key routes under `/api/agent/wishlist` expose `GET /`,
+`GET /groups`, `PATCH /products/:id/tracking` and
+`PATCH /groups/:id/tracking` with `{ "enabled": true | false }`, plus
+`GET /products/:id/prices` and `GET /groups/:id/prices`. Reads require
+`wishlist:read`; tracking changes require `wishlist:track`. Snapshots are
+created daily only for enabled products/groups and retained for up to 365
+days. Product history is in USDC and includes daily quantity and availability;
+group history contains daily average prices and in-stock/out-of-stock product
+counts plus total available units. Existing snapshots from before the
+availability migration have null stock fields.
+
+The authenticated wishlist response includes current quantity and an
+`IN_STOCK`/`OUT_OF_STOCK` status. Regular products use catalog quantity, with
+missing quantity treated as zero; events also respect sold-out/ended state,
+and cinema tickets use capacity minus sold and held tickets while sales are
+open. The storefront displays this live stock state; `oldPrice` remains `null`.
+
+`GET /api/status/price-trends?days=7|30|90|365` is public and cached for five
+minutes. It returns daily area-level averages from approved public products:
+discount-adjusted USDC price and, where quantities are available, average
+catalog quantity. This is an aggregate market trend, not item-level stock
+history. Aggregate area quantity is not a substitute for the per-product
+availability snapshots exposed through buyer-agent history.
 
 `GET /health` (liveness, no database) and `GET /health/db` (readiness) sit
 outside `/api`.
@@ -2036,33 +2104,35 @@ hard-to-review files.
 #### Payments in the client
 
 The payment code is shared by purchases, donations and the store publication
-fee, and is type-checked:
+fee; the fee-payment hooks also serve advertising and Agent Pro. It is
+type-checked:
 
-| Module                                                                                                                                           | Job                                                                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/hooks/usePaymentFlow.ts`, `src/createPaymentIntent.ts`                                                                                      | The purchase flow composition: creates/reuses one intent per checkout and preserves the established caller contract                     |
-| `src/hooks/payment/`, `src/lib/checkout/`                                                                                                        | Payment intent, scan and order-recording hooks plus pure checkout fingerprint and attempt helpers                                       |
-| `src/hooks/useCheckoutScan.ts`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.tsx`                                                | Desktop Solana scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, and the wait for the phone's payment    |
-| `src/components/Cart/useArcDesktopScan.ts`, `src/components/Cart/useArcWalletConnect.ts`, `src/lib/arcWalletConnect.ts`, `src/lib/arcScanPay.ts` | Retained for an Arc scan already in progress. Checkout no longer offers Arc scan to pay |
-| `src/hooks/payment/useDonationPayment.ts`, `useIntentPayment.ts`                                                                                 | Typed donation and existing-intent payment flows, with donation intent, wallet, error and order-recording helpers                       |
-| `src/lib/signSendConfirm.ts`                                                                                                                     | Build, sign and broadcast; the signature is saved before broadcast, then confirmed by bounded HTTP status polling                       |
-| `src/hooks/useWalletConnectionBalances.ts`                                                                                                       | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                                          |
-| `src/lib/solanaCluster.ts`                                                                                                                       | Builds Solscan links and derives Alchemy's streaming WebSocket host for remaining subscription-based RPC calls                          |
-| `src/lib/pendingPayment.ts`                                                                                                                      | Stores a payment in progress locally (never in a URL)                                                                                   |
-| `src/hooks/usePendingPaymentRecovery.ts`, `src/lib/recoverPendingPayment.ts`                                                                     | On the next visit, re-verify a payment that was sent but not recorded                                                                   |
-| `src/lib/verifyPaymentWithRetry.ts`                                                                                                              | Retries verification while the transaction isn't indexed yet                                                                            |
-| `src/lib/paymentTypes.ts`                                                                                                                        | A verification counts as paid only when `success` is literally `true`                                                                   |
+| Module                                                                                                                                           | Job                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/hooks/usePaymentFlow.ts`, `src/createPaymentIntent.ts`                                                                                      | The purchase flow composition: creates/reuses one intent per checkout and preserves the established caller contract                  |
+| `src/hooks/payment/`, `src/lib/checkout/`                                                                                                        | Payment intent, scan and order-recording hooks plus pure checkout fingerprint and attempt helpers                                    |
+| `src/hooks/useCheckoutScan.ts`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.tsx`                                                | Desktop Solana scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, API preparation errors when available, and the wait for the phone's payment |
+| `src/components/Cart/useArcDesktopScan.ts`, `src/components/Cart/useArcWalletConnect.ts`, `src/lib/arcWalletConnect.ts`, `src/lib/arcScanPay.ts` | Retained for an Arc scan already in progress. Checkout no longer offers Arc scan to pay                                              |
+| `src/hooks/payment/useDonationPayment.ts`, `useIntentPayment.ts`                                                                                 | Typed donation and existing-intent payment flows, with donation intent, wallet, error and order-recording helpers                    |
+| `src/lib/signSendConfirm.ts`                                                                                                                     | Build, sign and broadcast; the signature is saved before broadcast, then confirmed by bounded HTTP status polling                    |
+| `src/hooks/useWalletConnectionBalances.ts`                                                                                                       | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                                       |
+| `src/lib/solanaCluster.ts`                                                                                                                       | Builds Solscan links and derives Alchemy's streaming WebSocket host for remaining subscription-based RPC calls                       |
+| `src/lib/pendingPayment.ts`                                                                                                                      | Stores a payment in progress locally (never in a URL)                                                                                |
+| `src/hooks/usePendingPaymentRecovery.ts`, `src/lib/recoverPendingPayment.ts`                                                                     | On the next visit, re-verify a payment that was sent but not recorded                                                                |
+| `src/lib/verifyPaymentWithRetry.ts`                                                                                                              | Retries verification while the transaction isn't indexed yet                                                                         |
+| `src/lib/paymentTypes.ts`                                                                                                                        | A verification counts as paid only when `success` is literally `true`                                                                |
 
 Rules: the client never prices anything (it sends product IDs and quantities);
 a buyer who may have paid is never asked to pay again; the checkout token is a
 bearer credential and is never logged, put in a URL or sent to analytics.
 
-Checkout does not offer Arc scan to pay. A scan session that was already
-started still displays the WalletConnect `wc:` pairing URI as a QR. MetaMask Mobile scans the pairing QR
-and approves the connection on a chain it already has. Checkout then adds and
-switches the session to Arc Testnet before any Arc-scoped RPC, receives the
-payer account, binds it to the session, creates the payer-specific IVANA quote,
-and requests one atomic payment confirmation on the phone. The session token is an unguessable bearer
+Checkout does not offer Arc scan to pay. Arc buyers connect MetaMask and
+confirm one atomic USDC payment. A scan session that was already started can
+still be resumed: MetaMask Mobile scans the pairing QR and approves the
+connection on a chain it already has. Checkout then adds and switches the
+session to Arc Testnet before any Arc-scoped RPC, receives the payer account,
+binds it to the session, creates the payer-specific IVANA quote, and requests
+one atomic payment confirmation on the phone. The session token is an unguessable bearer
 credential sent only to the session API. A transient failure can retry the
 existing pairing or payer-bound intent; it must not create another intent for
 the same account. WalletConnect pairing is a connection step, not payment
@@ -2352,12 +2422,25 @@ The Orders tab lists donations as well as purchases; order lines go through
 #### Wishlist and product discounts
 
 - **Wishlist** (`/account/wishlist`) is account-protected and separates saved
-  products and stores into tabs. `src/api/wishlistApi.ts` calls the API in
-  production; the Vite mock API supports the local `/wishlist-preview` and
-  `/storefront-preview` examples. `WishlistFavoriteButton` is shared by
-  product cards and store pages, with save progress and toast feedback. The
-  product and store cards link to their corresponding public pages. On product
-  cards, the heart glyph is 18px while its button target remains 40px square.
+  products and stores into tabs. Products are assigned to a default `General`
+  group and can be moved into user-created product groups; stores remain
+  separate. `src/api/wishlistApi.ts` calls the API in production; the Vite mock
+  API supports the local `/wishlist-preview` and `/storefront-preview`
+  examples. `WishlistFavoriteButton` is shared by product cards and store
+  pages, with save progress and toast feedback. The product and store cards
+  link to their corresponding public pages. On product cards, the heart glyph
+  is 18px while its button target remains 40px square.
+- **Wishlist price and availability limits.** The buyer-agent API can enable
+  daily snapshots for an individual saved product or product group
+  (`wishlist:track`) and read up to 365 days of price and availability history.
+  The storefront still does not expose those tracking controls or history
+  charts. Its production wishlist response sets `oldPrice` to `null`, so the
+  price-drop badge is not populated. Product cards show current stock quantity
+  or an out-of-stock state; regular inventory uses the catalog quantity, while
+  cinema availability uses remaining capacity and the sales window. Older
+  price snapshots predate availability fields and therefore have no historical
+  stock value. Public area trends remain aggregate quantity, not item-level
+  stock history.
 - **Discounts** are integer percentages from 0 to 99. The shared
   `ProductDiscountField` is used by create and edit forms;
   `discountedProductPrice` supplies display prices to product cards and product
@@ -2787,9 +2870,9 @@ bottom border (the generic list rule used to remove it from the last row).
 Buyer checkout does not run in this repository. Customers choose one of two
 local, independently versioned packages:
 
-| Package               | Local source                                                                       | Network and payment       |
-| --------------------- | ---------------------------------------------------------------------------------- | ------------------------- |
-| `wrhse-buyer-mcp`     | `C:\merchantwrhse\wrhsebuyermcp` (`SteveTambo/wrhsebuyermcp`)                      | Solana Devnet checkout    |
+| Package               | Local source                                                        | Network and payment       |
+| --------------------- | ------------------------------------------------------------------- | ------------------------- |
+| `wrhse-buyer-mcp`     | `C:\merchantwrhse\wrhsebuyermcp` (`SteveTambo/wrhsebuyermcp`)       | Solana Devnet checkout    |
 | `wrhse-arc-buyer-mcp` | `C:\merchantwrhse\wrhsearcbuyermcp` (`SteveTambo/wrhsearcbuyermcp`) | Arc Testnet USDC checkout |
 
 The customer runs the selected MCP locally. A WRHSE agent key with
@@ -3276,13 +3359,13 @@ so treat that page as Payments-owned.
 #### Local buyer checkout MCPs
 
 Two separately installed npm packages run beside Codex or Copilot. The
-Solana package is `wrhse-buyer-mcp` in `C:\merchantwrhse\wrhsebuyermcp`; the
+Solana package is `wrhse-buyer-mcp` in `C:\merchantwrhse\wrhsebuyermcp`; The
 Arc package is `wrhse-arc-buyer-mcp` in
 `C:\merchantwrhse\wrhsearcbuyermcp` (`SteveTambo/wrhsearcbuyermcp`). Both
-packages are authored in TypeScript and publish compiled JavaScript. Their
-current versions are Solana `0.2.0` and Arc `0.2.0`. They use a WRHSE agent
-key with `checkout:purchase` to create intents, then sign from a local,
-network-specific burner wallet only after explicit MCP form approval.
+packages are authored in TypeScript and publish compiled JavaScript. Current
+versions are Solana `0.2.0` and Arc `0.2.0`. They use a WRHSE agent key with
+`checkout:purchase` to create intents, then sign from a local, network-specific
+burner wallet only after explicit MCP form approval.
 
 | Module                    | Files                                                                                                        | Public surface                                                                                                                     | Free to change on its own                                                  |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -4187,9 +4270,16 @@ deployed on Render at `https://ivanaservertenant.onrender.com`.
    suppliers. There are two fee modes:
    - `buyer`: the transaction comes back **unsigned**, with the buyer as
      fee payer. This is the mode WRHSE uses.
-   - `sponsored`: disabled until per-tenant daily spending budgets and
+   - `sponsored`: disabled until per-tenant fee-payer spending budgets and
      atomic reservation are implemented. Setting
      `FEE_PAYER_WALLET_SECRET` alone does not enable it.
+   - For WRHSE HBX buyer builds, IVANA separately enforces a 30,000-HBX limit
+     per payer wallet per UTC day. Completed payments and pending reservations
+     count across WRHSE merchant references; the build claim and reservation
+     are serialized with a database advisory lock. Expired or failed attempts
+     release only after any signed-attempt lease is cleared. This checkout
+     limit is independent of rewards and sponsored fee budgets, requires no
+     environment variable, and does not apply to the EVM pilot (USDC only).
 4. **Verify.** The buyer's wallet signs and broadcasts the transaction.
    `POST /api/webthree/verify-payment` then re-reads the confirmed
    transaction and checks the real on-chain balance change for each leg,
@@ -4407,7 +4497,23 @@ test/             Vitest suite and fixtures
 
 Before enabling claims, apply the targeted migration (or run `node scripts/create-hbx-reward-redemptions.mjs` with `DB_OWNER_URL` set to the owner connection), then configure `IVANA_REWARDS_SERVICE_KEY`, `HBX_REWARDS_MINT_ADDRESS`, `HBX_REWARDS_WALLET_SECRET`, `HBX_REWARD_POINTS_PER_TOKEN`, `HBX_REWARD_MAX_PER_CLAIM`, `HBX_REWARD_WALLET_DAILY_CAP`, and `HBX_REWARD_DAILY_BUDGET`. Amounts are computed from points on IVANA; caller-supplied token amounts are ignored. The rewards wallet must hold HBX and enough SOL for transaction fees. Recipients must create their own HBX associated token account before claiming; IVANA does not sponsor ATA rent.
 
+The checked-in `.env.example` illustrates 1 reward point per HBX, a 1,000-HBX
+per-claim limit, a 1,000-HBX per-wallet daily limit, and a 100,000-HBX global
+daily claim budget. It also illustrates `USDC_TO_HBX_RATE=200`. These are
+example configuration values, not confirmation of a deployed environment.
+Claim budgets limit reward payouts only; they do not cap HBX checkout spending.
+
 A claim is paid at most once. Per-claim, wallet-daily, and global-daily limits are reserved under a database transaction lock. Its payout signature and last-valid block height are recorded before sending; retries settle it if the recorded payout landed, re-send only once the chain proves its blockhash expired, and otherwise answer 409 for review. The payout amount returned by IVANA is the authoritative value WRHSE records.
+
+##### Tenant loyalty payouts and treasury changes
+
+Tenant-funded loyalty accruals are separate from WRHSE's off-chain points
+claims. After an eligible payment, IVANA queues the configured tenant reward
+transfer and retries uncertain payouts without paying twice. The code caps
+accrual at 1,000 tokens per payment and 1,000 tokens per tenant per UTC day.
+Changing a tenant's treasury wallet or loyalty reward rate requires the linked
+account's current password, including first-time treasury setup. Tenant
+wallet secrets are never returned by the configuration API.
 
 WRHSE's reserved merchant-reference prefixes identify its payment and
 settlement events across all IVANA tenants connected to the open platform; no
@@ -4423,8 +4529,9 @@ _Source: `Projects/ivanaservertenant/TESTING.md`_
 
 ### Automated tests
 
-Vitest unit tests under `test/unit/`: 746 tests in 60 files as of
-2026-10-26, all passing, with no database or network.
+Vitest unit tests live under `test/unit/`. The suite changes as the code
+changes; `npm test` reports the current count. These tests run without a
+database or network.
 
 #### Running
 
@@ -4869,3 +4976,158 @@ Solana network fee from their wallet, so they need a little SOL.
 
 Apache-2.0. The SDK is open source; the IVANA engine it calls is a hosted
 service operated by Habix Group.
+
+### IVANA EVM checkout SDK (@habix/ivana-evm-checkout)
+
+_Source: `Projects/ivana-evm-checkout-sdk/README.md`_
+
+### @habix/ivana-evm-checkout
+
+Arc-only, non-custodial USDC checkout through IVANA's EVM payment engine. The
+buyer approves and signs from their own wallet; IVANA does not custody buyer
+keys or funds.
+
+- Arc Testnet: `evm:5042002`
+- Arc mainnet: `evm:5042`, only when enabled and ready for the tenant
+- Arc checkout uses IVANA's payer-bound quote and requires one atomic EIP-5792
+  batch containing the exact USDC approval and IVANA-signed router call.
+- The SDK never falls back to separate approvals or transfers.
+- Browser code never receives the IVANA tenant key. Status and settlement
+  requests go through the merchant backend.
+- No React bindings or runtime dependencies; use the browser entry from any
+  frontend framework.
+
+This 1.0.0 release is Arc-only. Base and Polygon checkout were available in
+0.1.1; use that version if you still need those networks.
+
+#### Install
+
+```bash
+npm install @habix/ivana-evm-checkout
+```
+
+The server export requires Node 20.19 or later. The browser entry works with a
+modern browser and an EIP-1193 wallet that supports atomic EIP-5792 calls.
+
+#### 1. Create the intent on your server
+
+```js
+import { createIvanaEvmServer } from "@habix/ivana-evm-checkout/server";
+
+const ivana = createIvanaEvmServer({ apiKey: process.env.IVANA_TENANT_API_KEY });
+const { chains } = await ivana.listChains();
+const arcTestnet = chains.find((chain) => chain.chain === "evm:5042002" && chain.ready);
+if (!arcTestnet) throw new Error("Arc Testnet is not ready for this tenant.");
+
+const intent = await ivana.createPaymentIntent({
+  paymentChain: arcTestnet.chain,
+  walletAddress: buyerAddress,
+  idempotencyKey: crypto.randomUUID(),
+  merchantReference: `order:${orderId}`,
+  customer: { name, email },
+  lineItems: [{ title: "Tee", unitPriceUsdc: 12.5, quantity: 2 }],
+});
+
+// Return the intent and selected chain descriptor to the browser.
+// The tenant key remains on this server.
+```
+
+Price orders from your own catalogue, never from browser-submitted prices.
+Reuse an idempotency key if retrying a request whose response may have been
+lost.
+
+Expose status through your backend so the browser never calls IVANA with a
+tenant key:
+
+```js
+app.get("/payments/:intentId/status", async (req, res) => {
+  res.json(await ivana.getPaymentStatus(req.params.intentId));
+});
+```
+
+For fulfilment after the buyer closes the page, consume and acknowledge
+`ivana.listSettlementEvents()` on the backend.
+
+##### Laravel/PHP backend
+
+Laravel can create intents and retrieve status by calling IVANA's EVM REST
+routes with Laravel's HTTP client. Keep the tenant key in server configuration,
+authenticate requests with `x-tenant-api-key`, and proxy the intent/status to
+the React or other browser frontend. The package's `/server` export is
+Node-only; the browser SDK below is framework-agnostic.
+
+#### 2. Pay from the browser
+
+```js
+import {
+  connectWallet,
+  discoverWallets,
+  payIntent,
+  supportsAtomicBatch,
+} from "@habix/ivana-evm-checkout";
+
+const { intent, chain } = checkoutPayload; // fetched from your backend
+const [wallet] = await discoverWallets();
+const account = await connectWallet(wallet.provider, chain);
+
+if (!(await supportsAtomicBatch(wallet.provider, account, chain.chainId))) {
+  throw new Error("Choose a wallet that supports atomic transactions on Arc.");
+}
+
+const result = await payIntent({
+  provider: wallet.provider,
+  intent,
+  account,
+  getStatus: (intentId) =>
+    fetch(`/payments/${encodeURIComponent(intentId)}/status`).then((r) => r.json()),
+  onStage: (stage) => showProgress(stage),
+});
+
+if (result.status === "completed") showReceipt(result.signature);
+```
+
+The SDK validates the Arc chain, payer, native USDC token, expiry and
+quote-bound router fields before it submits the wallet batch. It then sends
+exactly two calls with `atomicRequired: true`: `approve(paymentContract,
+amountUnits)` on USDC, followed by IVANA's `routerCallData`. Do not construct or
+modify router calldata in the merchant frontend.
+
+#### Never pay twice
+
+`payIntent` records a wallet batch before requesting it and stores the batch
+reference as soon as the wallet responds. If the wallet response is ambiguous,
+the next attempt follows that batch or stops with `BATCH_PENDING`; it never
+sends another one. If IVANA already sees a payout leg, the SDK waits for final
+settlement instead of creating another batch.
+
+An Arc wallet without atomic EIP-5792 support is rejected. Expired, held or
+already completed payments are not submitted again. Keep the status callback
+connected to your backend and do not treat a wallet response alone as
+fulfilment confirmation.
+
+#### Errors
+
+Failures are `IvanaError` instances with a machine-readable `code`. A
+`notSent: true` error means no wallet transaction was submitted.
+
+| Code | Meaning |
+| --- | --- |
+| `INSUFFICIENT_USDC` / `NO_GAS` | The wallet cannot cover the payment on Arc (`notSent`) |
+| `WRONG_NETWORK` / `WRONG_ACCOUNT` | The wallet is on another network or account (`notSent`) |
+| `INTENT_EXPIRED` | The quote expired; ask IVANA for a new one (`notSent`) |
+| `PAYMENT_HELD` | Payment is held for a refund; never fulfil it |
+| `ARC_ATOMIC_BATCH_REQUIRED` | The wallet cannot guarantee the atomic approval/router operation (`notSent`) |
+| `INVALID_ARC_INTENT` | The quote has invalid chain, token, router or calldata fields (`notSent`) |
+| `USER_REJECTED` | The buyer declined the wallet request (`notSent`) |
+| `BATCH_PENDING` / `STILL_CONFIRMING` | Check payment status; do not pay again |
+
+#### Testnet
+
+Arc Testnet uses IVANA's configured native USDC and Arc gas model. Use current
+Arc Testnet wallet guidance and test funds only; never test with funds you
+cannot afford to lose.
+
+#### Licence
+
+Apache-2.0. The IVANA engine itself is private; this SDK is its public Arc
+checkout client.

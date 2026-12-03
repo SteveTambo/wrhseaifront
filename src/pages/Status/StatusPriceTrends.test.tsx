@@ -129,4 +129,66 @@ describe("Status price trends", () => {
       "true",
     );
   });
+
+  it("shows a daily price times quantity estimate and its sample count", async () => {
+    render(<StatusPriceTrends />);
+    await screen.findByRole("button", {
+      name: "Show price trend for Food & Drink",
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Price × Quantity" }));
+
+    const food = screen.getByRole("button", {
+      name: "Show price × quantity trend for Food & Drink",
+    });
+    expect(food).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getAllByText("894.60 USDC / listing")).toHaveLength(2);
+    expect(
+      screen.getByRole("img", {
+        name: /Daily estimated price × quantity: Food & Drink, 894\.60 USDC \/ listing/,
+      }),
+    ).toBeVisible();
+    expect(screen.getAllByText("+16.5%")).toHaveLength(2);
+    expect(
+      screen.getByText("20 active listings with recorded stock"),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        "Estimate listing value by multiplying the daily average price by average stock per listing. Listings without recorded quantities are excluded.",
+      ),
+    ).toBeVisible();
+  });
+
+  it("shows an empty state when an area has no recorded quantities", async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        ...payload,
+        areas: [
+          {
+            ...payload.areas[0],
+            points: payload.areas[0].points.map((point) => ({
+              ...point,
+              averageQuantity: null,
+              quantityCount: 0,
+            })),
+          },
+        ],
+      }),
+    });
+    render(<StatusPriceTrends />);
+    await screen.findByRole("button", {
+      name: "Show price trend for Food & Drink",
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Price × Quantity" }));
+
+    expect(
+      screen.getByText(
+        "Quantity history is collected daily; check back after the first snapshot.",
+      ),
+    ).toBeVisible();
+    expect(screen.queryByRole("img", { name: /Daily estimated/ })).toBeNull();
+  });
 });

@@ -14,6 +14,7 @@ import useWalletConnection from "../../hooks/useWalletConnection";
 import useNavbarActions from "./useNavbarActions";
 import useNavbarEffects from "./useNavbarEffects";
 import useNavbarScroll from "./useNavbarScroll";
+import useNavbarWalletDialog from "./useNavbarWalletDialog";
 import type { RootState, AppDispatch } from "../../redux/store";
 import type { Area } from "../../api/marketplaceApi";
 
@@ -37,12 +38,7 @@ export default function useNavbarController() {
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const closeSearch = useCallback(() => setSearchOpen(false), []);
-  const [walletModalOpen, setWalletModalOpen] = useState(false);
-  const [walletDialogLoaded, setWalletDialogLoaded] = useState(false);
-  const openWalletDialog = useCallback((open: boolean) => {
-    if (open) setWalletDialogLoaded(true);
-    setWalletModalOpen(open);
-  }, []);
+  const walletDialog = useNavbarWalletDialog();
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [areasMenuOpen, setAreasMenuOpen] = useState(false);
   const areasMenuRef = useRef<HTMLDivElement>(null);
@@ -84,7 +80,7 @@ export default function useNavbarController() {
     dispatch,
     walletAddress,
     disconnectWallet,
-    setWalletModalOpen: openWalletDialog,
+    setWalletModalOpen: walletDialog.openWalletDialog,
     setMenuOpen,
     setAccountMenuOpen,
     setAreasMenuOpen,
@@ -118,7 +114,7 @@ export default function useNavbarController() {
     setInfoMenuOpen,
     setOpen: setCartOpen,
     setSearchOpen,
-    setWalletModalOpen,
+    setWalletModalOpen: walletDialog.setWalletModalOpen,
     closeMobileMenu: actions.closeMobileMenu,
     menuOpen,
     menuTriggerRef,
@@ -147,9 +143,7 @@ export default function useNavbarController() {
     setCartOpen,
     searchOpen,
     closeSearch,
-    walletModalOpen,
-    walletDialogLoaded,
-    setWalletModalOpen,
+    ...walletDialog,
     accountMenuOpen,
     setAccountMenuOpen,
     areasMenuOpen,

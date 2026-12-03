@@ -1,18 +1,13 @@
-import { lazy, Suspense } from "react";
-import i18n, { useTranslation } from "../../i18n";
-import { Link } from "react-router-dom";
+import i18n from "../../i18n";
 import MobileMenu from "./MobileMenu";
 import DesktopNavLinks from "./DesktopNavLinks";
 import NavbarActionControls from "./NavbarActionControls";
+import NavbarBrand from "./NavbarBrand";
+import NavbarOverlays from "./NavbarOverlays";
 import useNavbarController from "./useNavbarController";
 import useNavbarMetaMask from "./useNavbarMetaMask";
 import { tapFeedback } from "../../lib/native";
-import { prefetchRouteOnIntent } from "../../lib/routePrefetch";
 import "./Navbar.scss";
-
-const Cart = lazy(() => import("../Cart/Cart"));
-const SearchPanel = lazy(() => import("../SearchPanel/SearchPanel"));
-const WalletDialog = lazy(() => import("./WalletDialog"));
 
 // The mobile menu lists Contact and Analytics after the info pages; on desktop
 // they are separate navbar items (DesktopNavLinks).
@@ -25,7 +20,6 @@ function withSupportLinks(links: { to: string; label: string }[]) {
 }
 
 export default function Navbar() {
-  const { t } = useTranslation();
   const { evmWalletAddress, connectMetaMask } = useNavbarMetaMask();
   const {
     menuOpen,
@@ -123,16 +117,7 @@ export default function Navbar() {
             closeInfoMenu,
           }}
         />{" "}
-        <div className="center">
-          <div className="logoLockup">
-            <Link className="link" to="/" {...prefetchRouteOnIntent("/")}>
-              WRHSE
-            </Link>
-            <span className="devnetBadge" title={t("nav.betaTitle")}>
-              {t("nav.beta")}
-            </span>
-          </div>
-        </div>
+        <NavbarBrand />
         <NavbarActionControls
           props={{
             handleWalletButtonClick,
@@ -160,27 +145,19 @@ export default function Navbar() {
           }}
         />
       </div>
-      {cartOpen && (
-        <Suspense fallback={null}>
-          <Cart onClose={() => setCartOpen(false)} />
-        </Suspense>
-      )}
-      {searchOpen && (
-        <Suspense fallback={null}>
-          <SearchPanel open onClose={closeSearch} areas={areas} />
-        </Suspense>
-      )}
-      {walletDialogLoaded && (
-        <Suspense fallback={null}>
-          <WalletDialog
-            open={walletModalOpen}
-            onClose={() => setWalletModalOpen(false)}
-            connectWallet={connectWallet}
-            connectMetaMask={connectMetaMask}
-            evmWalletAddress={evmWalletAddress}
-          />
-        </Suspense>
-      )}
+      <NavbarOverlays
+        cartOpen={cartOpen}
+        setCartOpen={setCartOpen}
+        searchOpen={searchOpen}
+        closeSearch={closeSearch}
+        areas={areas}
+        walletDialogLoaded={walletDialogLoaded}
+        walletModalOpen={walletModalOpen}
+        setWalletModalOpen={setWalletModalOpen}
+        connectWallet={connectWallet}
+        connectMetaMask={connectMetaMask}
+        evmWalletAddress={evmWalletAddress}
+      />
     </div>
   );
 }

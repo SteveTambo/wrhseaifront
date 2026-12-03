@@ -108,22 +108,23 @@ hard-to-review files.
 ## Payments in the client
 
 The payment code is shared by purchases, donations and the store publication
-fee, and is type-checked:
+fee; the fee-payment hooks also serve advertising and Agent Pro. It is
+type-checked:
 
-| Module                                                                                                                                           | Job                                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/hooks/usePaymentFlow.ts`, `src/createPaymentIntent.ts`                                                                                      | The purchase flow composition: creates/reuses one intent per checkout and preserves the established caller contract                  |
-| `src/hooks/payment/`, `src/lib/checkout/`                                                                                                        | Payment intent, scan and order-recording hooks plus pure checkout fingerprint and attempt helpers                                    |
-| `src/hooks/useCheckoutScan.ts`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.tsx`                                                | Desktop Solana scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, and the wait for the phone's payment |
-| `src/components/Cart/useArcDesktopScan.ts`, `src/components/Cart/useArcWalletConnect.ts`, `src/lib/arcWalletConnect.ts`, `src/lib/arcScanPay.ts` | Retained for an Arc scan already in progress. Checkout no longer offers Arc scan to pay                                              |
-| `src/hooks/payment/useDonationPayment.ts`, `useIntentPayment.ts`                                                                                 | Typed donation and existing-intent payment flows, with donation intent, wallet, error and order-recording helpers                    |
-| `src/lib/signSendConfirm.ts`                                                                                                                     | Build, sign and broadcast; the signature is saved before broadcast, then confirmed by bounded HTTP status polling                    |
-| `src/hooks/useWalletConnectionBalances.ts`                                                                                                       | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                                       |
-| `src/lib/solanaCluster.ts`                                                                                                                       | Builds Solscan links and derives Alchemy's streaming WebSocket host for remaining subscription-based RPC calls                       |
-| `src/lib/pendingPayment.ts`                                                                                                                      | Stores a payment in progress locally (never in a URL)                                                                                |
-| `src/hooks/usePendingPaymentRecovery.ts`, `src/lib/recoverPendingPayment.ts`                                                                     | On the next visit, re-verify a payment that was sent but not recorded                                                                |
-| `src/lib/verifyPaymentWithRetry.ts`                                                                                                              | Retries verification while the transaction isn't indexed yet                                                                         |
-| `src/lib/paymentTypes.ts`                                                                                                                        | A verification counts as paid only when `success` is literally `true`                                                                |
+| Module                                                                                                                                           | Job                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/hooks/usePaymentFlow.ts`, `src/createPaymentIntent.ts`                                                                                      | The purchase flow composition: creates/reuses one intent per checkout and preserves the established caller contract                                                         |
+| `src/hooks/payment/`, `src/lib/checkout/`                                                                                                        | Payment intent, scan and order-recording hooks plus pure checkout fingerprint and attempt helpers                                                                           |
+| `src/hooks/useCheckoutScan.ts`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.tsx`                                                | Desktop Solana scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, API preparation errors when available, and the wait for the phone's payment |
+| `src/components/Cart/useArcDesktopScan.ts`, `src/components/Cart/useArcWalletConnect.ts`, `src/lib/arcWalletConnect.ts`, `src/lib/arcScanPay.ts` | Retained for an Arc scan already in progress. Checkout no longer offers Arc scan to pay                                                                                     |
+| `src/hooks/payment/useDonationPayment.ts`, `useIntentPayment.ts`                                                                                 | Typed donation and existing-intent payment flows, with donation intent, wallet, error and order-recording helpers                                                           |
+| `src/lib/signSendConfirm.ts`                                                                                                                     | Build, sign and broadcast; the signature is saved before broadcast, then confirmed by bounded HTTP status polling                                                           |
+| `src/hooks/useWalletConnectionBalances.ts`                                                                                                       | Loads USDC/HBX token balances and retries once after a transient browser network/fetch failure                                                                              |
+| `src/lib/solanaCluster.ts`                                                                                                                       | Builds Solscan links and derives Alchemy's streaming WebSocket host for remaining subscription-based RPC calls                                                              |
+| `src/lib/pendingPayment.ts`                                                                                                                      | Stores a payment in progress locally (never in a URL)                                                                                                                       |
+| `src/hooks/usePendingPaymentRecovery.ts`, `src/lib/recoverPendingPayment.ts`                                                                     | On the next visit, re-verify a payment that was sent but not recorded                                                                                                       |
+| `src/lib/verifyPaymentWithRetry.ts`                                                                                                              | Retries verification while the transaction isn't indexed yet                                                                                                                |
+| `src/lib/paymentTypes.ts`                                                                                                                        | A verification counts as paid only when `success` is literally `true`                                                                                                       |
 
 Rules: the client never prices anything (it sends product IDs and quantities);
 a buyer who may have paid is never asked to pay again; the checkout token is a
@@ -425,12 +426,25 @@ The Orders tab lists donations as well as purchases; order lines go through
 ## Wishlist and product discounts
 
 - **Wishlist** (`/account/wishlist`) is account-protected and separates saved
-  products and stores into tabs. `src/api/wishlistApi.ts` calls the API in
-  production; the Vite mock API supports the local `/wishlist-preview` and
-  `/storefront-preview` examples. `WishlistFavoriteButton` is shared by
-  product cards and store pages, with save progress and toast feedback. The
-  product and store cards link to their corresponding public pages. On product
-  cards, the heart glyph is 18px while its button target remains 40px square.
+  products and stores into tabs. Products are assigned to a default `General`
+  group and can be moved into user-created product groups; stores remain
+  separate. `src/api/wishlistApi.ts` calls the API in production; the Vite mock
+  API supports the local `/wishlist-preview` and `/storefront-preview`
+  examples. `WishlistFavoriteButton` is shared by product cards and store
+  pages, with save progress and toast feedback. The product and store cards
+  link to their corresponding public pages. On product cards, the heart glyph
+  is 18px while its button target remains 40px square.
+- **Wishlist price and availability limits.** The buyer-agent API can enable
+  daily snapshots for an individual saved product or product group
+  (`wishlist:track`) and read up to 365 days of price and availability history.
+  The storefront still does not expose those tracking controls or history
+  charts. Its production wishlist response sets `oldPrice` to `null`, so the
+  price-drop badge is not populated. Product cards show current stock quantity
+  or an out-of-stock state; regular inventory uses the catalog quantity, while
+  cinema availability uses remaining capacity and the sales window. Older
+  price snapshots predate availability fields and therefore have no historical
+  stock value. Public area trends remain aggregate quantity, not item-level
+  stock history.
 - **Discounts** are integer percentages from 0 to 99. The shared
   `ProductDiscountField` is used by create and edit forms;
   `discountedProductPrice` supplies display prices to product cards and product

@@ -4,8 +4,6 @@ import { Link } from "react-router-dom";
 import MobileMenu from "./MobileMenu";
 import DesktopNavLinks from "./DesktopNavLinks";
 import NavbarActionControls from "./NavbarActionControls";
-import WalletDialog from "./WalletDialog";
-import SearchPanel from "../SearchPanel/SearchPanel";
 import useNavbarController from "./useNavbarController";
 import useNavbarMetaMask from "./useNavbarMetaMask";
 import { tapFeedback } from "../../lib/native";
@@ -13,6 +11,8 @@ import { prefetchRouteOnIntent } from "../../lib/routePrefetch";
 import "./Navbar.scss";
 
 const Cart = lazy(() => import("../Cart/Cart"));
+const SearchPanel = lazy(() => import("../SearchPanel/SearchPanel"));
+const WalletDialog = lazy(() => import("./WalletDialog"));
 
 // The mobile menu lists Contact and Analytics after the info pages; on desktop
 // they are separate navbar items (DesktopNavLinks).
@@ -38,6 +38,7 @@ export default function Navbar() {
     searchOpen,
     closeSearch,
     walletModalOpen,
+    walletDialogLoaded,
     setWalletModalOpen,
     accountMenuOpen,
     setAccountMenuOpen,
@@ -164,14 +165,22 @@ export default function Navbar() {
           <Cart onClose={() => setCartOpen(false)} />
         </Suspense>
       )}
-      <SearchPanel open={searchOpen} onClose={closeSearch} areas={areas} />
-      <WalletDialog
-        open={walletModalOpen}
-        onClose={() => setWalletModalOpen(false)}
-        connectWallet={connectWallet}
-        connectMetaMask={connectMetaMask}
-        evmWalletAddress={evmWalletAddress}
-      />
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <SearchPanel open onClose={closeSearch} areas={areas} />
+        </Suspense>
+      )}
+      {walletDialogLoaded && (
+        <Suspense fallback={null}>
+          <WalletDialog
+            open={walletModalOpen}
+            onClose={() => setWalletModalOpen(false)}
+            connectWallet={connectWallet}
+            connectMetaMask={connectMetaMask}
+            evmWalletAddress={evmWalletAddress}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

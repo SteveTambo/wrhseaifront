@@ -89,6 +89,9 @@ describe("Navbar actions", () => {
 
   it("opens search from the navbar", async () => {
     renderNavbar();
+    expect(
+      screen.queryByRole("dialog", { name: "Search products" }),
+    ).not.toBeInTheDocument();
     fireEvent.click(
       screen.getAllByRole("button", { name: "Search products" })[0],
     );
@@ -99,6 +102,7 @@ describe("Navbar actions", () => {
 
   it("opens the wallet picker from the connect button", async () => {
     renderNavbar();
+    expect(screen.queryByText("Connect a wallet")).not.toBeInTheDocument();
     const buttons = await screen.findAllByRole("button", {
       name: "Connect Wallet",
     });

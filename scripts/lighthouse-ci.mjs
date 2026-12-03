@@ -13,6 +13,22 @@ const config = JSON.parse(
 const reportDirectory = `${root}/.lighthouseci`;
 const previewUrl = "http://127.0.0.1:4174/";
 const apiPort = 4175;
+const routes = config.routes.filter(
+  (route) =>
+    !process.env.LIGHTHOUSE_ROUTE ||
+    route.path === process.env.LIGHTHOUSE_ROUTE,
+);
+const profiles = config.profiles.filter(
+  (profile) =>
+    !process.env.LIGHTHOUSE_PROFILE ||
+    profile.name === process.env.LIGHTHOUSE_PROFILE,
+);
+const runs = Number(process.env.LIGHTHOUSE_RUNS || config.runsPerProfile);
+if (!routes.length || !profiles.length || !Number.isInteger(runs) || runs < 1) {
+  throw new Error(
+    "Invalid Lighthouse filter. Check LIGHTHOUSE_ROUTE, LIGHTHOUSE_PROFILE, and LIGHTHOUSE_RUNS.",
+  );
+}
 const environment = {
   ...process.env,
   VITE_API_URL: `http://127.0.0.1:${apiPort}/api`,
@@ -20,13 +36,27 @@ const environment = {
   VITE_SENTRY_DSN: "",
 };
 
-const build = spawnSync(
-  process.execPath,
-  ["node_modules/vite/bin/vite.js", "build", "--outDir", "dist/lighthouse"],
-  { cwd: root, env: environment, stdio: "inherit" },
-);
-if (build.error) throw build.error;
-if (build.status !== 0) process.exit(build.status ?? 1);
+const buildSteps = [
+  ["node_modules/vite/bin/vite.js", "build"],
+  [
+    "node_modules/vite/bin/vite.js",
+    "build",
+    "--ssr",
+    "src/entry-server.tsx",
+    "--outDir",
+    "dist/server",
+  ],
+  ["scripts/copy-ssr-template.mjs"],
+];
+for (const args of buildSteps) {
+  const result = spawnSync(process.execPath, args, {
+    cwd: root,
+    env: environment,
+    stdio: "inherit",
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) process.exit(result.status ?? 1);
+}
 
 const mockApi = createServer((request, response) => {
   response.setHeader(
@@ -78,6 +108,20 @@ const mockApi = createServer((request, response) => {
         description: "A deterministic public store used for Lighthouse audits.",
       },
     };
+  } else if (path === "/api/stores") {
+    body = {
+      data: [
+        {
+          id: 1,
+          tenantSlug: "lighthouse-shop",
+          name: "Lighthouse Sample Shop",
+          description:
+            "A deterministic public store used for Lighthouse audits.",
+          bannerUrl: "/img/hero-1-800.webp",
+          logoUrl: "/img/hero-1-800.webp",
+        },
+      ],
+    };
   } else if (path === "/api/products/9001/reviews") {
     body = {
       data: { reviews: [], averageRating: null, totalCount: 0 },
@@ -121,6 +165,21 @@ const mockApi = createServer((request, response) => {
         { id: 9303, title: "Decor", categoryId: 9203 },
       ],
     };
+  } else if (path === "/api/products") {
+    body = {
+      data: [
+        {
+          id: 9001,
+          title: "Lighthouse Sample Product",
+          price: 12,
+          quantity: 8,
+          tenantSlug: "lighthouse-shop",
+          img: "/img/hero-1-800.webp",
+          categories: [],
+          acceptedPaymentMethods: ["USDC"],
+        },
+      ],
+    };
   }
   response.writeHead(200, {
     "Content-Type": "application/json; charset=utf-8",
@@ -133,32 +192,47 @@ await new Promise((resolve, reject) => {
   mockApi.listen(apiPort, "127.0.0.1", resolve);
 });
 
-const preview = spawn(
-  process.execPath,
-  [
-    "node_modules/vite/bin/vite.js",
-    "preview",
-    "--host",
-    "127.0.0.1",
-    "--port",
-    "4174",
-    "--strictPort",
-    "--outDir",
-    "dist/lighthouse",
-  ],
-  { cwd: root, env: environment, stdio: "inherit" },
-);
+// Do not use spawnSync here: prerender requests this in-process API, and a
+// synchronous child would block the event loop that must answer those requests.
+try {
+  const prerender = spawn(
+    process.execPath,
+    ["--experimental-strip-types", "scripts/prerender.mjs"],
+    {
+      cwd: root,
+      env: environment,
+      stdio: "inherit",
+    },
+  );
+  await new Promise((resolve, reject) => {
+    prerender.once("error", reject);
+    prerender.once("exit", (code) => {
+      if (code === 0) resolve();
+      else
+        reject(new Error(`Prerender exited with status ${code ?? "unknown"}.`));
+    });
+  });
+} catch (error) {
+  mockApi.close();
+  throw error;
+}
+
+const webServer = spawn(process.execPath, ["server.js"], {
+  cwd: root,
+  env: { ...environment, NODE_ENV: "production", PORT: "4174" },
+  stdio: "inherit",
+});
 
 let stopping = false;
 const stopServers = () => {
   if (stopping) return;
   stopping = true;
-  preview.kill("SIGTERM");
+  webServer.kill("SIGTERM");
   mockApi.close();
 };
 process.once("SIGINT", stopServers);
 process.once("SIGTERM", stopServers);
-preview.once("exit", (code) => {
+webServer.once("exit", (code) => {
   if (stopping) return;
   stopServers();
   process.exitCode = code ?? 1;
@@ -224,8 +298,8 @@ try {
     headless: true,
     args: ["--no-sandbox"],
   });
-  for (const route of config.routes) {
-    for (const profile of config.profiles) {
+  for (const route of routes) {
+    for (const profile of profiles) {
       await verifyRoute(checkBrowser, route, profile);
       console.log(`Verified ${route.path} (${profile.name})`);
     }
@@ -238,14 +312,12 @@ try {
   });
   await mkdir(reportDirectory, { recursive: true });
 
-  for (const route of config.routes) {
-    for (const profile of config.profiles) {
+  for (const route of routes) {
+    for (const profile of profiles) {
       const url = new URL(route.path, previewUrl).href;
       const measurements = [];
-      for (let run = 1; run <= config.runsPerProfile; run += 1) {
-        console.log(
-          `Auditing ${route.path} (${profile.name}, ${run}/${config.runsPerProfile})`,
-        );
+      for (let run = 1; run <= runs; run += 1) {
+        console.log(`Auditing ${route.path} (${profile.name}, ${run}/${runs})`);
         const { lhr } = await lighthouse(url, {
           port: chrome.port,
           output: "json",

@@ -29,19 +29,26 @@ when refreshing `CODEDOCS.md` or stack documentation.
 
 Apply this workflow to both `wrhse-buyer-mcp` and `wrhse-arc-buyer-mcp`.
 
-1. Check each package's `package.json`, `package-lock.json`, release history,
-   and published npm version. Use a patch bump for fixes and a minor bump for
-   additive features. Confirm the selected version is not already published.
-2. Update package metadata and lockfiles with `npm version` without creating
+1. Review the current published packages before selecting a release version.
+   Query npm for each package's current `dist-tags` and complete published
+   `versions` list. Inspect the latest published package metadata and release
+   history to establish which updates users can currently install. Do not
+   infer publication from local manifests, a successful pack, or a previous
+   release note.
+2. Compare each package's `package.json` and `package-lock.json` with the
+   verified published state and release history. Use a patch bump for fixes
+   and a minor bump for additive features. Confirm the selected version is
+   not already published.
+3. Update package metadata and lockfiles with `npm version` without creating
    an unintended Git tag.
-3. Update all pinned install commands and version copy in the package
+4. Update all pinned install commands and version copy in the package
    READMEs, frontend instructions, localized messages, tests, and maintained
    current-version documentation. Search all three repositories for stale
    package-version references.
-4. Run both MCP test/build suites, frontend instruction tests, frontend
+5. Run both MCP test/build suites, frontend instruction tests, frontend
    typecheck and translation validation. Run `npm pack --dry-run` for each
    package; this verifies packaging without publishing.
-5. Publish only when explicitly requested. When commit/push is requested,
+6. Publish only when explicitly requested. When commit/push is requested,
    commit the two MCP releases and storefront instructions separately; stage
    only task-related changes and preserve existing dirty work.
 

@@ -70,9 +70,12 @@ export function StatusPriceChart({
   metric: PriceTrendMetric;
   quantityUnit: string;
 }) {
-  const points = [...area.points]
-    .filter((point) => getPriceTrendValue(point, metric) !== null)
-    .sort((a, b) => a.date.localeCompare(b.date));
+  const timeline = [...area.points].sort((a, b) =>
+    a.date.localeCompare(b.date),
+  );
+  const points = timeline.filter(
+    (point) => getPriceTrendValue(point, metric) !== null,
+  );
   const values = points.map((point) => getPriceTrendValue(point, metric)!);
   const minimum = Math.min(...values);
   const maximum = Math.max(...values);
@@ -82,13 +85,19 @@ export function StatusPriceChart({
   const high = maximum + padding || 1;
   const plotWidth = CHART.width - CHART.left - CHART.right;
   const plotHeight = CHART.bottom - CHART.top;
-  const coordinates = values.map((value, index) => ({
-    x:
-      points.length === 1
-        ? CHART.left + plotWidth / 2
-        : CHART.left + (index / (points.length - 1)) * plotWidth,
-    y: CHART.bottom - ((value - low) / (high - low || 1)) * plotHeight,
-  }));
+  const firstDay = new Date(`${timeline[0].date}T00:00:00.000Z`).getTime();
+  const lastDay = new Date(`${timeline.at(-1)!.date}T00:00:00.000Z`).getTime();
+  const coordinates = points.map((point, index) => {
+    const day = new Date(`${point.date}T00:00:00.000Z`).getTime();
+    return {
+      x:
+        firstDay === lastDay
+          ? CHART.left + plotWidth / 2
+          : CHART.left + ((day - firstDay) / (lastDay - firstDay)) * plotWidth,
+      y:
+        CHART.bottom - ((values[index] - low) / (high - low || 1)) * plotHeight,
+    };
+  });
   const linePath = coordinates
     .map(({ x, y }, index) => `${index === 0 ? "M" : "L"} ${x} ${y}`)
     .join(" ");
@@ -98,11 +107,15 @@ export function StatusPriceChart({
       : "";
   const tickCount = 4;
   const dateLabels =
-    points.length > 2
-      ? [points[0], points[Math.floor((points.length - 1) / 2)], points.at(-1)]
-      : points.length === 2
-        ? [points[0], points.at(-1)]
-        : [points[0]];
+    timeline.length > 2
+      ? [
+          timeline[0],
+          timeline[Math.floor((timeline.length - 1) / 2)],
+          timeline.at(-1),
+        ]
+      : timeline.length === 2
+        ? [timeline[0], timeline.at(-1)]
+        : [timeline[0]];
   const titleId = `sts-${metric}-chart-${area.slug.replace(/[^a-z0-9-]/gi, "-")}`;
   const latestValue = values.at(-1)!;
   const latestLabel =
@@ -161,7 +174,7 @@ export function StatusPriceChart({
           <text
             key={`${point.date}-${index}`}
             x={
-              dateLabels.length === 1
+              timeline.length === 1
                 ? CHART.left + plotWidth / 2
                 : dateLabels.length === 2
                   ? index === 0

@@ -25,7 +25,7 @@ The Solana and Arc buyer MCPs are separate npm packages and use separate
 network-specific burner wallets. The storefront buyer setup section contains
 the corresponding setup commands and versions; update it whenever either
 package is released. Both are authored in TypeScript and publish compiled
-JavaScript. Current versions are Solana `0.1.19` and Arc `0.1.8`. Both require
+JavaScript. Current versions are Solana `0.2.0` and Arc `0.2.0`. Both require
 the `checkout:purchase` agent-key scope and explicit user approval before
 signing.
 

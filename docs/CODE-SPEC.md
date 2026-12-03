@@ -871,8 +871,8 @@ network-specific burner-wallet secret. Secrets stay in the local process.
 Both packages require explicit MCP form approval before signing. Their
 TypeScript sources build to compiled JavaScript for publishing; current
 versions and setup commands are maintained in
-`src/pages/WhatIsAgenticAi/BuyerMcpInstallOptions.tsx` (Solana `0.1.19`, Arc
-`0.1.8`).
+`src/pages/WhatIsAgenticAi/BuyerMcpInstallOptions.tsx` (Solana `0.2.0`, Arc
+`0.2.0`).
 
 Arc `prepare_checkout` returns server-priced items, an item subtotal, VAT,
 transaction fee, full USDC total, the payer wallet and quote expiry. The order

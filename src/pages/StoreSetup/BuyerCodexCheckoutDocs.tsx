@@ -29,11 +29,11 @@ export default function BuyerCodexCheckoutDocs() {
       </ol>
       <MerchantAgentCodeSnippet
         label="Codex"
-        code="npx --yes wrhse-buyer-mcp@0.2.0 setup codex"
+        code="npx --yes wrhse-buyer-mcp@0.2.1 setup codex"
       />
       <MerchantAgentCodeSnippet
         label="GitHub Copilot CLI"
-        code="npx --yes wrhse-buyer-mcp@0.2.0 setup copilot"
+        code="npx --yes wrhse-buyer-mcp@0.2.1 setup copilot"
       />
       <p className="merchantDocsAgentRestart">
         {t("merchant.merchantAgentDocsGuide.buyerCheckoutRestartCodex")}

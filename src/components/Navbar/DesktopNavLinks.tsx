@@ -57,7 +57,7 @@ function MenuLinks({
             onClick={onNavigate}
             {...prefetchRouteOnIntent("/status")}
           >
-            {t("nav.status")}
+            {t("nav.analytics")}
           </Link>
         </>
       )}
@@ -223,7 +223,7 @@ export default function DesktopNavLinks({
           to="/status"
           {...prefetchRouteOnIntent("/status")}
         >
-          {t("nav.status")}
+          {t("nav.analytics")}
         </Link>
       </div>
     </div>

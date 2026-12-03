@@ -167,23 +167,23 @@ records both in Section 7.1.
   payments on the IVANA engine as a service, with integration and consulting
   offered alongside.
 
-### Post-hackathon work through November 29, 2026
+### Post-hackathon work through December 1, 2026
 
 The product has continued to harden after the contest period. The main
 post-hackathon additions are:
 
 - **Arc USDC checkout.** WRHSE now has a current Arc Testnet EVM path with
-  MetaMask and WalletConnect. Desktop scan-to-pay uses WalletConnect pairing,
-  binds the selected payer to a server-authored quote, and submits an
-  EIP-5792 atomic batch containing the exact approval and router call. Base
-  and Polygon remain compatibility code and are not the buyer-facing default.
+  MetaMask and USDC. Checkout requires one EIP-5792 atomic batch containing
+  the exact approval and quote-bound router call; it does not offer Arc scan
+  to pay. Base and Polygon remain compatibility code and are not the
+  buyer-facing default.
 - **Checkout recovery.** Pending payments survive reloads and browser loss;
   signed scan attempts, cancelled intents, late settlements and
   out-of-order settlement events recover through durable snapshots and the
   existing order idempotency path.
-- **Arc scan lifecycle.** Scan sessions bind one payer, replace stale QR
-  links safely, refuse stale WalletConnect session events, and cover
-  cancellation, expiry, payment and concurrent browser recovery.
+- **Legacy Arc scan recovery.** Existing Arc scan sessions and previously
+  issued `/pay/arc/:token` links can still be resumed, but new Arc checkout
+  uses MetaMask rather than scan-to-pay.
 - **Merchant-agent chat.** Signed-in Pro merchants can run outbound local
   chat workers, with account ownership, key scopes, action budgets and
   concurrency locks.
@@ -202,17 +202,56 @@ post-hackathon additions are:
   plus merchant create/edit discount controls. Sale prices appear on product
   cards and product pages; checkout pricing is derived and snapshotted by the
   API. Local mock storefront and discount-preview routes demonstrate the
-  flows. The product-card heart is now 18px inside its unchanged 40px button
-  target. These changes are post-contest product work, not contest-period
+  flows. Users can organize products in groups. Buyer-agent integrations can
+  opt products or groups into daily price history, retained for up to 365
+  days. At that November 28–29 milestone, the storefront did not expose those
+  tracking controls or history charts, and its availability label was static;
+  the December 1 update below closes the stock-display and availability-history
+  gaps. These changes are post-contest product work, not contest-period
   features.
-- **Test and release checks.** The API has 1,338 passing unit/subtest cases,
-  and typecheck, lint, OpenAPI contract checks and the audit gate pass
-  locally. The checkout and documentation work also have repository-specific
-  browser, type and migration checks.
+- **Area price trends.** The API captures daily, discount-adjusted public
+  market-area average prices and average catalog quantities. The public status
+  endpoint offers 7-, 30-, 90- and 365-day ranges; quantity is an area
+  aggregate, not product availability history.
+- **Reward-flow separation and safeguards.** IVANA's example configuration
+  shows 1 point per HBX, 1 USDC to 200 HBX, a 1,000-HBX claim cap, a
+  1,000-HBX per-wallet daily claim cap and a 100,000-HBX global daily claim
+  budget. These are example settings, not live deployment verification.
+  Tenant-funded loyalty accruals have separate 1,000-token per-payment and
+  per-tenant daily caps. At the time of this earlier work, those payout
+  budgets did not cap buyer spending; the separate 30,000-HBX checkout limit
+  was added in the December 1 implementation below. IVANA also requires the
+  linked account password to change a tenant treasury wallet or loyalty rate.
+- **Wishlist inventory and HBX spending guardrails (December 1).** Product
+  cards now show live stock quantity or an out-of-stock state, with cinema
+  capacity and sales-close time included. Products and groups already opted
+  into price tracking now capture daily availability snapshots, and buyer-agent
+  history includes those values; older price snapshots have no stock history.
+  IVANA's WRHSE HBX transaction builds now enforce a 30,000-HBX per-wallet
+  UTC-day cap with atomic pending reservations across WRHSE payment references.
+  The cap is separate from reward/loyalty payout budgets, adds no environment
+  variable, and does not apply to the EVM pilot, which currently accepts USDC.
+  The wishlist schema migration must be applied before releasing the API code;
+  this implementation does not confirm any deployment has been updated.
+- **Solana scan diagnostics and Android artifact (December 1).** Scan
+  preparation now retains an API error message when one is returned, helping
+  distinguish a rejected intent from a generic QR failure. The downloadable
+  APK was rebuilt and replaced at versionCode 17 / versionName 1.16, without
+  a version bump. The pushed artifact does not update the live download until
+  the storefront is deployed.
+- **Arc SDK.** The public `@habix/ivana-evm-checkout` 1.0.0 release is Arc-only;
+  Base and Polygon were available in 0.1.1. Its server export is Node-only;
+  a PHP backend can call IVANA's EVM REST routes directly while keeping the
+  tenant key server-side.
+- **Test and release checks.** The 1,338 API unit/subtest count recorded on
+  November 29 is a dated result, not a December 1 full-stack test run. The
+  client and API retain repository-specific type, lint, OpenAPI, browser and
+  migration checks.
 
-The post-hackathon network position remains testnet-only in WRHSE. No Kenyan
-mainnet switch is documented until legal and licensing determinations for
-WRHSE and IVANA are complete.
+WRHSE's README records a settled Solana mainnet order; Arc checkout remains
+Testnet-only. That transaction demonstrates a mainnet checkout, not legal
+readiness or the configuration of every deployment. Keep legal and licensing
+determinations separate from technical network support.
 
 ### Before and during the contest
 

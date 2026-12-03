@@ -3,7 +3,6 @@ import type { Product } from "../../api/marketplaceApi";
 import { useTranslation } from "../../i18n";
 import { cloudinarySrcSet, cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { prefetchRouteOnIntent } from "../../lib/routePrefetch";
-import "../../i18n/lazy";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import type { CinemaDetails } from "../../lib/cinema";
 import { discountedProductPrice } from "../../lib/productPricing";

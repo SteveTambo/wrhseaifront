@@ -768,6 +768,20 @@
     "intro": "A question about an order, a problem with a delivery, or you want to sell on WRHSE. This reaches us either way.",
     "emailDirectly": "Or email us directly at <email>{{email}}</email>."
   },
+  "pagesText": {
+    "wishlist": {
+      "productCategory": "Product",
+      "marketplace": "WRHSE marketplace",
+      "saveProduct": "Add {{name}} to your favourites",
+      "removeProduct": "Remove {{name}} from your favourites",
+      "saveStore": "Add {{name}} to your favourite stores",
+      "removeStore": "Remove {{name}} from your favourite stores",
+      "favoriteSaving": "Saving to your wishlist",
+      "favoriteSaved": "{{name}} saved to your wishlist.",
+      "favoriteRemoved": "{{name}} removed from your wishlist.",
+      "favoriteError": "Your favourites couldn’t be updated. Please try again."
+    }
+  },
   "card": {
     "screening": "Screening",
     "newSeason": "New Season",

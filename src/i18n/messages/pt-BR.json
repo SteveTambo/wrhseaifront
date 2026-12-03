@@ -768,6 +768,20 @@
     "intro": "Uma dúvida sobre um pedido, um problema na entrega ou você deseja vender no WRHSE. Isso chega até nós de qualquer maneira.",
     "emailDirectly": "Ou envie-nos um e-mail diretamente para <email>{{email}}</email>."
   },
+  "pagesText": {
+    "wishlist": {
+      "productCategory": "Produto",
+      "marketplace": "Marketplace WRHSE",
+      "saveProduct": "Adicionar {{name}} aos favoritos",
+      "removeProduct": "Remover {{name}} dos favoritos",
+      "saveStore": "Adicionar {{name}} às lojas favoritas",
+      "removeStore": "Remover {{name}} das lojas favoritas",
+      "favoriteSaving": "Salvando na sua lista de desejos",
+      "favoriteSaved": "{{name}} foi salvo na sua lista de desejos.",
+      "favoriteRemoved": "{{name}} foi removido da sua lista de desejos.",
+      "favoriteError": "Não foi possível atualizar seus favoritos. Tente novamente."
+    }
+  },
   "card": {
     "screening": "Triagem",
     "newSeason": "Nova temporada",

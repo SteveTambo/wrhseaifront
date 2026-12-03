@@ -38,6 +38,11 @@ export default function useNavbarController() {
   const [searchOpen, setSearchOpen] = useState(false);
   const closeSearch = useCallback(() => setSearchOpen(false), []);
   const [walletModalOpen, setWalletModalOpen] = useState(false);
+  const [walletDialogLoaded, setWalletDialogLoaded] = useState(false);
+  const openWalletDialog = useCallback((open: boolean) => {
+    if (open) setWalletDialogLoaded(true);
+    setWalletModalOpen(open);
+  }, []);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [areasMenuOpen, setAreasMenuOpen] = useState(false);
   const areasMenuRef = useRef<HTMLDivElement>(null);
@@ -79,7 +84,7 @@ export default function useNavbarController() {
     dispatch,
     walletAddress,
     disconnectWallet,
-    setWalletModalOpen,
+    setWalletModalOpen: openWalletDialog,
     setMenuOpen,
     setAccountMenuOpen,
     setAreasMenuOpen,
@@ -143,6 +148,7 @@ export default function useNavbarController() {
     searchOpen,
     closeSearch,
     walletModalOpen,
+    walletDialogLoaded,
     setWalletModalOpen,
     accountMenuOpen,
     setAccountMenuOpen,

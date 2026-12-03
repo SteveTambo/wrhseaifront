@@ -29,9 +29,17 @@ beforeEach(() => {
 });
 
 describe("public/early-carousel.js", () => {
-  it("does nothing when nothing is remembered", () => {
+  it("preloads the default hero when no advertisement is remembered", () => {
     run();
     expect(document.documentElement).not.toHaveAttribute("data-hero-ad");
+    const link = document.head.querySelector(
+      "link[rel=preload]",
+    ) as HTMLLinkElement;
+    expect(link.getAttribute("href")).toBe("/img/hero-1-1600.webp");
+    expect(link.getAttribute("imagesrcset")).toBe(
+      "/img/hero-1-800.webp 800w, /img/hero-1-1600.webp 1600w",
+    );
+    expect(link.getAttribute("imagesizes")).toBe("100vw");
   });
 
   it("marks the page and preloads the photo the slider will show", () => {
@@ -55,12 +63,18 @@ describe("public/early-carousel.js", () => {
     expect(readCarouselCache()).toBeNull();
     run();
     expect(document.documentElement).not.toHaveAttribute("data-hero-ad");
+    expect(
+      document.head.querySelector("link[rel=preload]")?.getAttribute("href"),
+    ).toBe("/img/hero-1-1600.webp");
   });
 
-  it("leaves the default photo alone when the first slot has no advertisement", () => {
+  it("preloads the default photo when the first slot has no advertisement", () => {
     writeCarouselCache([{ ...ad, slot: 2 }]);
     run();
     expect(document.documentElement).not.toHaveAttribute("data-hero-ad");
+    expect(
+      document.head.querySelector("link[rel=preload]")?.getAttribute("href"),
+    ).toBe("/img/hero-1-1600.webp");
   });
 
   it("only acts on the homepage", () => {
@@ -74,5 +88,8 @@ describe("public/early-carousel.js", () => {
     writeCarouselCache([{ ...ad, url: "javascript:alert(1)" }]);
     run();
     expect(document.documentElement).not.toHaveAttribute("data-hero-ad");
+    expect(
+      document.head.querySelector("link[rel=preload]")?.getAttribute("href"),
+    ).toBe("/img/hero-1-1600.webp");
   });
 });

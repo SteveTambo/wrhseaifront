@@ -13,7 +13,6 @@ import {
 import useHydratedAuth from "../../hooks/useHydratedAuth";
 import { showToast } from "../../lib/toastStore";
 import { useTranslation } from "../../i18n";
-import "../../i18n/lazy";
 import "./WishlistFavoriteButton.scss";
 
 interface WishlistFavoriteButtonProps {

@@ -24,7 +24,8 @@ const spyOnUseQuery = () => {
   return calls;
 };
 
-vi.mock("@tanstack/react-query", () => ({
+vi.mock("@tanstack/react-query", async (importOriginal) => ({
+  ...(await importOriginal()),
   useQuery: () => ({ data: [], isPending: false, isError: false }),
 }));
 

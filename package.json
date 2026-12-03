@@ -155,6 +155,13 @@
     "@walletconnect/core": "2.26.0",
     "@walletconnect/sign-client": "2.26.0",
     "@walletconnect/universal-provider": "2.26.0",
-    "@walletconnect/utils": "2.26.0"
+    "@walletconnect/utils": "2.26.0",
+    "ethers": {
+      "ws": "8.23.1"
+    },
+    "miniflare": {
+      "ws": "8.23.1"
+    },
+    "tar": "8.1.0"
   }
 }

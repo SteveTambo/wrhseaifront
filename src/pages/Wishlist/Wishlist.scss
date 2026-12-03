@@ -436,6 +436,33 @@
     margin-top: 30px;
   }
 
+  .wishlistStoreGroup {
+    margin-top: 20px;
+  }
+
+  .wishlistStoreGroupHeader {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--wishlist-border);
+
+    h4 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+    }
+
+    span {
+      color: var(--wishlist-muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+  }
+
   .wishlistGroupHeader {
     display: flex;
     align-items: baseline;

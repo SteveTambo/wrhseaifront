@@ -110,6 +110,20 @@ function WishlistProductGroups({
       (item) => (item.groupId ?? generalGroupId) === group.id,
     ),
   }));
+  const groupedProductsByStore = (groupItems: WishlistProductItem[]) => {
+    const stores = new Map<
+      string,
+      { name: string; items: WishlistProductItem[] }
+    >();
+    for (const item of groupItems) {
+      const name = item.storeName.trim() || t("pagesText.wishlist.otherStore");
+      const key = name.toLocaleLowerCase();
+      const store = stores.get(key) ?? { name, items: [] };
+      store.items.push(item);
+      stores.set(key, store);
+    }
+    return [...stores.values()].sort((a, b) => a.name.localeCompare(b.name));
+  };
 
   return (
     <>
@@ -173,18 +187,39 @@ function WishlistProductGroups({
             </span>
           </header>
           {groupItems.length > 0 ? (
-            <div className="wishlistGrid">
-              {groupItems.map((item) => (
-                <WishlistProductCard
-                  key={item.id}
-                  item={item}
-                  groups={groups}
-                  onGroupChange={(groupId) => onMoveProduct(item.id, groupId)}
-                  updatingGroup={movingProductId === item.id}
-                  groupChangeDisabled={movingProduct}
-                />
-              ))}
-            </div>
+            groupedProductsByStore(groupItems).map((store, storeIndex) => {
+              const storeHeadingId = `wishlist-store-${group.id}-${storeIndex}`;
+              return (
+                <section
+                  className="wishlistStoreGroup"
+                  key={store.name.toLocaleLowerCase()}
+                  aria-labelledby={storeHeadingId}
+                >
+                  <header className="wishlistStoreGroupHeader">
+                    <h4 id={storeHeadingId}>{store.name}</h4>
+                    <span>
+                      {t("pagesText.wishlist.groupItemCount", {
+                        count: store.items.length,
+                      })}
+                    </span>
+                  </header>
+                  <div className="wishlistGrid">
+                    {store.items.map((item) => (
+                      <WishlistProductCard
+                        key={item.id}
+                        item={item}
+                        groups={groups}
+                        onGroupChange={(groupId) =>
+                          onMoveProduct(item.id, groupId)
+                        }
+                        updatingGroup={movingProductId === item.id}
+                        groupChangeDisabled={movingProduct}
+                      />
+                    ))}
+                  </div>
+                </section>
+              );
+            })
           ) : (
             <p className="wishlistGroupEmpty">
               {t("pagesText.wishlist.groupEmpty")}

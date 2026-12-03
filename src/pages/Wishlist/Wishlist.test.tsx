@@ -156,6 +156,35 @@ describe("Wishlist", () => {
     ).toHaveAttribute("href", "/product/demo-tote");
   });
 
+  it("groups products by store within each product group", async () => {
+    wishlistItems = [
+      sampleProduct,
+      {
+        ...sampleProduct,
+        id: "demo-scarf",
+        title: "Coastline Woven Scarf",
+      },
+      {
+        ...sampleProduct,
+        id: "demo-jacket",
+        title: "Two-Tone Windbreaker",
+        storeName: "Moyo Atelier",
+      },
+    ];
+    renderWishlist();
+
+    const niaStore = await screen.findByRole("region", { name: "Nia Studio" });
+    const moyoStore = screen.getByRole("region", { name: "Moyo Atelier" });
+    expect(within(niaStore).getAllByRole("article")).toHaveLength(2);
+    expect(within(moyoStore).getAllByRole("article")).toHaveLength(1);
+    expect(
+      within(niaStore).getByRole("heading", { name: "Nia Studio" }),
+    ).toBeVisible();
+    expect(
+      within(moyoStore).getByRole("heading", { name: "Moyo Atelier" }),
+    ).toBeVisible();
+  });
+
   it("switches to the stores tab and shows saved stores", async () => {
     wishlistItems = [sampleProduct, sampleStore];
     renderWishlist();

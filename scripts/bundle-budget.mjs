@@ -57,7 +57,9 @@ export const LIMITS = {
   // and localized labels; keep roughly 5 KB of headroom for small changes.
   // 2026-12-01: grouped agent permissions and shared list pagination take the
   // total just over the previous limit; add 5 KB and retain the same headroom.
-  jsTotal: 5.565 * KB * KB,
+  // 2026-12-03: the security-patched dependency graph nudges output above the
+  // cap; add 5 KB to preserve the same small headroom.
+  jsTotal: 5.57 * KB * KB,
   largestJs: 600 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.

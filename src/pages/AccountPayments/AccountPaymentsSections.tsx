@@ -19,50 +19,9 @@ import type {
   SavedTenantPaymentConfig,
   TenantPaymentConfig,
 } from "../../api/tenantConfigApi";
+import { MerchantVerificationStatus } from "./MerchantVerificationStatus";
 
 type PaymentResult = SavedTenantPaymentConfig | TenantPaymentConfig | null;
-type MerchantVerification = NonNullable<
-  NonNullable<SavedTenantPaymentConfig["paymentSetup"]>["merchantVerification"]
->;
-
-function MerchantVerificationStatus({
-  verification,
-}: {
-  verification: MerchantVerification | null | undefined;
-}) {
-  const { t } = useTranslation();
-  if (!verification) return null;
-  const messageKey = `payments.merchantVerification.status.${verification.status}`;
-  const severity =
-    verification.status === "VERIFIED"
-      ? "success"
-      : verification.required
-        ? "warning"
-        : "info";
-  return (
-    <Alert severity={severity} className="paymentsAlert">
-      <strong>{t("payments.merchantVerification.title")}: </strong>
-      {t(messageKey, { defaultValue: verification.status })}
-      {verification.legacy &&
-        !verification.required &&
-        verification.status === "LEGACY_UNVERIFIED" && (
-          <p>{t("payments.merchantVerification.legacyAllowed")}</p>
-        )}
-      {verification.required && verification.status !== "VERIFIED" && (
-        <p>
-          {t("payments.merchantVerification.required")}{" "}
-          <a
-            href="https://ivanabeta.habixgroup.top/merchant-verification"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {t("payments.merchantVerification.open")}
-          </a>
-        </p>
-      )}
-    </Alert>
-  );
-}
 
 export function AccountPaymentsIntro() {
   const { t } = useTranslation();

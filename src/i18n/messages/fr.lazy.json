@@ -2402,7 +2402,7 @@
       "title": "Vérification du commerçant",
       "required": "IVANA exige une approbation avant la création de nouvelles intentions de paiement.",
       "open": "Terminer la vérification dans IVANA",
-      "legacyAllowed": "Ce compte existant reste dans la migration progressive ; l'accès aux paiements reste inchangé.",
+      "legacyAllowed": "Le KYB est facultatif pour les comptes existants ; leur accès aux paiements reste inchangé.",
       "status": {
         "NOT_STARTED": "Non soumis",
         "LEGACY_UNVERIFIED": "Commerçant existant — non vérifié",

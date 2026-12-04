@@ -1,5 +1,6 @@
 import { Alert } from "@mui/material";
 import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import type { SavedTenantPaymentConfig } from "../../api/tenantConfigApi";
 
 type MerchantVerification = NonNullable<

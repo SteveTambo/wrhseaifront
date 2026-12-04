@@ -2402,7 +2402,7 @@
       "title": "Uthibitishaji wa mfanyabiashara",
       "required": "IVANA inahitaji idhini kabla ya maombi mapya ya malipo kuundwa.",
       "open": "Kamilisha uthibitishaji kwenye IVANA",
-      "legacyAllowed": "Akaunti hii iliyopo inabaki kwenye uhamishaji wa hatua kwa hatua; ufikiaji wa malipo haujabadilika.",
+      "legacyAllowed": "KYB ni hiari kwa akaunti zilizopo; ufikiaji wao wa malipo hauathiriwi.",
       "status": {
         "NOT_STARTED": "Haijatumwa",
         "LEGACY_UNVERIFIED": "Mfanyabiashara aliyepo — hajathibitishwa",

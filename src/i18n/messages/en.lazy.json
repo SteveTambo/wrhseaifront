@@ -2402,7 +2402,7 @@
       "title": "Merchant verification",
       "required": "IVANA requires approval before new payment intents can be created.",
       "open": "Complete verification in IVANA",
-      "legacyAllowed": "This existing account remains in the staged migration; payment access is unchanged.",
+      "legacyAllowed": "KYB is optional for existing accounts; their payment access remains unchanged.",
       "status": {
         "NOT_STARTED": "Not submitted",
         "LEGACY_UNVERIFIED": "Existing merchant — not verified",

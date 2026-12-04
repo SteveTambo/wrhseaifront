@@ -2402,7 +2402,7 @@
       "title": "Händlerverifizierung",
       "required": "IVANA verlangt eine Genehmigung, bevor neue Zahlungsabsichten erstellt werden können.",
       "open": "Verifizierung in IVANA abschließen",
-      "legacyAllowed": "Dieses bestehende Konto bleibt in der gestaffelten Migration; der Zahlungszugriff bleibt unverändert.",
+      "legacyAllowed": "KYB ist für bestehende Konten optional; ihr Zahlungszugriff bleibt unverändert.",
       "status": {
         "NOT_STARTED": "Noch nicht eingereicht",
         "LEGACY_UNVERIFIED": "Bestehender Händler — nicht verifiziert",

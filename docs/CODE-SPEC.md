@@ -150,6 +150,10 @@ When both `VITE_EVM_CHECKOUT=true` and `VITE_ARC_CHECKOUT=true`, the client uses
 the public Reown project ID in `scripts/public-build-config.mjs` unless
 `VITE_WALLETCONNECT_PROJECT_ID` overrides it. Configure the Reown project to
 allow the deployed storefront origin; the ID is public client configuration.
+Arc-enabled production builds also require the public
+`VITE_ARC_PAYMENT_CONTRACT` and `VITE_ARC_QUOTE_AUTHORIZER` pins. Before
+requesting wallet approval, checkout verifies the router address, payer, signed
+quote, payout list and displayed total against those pins.
 An unbound QR can be cancelled immediately and replaced. Once the phone has
 bound a payer, its signed Arc authorization remains valid until expiry, so the
 QR can only be replaced after IVANA confirms the old intent is safe.

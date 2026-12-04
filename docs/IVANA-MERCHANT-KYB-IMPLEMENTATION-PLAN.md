@@ -23,9 +23,10 @@ is legally permitted to onboard merchants in those countries.
 
 The current code provides a provider-neutral business profile, manual review
 states and audit events, a dashboard-first onboarding route, and initial
-tenant payment-key issuance only after manual approval. New payment intents
-are gated for new signups by default; existing merchants are backfilled as
-legacy and are not blocked by that default. IVANA returns only a minimal
+tenant payment-key issuance only after manual approval for new tenants.
+Existing merchants are backfilled as legacy; KYB remains optional for them,
+and they are not blocked from payment intents or initial API-key issuance,
+regardless of the enforcement mode. IVANA returns only a minimal
 verification status to WRHSE. No identity documents, beneficial-owner data,
 automated verification, sanctions screening, or individual reviewer identity
 system are implemented. The status `VERIFIED` is an operator-entered decision,
@@ -253,8 +254,10 @@ its IVANA tenant is verified.
 
 1. **Decide the policy first.** Counsel and the compliance owner approve which
    legal entities, countries, activities, and merchant cohorts are in scope;
-   required checks; deadlines; and what must stop immediately. Do not treat
-   legacy status or non-custodial design as an exemption.
+   required checks; deadlines; and what must stop immediately. Do not infer a
+   legal exemption from legacy status or non-custodial design. The current
+   product decision is that existing accounts' KYB is optional and does not
+   block their payments.
 2. **Inventory safely.** Produce a tenant-level count and cohort report from
    IVANA's tenant/account links, configured country/business information where
    available, wallet/payment activity, and existing AML flags. Do not export
@@ -264,22 +267,19 @@ its IVANA tenant is verified.
    `LEGACY_UNVERIFIED`/`NOT_STARTED`, never `VERIFIED`. Keep this separate
    from `accountStatus` and preserve all current tenant IDs, API-key hashes,
    dashboard credentials, configuration, orders, and settlement history.
-4. **Notify and collect.** Show a persistent dashboard banner and send staged
-   emails explaining the reason, exact next steps, privacy notice, support
-   route, and deadline. Start with a controlled pilot, then high-risk or
-   legally urgent cohorts, then remaining in-scope merchants. Allow draft
-   save/resume and manual support review.
-5. **Observe before enforcement.** Run status evaluation in report-only mode
-   first, reconcile tenant/case mappings, measure completion and false
-   positives, and test the payment guard in staging. Existing merchants may
-   continue only during a counsel-approved grace period; do not promise
-   grandfathering.
-6. **Enforce by cohort and action.** At the approved cutover, block new payment
-   intents for non-eligible tenants and show the reason/action. Preserve
-   dashboard access and required remediation flows. Apply any immediate
-   legal/sanctions hold separately with an audited decision. Keep monitoring
-   and a rollback switch that disables only the rollout gate, not the
-   underlying compliance decision or audit record.
+4. **Notify and collect.** Invite existing merchants to submit the profile
+   voluntarily; do not impose a deadline or imply that payment access depends
+   on it. Provide a privacy notice and support route. Allow draft save/resume
+   and manual support review.
+5. **Observe before enforcement.** Reconcile tenant/case mappings and test the
+   payment guard in staging. Legacy existing accounts remain exempt from
+   payment and initial-key gates; any policy change requires a separate
+   explicit decision and merchant communication.
+6. **Enforce only for non-legacy tenants.** For new tenants subject to the
+   approved policy, block new payment intents until verification is approved
+   and show the reason/action. Preserve dashboard access and remediation
+   flows. Apply any legally required hold separately with an audited
+   decision. Keep monitoring and a rollback switch for the rollout gate.
 7. **Operate ongoing reviews.** Re-screen as required, prompt for changes to
    ownership/directors/address, re-verify expired evidence, close stale cases
    under retention policy, and review provider/webhook failures and manual
@@ -324,7 +324,9 @@ Release order and cross-repo contracts must follow
 dependent dashboard and WRHSE UI/API changes. Keep each API response additive
 until all deployed callers are compatible. The implementation snapshot above
 describes the provider-neutral foundation; provider selection, country/legal
-approval, deployment, and any switch to legacy enforcement remain outstanding.
+approval, and deployment remain outstanding. Existing-account KYB is optional
+and does not block payment access; changing that policy requires a new
+decision.
 
 ## Decisions required before production enforcement
 
@@ -344,8 +346,9 @@ approval, deployment, and any switch to legacy enforcement remain outstanding.
 - What is the legal beneficial-owner/control threshold and fallback rule in
   each country? Which risk tiers require source-of-funds/wealth, liveness, or
   enhanced review?
-- What is the approved existing-merchant grace period and enforcement policy?
-  Which service actions must be disabled, and what happens to open intents?
+- Existing-account KYB is optional and does not block payments or initial
+  key issuance. Confirm with counsel whether any jurisdiction-specific legal
+  requirement requires a separately approved exception.
 - What are the applicable record-retention, deletion, data-transfer, privacy
   notice, and data-subject-rights requirements?
 

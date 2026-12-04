@@ -2398,6 +2398,20 @@
     "lastUpdated": "Last updated",
     "ready": "Payments are ready",
     "readyBody": "IVANA confirms your tenant configuration and treasury wallet are ready for payments.",
+    "merchantVerification": {
+      "title": "Merchant verification",
+      "required": "IVANA requires approval before new payment intents can be created.",
+      "open": "Complete verification in IVANA",
+      "legacyAllowed": "This existing account remains in the staged migration; payment access is unchanged.",
+      "status": {
+        "NOT_STARTED": "Not submitted",
+        "LEGACY_UNVERIFIED": "Existing merchant — not verified",
+        "UNDER_REVIEW": "Under manual review",
+        "NEEDS_INFORMATION": "More information requested",
+        "REJECTED": "Not approved",
+        "VERIFIED": "Approved"
+      }
+    },
     "continueSetup": "Continue to store setup",
     "yourStore": "YOUR STORE",
     "ivana": "IVANA",

@@ -21,6 +21,48 @@ import type {
 } from "../../api/tenantConfigApi";
 
 type PaymentResult = SavedTenantPaymentConfig | TenantPaymentConfig | null;
+type MerchantVerification = NonNullable<
+  NonNullable<SavedTenantPaymentConfig["paymentSetup"]>["merchantVerification"]
+>;
+
+function MerchantVerificationStatus({
+  verification,
+}: {
+  verification: MerchantVerification | null | undefined;
+}) {
+  const { t } = useTranslation();
+  if (!verification) return null;
+  const messageKey = `payments.merchantVerification.status.${verification.status}`;
+  const severity =
+    verification.status === "VERIFIED"
+      ? "success"
+      : verification.required
+        ? "warning"
+        : "info";
+  return (
+    <Alert severity={severity} className="paymentsAlert">
+      <strong>{t("payments.merchantVerification.title")}: </strong>
+      {t(messageKey, { defaultValue: verification.status })}
+      {verification.legacy &&
+        !verification.required &&
+        verification.status === "LEGACY_UNVERIFIED" && (
+          <p>{t("payments.merchantVerification.legacyAllowed")}</p>
+        )}
+      {verification.required && verification.status !== "VERIFIED" && (
+        <p>
+          {t("payments.merchantVerification.required")}{" "}
+          <a
+            href="https://ivanabeta.habixgroup.top/merchant-verification"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("payments.merchantVerification.open")}
+          </a>
+        </p>
+      )}
+    </Alert>
+  );
+}
 
 export function AccountPaymentsIntro() {
   const { t } = useTranslation();
@@ -115,97 +157,113 @@ function PaymentReadiness({
   onRefresh: () => void;
 }) {
   const { t } = useTranslation();
+  const merchantVerification = result.paymentSetup?.merchantVerification;
+  const verificationNotice = (
+    <MerchantVerificationStatus verification={merchantVerification} />
+  );
   if (result.paymentSetup?.status === "ready") {
     return (
-      <section className="paymentsReadyCard" aria-live="polite">
-        <div className="paymentsReadyContent">
-          <span className="paymentsReadyIcon">
-            <CheckCircleOutlinedIcon />
-          </span>
-          <div className="paymentsReadyMessage">
-            <strong>{t("payments.ready")}</strong>
-            <p>{t("payments.readyBody")}</p>
-            <Button
-              component={Link}
-              to="/account/store/profile"
-              size="small"
-              className="paymentsReadyLink"
-            >
-              {t("payments.continueSetup")}
-            </Button>
+      <>
+        {verificationNotice}
+        <section className="paymentsReadyCard" aria-live="polite">
+          <div className="paymentsReadyContent">
+            <span className="paymentsReadyIcon">
+              <CheckCircleOutlinedIcon />
+            </span>
+            <div className="paymentsReadyMessage">
+              <strong>{t("payments.ready")}</strong>
+              <p>{t("payments.readyBody")}</p>
+              <Button
+                component={Link}
+                to="/account/store/profile"
+                size="small"
+                className="paymentsReadyLink"
+              >
+                {t("payments.continueSetup")}
+              </Button>
+            </div>
           </div>
-        </div>
-        <svg
-          className="paymentsFlowGraphic"
-          viewBox="0 0 360 76"
-          aria-hidden="true"
-        >
-          <path d="M40 24H320" />
-          <circle cx="40" cy="24" r="8" />
-          <circle cx="180" cy="24" r="8" />
-          <circle cx="320" cy="24" r="8" />
-          <path className="paymentsFlowCheck" d="m316 24 3 3 6-7" />
-          <text x="40" y="59">
-            {t("payments.yourStore")}
-          </text>
-          <text x="180" y="59">
-            {t("payments.ivana")}
-          </text>
-          <text x="320" y="59">
-            {t("payments.treasury")}
-          </text>
-        </svg>
-      </section>
+          <svg
+            className="paymentsFlowGraphic"
+            viewBox="0 0 360 76"
+            aria-hidden="true"
+          >
+            <path d="M40 24H320" />
+            <circle cx="40" cy="24" r="8" />
+            <circle cx="180" cy="24" r="8" />
+            <circle cx="320" cy="24" r="8" />
+            <path className="paymentsFlowCheck" d="m316 24 3 3 6-7" />
+            <text x="40" y="59">
+              {t("payments.yourStore")}
+            </text>
+            <text x="180" y="59">
+              {t("payments.ivana")}
+            </text>
+            <text x="320" y="59">
+              {t("payments.treasury")}
+            </text>
+          </svg>
+        </section>
+      </>
     );
   }
   if (result.paymentSetup?.status === "incomplete") {
     return (
-      <Alert severity="warning" className="paymentsAlert">
-        <span>{t("payments.incomplete")}</span>
-        <div className="paymentsAlertActions">
-          <Button
-            component="a"
-            href="https://ivanabeta.habixgroup.top"
-            target="_blank"
-            rel="noopener noreferrer"
-            size="small"
-          >
-            {t("payments.openIvana")}
-          </Button>
-          <Button onClick={onRefresh} size="small">
-            {t("payments.refresh")}
-          </Button>
-        </div>
-      </Alert>
+      <>
+        {verificationNotice}
+        <Alert severity="warning" className="paymentsAlert">
+          <span>{t("payments.incomplete")}</span>
+          <div className="paymentsAlertActions">
+            <Button
+              component="a"
+              href="https://ivanabeta.habixgroup.top"
+              target="_blank"
+              rel="noopener noreferrer"
+              size="small"
+            >
+              {t("payments.openIvana")}
+            </Button>
+            <Button onClick={onRefresh} size="small">
+              {t("payments.refresh")}
+            </Button>
+          </div>
+        </Alert>
+      </>
     );
   }
   if (result.paymentSetup?.status === "invalid_key") {
     return (
-      <Alert severity="error" className="paymentsAlert">
-        <span>{t("payments.invalidKey")}</span>
-        <div className="paymentsAlertActions">
-          <Button
-            component="a"
-            href="https://ivanabeta.habixgroup.top"
-            target="_blank"
-            rel="noopener noreferrer"
-            size="small"
-          >
-            {t("payments.openIvana")}
-          </Button>
-        </div>
-      </Alert>
+      <>
+        {verificationNotice}
+        <Alert severity="error" className="paymentsAlert">
+          <span>{t("payments.invalidKey")}</span>
+          <div className="paymentsAlertActions">
+            <Button
+              component="a"
+              href="https://ivanabeta.habixgroup.top"
+              target="_blank"
+              rel="noopener noreferrer"
+              size="small"
+            >
+              {t("payments.openIvana")}
+            </Button>
+          </div>
+        </Alert>
+      </>
     );
   }
   return (
-    <Alert severity="info" className="paymentsAlert">
-      <span>{t("payments.unconfirmed")}</span>
-      <div className="paymentsAlertActions">
-        <Button onClick={onRefresh} size="small">
-          {t("payments.checkAgain")}
-        </Button>
-      </div>
-    </Alert>
+    <>
+      {verificationNotice}
+      <Alert severity="info" className="paymentsAlert">
+        <span>{t("payments.unconfirmed")}</span>
+        <div className="paymentsAlertActions">
+          <Button onClick={onRefresh} size="small">
+            {t("payments.checkAgain")}
+          </Button>
+        </div>
+      </Alert>
+    </>
   );
 }
 

@@ -56,7 +56,15 @@ describe("AccountPayments", () => {
     setTenantPaymentConfig.mockResolvedValueOnce({
       tenantSlug: "acme",
       configured: true,
-      paymentSetup: { status: "ready", ready: true },
+      paymentSetup: {
+        status: "ready",
+        ready: true,
+        merchantVerification: {
+          status: "UNDER_REVIEW",
+          required: true,
+          legacy: false,
+        },
+      },
       keyPreview: "abcd…wxyz",
       updatedAt: "2026-09-20T10:00:00.000Z",
     });
@@ -79,6 +87,13 @@ describe("AccountPayments", () => {
       await screen.findByText(/treasury wallet are ready for payments/),
     ).toBeInTheDocument();
     expect(screen.getByText("Payments are ready")).toBeInTheDocument();
+    expect(screen.getByText("Under manual review")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Complete verification in IVANA" }),
+    ).toHaveAttribute(
+      "href",
+      "https://ivanabeta.habixgroup.top/merchant-verification",
+    );
     expect(
       screen.getByRole("link", { name: "Continue to store setup" }),
     ).toBeInTheDocument();

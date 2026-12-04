@@ -14,6 +14,16 @@ vi.mock("../../api/tenantConfigApi", () => ({
   ) => setTenantPaymentConfig(...args),
 }));
 
+function expectMerchantVerificationLink() {
+  const link = screen.getByRole("link", {
+    name: "Complete verification in IVANA",
+  });
+  expect(link).toHaveAttribute(
+    "href",
+    "https://ivanabeta.habixgroup.top/merchant-verification",
+  );
+}
+
 describe("AccountPayments", () => {
   beforeEach(() => vi.clearAllMocks());
 
@@ -88,12 +98,7 @@ describe("AccountPayments", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Payments are ready")).toBeInTheDocument();
     expect(screen.getByText("Under manual review")).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Complete verification in IVANA" }),
-    ).toHaveAttribute(
-      "href",
-      "https://ivanabeta.habixgroup.top/merchant-verification",
-    );
+    expectMerchantVerificationLink();
     expect(
       screen.getByRole("link", { name: "Continue to store setup" }),
     ).toBeInTheDocument();

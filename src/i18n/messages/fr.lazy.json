@@ -2398,6 +2398,20 @@
     "lastUpdated": "Dernière mise à jour",
     "ready": "Les paiements sont prêts",
     "readyBody": "IVANA confirme que la configuration de votre tenant et votre wallet de trésorerie sont prêts pour les paiements.",
+    "merchantVerification": {
+      "title": "Vérification du commerçant",
+      "required": "IVANA exige une approbation avant la création de nouvelles intentions de paiement.",
+      "open": "Terminer la vérification dans IVANA",
+      "legacyAllowed": "Ce compte existant reste dans la migration progressive ; l'accès aux paiements reste inchangé.",
+      "status": {
+        "NOT_STARTED": "Non soumis",
+        "LEGACY_UNVERIFIED": "Commerçant existant — non vérifié",
+        "UNDER_REVIEW": "Examen manuel en cours",
+        "NEEDS_INFORMATION": "Informations supplémentaires demandées",
+        "REJECTED": "Non approuvé",
+        "VERIFIED": "Approuvé"
+      }
+    },
     "continueSetup": "Continuer la configuration de la boutique",
     "yourStore": "VOTRE BOUTIQUE",
     "ivana": "IVANA",

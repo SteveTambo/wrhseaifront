@@ -2398,6 +2398,20 @@
     "lastUpdated": "Ilisasishwa mara ya mwisho",
     "ready": "Malipo yako tayari",
     "readyBody": "IVANA inathibitisha kuwa mipangilio ya tenant yako na wallet ya hazina viko tayari kwa malipo.",
+    "merchantVerification": {
+      "title": "Uthibitishaji wa mfanyabiashara",
+      "required": "IVANA inahitaji idhini kabla ya maombi mapya ya malipo kuundwa.",
+      "open": "Kamilisha uthibitishaji kwenye IVANA",
+      "legacyAllowed": "Akaunti hii iliyopo inabaki kwenye uhamishaji wa hatua kwa hatua; ufikiaji wa malipo haujabadilika.",
+      "status": {
+        "NOT_STARTED": "Haijatumwa",
+        "LEGACY_UNVERIFIED": "Mfanyabiashara aliyepo — hajathibitishwa",
+        "UNDER_REVIEW": "Inakaguliwa kwa mwongozo",
+        "NEEDS_INFORMATION": "Taarifa zaidi zimeombwa",
+        "REJECTED": "Haijaidhinishwa",
+        "VERIFIED": "Imeidhinishwa"
+      }
+    },
     "continueSetup": "Endelea kwenye usanidi wa duka",
     "yourStore": "DUKA LAKO",
     "ivana": "IVANA",

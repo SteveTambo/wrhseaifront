@@ -18,6 +18,11 @@ export interface SavedTenantPaymentConfig {
     tenantConfigExists?: boolean;
     treasuryWalletConfigured?: boolean;
     missing?: string[];
+    merchantVerification?: {
+      status: string;
+      required: boolean;
+      legacy: boolean;
+    } | null;
   } | null;
 }
 import { http as client } from "./httpClient";

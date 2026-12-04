@@ -2398,6 +2398,20 @@
     "lastUpdated": "Última atualização",
     "ready": "Os pagamentos estão prontos",
     "readyBody": "IVANA confirma que a configuração do seu locatário e a carteira do tesouro estão prontas para pagamentos.",
+    "merchantVerification": {
+      "title": "Verificação do comerciante",
+      "required": "A IVANA exige aprovação antes da criação de novas intenções de pagamento.",
+      "open": "Concluir verificação na IVANA",
+      "legacyAllowed": "Esta conta existente permanece na migração gradual; o acesso a pagamentos não foi alterado.",
+      "status": {
+        "NOT_STARTED": "Não enviado",
+        "LEGACY_UNVERIFIED": "Comerciante existente — não verificado",
+        "UNDER_REVIEW": "Em análise manual",
+        "NEEDS_INFORMATION": "Informações adicionais solicitadas",
+        "REJECTED": "Não aprovado",
+        "VERIFIED": "Aprovado"
+      }
+    },
     "continueSetup": "Continuar para armazenar a configuração",
     "yourStore": "SUA LOJA",
     "ivana": "IVANA",

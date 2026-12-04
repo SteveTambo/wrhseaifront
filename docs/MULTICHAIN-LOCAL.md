@@ -47,7 +47,26 @@ The EVM engine's tests run with `npm test` in `C:\Projects\ivanaservertenant\evm
 
 Implemented: independent EVM ledger shared by configured chains, shared merchant authentication, ONE merchant receiving address for EVM chains (set under Wallets & mints in the IVANA dashboard), USDC catalog checkout, signed immutable split terms, atomic Arc merchant/VAT/platform/supplier payouts, on-chain verification, payment recovery, existing orders/tickets/QR fulfillment, and network-aware receipts. Solana's original checkout remains in place.
 
+Arc checkout is implemented in both WRHSE buyer paths:
+
+- **Platform checkout:** the storefront uses MetaMask and submits the exact USDC
+  approval and quote-bound router call in one atomic EIP-5792 batch.
+- **Agent checkout:** `wrhse-arc-buyer-mcp` runs locally for the customer, requests
+  explicit purchase approval, then submits an exact USDC allowance transaction
+  followed by the quote-bound router payment as a separate transaction. It can
+  recover an uncertain result without submitting a duplicate payment.
+
+Both paths use IVANA's payer-bound quote and `ArcPaymentRouter` settlement on
+Arc Testnet. The agent MCP's two-transaction sequence is distinct from the
+platform's atomic batch; both are implemented checkout paths.
+
 The engine retains Base (8453), Polygon (137), Base Sepolia (84532), Polygon Amoy (80002), Arc (5042), Arc Testnet (5042002), and local test-chain support (31337 and 31338). The current WRHSE EVM design uses Arc only; Base and Polygon are not current buyer-facing options. Mainnets are refused unless the operator sets `EVM_ALLOW_MAINNET=true`. Real chains accept only Circle's native USDC. The legacy non-Arc branches offer Phantom and MetaMask. Arc Testnet checkout offers MetaMask only: selecting the network opens MetaMask when it is detected, a dismissed prompt keeps the previous Arc account, and a wallet that cannot approve and pay in one confirmation is cleared with an update message. Pay reuses that account when it is already selected on Arc. The network fee message on Arc is USDC, including the Circle faucet. The local Arc entry is a UI mock only and cannot create or settle an Arc payment. One EVM address works across these EVM networks. EVM donations, Solana-native-app wallet bridges, fiat cash-out, and cross-chain transfers are outside this initial scope. Admission/collection QR codes work for paid EVM orders.
+
+The local Arc entry described above applies only to the disposable multichain
+launcher: it adds synthetic network metadata for previewing the storefront UI.
+That launcher has no Arc node, Arc engine or Arc router, so it cannot execute
+either Arc checkout path. This local-fixture limitation is not a statement that
+platform or agent Arc checkout is unimplemented.
 
 Arc checkout does not offer scan to pay; connect MetaMask and pay in the
 browser. A scan session that was already started still displays a WalletConnect
@@ -64,6 +83,6 @@ bind, resume, pairing, unbound QR cancellation, desktop-only scan option,
 expiry and settlement UI. A bound quote stays available until IVANA confirms
 it is safe to replace.
 
-For internal Base Sepolia / Polygon Amoy compatibility testing, follow `C:ProjectsivanaservertenantevmREADME.md`. The current WRHSE EVM rollout target is Arc Testnet. Before handling real funds on any EVM network, review the Solidity contract and authorization-key operations, verify the contract and Circle USDC addresses, agree on confirmation/finality and compliance policies, and complete the repositories' release checks. Do not use the mock token as real USDC. No external deployment has been performed.
+For internal Base Sepolia / Polygon Amoy compatibility testing, follow `C:ProjectsivanaservertenantevmREADME.md`. The current WRHSE EVM rollout target is Arc Testnet. Before handling real funds on any EVM network, review the Solidity contract and authorization-key operations, verify the contract and Circle USDC addresses, agree on confirmation/finality and compliance policies, and complete the repositories' release checks. Do not use the mock token as real USDC. This local guide does not establish whether an external Arc deployment is currently configured; the local launcher never deploys to Arc.
 
 Stop the launcher with Ctrl+C. Test data is retained under the client `.local/multichain` and engine `evm/.local` folders so recovery survives restarts. Keep the blockchain, contract addresses, and EVM ledger together; replacing one alone would invalidate persisted intents. These folders are ignored by Git.

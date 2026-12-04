@@ -1,5 +1,7 @@
 import type { EvmIntent } from "../api/multichainApi";
+import { config } from "../config";
 import i18n from "../i18n";
+import { validateArcQuote } from "./arcQuote";
 import { checkEvmFunds, injected, NothingSentError } from "./evmWalletProvider";
 import type { InjectedProvider } from "./evmWalletProvider";
 
@@ -86,6 +88,11 @@ export async function sendAtomicBatch(
       throw new NothingSentError(
         i18n.t("ui.evmWallet.walletNetworkOrPaymentTerms"),
       );
+    validateArcQuote(intent, {
+      routerAddress: config.arcPaymentContract,
+      authorizerAddress: config.arcQuoteAuthorizer,
+      payer: account,
+    });
     const erc20 = new Interface([
       "function approve(address,uint256) returns (bool)",
     ]);

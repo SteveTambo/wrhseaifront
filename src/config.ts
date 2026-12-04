@@ -12,7 +12,11 @@ const requiredNames = [
   "VITE_CLOUDINARY_UPLOAD_PRESET",
 ];
 if (env.VITE_EVM_CHECKOUT === "true" && env.VITE_ARC_CHECKOUT === "true")
-  requiredNames.push("VITE_WALLETCONNECT_PROJECT_ID");
+  requiredNames.push(
+    "VITE_WALLETCONNECT_PROJECT_ID",
+    "VITE_ARC_PAYMENT_CONTRACT",
+    "VITE_ARC_QUOTE_AUTHORIZER",
+  );
 
 export const config = Object.freeze({
   apiUrl: env.VITE_API_URL || "",
@@ -26,6 +30,8 @@ export const config = Object.freeze({
   cloudinaryCloudName: env.VITE_CLOUDINARY_CLOUD_NAME || "",
   cloudinaryUploadPreset: env.VITE_CLOUDINARY_UPLOAD_PRESET || "",
   walletConnectProjectId: env.VITE_WALLETCONNECT_PROJECT_ID || "",
+  arcPaymentContract: env.VITE_ARC_PAYMENT_CONTRACT || "",
+  arcQuoteAuthorizer: env.VITE_ARC_QUOTE_AUTHORIZER || "",
   usdcToHbxRate: env.VITE_USDC_TO_HBX_RATE || "",
   sentryDsn: env.VITE_SENTRY_DSN || "",
   release: env.VITE_RELEASE || "",

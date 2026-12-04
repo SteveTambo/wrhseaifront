@@ -72,8 +72,10 @@ The IVANA side needs no production database change. The engine needs its own new
 3. **Deploy the engine** with its EVM ledger (`.env.example` in the engine folder). Keep the current WRHSE EVM configuration on Arc Testnet; retained Base and Polygon engine support does not make those chains WRHSE checkout options. Arc mainnet requires both `EVM_ALLOW_MAINNET=true` and `ARC_MAINNET_ENABLED=true`.
 4. **Deploy the API and client.** The API and client must be deployed together
    after the migration. Arc scan-to-pay uses the existing
-   `VITE_EVM_CHECKOUT=true` and `VITE_ARC_CHECKOUT=true` feature gates; keep
-   those flags off until the Arc Testnet pilot is ready. No IVANA dashboard
+   `VITE_EVM_CHECKOUT=true` and `VITE_ARC_CHECKOUT=true` feature gates plus
+   the public `VITE_ARC_PAYMENT_CONTRACT` and `VITE_ARC_QUOTE_AUTHORIZER`
+   pins. Set these to the reviewed Arc Testnet router and IVANA quote signer;
+   keep the feature gates off until the pilot is ready. No IVANA dashboard
    change is required.
 5. **Turn it on:** merchants add their EVM address under Wallets & mints, and the flag is enabled for the storefront build.
 
@@ -120,6 +122,6 @@ and an Arc RPC. Arc mainnet also requires `EVM_ALLOW_MAINNET=true` and
 `ARC_MAINNET_ENABLED=true`; the WRHSE API additionally requires
 `WRHSE_ALLOW_ARC_MAINNET=true`.
 
-Roll out first on Arc Testnet (chain 5042002) with `VITE_ARC_CHECKOUT=true` only in a pilot build. Compile and review `ArcPaymentRouter.sol`, deploy it with `npm run deploy:arc-router`, put the verified address in the Arc `EVM_CHAINS` entry, and confirm IVANA reads the configured USDC and quote signer from the deployed router before enabling checkout. Mainnet needs contract review, deployment verification, Arc indexing/finality checks, monitoring, support/refund procedures, rollback review and a green coordinated `payment:gate`.
+Roll out first on Arc Testnet (chain 5042002) with `VITE_ARC_CHECKOUT=true` only in a pilot build. Compile and review `ArcPaymentRouter.sol`, deploy it with `npm run deploy:arc-router`, then set the emitted router address and `routerRuntimeCodeHash` as `paymentContract` and `paymentContractCodeHash` in `EVM_CHAINS`. Configure `finality:"deterministic"` and `confirmations:1`. Set the storefront's public router and quote-authorizer pins and the agent MCP's `WRHSE_ARC_BUYER_ROUTER_ADDRESS` and `WRHSE_ARC_BUYER_QUOTE_AUTHORIZER` to the same reviewed addresses. Confirm IVANA verifies the deployed runtime hash, USDC and quote signer before enabling checkout. Mainnet needs contract review, deployment verification, Arc finality checks, monitoring, support/refund procedures, rollback review and a green coordinated `payment:gate`.
 
 Rollback: set `VITE_ARC_CHECKOUT=false` to hide Arc while keeping Solana checkout available. Do not treat retained Base or Polygon code as a payment fallback. Keep IVANA reconciliation running until submitted Arc transactions resolve; retain Arc engine and router settings while Arc intents remain pending.

@@ -2405,7 +2405,7 @@
       "legacyAllowed": "KYB é opcional para contas existentes; o acesso a pagamentos permanece inalterado.",
       "status": {
         "NOT_STARTED": "Não enviado",
-        "LEGACY_UNVERIFIED": "Comerciante existente — não verificado",
+        "LEGACY_UNVERIFIED": "Comerciante existente: não verificado",
         "UNDER_REVIEW": "Em análise manual",
         "NEEDS_INFORMATION": "Informações adicionais solicitadas",
         "REJECTED": "Não aprovado",

@@ -2405,7 +2405,7 @@
       "legacyAllowed": "KYB ni hiari kwa akaunti zilizopo; ufikiaji wao wa malipo hauathiriwi.",
       "status": {
         "NOT_STARTED": "Haijatumwa",
-        "LEGACY_UNVERIFIED": "Mfanyabiashara aliyepo — hajathibitishwa",
+        "LEGACY_UNVERIFIED": "Mfanyabiashara aliyepo: hajathibitishwa",
         "UNDER_REVIEW": "Inakaguliwa kwa mwongozo",
         "NEEDS_INFORMATION": "Taarifa zaidi zimeombwa",
         "REJECTED": "Haijaidhinishwa",

@@ -2405,7 +2405,7 @@
       "legacyAllowed": "Le KYB est facultatif pour les comptes existants ; leur accès aux paiements reste inchangé.",
       "status": {
         "NOT_STARTED": "Non soumis",
-        "LEGACY_UNVERIFIED": "Commerçant existant — non vérifié",
+        "LEGACY_UNVERIFIED": "Commerçant existant : non vérifié",
         "UNDER_REVIEW": "Examen manuel en cours",
         "NEEDS_INFORMATION": "Informations supplémentaires demandées",
         "REJECTED": "Non approuvé",

@@ -26,7 +26,7 @@ explicit MCP form approval before signing. Both support public listings from
 one store, including ticket products.
 
 Both packages are authored in TypeScript and publish compiled JavaScript.
-Current release targets are Solana `0.2.0` and Arc `0.2.0`.
+Current release targets are Solana `0.3.0` and Arc `0.3.0`.
 
 The WRHSE agent key with `checkout:purchase` authorizes intent creation. The
 MCP uses it only for checkout API requests; payment signing uses a separate

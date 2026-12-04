@@ -2405,7 +2405,7 @@
       "legacyAllowed": "KYB is optional for existing accounts; their payment access remains unchanged.",
       "status": {
         "NOT_STARTED": "Not submitted",
-        "LEGACY_UNVERIFIED": "Existing merchant — not verified",
+        "LEGACY_UNVERIFIED": "Existing merchant: not verified",
         "UNDER_REVIEW": "Under manual review",
         "NEEDS_INFORMATION": "More information requested",
         "REJECTED": "Not approved",

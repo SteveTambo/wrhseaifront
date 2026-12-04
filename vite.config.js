@@ -259,6 +259,7 @@ export default defineConfig((configEnv) => {
     ].filter(Boolean),
     build: {
       target: ["es2020", "chrome80", "safari14", "firefox78", "edge88"],
+      minify: "terser",
       // Opt in for private Sentry upload; normal deployments contain no source maps.
       sourcemap: env.VITE_SENTRY_SOURCEMAPS === "true" ? "hidden" : false,
       // scripts/copy-ssr-template.mjs turns it into dist/route-head.json (each
@@ -270,6 +271,7 @@ export default defineConfig((configEnv) => {
           : {
               manualChunks: {
                 "vendor-react": ["react", "react-dom", "react-router-dom"],
+                "vendor-i18n": ["i18next", "react-i18next"],
                 "vendor-solana": ["@solana/web3.js", "@solana/spl-token"],
                 // Loaded only by lib/errorTracking.js's dynamic import, and
                 // only when the build has a Sentry DSN.

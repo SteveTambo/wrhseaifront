@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and both IVANA checkout SDKs.
 
-Compiled 2026-12-04 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
+Compiled 2026-12-05 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -1230,7 +1230,7 @@ time of the leak.
 ##### EVM payments and the devnet deployment
 
 - **Network.** The current WRHSE EVM checkout target is Arc Testnet; Base and Polygon support remains in the client and IVANA engine for compatibility but is not part of the current buyer-facing design. Keep the WRHSE checkout configuration limited to Arc. The storefront's `VITE_SOLANA_CLUSTER`, RPC and USDC/HBX mints (`.env.production`, checked by `scripts/validate-env.mjs`) and IVANA's `SOLANA_RPC_URL`, `USDC_MINT_ADDRESS` and `HBX_MINT_ADDRESS` on Render must all name the same Solana network. A new RPC host must also be added to the Content Security Policy (`src/lib/securityHeaders.js` and `public/_headers`), or the browser silently blocks it.
-- **`EVM_CHAINS` (IVANA, Render).** A JSON array, one entry per configured engine chain. For the WRHSE checkout, expose Arc Testnet only. Use `"finality":"sequencer"` on test networks: with `finalized` a payment waits many minutes for the finalized block and a 15-minute quote can expire first. The engine starts only when this is set; one unreachable chain is left out and retried every two minutes without stopping the server. Check the Render log for `EVM chain ready: <name>`.
+- **`EVM_CHAINS` (IVANA, Render).** A JSON array, one entry per configured engine chain. For the WRHSE checkout, expose Arc Testnet only. Arc Testnet uses `finality:"deterministic"` and `confirmations:1`, matching Arc's deterministic finality on commit; other testnets may use `"finality":"sequencer"` when appropriate. Arc entries must include the deployed `paymentContract` and the matching `paymentContractCodeHash` printed by IVANA's Arc router deployment command. The engine starts only when settings validate; one unreachable chain is left out and retried every two minutes without stopping the server. Check the Render log for `EVM chain ready: <name>`.
 - **RPC limits.** Public RPCs cap `eth_getLogs` ranges; the engine queries in chunks and halves the chunk on a range error. A dead RPC host shows as `getaddrinfo ENOTFOUND` in the log.
 - **`IVANA_EVM_ENABLED` (WRHSE API, Render).** Set it to `true`. It makes the API read IVANA's EVM settlement feed as well as Solana's, so a paid EVM order is created even if the buyer closes the page, and each EVM settlement is acknowledged. Without it, EVM orders depend on the buyer's browser and every completed EVM payment shows in BigB's Payment Resolution as unacknowledged (use Acknowledge there; WRHSE already has those orders). Only the API reads this variable: on the IVANA service it does nothing, and the two are easy to confuse because IVANA's own switch is `EVM_CHAINS`. Before naming the service for any variable, search for the repository that reads it. To confirm it took effect, IVANA's `api_request_logs` should show `GET /api/webthree/evm/settlement-events` from the API about a minute after the API starts, and `evm.evm_events.acknowledged` should turn `true` for new payments with no operator action (verified in production on 2026-10-12).
 - **Refunds owed.** A part-paid or late EVM payment is held: no order, and the buyer is owed what arrived. BigB's Payment Resolution lists it under Refunds owed with the transfers and the wallet to refund. Refund from the receiving wallets on that network, then Mark refunded (it moves no funds).
@@ -1250,6 +1250,7 @@ them means a redeploy or restart.
 | `REWARD_EMAIL_HASH_SECRET`                                 | Must stay stable: the reward ledger finds accounts by this hash                                                                          | Don't rotate without re-keying (`npm run rewards:rehash-identities`); read that script first                                                     |
 | `SETTLEMENT_WEBHOOK_SECRET`                                | Must match IVANA's value                                                                                                                 | Change both services together; in between, pushes fail and the poll covers                                                                       |
 | `IVANA_OPERATOR_SIGNING_SECRET`                            | Signs WRHSE operator requests to IVANA; separate from webhook authentication                                                             | Configure the same strong random value as IVANA's `WRHSE_OPERATOR_SIGNING_SECRET`; rotate both deployments together                              |
+| `IVANA_MERCHANT_KYB_ADMIN_TOKEN`                           | Authenticates BigB's server-side merchant KYB review proxy                                                                               | Match a token in IVANA's `KYB_REVIEWER_TOKENS` with `read` permission (and `review` for decisions); keep it server-side, never in the frontend   |
 | `SERVICE_API_TOKEN`                                        | Service-to-service routes                                                                                                                | Change here and in the calling service together                                                                                                  |
 | `WRHSE_IVANA_TENANT_API_KEY`                               | WRHSE's own IVANA tenant, used for publication and advertising fees                                                                      | Rotate in the IVANA dashboard, then update here                                                                                                  |
 | `IVANA_REWARDS_SERVICE_KEY`                                | HMAC-authenticated reward claims                                                                                                         | Change on both services together                                                                                                                 |
@@ -1461,7 +1462,14 @@ Write routes need a signed-in account unless noted.
 | `/merchant-agent-keys`                                               | Issue, rotate, revoke and delete merchant AI keys; view recent write requests                                      | Account                                                                 |
 | `/merchant-agent-chat`                                               | Optional **Talk to my agent** lane: presence, sessions, poll, local-worker heartbeat/claim/complete                | Account cookie for chat; agent key + `agent-chat:worker` for the worker |
 | `/mcp` and `/api/merchant-agent/images` (outside `/api` for `/mcp`)  | The merchant MCP endpoint and agent image upload ([MERCHANT-MCP.md](MERCHANT-MCP.md))                              | Agent key (bearer), gated before the body is read                       |
-| `/admin`                                                             | Store review, accounts, payment resolution, rewards, reviews, support, mailing list                                | `isAdmin` (some routes allow a staff role)                              |
+| `/admin`                                                             | Store review, accounts, payment resolution, merchant KYB review, rewards, reviews, support, mailing list           | `isAdmin` (some routes allow a staff role)                              |
+
+BigB's Merchant KYB screen calls the `/admin/merchant-kyb` proxy routes. They
+require `isAdmin` and forward to IVANA's operator review API using the
+server-only `IVANA_MERCHANT_KYB_ADMIN_TOKEN`; its value must match a token in
+IVANA's `KYB_REVIEWER_TOKENS` configuration with `read` permission (and
+`review` permission for review actions). Keep it server-side; never expose it
+as a frontend build variable.
 
 ##### Retained Arc scan-to-pay session endpoints
 
@@ -2146,6 +2154,10 @@ When both `VITE_EVM_CHECKOUT=true` and `VITE_ARC_CHECKOUT=true`, the client uses
 the public Reown project ID in `scripts/public-build-config.mjs` unless
 `VITE_WALLETCONNECT_PROJECT_ID` overrides it. Configure the Reown project to
 allow the deployed storefront origin; the ID is public client configuration.
+Arc-enabled production builds also require the public
+`VITE_ARC_PAYMENT_CONTRACT` and `VITE_ARC_QUOTE_AUTHORIZER` pins. Before
+requesting wallet approval, checkout verifies the router address, payer, signed
+quote, payout list and displayed total against those pins.
 An unbound QR can be cancelled immediately and replaced. Once the phone has
 bound a payer, its signed Arc authorization remains valid until expiry, so the
 QR can only be replaced after IVANA confirms the old intent is safe.
@@ -3053,6 +3065,7 @@ protection reject its requests.
 | `src/StoreHistory.jsx`      | A store's audit trail                                                                                                                                                                                                                    | —                                                                                                                                                                           |
 | `src/PaymentResolution.tsx` | Unacknowledged settlements, hanging intents and late payments on Solana and EVM (Arc is the current WRHSE EVM path; legacy Base/Polygon records may remain); EVM payments held for a refund under Refunds owed                           | Retry a settlement, create an order from it, abandon an intent, mark a late payment reviewed; for EVM: acknowledge, create order, mark refunded (moves no funds), check now |
 | `src/PaymentErrors.tsx`     | Tenants and stores whose payment API key IVANA rejected (`GET /api/admin/payment-key-errors`)                                                                                                                                            | —                                                                                                                                                                           |
+| `src/MerchantKyb.jsx`       | Review IVANA merchant business-profile cases through the admin-only WRHSE API proxy                                                                                                                                                      | Verify, request information or reject a submitted case; review notes are visible to the merchant                                                                            |
 | `src/Advertising.tsx`       | Homepage advertising: review paid photo submissions (full-size, desktop and mobile crop inspection, and the merchant's photo link), select one photo per submission for one of the carousel's five slots, a monthly schedule, take-downs | Review (one selected photo and its slot; a reason per photo only when none is selected) and placement removal; admin only                                                   |
 | `src/Accounts.tsx`          | Find accounts, change an email on request                                                                                                                                                                                                | Account email                                                                                                                                                               |
 | `src/Rewards.jsx`           | Award points, award audit, claim history                                                                                                                                                                                                 | Points, with an idempotency key per award                                                                                                                                   |
@@ -3075,7 +3088,11 @@ protection reject its requests.
 #### Configuration
 
 `VITE_API_URL` in `.env.production` (the API's `/api` URL), built into the
-bundle. The dev server proxies `/api` to `http://localhost:1337`.
+bundle. The dev server proxies `/api` to `http://localhost:1337`. Merchant KYB
+uses the `IVANA_MERCHANT_KYB_ADMIN_TOKEN` secret on the WRHSE API server; it
+must match a token value in IVANA's `KYB_REVIEWER_TOKENS` configuration with
+`read` permission (and `review` for decisions), and is never part of the
+frontend bundle.
 
 #### Quality gates
 
@@ -4235,6 +4252,11 @@ The dev server proxies `/api` to `http://localhost:1337`. For deployment, set
 environment to this frontend's exact HTTPS origin. Only users with `isAdmin`
 can request or complete the admin login flow.
 
+The Merchant KYB tab proxies review requests through `wrhseapi`; set
+`IVANA_MERCHANT_KYB_ADMIN_TOKEN` on the API server to the token value of an
+IVANA `KYB_REVIEWER_TOKENS` entry with `read` permission (and `review` for
+decisions). Never add that token to this frontend or a `VITE_*` variable.
+
 ### IVANA payments server (ivanaservertenant)
 
 _Source: `Projects/ivanaservertenant/README.md`_
@@ -4336,6 +4358,7 @@ it). A live or paid intent keeps returning itself for its key.
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/api/webthree`                                                                                                                                                                       | Public; the `intentId` is the credential. `POST /payment-intents` needs the tenant API key (`middleware/tenantResolver.ts`). CORS is open, because buyers call it from any merchant storefront. |
 | `/api/auth/tenant`                                                                                                                                                                    | Public: merchant sign-up, email confirmation, sign-in links, password reset (the three emails share one HTML frame, `lib/tenantAuth/emailLayout.ts`)                                            |
+| `/api/merchant-kyb`                                                                                                                                                                   | Merchant dashboard profile/status; operator review via per-reviewer `KYB_REVIEWER_TOKENS`                                                                                                       |
 | `/api/tenant-config`, `/api/account`, `/api/payment-transactions`, `/api/vat-transactions`, `/api/supplier-payouts`, `/api/aml-flags`, `/api/request-logs`, `/api/merchant-assistant` | The IVANA dashboard (`middleware/dashboardResolver.ts`)                                                                                                                                         |
 | `/api/tenants`                                                                                                                                                                        | Per route: tenant key, dashboard, or operator token                                                                                                                                             |
 | `/api/dashboards`                                                                                                                                                                     | Operator only (`ADMIN_API_TOKEN`, `middleware/adminToken.ts`)                                                                                                                                   |
@@ -4343,6 +4366,15 @@ it). A live or paid intent keeps returning itself for its key.
 Tenant secrets are encrypted at rest with AES-256-GCM, and API keys are
 stored only as HMACs (`lib/secretCrypto.ts`). Both keys can be rotated
 without downtime using their `*_PREVIOUS` twins.
+
+#### Merchant verification
+
+New signups complete a provider-neutral business profile for manual review
+before a tenant payment API key can be issued. Existing tenants are backfilled
+as legacy cases and remain unblocked under the default staged payment policy.
+The workflow does not verify identity, perform sanctions checks, or establish
+legal eligibility. See [`MERCHANT-KYB.md`](MERCHANT-KYB.md) for the operator
+API, enforcement modes, rollout boundary, and migration instructions.
 
 #### Running locally
 
@@ -4377,7 +4409,7 @@ port 1338 (`PORT=1338`).
 
 #### Database: read before changing the schema
 
-`prisma/schema.prisma` maps 28 of the database's tables. The rest are
+`prisma/schema.prisma` maps the application's 30 tables. The rest are
 left over from the Strapi service this one replaced. `prisma db push`
 would drop everything the schema doesn't map. That's blocked at the
 database level: the CLI connects as a role that owns nothing. The

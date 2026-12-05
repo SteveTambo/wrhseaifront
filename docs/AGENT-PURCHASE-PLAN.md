@@ -26,7 +26,7 @@ explicit MCP form approval before signing. Both support public listings from
 one store, including ticket products.
 
 Both packages are authored in TypeScript and publish compiled JavaScript.
-Current release targets are Solana `0.3.0` and Arc `0.3.0`.
+Prepared release targets are Solana `0.4.0` and Arc `0.4.0`.
 
 The WRHSE agent key with `checkout:purchase` authorizes intent creation. The
 MCP uses it only for checkout API requests; payment signing uses a separate
@@ -46,6 +46,78 @@ payments or production networks. Any unclear payment outcome must be resolved
 with `recover_checkout` for the same intent; never create another payment
 while the first result is uncertain. See [CODE-SPEC.md](CODE-SPEC.md) for the
 current tool and release behavior.
+
+## Follow-on: bind checkout records to the existing agent identity
+
+### Goal
+
+Make every agent-created payment intent and resulting order attributable to
+the WRHSE agent credential that initiated it, without introducing another
+identity, wallet, setting, environment variable, registration step, or buyer
+approval. Keep the existing payer wallet as the on-chain payment signer.
+
+### Current gap
+
+`/api/webthree/agent/create-payment-intent` already authenticates the WRHSE
+agent key, requires `checkout:purchase`, and records an agent action. The
+checkout snapshot does not currently store that key ID, so the action log is
+not a durable link from the authenticated agent to the payment intent and
+order.
+
+### Design
+
+- Treat the authenticated `req.merchantAgent.id` as the agent identity. Never
+  accept an agent ID from the request body or infer it from the payer wallet.
+- Add a nullable `agentKeyId` scalar to WRHSE `CheckoutSnapshot`. Keep it as a
+  soft reference, not a foreign key, so revoking or deleting a key does not
+  erase historical payment attribution.
+- Set the field only on the authenticated agent checkout route. Ordinary
+  storefront checkout and older snapshots remain `null`.
+- Preserve the identity captured when an idempotent attempt is first created;
+  retries must not overwrite it with another key's identity.
+- Use the existing `Order.checkout` relation through `checkoutIntentId` to
+  carry attribution to the order. Do not copy identity into IVANA payment
+  requests, transaction payloads, or chain contracts.
+- Keep identity out of public buyer responses. Make it available only to
+  existing merchant-authorized order/support views, using the stable key ID.
+
+This records which authorized WRHSE agent initiated checkout and which wallet
+paid. It does not claim that the wallet belongs to the agent or prove a
+real-world identity, and it does not add a public on-chain identity registry.
+
+### Implementation status
+
+Implemented in WRHSE API: an additive nullable field is written for Solana and
+EVM/Arc agent checkouts, EVM retries are bound to their original agent key, and
+the merchant-authorized Orders API returns `buyerAgent.keyId`. Public buyer
+responses, IVANA requests, buyer MCP configuration, and transaction signing
+are unchanged. Existing checkouts are not backfilled.
+
+The migration file is ready for the normal API deployment process; it was not
+applied to a database as part of this change.
+
+### Focused verification
+
+- Authenticated agent checkout records the authenticated key ID for both
+  Solana and Arc.
+- Anonymous checkout and historical snapshots retain `agentKeyId: null`.
+- A client-supplied agent ID cannot set or spoof attribution.
+- Idempotent retries preserve the original key ID when retried with a
+  different active key; revoked keys remain rejected and cannot change the
+  stored attribution.
+- Recorded orders retain the checkout attribution through their existing
+  intent relation; public checkout/order responses do not disclose the key ID.
+- Existing buyer approval, amount checks, payment recovery, and settlement
+  behavior remain unchanged.
+
+### Rollout and non-goals
+
+Deploy the nullable-column migration before code that writes the new field.
+The change is additive and can be rolled back by ignoring the field; retain the
+column until all deployed code versions no longer depend on it. Do not add
+ERC-8004 or ERC-8183 integration, a second agent registry, user-facing identity
+enrollment, new secrets/configuration, unattended signing, or production
+network support as part of this follow-on.
 
 ## Scope and trust boundaries
 

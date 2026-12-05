@@ -228,7 +228,7 @@ Solana package is `wrhse-buyer-mcp` in `C:\merchantwrhse\wrhsebuyermcp`; The
 Arc package is `wrhse-arc-buyer-mcp` in
 `C:\merchantwrhse\wrhsearcbuyermcp` (`SteveTambo/wrhsearcbuyermcp`). Both
 packages are authored in TypeScript and publish compiled JavaScript. Current
-versions are Solana `0.3.0` and Arc `0.3.0`. They use a WRHSE agent key with
+prepared release targets are Solana `0.4.0` and Arc `0.4.0`. They use a WRHSE agent key with
 `checkout:purchase` to create intents, then sign from a local, network-specific
 burner wallet only after explicit MCP form approval.
 

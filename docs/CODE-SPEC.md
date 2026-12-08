@@ -130,6 +130,13 @@ Rules: the client never prices anything (it sends product IDs and quantities);
 a buyer who may have paid is never asked to pay again; the checkout token is a
 bearer credential and is never logged, put in a URL or sent to analytics.
 
+The Account Payments page also shows the minimal IVANA merchant-verification
+status returned through the WRHSE API: status, whether approval is required,
+and whether the tenant is a legacy account. When approval is required and
+missing, it links to IVANA's merchant-verification page. WRHSE does not receive
+the KYB profile or make the payment-eligibility decision; IVANA enforces that
+gate when creating payment intents.
+
 Checkout does not offer Arc scan to pay. Arc buyers connect MetaMask and
 confirm one atomic USDC payment. A scan session that was already started can
 still be resumed: MetaMask Mobile scans the pairing QR and approves the

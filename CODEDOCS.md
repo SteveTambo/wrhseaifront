@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and both IVANA checkout SDKs.
 
-Compiled 2026-12-05 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
+Compiled 2026-12-08 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -17,6 +17,7 @@ Compiled 2026-12-05 by `npm run codedocs` from the repositories' own documents, 
   - [Storefront (wrhseclient): Cinema](#storefront-wrhseclient-cinema)
   - [Admin (wrhseadmin): code spec](#admin-wrhseadmin-code-spec)
   - [IVANA: payment contract v2](#ivana-payment-contract-v2)
+  - [IVANA: merchant verification](#ivana-merchant-verification)
 - [Team structure](#team-structure)
   - [Work separation: team split](#work-separation-team-split)
 - [Security](#security)
@@ -1808,8 +1809,8 @@ authentication.
 - `catalog:direct_publish` (Pro): `create_product`.
 - `catalog:write` (Pro): `update_product`, `archive_product`, `restore_product`,
   and product image uploads.
-- `catalog:manage` (Pro): create, update, and delete categories and
-  sub-categories.
+- `catalog:manage` (Pro): create, update, and delete categories; create and
+  update sub-categories.
 - `orders:read` (Free or Pro, per-key opt-in): `list_orders` and `list_tickets`.
 - `checkout:purchase` (Free or Pro, per-key opt-in): authorize the local buyer
   MCP to create payment intents through
@@ -1985,8 +1986,8 @@ or written to request logs.
 #### Key lifetime and recovery
 
 - A merchant can hold at most 10 working keys at once; revoke one to make room.
-- A key that has not been used for 90 days stops working. Using it, even once,
-  keeps it alive; a key never used is measured from the day it was created.
+- A key expires 90 days after creation, even when used, and also expires after
+  90 days without use.
 - A password reset, and an admin changing the account's email (the recovery
   steps for a taken-over account), revoke every key on the account in the same
   transaction. An ordinary password change, which needs the current password,
@@ -2133,6 +2134,13 @@ type-checked:
 Rules: the client never prices anything (it sends product IDs and quantities);
 a buyer who may have paid is never asked to pay again; the checkout token is a
 bearer credential and is never logged, put in a URL or sent to analytics.
+
+The Account Payments page also shows the minimal IVANA merchant-verification
+status returned through the WRHSE API: status, whether approval is required,
+and whether the tenant is a legacy account. When approval is required and
+missing, it links to IVANA's merchant-verification page. WRHSE does not receive
+the KYB profile or make the payment-eligibility decision; IVANA enforces that
+gate when creating payment intents.
 
 Checkout does not offer Arc scan to pay. Arc buyers connect MetaMask and
 confirm one atomic USDC payment. A scan session that was already started can
@@ -3141,6 +3149,149 @@ This contract spans the payment server, its buyer clients, and the WRHSE API. Do
 #### Release scenarios
 
 The gate runs the existing WRHSE purchase, publication, and consignment suites; Cradle's token purchase suite; and the payment server's memo, rate snapshot, idempotency, and recovery suites. The tests use mocks and never send real funds. For a controlled release, verify a small payment against each tenant-scoped event feed and application record before raising transaction volume.
+
+### IVANA: merchant verification
+
+_Source: `Projects/ivanaservertenant/MERCHANT-KYB.md`_
+
+### Merchant verification workflow
+
+#### Current implementation boundary
+
+This is a provider-neutral business-profile intake and manual-review workflow.
+It is not automated KYC/KYB, identity verification, sanctions screening, or
+confirmation that IVANA may legally onboard a merchant. It does not collect
+identity documents, beneficial-owner details, dates of birth, or sensitive
+identity numbers. Do not mark a case `VERIFIED` unless an approved operating
+policy and an authorized review process support that decision.
+
+The dashboard collects business type, legal name, registration/residence
+country, operating country, business activity, and optional registration
+number and website. The country choices are the 21 current WRHSE-served codes:
+AE, KE, US, ZA, NG, GB, CA, AU, SG, DE, NL, IE, PT, ES, FR, CH, GH, UG, TZ,
+RW, BR. This is product scope only, not a country approval or licensing list.
+Counsel must determine where IVANA can accept merchants and what evidence is
+required before launch or enforcement.
+
+#### Merchant flow
+
+1. Email confirmation creates the tenant, dashboard session, and a
+   `NOT_STARTED` verification case. No tenant payment API key is created.
+2. The dashboard opens `/merchant-verification`; the merchant can save and
+   submit the profile.
+3. Submission moves the case to `UNDER_REVIEW`. An operator can approve it,
+   reject it, or request more information. Decisions are accepted only for
+   submitted cases. A review note and requested field names are shown to the
+   merchant.
+4. After `VERIFIED`, a new tenant can issue the initial tenant payment API
+   key from the API Keys page. Existing legacy tenants may issue an initial
+   key without KYB approval. Issuance requires the account password, stores
+   only the key hash, and shows the key once. Existing key rotation remains
+   available for tenants whose key was already issued.
+
+The dashboard credential remains usable for the verification flow and
+non-payment dashboard pages. Review status is not mixed with tenant account
+suspension, wallet readiness, or payment settlement.
+
+#### Existing merchants and payment enforcement
+
+The additive migration creates a case with `legacy=true` and
+`LEGACY_UNVERIFIED` for each tenant present when it runs. It does not modify
+tenant IDs, existing API-key hashes, dashboard credentials, wallet
+configuration, or payment history. New signups create non-legacy cases.
+Only explicitly migrated legacy cases are exempt; a missing case is treated
+as `NOT_STARTED` and requires verification until it is classified.
+
+`KYB_ENFORCEMENT_MODE` controls new payment-intent creation and defaults to
+`new_signups`:
+
+- `new_signups`: block new intent creation for non-legacy cases unless status
+  is `VERIFIED`; legacy merchants remain exempt.
+- `all`: block new intent creation for non-legacy cases unless status is
+  `VERIFIED`; legacy merchants remain exempt in every mode.
+- `disabled`: disable the payment-intent status check. Initial API-key
+  issuance requires `VERIFIED` for non-legacy tenants; legacy tenants may
+  issue an initial key without KYB approval.
+
+The check is applied to both IVANA's Solana and EVM payment-intent creation
+paths. Idempotent retrieval of an already-created intent and the existing
+payment/settlement lifecycle remain available; changing a case does not
+retroactively void in-flight or settled payments. Set the environment value
+only after legal/compliance sign-off and restart the service to apply it.
+
+#### Operator review API
+
+The operator endpoints use `KYB_REVIEWER_TOKENS`, a JSON array of unique
+reviewer IDs, high-entropy bearer tokens, and permissions. Give each operator
+their own token and do not share it. `read` grants case-list and case-detail
+access; `review` grants decision access. Keep the token values in the service's
+secret manager, not source control. If not configured, these operator routes
+fail closed while the service remains available. For example, the shape is:
+
+```json
+[
+  {
+    "id": "reviewer-1",
+    "token": "<unique-random-secret-at-least-32-bytes>",
+    "permissions": ["read", "review"]
+  }
+]
+```
+
+The service records the reviewer ID on each new review event; historical
+`admin_token` events remain unattributed. This improves attribution and
+supports separate read/review permissions, but these remain bearer credentials
+and do not provide MFA. `ADMIN_API_TOKEN` continues to protect unrelated
+operator endpoints.
+
+- `GET /api/merchant-kyb?page=1&pageSize=50&status=UNDER_REVIEW` lists cases.
+  `pageSize` is capped at 100. Without a status filter, legacy cases are
+  included.
+- `GET /api/merchant-kyb/:tenantId` returns one case and its status events.
+- `PATCH /api/merchant-kyb/:tenantId` accepts a decision:
+
+```json
+{
+  "status": "NEEDS_INFORMATION",
+  "reasonCode": "BUSINESS_PROFILE_INCOMPLETE",
+  "note": "Please clarify the business activity.",
+  "requestedFields": ["businessActivity"]
+}
+```
+
+Allowed decisions are `VERIFIED`, `NEEDS_INFORMATION`, and `REJECTED`.
+The case must be in `UNDER_REVIEW`; merchants must submit or resubmit the
+profile before an operator can make another decision.
+`reasonCode` is required for the latter two; `note` is required for all
+decisions and is visible in the merchant dashboard, so do not put internal-only
+or unnecessary sensitive information in it. Each successful submission and
+review appends a tenant-scoped status event.
+
+For example, use the individual reviewer's locally configured token without
+placing it in source control or logs:
+
+```powershell
+$reviewerToken = $env:KYB_REVIEWER_TOKEN
+curl.exe -H "Authorization: Bearer $reviewerToken" `
+  "https://ivanaservertenant.onrender.com/api/merchant-kyb?status=UNDER_REVIEW"
+```
+
+#### Deployment
+
+1. Review the migration and take the normal database backup.
+2. Apply pending migrations, including
+   `20261202100000_merchant_kyb_foundation` and
+   `20261204130000_merchant_kyb_reviewer_identity`, with `prisma migrate deploy`
+   as the database owner before deploying the server. Never use
+   `prisma db push`; see `prisma/migrations/README.md`.
+3. Deploy the server and dashboard. Confirm a newly registered tenant has no
+   tenant API key until its case is approved.
+4. Deploy the WRHSE API and client to display only the merchant verification
+   status, legacy flag, and whether the status is currently required. No KYB
+   profile data is returned to WRHSE.
+5. Keep `KYB_ENFORCEMENT_MODE=new_signups` during the initial rollout. Legacy
+   merchants remain exempt from payment and initial-key gates; `all` does not
+   change that exemption.
 
 ---
 

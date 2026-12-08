@@ -5,8 +5,9 @@
 Make merchant KYB the first setup task after IVANA account email confirmation.
 Keep IVANA as the system of record for verification and sensitive evidence.
 Do not add identity documents or compliance fields to WRHSE's public Store
-profile. Release payment access only after the tenant reaches the approved
-state required for its jurisdiction and risk level.
+profile. For tenants subject to an approved KYB policy, release payment access
+only after the tenant reaches the required approved state. Existing legacy
+tenants are currently exempt.
 
 This is an implementation plan, not a legal determination. IVANA's non-custodial
 flow does not by itself establish that IVANA is outside AML/KYB regulation.
@@ -14,6 +15,9 @@ Counsel must classify IVANA's actual activities and legal entities in each
 market before the fields, provider, or enforcement deadline are finalized.
 
 ## Implementation snapshot
+
+Status checked against source code on 2026-12-08. This does not verify
+production deployment or runtime configuration.
 
 The product decisions for the first implementation are: use the 21 current
 WRHSE-served country codes as the profile's selectable scope; defer a
@@ -27,10 +31,16 @@ tenant payment-key issuance only after manual approval for new tenants.
 Existing merchants are backfilled as legacy; KYB remains optional for them,
 and they are not blocked from payment intents or initial API-key issuance,
 regardless of the enforcement mode. IVANA returns only a minimal
-verification status to WRHSE. No identity documents, beneficial-owner data,
-automated verification, sanctions screening, or individual reviewer identity
-system are implemented. The status `VERIFIED` is an operator-entered decision,
-not evidence of an external verification result.
+verification status to WRHSE. The WRHSE API passes only the status, legacy
+flag, and whether approval is required to the storefront; Account Payments
+shows that status and links to the IVANA verification page when action is
+required. WRHSE does not receive the profile or make the eligibility decision.
+No identity documents, beneficial-owner data, automated verification, or
+sanctions screening are implemented. Operator review uses individually
+identified bearer tokens with separate read/review permissions and records
+reviewer IDs on new review events; this does not provide MFA, and historical
+`admin_token` events remain unattributed. The status `VERIFIED` is an
+operator-entered decision, not evidence of an external verification result.
 
 For the API contract, review procedure, enforcement configuration, and safe
 migration/deployment steps, see
@@ -40,12 +50,12 @@ migration/deployment steps, see
 
 The repository map is in [LOCAL-REPOSITORIES.md](LOCAL-REPOSITORIES.md):
 
-| Repository             | Location                                     | Role in this change                                                  |
-| ---------------------- | -------------------------------------------- | -------------------------------------------------------------------- |
-| WRHSE storefront       | `C:\merchantwrhse\wrhseclient`               | Merchant-facing payment setup and optional status/link display       |
-| WRHSE API              | `C:\merchantwrhse\wrhseapi`                  | Stores the merchant's encrypted IVANA tenant key and calls IVANA     |
-| IVANA payments server  | `C:\Projects\ivanaservertenant`              | Owns the IVANA tenant, payment authorization, and proposed KYB state |
-| IVANA tenant dashboard | `C:\DASHBOARDIVANA\ivanaueyetenantdashboard` | Signup continuation, KYB wizard, case status, support actions        |
+| Repository             | Location                                     | Role in this change                                                          |
+| ---------------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
+| WRHSE storefront       | `C:\merchantwrhse\wrhseclient`               | Merchant-facing payment setup with minimal verification status and link      |
+| WRHSE API              | `C:\merchantwrhse\wrhseapi`                  | Stores the merchant's encrypted IVANA tenant key and calls IVANA             |
+| IVANA payments server  | `C:\Projects\ivanaservertenant`              | Owns the IVANA tenant, payment authorization, KYB case, and eligibility gate |
+| IVANA tenant dashboard | `C:\DASHBOARDIVANA\ivanaueyetenantdashboard` | Signup continuation, KYB wizard, case status, support actions                |
 
 Before this implementation, IVANA signup collected a business name, email, and password. Email
 confirmation provisions a tenant, dashboard credential, and tenant API key;
@@ -145,11 +155,17 @@ provider requirement means IVANA must retain documents, treat that as a
 separate privacy/security design with approved retention, deletion, access,
 encryption, data-transfer, and incident-response controls.
 
-## First-run merchant experience
+## Proposed provider-enabled merchant experience (not implemented)
+
+The following describes a possible future provider integration. The current
+implementation is limited to the provider-neutral profile and manual review
+described above; it does not collect identity documents or beneficial-owner
+details, run screening, or launch a verification provider.
 
 1. **Confirm email and create the dashboard session.** Preserve the current
-   email-confirmation and magic-link authentication. After confirmation,
-   route to a new `/onboarding/business` wizard instead of `/apis`.
+   email-confirmation and magic-link authentication. The current dashboard
+   directs new tenants to its provider-neutral `/merchant-verification`
+   workflow; any hosted-provider flow is deferred.
 2. **Choose business type and jurisdiction.** Ask whether the merchant is an
    individual/sole proprietor or registered entity, and capture country of
    registration and principal operating country. Explain why the data is
@@ -171,77 +187,62 @@ encryption, data-transfer, and incident-response controls.
    support contact, and a reason/action summary safe to disclose. Provide
    access to non-payment dashboard pages as policy allows, but do not reveal or
    permit use of a payment API key until the tenant is eligible.
-7. **After approval.** Let the merchant issue/reveal the tenant API key once,
-   then configure wallets/mints and connect the key to WRHSE. This requires
-   changing the current confirm-email contract, which issues the key before
-   any KYB check. Keep an explicit password confirmation for any later key
-   rotation as the existing dashboard does.
+7. **After approval.** The current flow lets an approved new tenant issue the
+   tenant API key once, then configure wallets/mints and connect the key to
+   WRHSE. Key issuance requires password confirmation; existing legacy
+   tenants retain their documented exception.
 
-The wizard is the first required setup step, not a substitute for provider
-review. If approval is asynchronous, users should land on a status page after
-submission rather than repeatedly re-entering documents.
+For any future provider-backed flow, the intake wizard would be the first
+required setup step, not a substitute for provider review. If approval is
+asynchronous, users should land on a status page after submission rather than
+repeatedly re-entering information.
 
 ## IVANA-owned status, data flow, and enforcement
 
-### Source of truth and persistence
+### Current ownership and persistence
 
-- IVANA server owns the case and the final eligibility decision, keyed by
-  `tenant.id`. Do not key authorization by submitted slug, email, WRHSE store
-  country, or a browser-supplied tenant ID.
-- Add an additive KYB case/subject model and explicit state history rather
-  than putting PII in `TenantConfig`. Store provider IDs and verified field
-  results only where needed. Keep provider webhook events idempotent and
-  tenant-bound; verify signatures, timestamp/replay rules, and fetch final
-  decisions server-to-server.
-- Keep `Tenant.accountStatus` (active/suspended/closed) separate from
-  compliance state. Suggested lifecycle: `NOT_STARTED`,
-  `IN_PROGRESS`, `SUBMITTED`, `UNDER_REVIEW`, `NEEDS_INFORMATION`,
-  `VERIFIED`, `REJECTED`, and `SUSPENDED`; represent legacy unverified
-  accounts distinctly from approved ones.
-- Record decision actor/source, reason category, provider/policy version,
-  timestamps, recheck due date, and every status transition. Do not put
-  document numbers, IDs, full provider payloads, or sensitive review notes in
+- IVANA server owns the case and final eligibility decision, keyed by
+  `tenant.id`. Authorization must not depend on submitted slug, email, WRHSE
+  store country, or a browser-supplied tenant ID.
+- The additive case and status-event models are implemented separately from
+  `TenantConfig` and `Tenant.accountStatus`. Legacy unverified accounts have
+  an explicit legacy state; do not treat them as verified.
+- Manual review events record reviewer IDs for newly attributed decisions.
+  Existing `admin_token` events remain unattributed. Reviewer credentials are
+  bearer tokens and do not provide MFA.
+- The current profile does not collect identity documents or beneficial-owner
+  details and has no provider IDs, automated screening, or provider webhooks.
+  These require a separate provider, privacy, and compliance design.
+- Continue using additive Prisma migrations. Do not put document numbers,
+  identity data, full provider payloads, or sensitive review notes in
   ordinary request logs.
-- IVANA schema changes must use the repository's additive Prisma migration
-  workflow. Do not use `prisma db push`: the server README explains that it
-  can drop legacy tables that are not mapped by Prisma.
 
-### API and payment gating
+### Current API and payment gating
 
-- Add dashboard-authenticated endpoints for starting/updating the case,
-  obtaining a provider-hosted session, reading status, and completing
-  follow-up requests. Add a server-to-server signed webhook endpoint for
-  provider results. Scope every operation to `req.dashboardTenant.id`.
-- Add a shared server-side eligibility check at the payment-intent creation
-  boundary. A frontend route guard alone is not enforcement. Return a stable,
-  documented `MERCHANT_VERIFICATION_REQUIRED` response for non-eligible
-  tenants.
-- Do not apply a blanket block in `tenantResolver`: IVANA must still support
-  login, KYB submission/status, support, and permitted read-only access. Define
-  explicitly which payment and money-moving actions require `VERIFIED`.
-- Do not strand buyers whose payment has already started. Preserve retrieval,
-  verification, finalization, settlement, and reconciliation of in-flight
-  intents unless counsel-approved sanctions or legal policy requires a
-  specific hold. Do not retroactively invalidate completed transactions.
-- Do not confuse provider outage with approval. Pending/unknown cases cannot
-  create new payment intents for enforced tenants; already verified cases keep
-  their stored decision while provider availability recovers. Escalations and
-  manual overrides need reason, operator identity, expiry/review, and audit.
-- New signup should receive a dashboard credential for completing KYB, but
-  should not receive a usable tenant API key before approval. After approval,
-  issue one through a password-confirmed, one-time endpoint or a safely
-  adapted existing key-rotation flow. Existing API keys are not recoverable
-  from IVANA's one-way hash; do not attempt to retrieve or re-show them.
+- Dashboard case operations are tenant-scoped. The implemented payment gate
+  checks eligibility when creating new payment intents; dashboard and
+  permitted non-payment access remain available for remediation.
+- Preserve retrieval, verification, finalization, settlement, and
+  reconciliation of in-flight intents. A case change must not retroactively
+  invalidate completed transactions.
+- New tenants receive a dashboard session but no tenant payment API key until
+  manual approval. Key issuance requires password confirmation and is
+  one-time. Existing legacy tenants may issue an initial key without KYB
+  approval; their existing keys remain usable under the documented legacy
+  exemption.
+- The IVANA server guide documents enforcement modes, endpoints, migrations,
+  reviewer tokens, and deployment sequence. Provider-hosted sessions,
+  provider outage handling, and automated screening are not implemented.
 
 ### WRHSE boundary
 
-WRHSE's API currently stores the tenant API key encrypted and calls IVANA's
-`/tenants/me?include=paymentSetup` to check wallet readiness. Keep all KYB PII
-and documents in IVANA/provider systems. If WRHSE needs to guide merchants,
-add only a minimal status/readiness value and IVANA dashboard URL to that
-existing server-to-server response, then display it in
-`src/pages/AccountPayments/`. Do not use the WRHSE key-binding endpoint as a
-KYB decision point: IVANA must enforce payment eligibility directly.
+WRHSE's API stores the tenant API key encrypted and calls IVANA's
+`/tenants/me?include=paymentSetup` endpoint. It forwards only the minimal
+verification status, legacy flag, and required flag; the storefront displays
+these in `src/pages/AccountPayments/` and links to IVANA when approval is
+required. KYB profile data and documents stay in IVANA/provider systems. The
+WRHSE key-binding endpoint is not a KYB decision point: IVANA enforces payment
+eligibility directly.
 
 Any optional response field must stay backward-compatible and be reflected in
 `wrhseapi/docs/openapi.json`, generated types, and the storefront's API tests.
@@ -289,44 +290,45 @@ Never infer approval from a previously configured wallet, past successful
 payments, a WRHSE store approval, an existing API key, or an account display
 name.
 
-## Delivery sequence and acceptance checks
+## Delivery status and remaining checks
 
-1. **Compliance decisions:** counsel maps services/jurisdictions, legal basis,
+1. **Compliance decisions (outstanding):** counsel maps services/jurisdictions, legal basis,
    required evidence, approval standards, reporting obligations, retention,
    and merchant/payment restrictions. Compliance owner signs the policy and
    provider requirements.
-2. **Provider and privacy design:** compare vendors for business/UBO coverage
+2. **Provider and privacy design (deferred):** compare vendors for business/UBO coverage
    in approved markets, hosted capture, screening, decision webhooks,
    auditability, data location/transfers, deletion/retention, security,
    support, and cost. Complete security, privacy, and vendor review before
    sending real merchant data.
-3. **IVANA server:** additive schema/migrations; case APIs and provider
-   integration; audited state machine; eligibility service; status/readiness
-   response; exact enforcement and in-flight exceptions. Add migration,
-   state-transition, webhook replay/tenant-isolation, unauthorized-access,
-   no-PII-log, and payment-gating tests.
-4. **IVANA dashboard:** onboarding route after email confirmation; localized,
-   accessible draft/resume wizard; conditional fields; hosted verification;
-   status/action page; support path; issuance of API key only after
-   eligibility. Test new signup, reload/resume, declined/needs-info/pending,
-   provider outage, and existing login routes.
-5. **WRHSE integration (minimal):** optionally show IVANA verification status
-   and link on `AccountPayments`; keep documents and decisioning out of
-   WRHSE. Test old IVANA responses, missing key, invalid key, provider
-   unavailable, and each status without exposing secrets.
-6. **Rollout:** new signups first; existing accounts in observed and staged
-   cohorts; publish merchant support material; monitor conversion, review
-   time, false positives, webhook lag, denied-intent rates, and settlement
-   continuity. Enable enforcement only after sign-off and tested recovery.
+3. **IVANA server (foundation implemented):** case state, manual review,
+   reviewer-token permissions and audit identity, new-tenant key issuance
+   gating, payment-intent eligibility checks, and minimal status/readiness
+   response. Provider integration, screening, and legal policy remain
+   outstanding.
+4. **IVANA dashboard (foundation implemented):** provider-neutral business
+   profile, case status, and key issuance after approval for new tenants.
+   Hosted verification and document/beneficial-owner collection are not
+   implemented.
+5. **WRHSE integration (implemented):** the API forwards only status, legacy,
+   and required flags; Account Payments displays the status and IVANA link.
+   Existing response compatibility and client status rendering have focused
+   tests.
+6. **Rollout (not verified here):** the source default is
+   `KYB_ENFORCEMENT_MODE=new_signups`; legacy merchants remain exempt. Verify
+   the deployed environment and migration state separately before making
+   claims about production enforcement. Monitor conversion, review time,
+   false positives, webhook lag, denied-intent rates, and settlement
+   continuity when operating a rollout.
 
 Release order and cross-repo contracts must follow
 [`WORK-SEPARATION.md`](WORK-SEPARATION.md): IVANA database/API first, then
 dependent dashboard and WRHSE UI/API changes. Keep each API response additive
-until all deployed callers are compatible. The implementation snapshot above
-describes the provider-neutral foundation; provider selection, country/legal
-approval, and deployment remain outstanding. Existing-account KYB is optional
-and does not block payment access; changing that policy requires a new
-decision.
+until all deployed callers are compatible. The provider-neutral foundation is
+implemented; provider selection and country/legal approval remain outstanding.
+Production deployment and runtime enforcement were not independently checked
+for this update. Existing-account KYB is optional and does not block payment
+access; changing that policy requires a new decision.
 
 ## Decisions required before production enforcement
 

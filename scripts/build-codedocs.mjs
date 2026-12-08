@@ -69,6 +69,7 @@ const GROUPS = [
       ["Storefront (wrhseclient): Cinema", "client", "docs/CINEMA.md"],
       ["Admin (wrhseadmin): code spec", "admin", "docs/CODE-SPEC.md"],
       ["IVANA: payment contract v2", "ivana", "scripts/PAYMENT_CONTRACT_V2.md"],
+      ["IVANA: merchant verification", "ivana", "MERCHANT-KYB.md"],
     ],
   },
   {

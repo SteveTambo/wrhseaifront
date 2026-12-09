@@ -48,3 +48,6 @@ android/.kotlin/
 /BusinessDocs/.work/
 /android/
 /.env.production
+
+# Investor and business documents stay local, outside source control
+/BusinessDocs/

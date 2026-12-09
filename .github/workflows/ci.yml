@@ -28,6 +28,7 @@ jobs:
           repository: SteveTambo/wrhseaiback
           ref: main
           path: wrhseapi
+          token: ${{ secrets.WRHSE_API_READ_TOKEN }}
 
       - uses: actions/setup-node@v4
         with:

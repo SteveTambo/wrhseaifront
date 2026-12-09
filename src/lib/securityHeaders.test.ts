@@ -1,7 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { applySecurityHeaders } from "./securityHeaders.js";
+import {
+  applySecurityHeaders,
+  securityHeadersMiddleware,
+} from "./securityHeaders.js";
 
 describe("Content-Security-Policy", () => {
+  it("allows the local Lighthouse API only when its server opts in", () => {
+    const getPolicy = (allowLighthouseMockApi: boolean) => {
+      const headers = new Map<string, string>();
+      const middleware = securityHeadersMiddleware({
+        isProd: true,
+        allowLighthouseMockApi,
+      });
+      middleware(
+        {} as never,
+        {
+          setHeader: (name: string, value: string) => headers.set(name, value),
+        } as never,
+        () => undefined,
+      );
+      return headers.get("Content-Security-Policy") || "";
+    };
+
+    expect(getPolicy(false)).not.toContain("http://127.0.0.1:4175");
+    expect(getPolicy(true)).toContain(
+      "connect-src http://127.0.0.1:4175 'self'",
+    );
+  });
+
   it("allows WalletConnect verification frames without broadening frame sources", () => {
     const response = applySecurityHeaders(new Response("page"));
     const csp = response.headers.get("Content-Security-Policy") || "";

@@ -34,14 +34,21 @@ export const SECURITY_HEADERS = /** @type {Record<string, string>} */ ({
 /**
  * Express middleware. CSP only in production, because Vite's dev server
  * needs inline scripts and an HMR websocket.
- * @param {{ isProd?: boolean }} [options]
+ * @param {{ isProd?: boolean, allowLighthouseMockApi?: boolean }} [options]
  * @returns {import("express").RequestHandler}
  */
-export function securityHeadersMiddleware({ isProd = true } = {}) {
+export function securityHeadersMiddleware({
+  isProd = true,
+  allowLighthouseMockApi = false,
+} = {}) {
   return function securityHeaders(req, res, next) {
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
       if (name === "Content-Security-Policy" && !isProd) continue;
-      res.setHeader(name, value);
+      const headerValue =
+        name === "Content-Security-Policy" && allowLighthouseMockApi
+          ? value.replace("connect-src ", "connect-src http://127.0.0.1:4175 ")
+          : value;
+      res.setHeader(name, headerValue);
     }
     // HSTS only over real HTTPS; sending it on localhost would break http dev.
     if (isProd && req.secure) {

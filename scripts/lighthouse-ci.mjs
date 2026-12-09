@@ -226,7 +226,7 @@ try {
   throw error;
 }
 
-const webServer = spawn(process.execPath, ["server.js"], {
+const webServer = spawn(process.execPath, ["server.js", "--lighthouse-ci"], {
   cwd: root,
   env: { ...environment, NODE_ENV: "production", PORT: "4174" },
   stdio: "inherit",

@@ -20,6 +20,7 @@ export async function createServer({
   start = true,
   port: listenPort = port,
   trustProxy = process.env.TRUST_PROXY || false,
+  allowLighthouseMockApi = false,
 } = {}) {
   const app = express();
 
@@ -32,7 +33,12 @@ export async function createServer({
   app.set("trust proxy", trustProxy === "false" ? false : trustProxy);
 
   // Before every route, so the manifest endpoint and SSR both get headers.
-  app.use(securityHeadersMiddleware({ isProd: production }));
+  app.use(
+    securityHeadersMiddleware({
+      isProd: production,
+      allowLighthouseMockApi,
+    }),
+  );
 
   let vite;
   if (!production) {
@@ -149,10 +155,11 @@ if (
   // `npm run serve` serves the production build, so only an explicit
   // NODE_ENV=development gets the Vite middleware. Defaulting on an unset
   // NODE_ENV would ship without CSP or HSTS.
-  createServer({ production: process.env.NODE_ENV !== "development" }).catch(
-    (err) => {
-      console.error(err?.stack || err);
-      process.exit(1);
-    },
-  );
+  createServer({
+    production: process.env.NODE_ENV !== "development",
+    allowLighthouseMockApi: process.argv.includes("--lighthouse-ci"),
+  }).catch((err) => {
+    console.error(err?.stack || err);
+    process.exit(1);
+  });
 }

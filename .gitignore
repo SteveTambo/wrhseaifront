@@ -47,3 +47,4 @@ android/.kotlin/
 # Temporary business document probes and generated inspection files
 /BusinessDocs/.work/
 /android/
+/.env.production

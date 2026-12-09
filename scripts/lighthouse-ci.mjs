@@ -31,7 +31,16 @@ if (!routes.length || !profiles.length || !Number.isInteger(runs) || runs < 1) {
 }
 const environment = {
   ...process.env,
+  // Client-only routes run the same required-config guard as production.
   VITE_API_URL: `http://127.0.0.1:${apiPort}/api`,
+  VITE_CREATE_INTENT_URL: `http://127.0.0.1:${apiPort}/api/webthree/create-payment-intent`,
+  VITE_PAYMENTS_API_URL: `http://127.0.0.1:${apiPort}/api`,
+  VITE_SOLANA_CLUSTER: "mainnet",
+  VITE_SOLANA_RPC: "https://api.mainnet-beta.solana.com",
+  VITE_USDC_MINT_ADDRESS: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  VITE_PUBLIC_SITE_URL: "http://127.0.0.1:4174",
+  VITE_CLOUDINARY_CLOUD_NAME: "lighthouse",
+  VITE_CLOUDINARY_UPLOAD_PRESET: "lighthouse",
   VITE_EVM_CHECKOUT: "false",
   VITE_SENTRY_DSN: "",
 };

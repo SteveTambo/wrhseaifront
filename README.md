@@ -10,7 +10,7 @@ The public web client for WRHSE: a merchant storefront and workspace for catalog
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `wrhseclient` (this repository) | Storefront, buyer accounts, merchant workspace, checkout UI, ticket and collection QR flows                                   | React 18, Vite, Redux, TanStack Query; Cloudflare Worker `wrhseaifront` |
 | `wrhseapi`                      | Catalog, stores, merchant accounts, server-side tenant-key mapping, orders, checkout intents and settlement-to-order recovery | Express, Prisma and PostgreSQL; deployed separately on Render           |
-| IVANA payments service          | Tenant wallet and mint configuration, payment intents, quote and transaction validation, settlement events                    | Separate multitenant payments service                                   |
+| IVANA payments service          | Tenant wallet and mint configuration, payment intents, quote and transaction validation, settlement events                    | Multitenant payments service                                   |
 
 The client prerenders public stores and products during the build. Cloudflare serves those files directly; the Worker renders dynamic routes and provides the client-side connector and manifest endpoints. `server.js` runs the same server-rendering path through Express for local serving and preview.
 

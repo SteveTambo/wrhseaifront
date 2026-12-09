@@ -31,7 +31,7 @@ For the Crypto World's Fair submission, see the [dated development disclosure](H
 
 ## Checkout paths
 
-- **Solana:** The native checkout path. Desktop buyers can pay with a connected wallet or use scan-to-pay. The Solana cluster is selected by deployment configuration; a prior mainnet transaction does not establish the network used by every current deployment.
+- **Solana:** The native checkout path. The live `wrhse.top` storefront and the APK currently linked above are both configured for **Solana Devnet** (verified from their deployed frontend bundles on 2026-12-09). For a test checkout, use a wallet switched to Devnet and Devnet USDC; a Mainnet wallet or token will not match these deployments. Cluster configuration can change on a future release, so verify the deployment bundle when judging against a later build.
 - **Arc:** The current WRHSE EVM design is Arc Testnet and USDC only. It is feature-gated by `VITE_EVM_CHECKOUT` and `VITE_ARC_CHECKOUT`, uses MetaMask with one EIP-5792 atomic batch for exact approval and quote-bound payment, and does not offer new Arc scan-to-pay checkouts. An already-issued Arc scan session can still be resumed.
 - **Base and Polygon:** Compatibility code for other integrations; they are not current WRHSE buyer-facing checkout options or Arc fallbacks.
 

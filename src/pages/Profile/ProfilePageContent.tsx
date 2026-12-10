@@ -86,7 +86,11 @@ function ProfileNavigationTabs({
 interface ProfilePageContentProps
   extends ProfileNavigationTabsProps, ProfileFormHandlers {
   profileForm: AccountSettingsTabProps["profileForm"];
-  currentUser: { username?: string; rewardPoints?: number } | null;
+  currentUser: {
+    username?: string;
+    rewardPoints?: number;
+    accountMode?: "CONSUMER" | "BUSINESS" | null;
+  } | null;
   profileAction: AccountSettingsTabProps["profileAction"];
   onRewardsClaimed?: ComponentProps<typeof WalletPanel>["onRewardsClaimed"];
   emailChangeRequest: AccountSettingsTabProps["emailChangeRequest"];
@@ -161,6 +165,7 @@ export default function ProfilePageContent(props: ProfilePageContentProps) {
         {activeTab === "account" ? (
           <AccountSettingsTab
             profileForm={profileForm}
+            accountMode={currentUser?.accountMode}
             handleProfileSubmit={handleProfileSubmit}
             handleProfileChange={handleProfileChange}
             emailChangeRequest={emailChangeRequest}

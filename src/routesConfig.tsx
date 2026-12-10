@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type ComponentType } from "react";
 import {
-  Navigate,
   useLocation,
   useNavigationType,
   type RouteObject,
@@ -11,6 +10,7 @@ import BusinessAccountRoute from "./components/Auth/BusinessAccountRoute";
 import RouteError from "./components/RouteError/RouteError";
 import { lazyRoute } from "./lib/lazyRoute";
 import customerAccountRoutes from "./routes/CustomerAccountRoutes";
+import customerWorkspacePreviewRoutes from "./pages/CustomerWorkspace/CustomerWorkspacePreviewRoutes";
 
 const ClientHome = lazyRoute(() => import("./pages/Home/Home"));
 const ClientArea = lazyRoute(() => import("./pages/Area/Area"));
@@ -50,15 +50,6 @@ const AccountModeOnboarding = lazyRoute(
   () => import("./pages/AccountModeOnboarding/AccountModeOnboarding"),
 );
 const Wishlist = lazyRoute(() => import("./pages/Wishlist/Wishlist"));
-const CustomerWorkspace = lazyRoute(
-  () => import("./pages/CustomerWorkspace/CustomerWorkspace"),
-);
-const CustomerWorkspacePreviewPanel = lazyRoute(
-  () => import("./pages/CustomerWorkspace/CustomerWorkspacePreviewPanel"),
-);
-const CustomerAgentDocs = lazyRoute(
-  () => import("./pages/CustomerWorkspace/CustomerAgentDocs"),
-);
 const TeamWorkspaceLayout = lazyRoute(
   () => import("./pages/Profile/TeamWorkspaceLayout"),
 );
@@ -373,22 +364,7 @@ const clientChildren = createSharedChildren({
 });
 if (import.meta.env.DEV) {
   clientChildren.push({ path: "/wishlist-preview", element: <Wishlist /> });
-  clientChildren.push({
-    path: "/customer-workspace-preview",
-    element: <CustomerWorkspace previewMode />,
-    children: [
-      { index: true, element: <Navigate to="agents" replace /> },
-      {
-        path: "agents",
-        element: <CustomerWorkspacePreviewPanel />,
-      },
-      {
-        path: "messages",
-        element: <CustomerWorkspacePreviewPanel section="messages" />,
-      },
-      { path: "docs", element: <CustomerAgentDocs /> },
-    ],
-  });
+  clientChildren.push(...customerWorkspacePreviewRoutes);
   clientChildren.push({
     path: "/discount-preview",
     element: <DiscountPreview />,

@@ -88,6 +88,164 @@ function WorkspacePreviewHeader({
   );
 }
 
+function PreviewMessages() {
+  return (
+    <section
+      className="customerWorkspaceMockSection"
+      aria-labelledby="previewMessagesHeading"
+    >
+      <div className="customerWorkspaceMockSectionHeading">
+        <div>
+          <span className="customerWorkspaceMockEyebrow">INBOX</span>
+          <h2 id="previewMessagesHeading">Recent conversations</h2>
+        </div>
+        <span className="customerWorkspaceMockCount">2</span>
+      </div>
+      <ul className="customerWorkspaceMockMessages">
+        {mockMessages.map((message) => (
+          <li key={message.store}>
+            <span className="customerWorkspaceMockMessageAvatar">
+              {message.store.slice(0, 1)}
+            </span>
+            <span className="customerWorkspaceMockMessageBody">
+              <span className="customerWorkspaceMockMessageMeta">
+                <strong>{message.store}</strong>
+                <time>{message.time}</time>
+              </span>
+              <strong>{message.subject}</strong>
+              <span>{message.preview}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function PreviewStats() {
+  return (
+    <section
+      className="customerWorkspaceMockStats"
+      aria-label="Workspace overview"
+    >
+      <article>
+        <span className="customerWorkspaceMockStatIcon">
+          <SmartToyOutlined aria-hidden="true" />
+        </span>
+        <span className="customerWorkspaceMockStatLabel">
+          Active integrations
+        </span>
+        <strong>2</strong>
+        <span className="customerWorkspaceMockStatNote">Both connected</span>
+      </article>
+      <article>
+        <span className="customerWorkspaceMockStatIcon">
+          <KeyOutlined aria-hidden="true" />
+        </span>
+        <span className="customerWorkspaceMockStatLabel">
+          Requests this month
+        </span>
+        <strong>248</strong>
+        <span className="customerWorkspaceMockStatNote">
+          Across your agents
+        </span>
+      </article>
+      <article>
+        <span className="customerWorkspaceMockStatIcon">
+          <ScheduleOutlined aria-hidden="true" />
+        </span>
+        <span className="customerWorkspaceMockStatLabel">Last activity</span>
+        <strong className="customerWorkspaceMockStatTime">2 min</strong>
+        <span className="customerWorkspaceMockStatNote">Just now</span>
+      </article>
+    </section>
+  );
+}
+
+function PreviewAgents() {
+  return (
+    <section
+      className="customerWorkspaceMockSection"
+      aria-labelledby="previewAgentsHeading"
+    >
+      <div className="customerWorkspaceMockSectionHeading">
+        <div>
+          <span className="customerWorkspaceMockEyebrow">YOUR CONNECTIONS</span>
+          <h2 id="previewAgentsHeading">Connected agents</h2>
+        </div>
+        <span className="customerWorkspaceMockCount">2</span>
+      </div>
+      <ul className="customerWorkspaceMockAgents">
+        {mockAgents.map((agent) => (
+          <li key={agent.name}>
+            <div className="customerWorkspaceMockAgentTop">
+              <div className="customerWorkspaceMockAgentIdentity">
+                <span className="customerWorkspaceMockAgentIcon">
+                  <SmartToyOutlined aria-hidden="true" />
+                </span>
+                <span>
+                  <strong>{agent.name}</strong>
+                  <small>{agent.detail}</small>
+                </span>
+              </div>
+              <span className="customerWorkspaceMockStatus">
+                <CheckCircleOutlineRounded aria-hidden="true" />
+                Connected
+              </span>
+            </div>
+            <div className="customerWorkspaceMockAgentDetails">
+              <span className="customerWorkspaceMockKey">
+                <KeyOutlined aria-hidden="true" />
+                {agent.key}
+              </span>
+              <span className="customerWorkspaceMockScopes">
+                {agent.scopes.map((scope) => (
+                  <span key={scope}>{scope}</span>
+                ))}
+              </span>
+              <span className="customerWorkspaceMockLastUsed">
+                <ScheduleOutlined aria-hidden="true" />
+                Used {agent.lastUsed}
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function PreviewActivity() {
+  return (
+    <section
+      className="customerWorkspaceMockSection customerWorkspaceMockActivity"
+      aria-labelledby="previewActivityHeading"
+    >
+      <div className="customerWorkspaceMockSectionHeading">
+        <div>
+          <span className="customerWorkspaceMockEyebrow">LAST 30 DAYS</span>
+          <h2 id="previewActivityHeading">Recent activity</h2>
+        </div>
+        <span className="customerWorkspaceMockActivityTotal">248 requests</span>
+      </div>
+      <ul>
+        {mockActivity.map((item) => (
+          <li key={item.title}>
+            <span className="customerWorkspaceMockActivityMark">
+              <CheckCircleOutlineRounded aria-hidden="true" />
+            </span>
+            <span>
+              <strong>{item.title}</strong>
+              <small>{item.detail}</small>
+            </span>
+            <time>{item.time}</time>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function CustomerWorkspacePreviewPanel({
   section = "agents",
 }: {
@@ -107,156 +265,12 @@ export default function CustomerWorkspacePreviewPanel({
         }
       />
       {isMessages ? (
-        <section
-          className="customerWorkspaceMockSection"
-          aria-labelledby="previewMessagesHeading"
-        >
-          <div className="customerWorkspaceMockSectionHeading">
-            <div>
-              <span className="customerWorkspaceMockEyebrow">INBOX</span>
-              <h2 id="previewMessagesHeading">Recent conversations</h2>
-            </div>
-            <span className="customerWorkspaceMockCount">2</span>
-          </div>
-          <ul className="customerWorkspaceMockMessages">
-            {mockMessages.map((message) => (
-              <li key={message.store}>
-                <span className="customerWorkspaceMockMessageAvatar">
-                  {message.store.slice(0, 1)}
-                </span>
-                <span className="customerWorkspaceMockMessageBody">
-                  <span className="customerWorkspaceMockMessageMeta">
-                    <strong>{message.store}</strong>
-                    <time>{message.time}</time>
-                  </span>
-                  <strong>{message.subject}</strong>
-                  <span>{message.preview}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <PreviewMessages />
       ) : (
         <>
-          <section
-            className="customerWorkspaceMockStats"
-            aria-label="Workspace overview"
-          >
-            <article>
-              <span className="customerWorkspaceMockStatIcon">
-                <SmartToyOutlined aria-hidden="true" />
-              </span>
-              <span className="customerWorkspaceMockStatLabel">
-                Active integrations
-              </span>
-              <strong>2</strong>
-              <span className="customerWorkspaceMockStatNote">
-                Both connected
-              </span>
-            </article>
-            <article>
-              <span className="customerWorkspaceMockStatIcon">
-                <KeyOutlined aria-hidden="true" />
-              </span>
-              <span className="customerWorkspaceMockStatLabel">
-                Requests this month
-              </span>
-              <strong>248</strong>
-              <span className="customerWorkspaceMockStatNote">
-                Across your agents
-              </span>
-            </article>
-            <article>
-              <span className="customerWorkspaceMockStatIcon">
-                <ScheduleOutlined aria-hidden="true" />
-              </span>
-              <span className="customerWorkspaceMockStatLabel">
-                Last activity
-              </span>
-              <strong className="customerWorkspaceMockStatTime">2 min</strong>
-              <span className="customerWorkspaceMockStatNote">Just now</span>
-            </article>
-          </section>
-          <section
-            className="customerWorkspaceMockSection"
-            aria-labelledby="previewAgentsHeading"
-          >
-            <div className="customerWorkspaceMockSectionHeading">
-              <div>
-                <span className="customerWorkspaceMockEyebrow">
-                  YOUR CONNECTIONS
-                </span>
-                <h2 id="previewAgentsHeading">Connected agents</h2>
-              </div>
-              <span className="customerWorkspaceMockCount">2</span>
-            </div>
-            <ul className="customerWorkspaceMockAgents">
-              {mockAgents.map((agent) => (
-                <li key={agent.name}>
-                  <div className="customerWorkspaceMockAgentTop">
-                    <div className="customerWorkspaceMockAgentIdentity">
-                      <span className="customerWorkspaceMockAgentIcon">
-                        <SmartToyOutlined aria-hidden="true" />
-                      </span>
-                      <span>
-                        <strong>{agent.name}</strong>
-                        <small>{agent.detail}</small>
-                      </span>
-                    </div>
-                    <span className="customerWorkspaceMockStatus">
-                      <CheckCircleOutlineRounded aria-hidden="true" />
-                      Connected
-                    </span>
-                  </div>
-                  <div className="customerWorkspaceMockAgentDetails">
-                    <span className="customerWorkspaceMockKey">
-                      <KeyOutlined aria-hidden="true" />
-                      {agent.key}
-                    </span>
-                    <span className="customerWorkspaceMockScopes">
-                      {agent.scopes.map((scope) => (
-                        <span key={scope}>{scope}</span>
-                      ))}
-                    </span>
-                    <span className="customerWorkspaceMockLastUsed">
-                      <ScheduleOutlined aria-hidden="true" />
-                      Used {agent.lastUsed}
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section
-            className="customerWorkspaceMockSection customerWorkspaceMockActivity"
-            aria-labelledby="previewActivityHeading"
-          >
-            <div className="customerWorkspaceMockSectionHeading">
-              <div>
-                <span className="customerWorkspaceMockEyebrow">
-                  LAST 30 DAYS
-                </span>
-                <h2 id="previewActivityHeading">Recent activity</h2>
-              </div>
-              <span className="customerWorkspaceMockActivityTotal">
-                248 requests
-              </span>
-            </div>
-            <ul>
-              {mockActivity.map((item) => (
-                <li key={item.title}>
-                  <span className="customerWorkspaceMockActivityMark">
-                    <CheckCircleOutlineRounded aria-hidden="true" />
-                  </span>
-                  <span>
-                    <strong>{item.title}</strong>
-                    <small>{item.detail}</small>
-                  </span>
-                  <time>{item.time}</time>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <PreviewStats />
+          <PreviewAgents />
+          <PreviewActivity />
         </>
       )}
       <p className="customerWorkspaceMockNotice">

@@ -96,4 +96,21 @@ describe("CartDetailsStep: the delivery address prompt", () => {
       screen.getByText(/saved delivery details could not be loaded/i),
     ).toBeInTheDocument();
   });
+
+  it("shows a progress bar while saved checkout details are loading", () => {
+    render(<CartDetailsStep {...base} deliveryProfileLoading />);
+
+    expect(
+      screen.getByRole("progressbar", {
+        name: "Loading your saved checkout details…",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("groups delivery inputs into contact and address sections", () => {
+    render(<CartDetailsStep {...base} />);
+
+    expect(screen.getByText("Contact details")).toBeInTheDocument();
+    expect(screen.getByText("Delivery address")).toBeInTheDocument();
+  });
 });

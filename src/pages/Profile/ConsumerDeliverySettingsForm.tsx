@@ -51,27 +51,39 @@ function AutofillCheckoutsControl({
 }) {
   const { t } = useTranslation();
   return (
-    <FormControlLabel
-      control={
-        <Checkbox
-          checked={checked}
-          onChange={(event) => onChange(event.target.checked)}
-          disabled={disabled}
-          size="small"
-        />
-      }
-      label={
-        <Box>
-          <Typography variant="body2">
-            {t("profile.delivery.autofillTitle")}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {t("profile.delivery.autofillDescription")}
-          </Typography>
-        </Box>
-      }
-      sx={{ alignItems: "flex-start", mx: 0, mb: 2 }}
-    />
+    <Box
+      className={`deliveryAutofillOption${checked ? " deliveryAutofillOptionChecked" : ""}`}
+    >
+      <FormControlLabel
+        className="deliveryAutofillControl"
+        control={
+          <Checkbox
+            checked={checked}
+            onChange={(event) => onChange(event.target.checked)}
+            disabled={disabled}
+            size="small"
+          />
+        }
+        label={
+          <Box className="deliveryAutofillCopy">
+            <Typography
+              className="deliveryAutofillTitle"
+              variant="subtitle2"
+              fontWeight={700}
+            >
+              {t("profile.delivery.autofillTitle")}
+            </Typography>
+            <Typography
+              className="deliveryAutofillDescription"
+              variant="body2"
+              color="text.secondary"
+            >
+              {t("profile.delivery.autofillDescription")}
+            </Typography>
+          </Box>
+        }
+      />
+    </Box>
   );
 }
 

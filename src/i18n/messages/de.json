@@ -118,6 +118,9 @@
     "details": {
       "attendeeTitle": "Teilnehmerdetails",
       "optionalNote": "Optional. Teilen Sie Ihre Daten nur mit, wenn Sie einen Beleg per email erhalten möchten oder wenn der Verkäufer Sie erreichen oder beliefern soll.",
+      "contactSection": "Kontaktdaten",
+      "deliverySection": "Lieferadresse",
+      "autofillLoading": "Ihre gespeicherten Checkout-Daten werden geladen…",
       "noAddressNote": "Keine Adresse angegeben. Der Verkäufer kann diese Bestellung nur liefern, wenn Sie hier eine Adresse hinzufügen oder mit ihm eine Abholung vereinbaren.",
       "noContactNote": "Keine Adresse oder Kontakt angegeben. Der Verkäufer kann diese Bestellung nicht liefern oder Sie diesbezüglich nicht erreichen.",
       "orderTitle": "Bestelldetails",

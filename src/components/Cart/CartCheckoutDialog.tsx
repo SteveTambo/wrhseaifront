@@ -88,6 +88,8 @@ export interface CartCheckoutDialogProps {
   countryEligible: boolean | null;
   locationsFailed: boolean;
   deliveryProfileLoadError?: boolean;
+  deliveryProfileLoading?: boolean;
+  deliveryProfileAutofilled?: boolean;
   provinces: Array<{ isoCode: string; name: string }>;
   cities: string[];
   consentAccepted: boolean;
@@ -264,6 +266,8 @@ export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
     countryEligible,
     locationsFailed,
     deliveryProfileLoadError,
+    deliveryProfileLoading,
+    deliveryProfileAutofilled,
     provinces,
     cities,
     consentAccepted,
@@ -332,6 +336,8 @@ export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
           countryEligible={countryEligible}
           locationsFailed={locationsFailed}
           deliveryProfileLoadError={deliveryProfileLoadError}
+          deliveryProfileLoading={deliveryProfileLoading}
+          deliveryProfileAutofilled={deliveryProfileAutofilled}
           loading={loading}
           provinces={provinces}
           cities={cities}

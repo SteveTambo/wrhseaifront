@@ -56,6 +56,7 @@ function AccountIdentityActions({
 
 export interface AccountSettingsTabProps extends ProfileFormHandlers {
   profileForm: { username: string; email: string };
+  accountMode?: "CONSUMER" | "BUSINESS" | null;
   emailChangeRequest: ReturnType<typeof buildEmailChangeRequest>;
   profileAction: AsyncActionState<string>;
   passwordAction: AsyncActionState<string>;
@@ -70,6 +71,7 @@ export interface AccountSettingsTabProps extends ProfileFormHandlers {
 export function AccountSettingsTab(props: AccountSettingsTabProps) {
   const {
     profileForm,
+    accountMode,
     handleProfileSubmit,
     handleProfileChange,
     emailChangeRequest,
@@ -103,6 +105,20 @@ export function AccountSettingsTab(props: AccountSettingsTabProps) {
             value={profileForm.email}
             InputProps={{ readOnly: true }}
             helperText={t("profile.account.emailHelp")}
+          />
+          <TextField
+            fullWidth
+            margin="dense"
+            label={t("profile.account.accountType")}
+            value={
+              accountMode === "BUSINESS"
+                ? t("profile.account.businessAccount")
+                : accountMode === "CONSUMER"
+                  ? t("profile.account.consumerAccount")
+                  : t("profile.account.accountTypeUnset")
+            }
+            InputProps={{ readOnly: true }}
+            helperText={t("profile.account.accountTypeHelp")}
           />
         </div>
         <AccountIdentityActions

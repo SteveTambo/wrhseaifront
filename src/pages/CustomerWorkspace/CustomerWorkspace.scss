@@ -26,11 +26,12 @@
   h1 {
     margin: 7px 0 0;
     color: var(--color-ink);
-    font-family: inherit;
+    font-family: "08 Underground", sans-serif;
     font-size: clamp(1.75rem, 3vw, 2.25rem);
-    font-weight: 750;
-    letter-spacing: -0.035em;
+    font-weight: 400;
+    letter-spacing: 0.04em;
     line-height: 1.15;
+    text-transform: lowercase;
   }
 
   .merchantDocsEyebrow {

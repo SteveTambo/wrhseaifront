@@ -11,13 +11,14 @@ type TeamPayload =
   | { data?: TeamMember[]; members?: TeamMember[]; teamMembers?: TeamMember[] };
 import type { Identifier } from "./requestTypes";
 import type { components } from "./generated/wrhseApiTypes";
+import type { components as deliveryComponents } from "./generated/consumerDeliveryTypes";
 import { http as client } from "./httpClient";
 
 const MAX_TEAM_PAGES = 1000;
 
 export type TeamWorkspace = components["schemas"]["TeamWorkspace"];
 export type ConsumerDeliveryDetails =
-  components["schemas"]["ConsumerDeliveryDetails"];
+  deliveryComponents["schemas"]["ConsumerDeliveryDetails"];
 
 export async function fetchTeamWorkspaces({
   signal,

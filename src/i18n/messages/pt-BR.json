@@ -118,6 +118,9 @@
     "details": {
       "attendeeTitle": "Detalhes do participante",
       "optionalNote": "Opcional. Compartilhe seus dados apenas se quiser receber o recibo por e-mail, ou ser contatado ou receber a entrega pelo vendedor.",
+      "contactSection": "Dados de contato",
+      "deliverySection": "Endereço de entrega",
+      "autofillLoading": "Carregando seus dados de checkout salvos…",
       "noAddressNote": "Nenhum endereço informado. O vendedor só poderá entregar este pedido se você adicionar um aqui ou combinar a retirada com ele.",
       "noContactNote": "Nenhum endereço ou contato informado. O vendedor não poderá entregar este pedido nem falar com você sobre ele.",
       "orderTitle": "Detalhes do pedido",

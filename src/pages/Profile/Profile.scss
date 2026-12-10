@@ -93,6 +93,58 @@
   }
 }
 
+.deliveryAutofillOption {
+  margin-top: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-neutral);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+
+  &:hover {
+    border-color: var(--color-ink-muted);
+  }
+
+  &:focus-within {
+    outline: 3px solid var(--color-chat-border);
+    outline-offset: 2px;
+  }
+
+  .deliveryAutofillControl {
+    align-items: flex-start;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 14px 16px;
+    width: 100%;
+  }
+
+  .MuiCheckbox-root {
+    margin: -5px 8px 0 -9px;
+  }
+
+  .MuiFormControlLabel-label,
+  .deliveryAutofillCopy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .deliveryAutofillTitle {
+    color: var(--color-ink);
+    line-height: 1.4;
+  }
+
+  .deliveryAutofillDescription {
+    margin-top: 3px;
+    line-height: 1.5;
+  }
+}
+
+.deliveryAutofillOptionChecked {
+  border-color: var(--color-ink-muted);
+  background: var(--color-surface-soft);
+}
+
 .deliverySettingsActions {
   display: flex;
   flex-wrap: wrap;

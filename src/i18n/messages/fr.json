@@ -118,6 +118,9 @@
     "details": {
       "attendeeTitle": "Informations sur le participant",
       "optionalNote": "Facultatif. Ne partagez vos coordonnées que si vous souhaitez recevoir un reçu par email, être contacté par le vendeur ou vous faire livrer.",
+      "contactSection": "Coordonnées",
+      "deliverySection": "Adresse de livraison",
+      "autofillLoading": "Chargement de vos informations de paiement enregistrées…",
       "noAddressNote": "Aucune adresse indiquée. Le vendeur ne pourra livrer cette commande que si vous en ajoutez une ici ou convenez d'un retrait avec lui.",
       "noContactNote": "Aucune adresse ni coordonnée indiquée. Le vendeur ne pourra pas vous livrer cette commande ni vous contacter à son sujet.",
       "orderTitle": "Détails de la commande",

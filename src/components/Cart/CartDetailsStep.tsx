@@ -16,6 +16,7 @@ import {
   Checkbox,
   Link,
   CircularProgress,
+  LinearProgress,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import {
@@ -31,6 +32,8 @@ interface CartDetailsStepProps {
   countryEligible: boolean | null;
   locationsFailed: boolean;
   deliveryProfileLoadError?: boolean;
+  deliveryProfileLoading?: boolean;
+  deliveryProfileAutofilled?: boolean;
   loading: boolean;
   provinces: CartProvince[];
   cities: string[];
@@ -58,6 +61,8 @@ interface CartDetailsContentProps extends Pick<
   | "countryEligible"
   | "locationsFailed"
   | "deliveryProfileLoadError"
+  | "deliveryProfileLoading"
+  | "deliveryProfileAutofilled"
   | "attendanceOnly"
   | "quickOrder"
   | "customer"
@@ -79,6 +84,8 @@ function CartDetailsContent({
   countryEligible,
   locationsFailed,
   deliveryProfileLoadError = false,
+  deliveryProfileLoading = false,
+  deliveryProfileAutofilled = false,
   attendanceOnly,
   quickOrder,
   customer,
@@ -92,7 +99,10 @@ function CartDetailsContent({
 }: CartDetailsContentProps) {
   const { t } = useTranslation();
   return (
-    <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
+    <DialogContent
+      className={`paymentDialogContent${deliveryProfileAutofilled ? " paymentDialogContent--autofilled" : ""}`}
+      sx={{ pt: 0 }}
+    >
       {summary}
       {paymentStage && (
         <Alert severity="info" role="status">
@@ -136,6 +146,17 @@ function CartDetailsContent({
               {t("cart.details.savedDeliveryDetailsFailed")}
             </Alert>
           )}
+          {deliveryProfileLoading && (
+            <Box className="checkoutAutofillProgress" role="status">
+              <Typography variant="body2">
+                {t("cart.details.autofillLoading")}
+              </Typography>
+              <LinearProgress
+                aria-label={t("cart.details.autofillLoading")}
+                color="inherit"
+              />
+            </Box>
+          )}
           {attendanceOnly || quickOrder ? (
             <ContactFields
               customer={customer}
@@ -153,33 +174,35 @@ function CartDetailsContent({
               invalid={invalid}
             />
           )}
-          <FormControlLabel
-            className="deliveryConsent"
-            disabled={loading}
-            control={
-              <Checkbox
-                size="small"
-                checked={consentAccepted}
-                onChange={(event) => setConsentAccepted(event.target.checked)}
-              />
-            }
-            label={
-              <span>
-                <Trans
-                  i18nKey="cart.details.cryptoConsent"
-                  components={{
-                    strong: <strong />,
-                    terms: (
-                      <Link href="/terms" target="_blank" rel="noopener" />
-                    ),
-                    privacy: (
-                      <Link href="/privacy" target="_blank" rel="noopener" />
-                    ),
-                  }}
+          <div className="deliveryConsentCard">
+            <FormControlLabel
+              className="deliveryConsent"
+              disabled={loading}
+              control={
+                <Checkbox
+                  size="small"
+                  checked={consentAccepted}
+                  onChange={(event) => setConsentAccepted(event.target.checked)}
                 />
-              </span>
-            }
-          />
+              }
+              label={
+                <span>
+                  <Trans
+                    i18nKey="cart.details.cryptoConsent"
+                    components={{
+                      strong: <strong />,
+                      terms: (
+                        <Link href="/terms" target="_blank" rel="noopener" />
+                      ),
+                      privacy: (
+                        <Link href="/privacy" target="_blank" rel="noopener" />
+                      ),
+                    }}
+                  />
+                </span>
+              }
+            />
+          </div>
         </>
       )}
     </DialogContent>
@@ -192,6 +215,8 @@ export default function CartDetailsStep({
   countryEligible,
   locationsFailed,
   deliveryProfileLoadError = false,
+  deliveryProfileLoading = false,
+  deliveryProfileAutofilled = false,
   loading,
   provinces,
   cities,
@@ -240,6 +265,8 @@ export default function CartDetailsStep({
         countryEligible={countryEligible}
         locationsFailed={locationsFailed}
         deliveryProfileLoadError={deliveryProfileLoadError}
+        deliveryProfileLoading={deliveryProfileLoading}
+        deliveryProfileAutofilled={deliveryProfileAutofilled}
         attendanceOnly={attendanceOnly}
         quickOrder={quickOrder}
         customer={customer}

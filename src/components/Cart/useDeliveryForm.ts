@@ -70,6 +70,8 @@ function useSavedConsumerDeliveryProfile({
   setCustomerState,
   setDetectedCountry,
   setDeliveryProfileLoadError,
+  setDeliveryProfileLoading,
+  setDeliveryProfileAutofilled,
 }: {
   consumerAccountId: string | null;
   cinemaAttendance: boolean;
@@ -83,6 +85,8 @@ function useSavedConsumerDeliveryProfile({
   setCustomerState: Dispatch<SetStateAction<Customer>>;
   setDetectedCountry: Dispatch<SetStateAction<string | undefined>>;
   setDeliveryProfileLoadError: Dispatch<SetStateAction<boolean>>;
+  setDeliveryProfileLoading: Dispatch<SetStateAction<boolean>>;
+  setDeliveryProfileAutofilled: Dispatch<SetStateAction<boolean>>;
 }) {
   useEffect(() => {
     if (
@@ -94,6 +98,8 @@ function useSavedConsumerDeliveryProfile({
       return;
     const controller = new AbortController();
     setDeliveryProfileLoadError(false);
+    setDeliveryProfileLoading(true);
+    setDeliveryProfileAutofilled(false);
     fetchConsumerDeliveryDetails({ signal: controller.signal })
       .then((profile) => {
         if (controller.signal.aborted) return;
@@ -106,6 +112,16 @@ function useSavedConsumerDeliveryProfile({
           setDetectedCountry(preferredCountry.current);
         }
         if (customerEdited.current) return;
+        const valuesToAutofill = contactOnly
+          ? [profile.name, profile.email, profile.phone]
+          : [
+              profile.name,
+              profile.email,
+              profile.phone,
+              profile.address,
+              profile.city,
+              profile.province,
+            ];
         setCustomerState((current) => ({
           name: current.name || profile.name,
           email: current.email || profile.email,
@@ -114,12 +130,18 @@ function useSavedConsumerDeliveryProfile({
           city: current.city || (contactOnly ? "" : profile.city),
           province: current.province || (contactOnly ? "" : profile.province),
         }));
+        setDeliveryProfileAutofilled(
+          valuesToAutofill.some((value) => Boolean(value.trim())),
+        );
       })
       .catch((error) => {
         if (!controller.signal.aborted) {
           console.error("Could not load saved checkout details:", error);
           setDeliveryProfileLoadError(true);
         }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setDeliveryProfileLoading(false);
       });
     return () => controller.abort();
   }, [
@@ -133,6 +155,8 @@ function useSavedConsumerDeliveryProfile({
     profileLoadedFor,
     setCustomerState,
     setDeliveryProfileLoadError,
+    setDeliveryProfileLoading,
+    setDeliveryProfileAutofilled,
     setDetectedCountry,
     step,
   ]);
@@ -240,6 +264,9 @@ export default function useDeliveryForm({
   const activeAccount = useRef<string | null>(consumerAccountId);
   const [deliveryProfileLoadError, setDeliveryProfileLoadError] =
     useState(false);
+  const [deliveryProfileLoading, setDeliveryProfileLoading] = useState(false);
+  const [deliveryProfileAutofilled, setDeliveryProfileAutofilled] =
+    useState(false);
 
   useEffect(() => {
     if (activeAccount.current === consumerAccountId) return;
@@ -251,7 +278,15 @@ export default function useDeliveryForm({
     setCustomerState(recoveredCustomer.current);
     setDetectedCountry(undefined);
     setDeliveryProfileLoadError(false);
+    setDeliveryProfileLoading(false);
+    setDeliveryProfileAutofilled(false);
   }, [consumerAccountId]);
+
+  useEffect(() => {
+    if (open && step === detailsStep) return;
+    setDeliveryProfileLoading(false);
+    setDeliveryProfileAutofilled(false);
+  }, [detailsStep, open, step]);
 
   useEffect(() => {
     if (step !== detailsStep || detectedCountry !== undefined) return;
@@ -278,6 +313,8 @@ export default function useDeliveryForm({
     setCustomerState,
     setDetectedCountry,
     setDeliveryProfileLoadError,
+    setDeliveryProfileLoading,
+    setDeliveryProfileAutofilled,
   });
 
   const countryEligible =
@@ -341,6 +378,8 @@ export default function useDeliveryForm({
     countryEligible,
     locationsFailed,
     deliveryProfileLoadError,
+    deliveryProfileLoading,
+    deliveryProfileAutofilled,
     provinces,
     cities,
     invalidFields,

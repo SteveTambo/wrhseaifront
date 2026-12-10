@@ -1,5 +1,6 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ConsumerDeliveryDetails } from "../../api/accountApi";
 import useDeliveryForm from "./useDeliveryForm";
 
 const mocks = vi.hoisted(() => ({
@@ -75,6 +76,50 @@ describe("checkout area autofill", () => {
       expect(mocks.loadDeliveryLocations).not.toHaveBeenCalled();
     },
   );
+
+  it("shows loading progress while details load and marks completed autofill", async () => {
+    let resolveProfile!: (profile: ConsumerDeliveryDetails) => void;
+    mocks.fetchDeliveryDetails.mockImplementation(
+      () =>
+        new Promise<ConsumerDeliveryDetails>((resolve) => {
+          resolveProfile = resolve;
+        }),
+    );
+
+    const { result } = renderHook(() =>
+      useDeliveryForm({
+        step: "details",
+        detailsStep: "details",
+        open: true,
+        cinemaAttendance: false,
+        foodOrder: true,
+        consumerAccountId: "consumer-1",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(result.current.deliveryProfileLoading).toBe(true),
+    );
+    expect(result.current.deliveryProfileAutofilled).toBe(false);
+
+    await act(async () => {
+      resolveProfile({
+        name: "Buyer",
+        email: "buyer@example.com",
+        phone: "555-0101",
+        address: "1 Market Road",
+        city: "Nairobi",
+        province: "NBI",
+        country: "KE",
+        autofillCheckouts: true,
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current.deliveryProfileLoading).toBe(false);
+      expect(result.current.deliveryProfileAutofilled).toBe(true);
+    });
+  });
 
   it("does not prefill when the saved preference is disabled", async () => {
     mocks.fetchDeliveryDetails.mockResolvedValue({

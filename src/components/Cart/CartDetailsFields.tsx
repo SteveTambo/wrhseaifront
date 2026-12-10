@@ -47,6 +47,9 @@ export function DeliveryFields({
       <p className="deliveryFormGrid__wide deliveryOptionalNote">
         {t("cart.details.optionalNote")}
       </p>
+      <p className="deliveryFormGrid__wide deliveryFormSectionTitle">
+        {t("cart.details.contactSection")}
+      </p>
       <TextField
         className="modernField"
         size="small"
@@ -91,6 +94,9 @@ export function DeliveryFields({
         }
         disabled={loading}
       />
+      <p className="deliveryFormGrid__wide deliveryFormSectionTitle">
+        {t("cart.details.deliverySection")}
+      </p>
       <FormControl
         fullWidth
         size="small"
@@ -190,6 +196,9 @@ export function ContactFields({
     <div className="deliveryFormGrid">
       <p className="deliveryFormGrid__wide deliveryOptionalNote">
         {t("cart.details.optionalNote")}
+      </p>
+      <p className="deliveryFormGrid__wide deliveryFormSectionTitle">
+        {t("cart.details.contactSection")}
       </p>
       <TextField
         className="modernField"

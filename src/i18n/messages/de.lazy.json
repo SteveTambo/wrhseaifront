@@ -2659,5 +2659,15 @@
         "body": "Diese Seite wird jede Minute erneut überprüft, während sie geöffnet ist."
       }
     }
+  },
+  "customerWorkspace": {
+    "workspace": "Kundenbereich",
+    "instructionsTitle": "Anleitung für KI-Agenten",
+    "instructionsSummary": "Richte einen Agenten ein, der Produkte findet und Käufe mit deiner Zustimmung tätigt.",
+    "connectAgent": "Einen vom Kunden betriebenen Einkaufsagenten verbinden",
+    "agentSecurity": "Einkaufsagenten laufen auf deinem Computer. Ihre privaten Schlüssel bleiben in deiner lokalen Umgebung; WRHSE erhält nur genehmigte Anfragen und kann ohne deinen eingerichteten Signierer keine Gelder bewegen.",
+    "stepCreateKey": "Erstelle eine KI-Agenten-Integration und erteile nur die benötigten Berechtigungen.",
+    "stepConfigure": "Wähle unten ein Netzwerk und richte eine separate Test-Wallet ein.",
+    "stepApprove": "Prüfe den Gesamtbetrag und das Ziel, bevor du jeden Checkout bestätigst."
   }
 }

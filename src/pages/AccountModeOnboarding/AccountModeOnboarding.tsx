@@ -20,7 +20,7 @@ export default function AccountModeOnboarding() {
   const businessIntent = searchParams.get("intent") === "business";
 
   if (currentUser?.accountMode === "CONSUMER") {
-    return <Navigate to="/account/profile" replace />;
+    return <Navigate to="/account/customer" replace />;
   }
   if (currentUser?.accountMode === "BUSINESS") {
     return <Navigate to="/account/store" replace />;
@@ -34,7 +34,7 @@ export default function AccountModeOnboarding() {
       const user = await updateAccountMode(accountMode);
       dispatch(refreshCredentials({ user, expectedUserId: currentUser.id }));
       navigate(
-        accountMode === "BUSINESS" ? "/account/store" : "/account/profile",
+        accountMode === "BUSINESS" ? "/account/store" : "/account/customer",
         { replace: true },
       );
     } catch (err) {

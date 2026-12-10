@@ -19,6 +19,9 @@ const exactRoutes: Record<string, RouteLoader> = {
   "/account/profile?tab=team": () => import("../pages/Profile/Profile"),
   "/account/payments": () => import("../pages/AccountPayments/AccountPayments"),
   "/account/profile": () => import("../pages/Profile/Profile"),
+  "/account/settings": () => import("../pages/Profile/Profile"),
+  "/account/customer": () =>
+    import("../pages/CustomerWorkspace/CustomerWorkspace"),
   "/account/store": () =>
     Promise.all([
       import("../pages/StoreSetup/StoreSetupLayout"),

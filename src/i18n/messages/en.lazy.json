@@ -2659,5 +2659,15 @@
         "body": "This page checks again every minute while it is open."
       }
     }
+  },
+  "customerWorkspace": {
+    "workspace": "Customer workspace",
+    "instructionsTitle": "AI agent instructions",
+    "instructionsSummary": "Set up an agent to find products and make purchases with your approval.",
+    "connectAgent": "Connect a customer-run buyer agent",
+    "agentSecurity": "Buyer agents run on your own computer. Their private keys stay in your local environment; WRHSE receives only approved requests and cannot move funds without your configured signer.",
+    "stepCreateKey": "Create an AI agent integration and grant only the permissions it needs.",
+    "stepConfigure": "Choose a network setup below and configure a dedicated test wallet.",
+    "stepApprove": "Review the full amount and destination before approving each checkout."
   }
 }

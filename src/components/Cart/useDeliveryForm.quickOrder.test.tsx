@@ -94,7 +94,9 @@ describe("useDeliveryForm food quick order", () => {
     );
     expect(result.current.validateForm()).toBeNull();
   });
+});
 
+describe("useDeliveryForm saved delivery profile", () => {
   it("prefills a consumer's saved delivery details and uses its country", async () => {
     mocks.detectCountry.mockResolvedValue("US");
     mocks.fetchDeliveryDetails.mockResolvedValue({

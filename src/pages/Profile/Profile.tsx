@@ -1,4 +1,11 @@
-import React, { useCallback, useEffect, useReducer, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useReducer,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import i18n from "../../i18n";
 import "../../i18n/lazy";
 import ProfileSkeleton from "./ProfileSkeleton";
@@ -85,6 +92,37 @@ function accountFormsReducer(
   }
 }
 
+function useProfileTabQuery({
+  activeTab,
+  setActiveTab,
+  searchParams,
+  setSearchParams,
+  accountMode,
+}: {
+  activeTab: ProfileTab;
+  setActiveTab: Dispatch<SetStateAction<ProfileTab>>;
+  searchParams: URLSearchParams;
+  setSearchParams: ReturnType<typeof useSearchParams>[1];
+  accountMode: ProfileUser["accountMode"];
+}) {
+  useEffect(() => {
+    const requestedTab = searchParams.get("tab");
+    const nextTab = profileTabFromQuery(requestedTab, accountMode);
+    if (
+      accountMode === "CONSUMER" &&
+      (requestedTab === "team" || requestedTab === "advertising")
+    ) {
+      setSearchParams({ tab: "account" }, { replace: true });
+    }
+    if (accountMode === "BUSINESS" && requestedTab === "delivery") {
+      setSearchParams({ tab: "account" }, { replace: true });
+    }
+    if (activeTab !== nextTab) {
+      setActiveTab(nextTab);
+    }
+  }, [searchParams, activeTab, accountMode, setActiveTab, setSearchParams]);
+}
+
 const Profile = () => {
   const accountScope = useAccountScope();
   const dispatch = useDispatch();
@@ -142,26 +180,13 @@ const Profile = () => {
     profileTabFromQuery(searchParams.get("tab"), currentUser?.accountMode),
   );
   const { teamProps, teamDialogProps } = useProfileTeamManagement(activeTab);
-
-  useEffect(() => {
-    const requestedTab = searchParams.get("tab");
-    const nextTab = profileTabFromQuery(requestedTab, currentUser?.accountMode);
-    if (
-      currentUser?.accountMode === "CONSUMER" &&
-      (requestedTab === "team" || requestedTab === "advertising")
-    ) {
-      setSearchParams({ tab: "account" }, { replace: true });
-    }
-    if (
-      currentUser?.accountMode === "BUSINESS" &&
-      requestedTab === "delivery"
-    ) {
-      setSearchParams({ tab: "account" }, { replace: true });
-    }
-    if (activeTab !== nextTab) {
-      setActiveTab(nextTab);
-    }
-  }, [searchParams, activeTab, currentUser?.accountMode, setSearchParams]);
+  useProfileTabQuery({
+    activeTab,
+    setActiveTab,
+    searchParams,
+    setSearchParams,
+    accountMode: currentUser?.accountMode,
+  });
 
   useEffect(() => {
     if (currentUser && !profileForm.username && !profileForm.email) {

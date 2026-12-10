@@ -17,7 +17,10 @@ interface NavbarActionControlsProps {
   accountMenuRef: RefObject<HTMLDivElement | null>;
   accountTriggerRef: RefObject<HTMLButtonElement | null>;
   isAuthenticated: boolean;
-  currentUser: { username?: string | null } | null;
+  currentUser: {
+    username?: string | null;
+    accountMode?: "CONSUMER" | "BUSINESS" | null;
+  } | null;
   accountMenuOpen: boolean;
   handleAccountIconClick: () => void;
   loggingOut: boolean;

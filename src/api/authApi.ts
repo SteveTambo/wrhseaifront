@@ -1,3 +1,5 @@
+export type AccountMode = "CONSUMER" | "BUSINESS";
+
 export interface Account {
   id: string;
   username: string;
@@ -5,6 +7,7 @@ export interface Account {
   createdAt: string;
   rewardPoints?: number;
   isAdmin?: boolean;
+  accountMode?: AccountMode | null;
 }
 export interface MessageResponse {
   message: string;
@@ -107,6 +110,16 @@ export async function verifyLoginOtp({
     code,
   });
   return data;
+}
+
+// PUT /api/auth/account-mode. Persists the user's storefront experience
+// choice after email verification and login.
+export async function updateAccountMode(accountMode: AccountMode) {
+  const { data } = await authClient.put<{ user: Account }>(
+    "/auth/account-mode",
+    { accountMode },
+  );
+  return data.user;
 }
 
 export async function logout() {

@@ -21,6 +21,7 @@ export type ProfileTab =
 
 interface ProfileNavigationTabsProps {
   activeTab: ProfileTab;
+  isConsumer?: boolean;
   setActiveTab: (value: ProfileTab) => void;
   setSearchParams: (
     params: Record<string, string>,
@@ -30,6 +31,7 @@ interface ProfileNavigationTabsProps {
 
 function ProfileNavigationTabs({
   activeTab,
+  isConsumer = false,
   setActiveTab,
   setSearchParams,
 }: ProfileNavigationTabsProps) {
@@ -63,12 +65,14 @@ function ProfileNavigationTabs({
         iconPosition="start"
         label={t("profile.tabs.wallet")}
       />
-      <Tab
-        value="advertising"
-        icon={<CampaignRounded />}
-        iconPosition="start"
-        label={t("profile.tabs.advertising")}
-      />
+      {!isConsumer && (
+        <Tab
+          value="advertising"
+          icon={<CampaignRounded />}
+          iconPosition="start"
+          label={t("profile.tabs.advertising")}
+        />
+      )}
       <Tab
         value="subscriptions"
         icon={<CreditCardRounded />}
@@ -95,6 +99,7 @@ interface ProfilePageContentProps
 export default function ProfilePageContent(props: ProfilePageContentProps) {
   const {
     activeTab,
+    isConsumer,
     setActiveTab,
     setSearchParams,
     profileForm,
@@ -139,6 +144,7 @@ export default function ProfilePageContent(props: ProfilePageContentProps) {
         </Box>
         <ProfileNavigationTabs
           activeTab={activeTab}
+          isConsumer={isConsumer}
           setActiveTab={setActiveTab}
           setSearchParams={setSearchParams}
         />

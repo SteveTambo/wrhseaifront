@@ -28,6 +28,21 @@
     "beta": "BETA",
     "betaTitle": "WRHSE BETA"
   },
+  "accountMode": {
+    "eyebrow": "AKAUNTI YAKO YA WRHSE",
+    "title": "Utatumiaje WRHSE?",
+    "intro": "Chagua matumizi yanayokufaa. Akaunti ya biashara bado inaweza kununua.",
+    "consumerTitle": "Nataka kununua",
+    "consumerDescription": "Vinjari maduka, nunua bidhaa na tiketi, hifadhi unavyopenda na udhibiti akaunti yako.",
+    "businessTitle": "Nataka kuuza",
+    "businessIntro": "Fungua duka ili kuorodhesha bidhaa, kudhibiti oda, kuona takwimu na kuunganisha zana za mawakala.",
+    "businessDescription": "Fungua duka lako na utumie nafasi ya mfanyabiashara.",
+    "continueShopping": "Endelea kama mnunuzi",
+    "continueBusiness": "Sanidi biashara",
+    "saving": "Inahifadhi…",
+    "saveFailed": "Hatukuweza kuhifadhi chaguo lako. Jaribu tena.",
+    "startSelling": "Anza kuuza"
+  },
   "auth": {
     "loginTitle": "Ingia",
     "signupTitle": "Fungua akaunti yako",

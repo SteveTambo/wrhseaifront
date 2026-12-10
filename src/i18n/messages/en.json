@@ -28,6 +28,21 @@
     "beta": "BETA",
     "betaTitle": "WRHSE BETA"
   },
+  "accountMode": {
+    "eyebrow": "YOUR WRHSE ACCOUNT",
+    "title": "How will you use WRHSE?",
+    "intro": "Choose the experience that fits you. You can still shop with a business account.",
+    "consumerTitle": "I’m here to shop",
+    "consumerDescription": "Browse stores, buy products and tickets, save favourites, and manage your account.",
+    "businessTitle": "I’m here to sell",
+    "businessIntro": "Set up a store to list products, manage orders, view analytics, and connect agent tools.",
+    "businessDescription": "Create your store and open the merchant workspace.",
+    "continueShopping": "Continue as a consumer",
+    "continueBusiness": "Set up a business",
+    "saving": "Saving…",
+    "saveFailed": "We couldn’t save your choice. Please try again.",
+    "startSelling": "Start selling"
+  },
   "auth": {
     "loginTitle": "Log in",
     "signupTitle": "Create your account",

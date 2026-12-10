@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { AccountMode } from "../api/authApi";
 
 // The logged-in storefront account, for display only. Authentication is
 // the httpOnly cookie, which JS can't read. Persisted (store.js) so a
@@ -11,6 +12,7 @@ export interface AuthUser {
   createdAt?: string;
   rewardPoints?: number;
   isAdmin?: boolean;
+  accountMode?: AccountMode | null;
 }
 
 export interface AuthState {

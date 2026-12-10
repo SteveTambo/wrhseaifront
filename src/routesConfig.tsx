@@ -6,6 +6,7 @@ import {
 } from "react-router-dom";
 import LayoutShell from "./components/LayoutShell/LayoutShell";
 import ProtectedRoute from "./components/Auth/ProtectedRoute";
+import BusinessAccountRoute from "./components/Auth/BusinessAccountRoute";
 import RouteError from "./components/RouteError/RouteError";
 import { lazyRoute } from "./lib/lazyRoute";
 
@@ -44,6 +45,9 @@ const AccountPayments = lazyRoute(
   () => import("./pages/AccountPayments/AccountPayments"),
 );
 const Profile = lazyRoute(() => import("./pages/Profile/Profile"));
+const AccountModeOnboarding = lazyRoute(
+  () => import("./pages/AccountModeOnboarding/AccountModeOnboarding"),
+);
 const Wishlist = lazyRoute(() => import("./pages/Wishlist/Wishlist"));
 const TeamWorkspaceLayout = lazyRoute(
   () => import("./pages/Profile/TeamWorkspaceLayout"),
@@ -256,7 +260,17 @@ export const createSharedChildren = ({
     path: "/account/payments",
     element: (
       <ProtectedRoute>
-        <AccountPayments />
+        <BusinessAccountRoute>
+          <AccountPayments />
+        </BusinessAccountRoute>
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/account/onboarding",
+    element: (
+      <ProtectedRoute allowAccountModeSelection>
+        <AccountModeOnboarding />
       </ProtectedRoute>
     ),
   },
@@ -288,7 +302,9 @@ export const createSharedChildren = ({
     path: "/account/store/docs",
     element: (
       <ProtectedRoute>
-        <MerchantDocs />
+        <BusinessAccountRoute>
+          <MerchantDocs />
+        </BusinessAccountRoute>
       </ProtectedRoute>
     ),
   },
@@ -296,7 +312,9 @@ export const createSharedChildren = ({
     path: "/account/store",
     element: (
       <ProtectedRoute>
-        <StoreSetupLayout />
+        <BusinessAccountRoute>
+          <StoreSetupLayout />
+        </BusinessAccountRoute>
       </ProtectedRoute>
     ),
     children: [

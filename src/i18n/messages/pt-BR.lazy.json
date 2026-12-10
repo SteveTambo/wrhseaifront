@@ -2095,6 +2095,8 @@
     "delivery": {
       "title": "Dados de entrega",
       "subtitle": "Salve seus dados de contato e entrega para preencher o checkout automaticamente. Você pode revisá-los ou alterá-los antes de pagar.",
+      "autofillTitle": "Preencher automaticamente todos os checkouts WRHSE",
+      "autofillDescription": "Use os dados salvos em compras nas lojas, pedidos de comida e ingressos de cinema. Apenas os campos necessários são preenchidos, e você pode revisar ou editar tudo antes de pagar.",
       "fullName": "Nome completo",
       "email": "E-mail para atualizações do pedido",
       "invalidEmail": "Digite um endereço de e-mail válido.",

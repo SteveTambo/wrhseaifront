@@ -61,6 +61,7 @@ describe("account endpoints", () => {
       city: "Nairobi",
       province: "NBI",
       country: "KE",
+      autofillCheckouts: true,
     } as const;
     http.get.mockResolvedValue({ data: { data: details } });
     const { signal } = new AbortController();

@@ -48,7 +48,7 @@
       "orderInformation": "Order information:",
       "fullNameEmailPhoneNumber": "full name, email, phone number, and delivery location, entered at checkout so a Store can fulfill your order.",
       "savedDeliveryInformation": "Saved delivery details:",
-      "savedDeliveryDetailsExplanation": "if you choose to save a default delivery profile in Account settings, WRHSE stores the name, email, phone number, and address on your account so checkout can prefill them. These details are shared with a Store only when you submit them with an order. You can update or clear them in Account settings.",
+      "savedDeliveryDetailsExplanation": "if you save a checkout profile and enable autofill in Account settings, WRHSE stores your name, email, phone number, and delivery address on your account. Relevant fields can be prefilled for store, food, and cinema checkouts. You can review or change them before submitting an order; only the fields used for that order are shared with its seller or ticket organizer. You can update or clear the profile and disable autofill in Account settings.",
       "walletInformation": "Wallet information:",
       "yourPublicWalletAddressOnce": "your public wallet address, once you connect a Solana wallet. We never receive or store your private keys or seed phrase. That's held entirely by your wallet app (Phantom, Solflare, etc.). Your address is kept in your browser only while the tab is open, not across sessions; on Android's mobile wallet connection it is kept on the device so you can reconnect. Payments on Solana are public, so the address you pay from, and what it paid to, can be seen on the public ledger by anyone.",
       "approximateLocation": "Approximate location:",
@@ -2095,6 +2095,8 @@
     "delivery": {
       "title": "Delivery details",
       "subtitle": "Save your contact and delivery details to prefill them at checkout. You can review or change them before paying.",
+      "autofillTitle": "Autofill all WRHSE checkouts",
+      "autofillDescription": "Use saved details across store, food, and cinema checkouts. Only fields needed for that checkout are used, and you can review or edit them before payment.",
       "fullName": "Full name",
       "email": "Email for order updates",
       "invalidEmail": "Enter a valid email address.",

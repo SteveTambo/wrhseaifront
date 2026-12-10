@@ -18,6 +18,8 @@ const MAX_TEAM_PAGES = 1000;
 
 export type TeamWorkspace = components["schemas"]["TeamWorkspace"];
 export type ConsumerDeliveryDetails =
+  deliveryComponents["schemas"]["ConsumerDeliveryDetailsResponse"];
+export type ConsumerDeliveryDetailsInput =
   deliveryComponents["schemas"]["ConsumerDeliveryDetails"];
 
 export async function fetchTeamWorkspaces({
@@ -49,7 +51,7 @@ export async function fetchConsumerDeliveryDetails({
 }
 
 export async function saveConsumerDeliveryDetails(
-  details: ConsumerDeliveryDetails,
+  details: ConsumerDeliveryDetailsInput,
 ) {
   const { data } = await client.put<{ data: ConsumerDeliveryDetails }>(
     "/account/me/delivery-details",

@@ -31,6 +31,39 @@ export interface components {
         | "RW"
         | "BR"
         | "";
+      autofillCheckouts?: boolean;
+    };
+    ConsumerDeliveryDetailsResponse: {
+      name: string;
+      email: string | "";
+      phone: string;
+      address: string;
+      city: string;
+      province: string;
+      country:
+        | "AE"
+        | "KE"
+        | "US"
+        | "ZA"
+        | "NG"
+        | "GB"
+        | "CA"
+        | "AU"
+        | "SG"
+        | "DE"
+        | "NL"
+        | "IE"
+        | "PT"
+        | "ES"
+        | "FR"
+        | "CH"
+        | "GH"
+        | "UG"
+        | "TZ"
+        | "RW"
+        | "BR"
+        | "";
+      autofillCheckouts: boolean;
     };
   };
 }
@@ -43,7 +76,7 @@ export interface paths {
           description: "The consumer's delivery profile, or empty fields.";
           content: {
             "application/json": {
-              data: components["schemas"]["ConsumerDeliveryDetails"];
+              data: components["schemas"]["ConsumerDeliveryDetailsResponse"];
             };
           };
         };
@@ -69,7 +102,7 @@ export interface paths {
           description: "The saved delivery profile.";
           content: {
             "application/json": {
-              data: components["schemas"]["ConsumerDeliveryDetails"];
+              data: components["schemas"]["ConsumerDeliveryDetailsResponse"];
             };
           };
         };

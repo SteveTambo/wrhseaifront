@@ -2095,6 +2095,8 @@
     "delivery": {
       "title": "Lieferdetails",
       "subtitle": "Speichern Sie Ihre Kontakt- und Lieferdaten, damit sie beim Bezahlen vorausgefüllt werden. Sie können sie vor der Zahlung überprüfen oder ändern.",
+      "autofillTitle": "Alle WRHSE-Checkouts automatisch ausfüllen",
+      "autofillDescription": "Verwenden Sie gespeicherte Daten für Shop-, Essens- und Kino-Checkouts. Es werden nur die jeweils benötigten Felder ausgefüllt; vor der Zahlung können Sie alles prüfen oder ändern.",
       "fullName": "Vollständiger Name",
       "email": "E-Mail für Bestellupdates",
       "invalidEmail": "Geben Sie eine gültige E-Mail-Adresse ein.",

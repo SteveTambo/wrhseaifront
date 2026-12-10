@@ -8,6 +8,7 @@ import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
 import { refreshCredentials, selectCurrentUser } from "../../redux/authSlice";
 import "../Signup/Signup.scss";
+import "./AccountModeOnboarding.scss";
 
 export default function AccountModeOnboarding() {
   const { t } = useTranslation();
@@ -47,30 +48,45 @@ export default function AccountModeOnboarding() {
   return (
     <Box className="authPage">
       <Box className="authCard accountModeCard">
-        <Typography variant="overline">{t("accountMode.eyebrow")}</Typography>
-        <Typography variant="h4" className="authPageTitle" gutterBottom>
-          {businessIntent
-            ? t("accountMode.businessTitle")
-            : t("accountMode.title")}
-        </Typography>
-        <Typography color="text.secondary" sx={{ mb: 3 }}>
-          {businessIntent
-            ? t("accountMode.businessIntro")
-            : t("accountMode.intro")}
-        </Typography>
+        <Box component="header" className="accountModeHeader">
+          <Typography variant="overline">{t("accountMode.eyebrow")}</Typography>
+          <Typography variant="h4" className="authPageTitle" gutterBottom>
+            {businessIntent
+              ? t("accountMode.businessTitle")
+              : t("accountMode.title")}
+          </Typography>
+          <Typography color="text.secondary" className="accountModeIntro">
+            {businessIntent
+              ? t("accountMode.businessIntro")
+              : t("accountMode.intro")}
+          </Typography>
+        </Box>
         {error && (
           <Alert severity="error" role="alert" sx={{ mb: 2 }}>
             {error}
           </Alert>
         )}
-        <Box sx={{ display: "grid", gap: 2 }}>
-          <Box className="accountModeChoice">
-            <Typography variant="h6">
-              {t("accountMode.consumerTitle")}
-            </Typography>
-            <Typography color="text.secondary" sx={{ mb: 2 }}>
-              {t("accountMode.consumerDescription")}
-            </Typography>
+        <Box className="accountModeChoices">
+          <Box
+            component="section"
+            className="accountModeChoice"
+            aria-labelledby="accountModeConsumerTitle"
+          >
+            <Box className="accountModeChoiceCopy">
+              <Typography
+                variant="h6"
+                id="accountModeConsumerTitle"
+                className="accountModeChoiceTitle"
+              >
+                {t("accountMode.consumerTitle")}
+              </Typography>
+              <Typography
+                color="text.secondary"
+                className="accountModeChoiceDescription"
+              >
+                {t("accountMode.consumerDescription")}
+              </Typography>
+            </Box>
             <Button
               variant="contained"
               onClick={() => choose("CONSUMER")}
@@ -81,13 +97,26 @@ export default function AccountModeOnboarding() {
                 : t("accountMode.continueShopping")}
             </Button>
           </Box>
-          <Box className="accountModeChoice">
-            <Typography variant="h6">
-              {t("accountMode.businessTitle")}
-            </Typography>
-            <Typography color="text.secondary" sx={{ mb: 2 }}>
-              {t("accountMode.businessDescription")}
-            </Typography>
+          <Box
+            component="section"
+            className="accountModeChoice"
+            aria-labelledby="accountModeBusinessTitle"
+          >
+            <Box className="accountModeChoiceCopy">
+              <Typography
+                variant="h6"
+                id="accountModeBusinessTitle"
+                className="accountModeChoiceTitle"
+              >
+                {t("accountMode.businessTitle")}
+              </Typography>
+              <Typography
+                color="text.secondary"
+                className="accountModeChoiceDescription"
+              >
+                {t("accountMode.businessDescription")}
+              </Typography>
+            </Box>
             <Button
               variant="contained"
               onClick={() => choose("BUSINESS")}

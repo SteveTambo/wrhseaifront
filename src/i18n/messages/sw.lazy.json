@@ -2659,5 +2659,15 @@
         "body": "Ukurasa huu huangalia tena kila dakika ukiwa wazi."
       }
     }
+  },
+  "customerWorkspace": {
+    "workspace": "Nafasi ya mteja",
+    "instructionsTitle": "Maelekezo ya mawakala wa AI",
+    "instructionsSummary": "Sanidi wakala atafute bidhaa na kufanya ununuzi kwa idhini yako.",
+    "connectAgent": "Unganisha wakala wa ununuzi anayeendeshwa na mteja",
+    "agentSecurity": "Mawakala wa ununuzi huendeshwa kwenye kompyuta yako. Funguo zao za faragha hubaki kwenye mazingira yako ya ndani; WRHSE hupokea maombi yaliyoidhinishwa pekee na haiwezi kuhamisha fedha bila msaini uliyosanidi.",
+    "stepCreateKey": "Unda muunganisho wa wakala wa AI na upe ruhusa anazohitaji pekee.",
+    "stepConfigure": "Chagua mtandao hapa chini na usanidi pochi maalum ya majaribio.",
+    "stepApprove": "Kagua jumla ya kiasi na unakopeleka kabla ya kuidhinisha kila malipo."
   }
 }

@@ -59,9 +59,11 @@ function MobileAuthenticatedLinks({
     <>
       <Link
         className="link"
-        to="/account/profile"
+        to={isConsumer ? "/account/settings" : "/account/profile"}
         onClick={closeMobileMenu}
-        {...prefetchRouteOnIntent("/account/profile")}
+        {...prefetchRouteOnIntent(
+          isConsumer ? "/account/settings" : "/account/profile",
+        )}
       >
         {t("nav.settings")}
       </Link>
@@ -77,10 +79,10 @@ function MobileAuthenticatedLinks({
       )}
       <Link
         className="link"
-        to={isConsumer ? "/account/profile" : "/account/store"}
+        to={isConsumer ? "/account/customer" : "/account/store"}
         onClick={closeMobileMenu}
         {...prefetchRouteOnIntent(
-          isConsumer ? "/account/profile" : "/account/store",
+          isConsumer ? "/account/customer" : "/account/store",
         )}
       >
         {t("nav.myProfile")}

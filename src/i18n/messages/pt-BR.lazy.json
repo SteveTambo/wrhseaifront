@@ -2659,5 +2659,15 @@
         "body": "Esta página verifica de novo a cada minuto enquanto estiver aberta."
       }
     }
+  },
+  "customerWorkspace": {
+    "workspace": "Espaço do cliente",
+    "instructionsTitle": "Instruções para agentes de IA",
+    "instructionsSummary": "Configure um agente para encontrar produtos e fazer compras com sua aprovação.",
+    "connectAgent": "Conecte um agente de compras executado pelo cliente",
+    "agentSecurity": "Os agentes de compras são executados no seu computador. As chaves privadas ficam no seu ambiente local; a WRHSE recebe apenas solicitações aprovadas e não pode movimentar fundos sem o signatário configurado por você.",
+    "stepCreateKey": "Crie uma integração de agente de IA e conceda somente as permissões necessárias.",
+    "stepConfigure": "Escolha uma rede abaixo e configure uma carteira de testes dedicada.",
+    "stepApprove": "Confira o valor total e o destino antes de aprovar cada checkout."
   }
 }

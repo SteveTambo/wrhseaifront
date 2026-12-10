@@ -73,7 +73,7 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
                 </span>
                 <Link
                   className="link"
-                  to="/account/profile"
+                  to={isConsumer ? "/account/settings" : "/account/profile"}
                   onClick={closeAccountMenu}
                 >
                   <SettingsOutlinedIcon aria-hidden="true" />
@@ -91,7 +91,7 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
                 )}
                 <Link
                   className="link"
-                  to={isConsumer ? "/account/profile" : "/account/store"}
+                  to={isConsumer ? "/account/customer" : "/account/store"}
                   onClick={closeAccountMenu}
                 >
                   <StorefrontOutlinedIcon aria-hidden="true" />

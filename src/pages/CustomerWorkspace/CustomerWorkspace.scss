@@ -1,0 +1,83 @@
+.customerWorkspace {
+  width: min(1240px, calc(100% - 32px));
+  margin: 32px auto 72px;
+}
+
+.customerWorkspaceHeader {
+  margin-bottom: 20px;
+  padding: 20px 24px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 16px;
+  background: var(--color-paper);
+  box-shadow: 0 10px 32px var(--color-chat-shadow);
+
+  h1 {
+    margin: 5px 0 0;
+    color: var(--color-ink);
+    font-family: "08 Underground", sans-serif;
+    font-size: 28px;
+    font-weight: 400;
+    text-transform: lowercase;
+  }
+}
+
+.customerWorkspaceBody {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  min-width: 0;
+}
+
+.customerWorkspaceSidebar {
+  flex-basis: 196px;
+}
+
+.customerWorkspaceContent {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  > .merchantDocs,
+  > .merchantAgentPage {
+    margin: 0;
+  }
+}
+
+.customerAgentDocsContent {
+  padding: 26px 4px 4px;
+  color: var(--color-ink-muted);
+
+  h2 {
+    margin: 0 0 10px;
+    color: var(--color-ink);
+    font-size: 20px;
+  }
+
+  p,
+  li {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  ol {
+    display: grid;
+    gap: 6px;
+    margin: 12px 0 20px;
+    padding-left: 22px;
+  }
+}
+
+@media (max-width: 760px) {
+  .customerWorkspace {
+    width: min(100% - 24px, 640px);
+    margin: 20px auto 48px;
+  }
+
+  .customerWorkspaceBody {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .customerWorkspaceSidebar {
+    flex-basis: auto;
+  }
+}

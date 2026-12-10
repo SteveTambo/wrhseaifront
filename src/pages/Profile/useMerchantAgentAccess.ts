@@ -242,7 +242,9 @@ function confirmKeyAction(
   );
 }
 
-export default function useMerchantAgentAccess() {
+export default function useMerchantAgentAccess(
+  initialScopes: MerchantAgentScope[] = ["catalog:read", "catalog:draft"],
+) {
   const [keys, setKeys] = useState<MerchantAgentKey[]>([]);
   const [actions, setActions] = useState<MerchantAgentAction[]>([]);
   const [subscription, setSubscription] =
@@ -253,10 +255,7 @@ export default function useMerchantAgentAccess() {
   const [name, setName] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [actionPassword, setActionPassword] = useState("");
-  const [scopes, setScopes] = useState<MerchantAgentScope[]>([
-    "catalog:read",
-    "catalog:draft",
-  ]);
+  const [scopes, setScopes] = useState<MerchantAgentScope[]>(initialScopes);
   const [newKey, setNewKey] = useState("");
   const [copied, setCopied] = useState(false);
   const [actionKey, setActionKey] = useState<string | null>(null);

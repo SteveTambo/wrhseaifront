@@ -1,0 +1,88 @@
+import { Suspense } from "react";
+import { NavLink, Navigate, Outlet } from "react-router-dom";
+import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
+import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
+import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
+import { useSelector } from "react-redux";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
+import { selectCurrentUser } from "../../redux/authSlice";
+import { StoreSetupPanelFallback } from "../StoreSetup/StoreSetupFallback";
+import "../../components/MerchantSidebar/MerchantSidebar.scss";
+import "../StoreSetup/MerchantDocs.scss";
+import "./CustomerWorkspace.scss";
+
+const sections = [
+  {
+    path: "agents",
+    icon: SmartToyOutlinedIcon,
+    label: "pagesText.merchantSidebar.aiAgents",
+  },
+  {
+    path: "messages",
+    icon: ForumOutlinedIcon,
+    label: "pagesText.merchantSidebar.messages",
+  },
+  {
+    path: "docs",
+    icon: MenuBookOutlinedIcon,
+    label: "pagesText.merchantSidebar.docs",
+  },
+] as const;
+
+export default function CustomerWorkspace() {
+  const { t } = useTranslation();
+  const user = useSelector(selectCurrentUser);
+  if (user?.accountMode !== "CONSUMER") {
+    return <Navigate to="/account/store" replace />;
+  }
+
+  return (
+    <main
+      className="customerWorkspace"
+      aria-labelledby="customer-workspace-title"
+    >
+      <header className="customerWorkspaceHeader">
+        <div>
+          <span className="merchantDocsEyebrow">
+            {t("pagesText.merchantSidebar.workspace")}
+          </span>
+          <h1 id="customer-workspace-title">{t("nav.myProfile")}</h1>
+        </div>
+      </header>
+      <div className="customerWorkspaceBody">
+        <aside className="merchantSidebar customerWorkspaceSidebar">
+          <div className="merchantSidebarTop">
+            <span className="merchantSidebarBrand">
+              <span className="merchantSidebarMark" aria-hidden="true" />
+              <span className="merchantSidebarLabel">
+                {t("pagesText.merchantSidebar.workspace")}
+              </span>
+            </span>
+          </div>
+          <nav
+            className="merchantSidebarNav"
+            aria-label={t("pagesText.merchantSidebar.workspace")}
+          >
+            {sections.map(({ path, icon: Icon, label }) => (
+              <NavLink
+                key={path}
+                to={`/account/customer/${path}`}
+                className="merchantSidebarLink"
+                end
+              >
+                <Icon aria-hidden="true" />
+                <span>{t(label)}</span>
+              </NavLink>
+            ))}
+          </nav>
+        </aside>
+        <div className="customerWorkspaceContent">
+          <Suspense fallback={<StoreSetupPanelFallback />}>
+            <Outlet />
+          </Suspense>
+        </div>
+      </div>
+    </main>
+  );
+}

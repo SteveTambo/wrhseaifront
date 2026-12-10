@@ -9,6 +9,7 @@ import ProtectedRoute from "./components/Auth/ProtectedRoute";
 import BusinessAccountRoute from "./components/Auth/BusinessAccountRoute";
 import RouteError from "./components/RouteError/RouteError";
 import { lazyRoute } from "./lib/lazyRoute";
+import customerAccountRoutes from "./routes/CustomerAccountRoutes";
 
 const ClientHome = lazyRoute(() => import("./pages/Home/Home"));
 const ClientArea = lazyRoute(() => import("./pages/Area/Area"));
@@ -44,7 +45,6 @@ const ResetPassword = lazyRoute(
 const AccountPayments = lazyRoute(
   () => import("./pages/AccountPayments/AccountPayments"),
 );
-const Profile = lazyRoute(() => import("./pages/Profile/Profile"));
 const AccountModeOnboarding = lazyRoute(
   () => import("./pages/AccountModeOnboarding/AccountModeOnboarding"),
 );
@@ -274,14 +274,7 @@ export const createSharedChildren = ({
       </ProtectedRoute>
     ),
   },
-  {
-    path: "/account/profile",
-    element: (
-      <ProtectedRoute>
-        <Profile />
-      </ProtectedRoute>
-    ),
-  },
+  ...customerAccountRoutes,
   {
     path: "/account/wishlist",
     element: (

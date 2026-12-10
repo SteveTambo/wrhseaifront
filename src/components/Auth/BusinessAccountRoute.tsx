@@ -10,7 +10,7 @@ export default function BusinessAccountRoute({
   const currentUser = useSelector(selectCurrentUser);
 
   if (currentUser?.accountMode === "CONSUMER") {
-    return <Navigate to="/account/profile" replace />;
+    return <Navigate to="/account/customer" replace />;
   }
 
   return children;

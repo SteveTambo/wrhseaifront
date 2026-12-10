@@ -107,6 +107,7 @@ describe("useDeliveryForm saved delivery profile", () => {
       city: "Nairobi",
       province: "NBI",
       country: "KE",
+      autofillCheckouts: true,
     });
     mocks.loadDeliveryLocations.mockResolvedValue({
       states: [{ name: "Nairobi", isoCode: "NBI", cities: ["Nairobi"] }],
@@ -141,6 +142,7 @@ describe("useDeliveryForm saved delivery profile", () => {
       city: string;
       province: string;
       country: string;
+      autofillCheckouts: boolean;
     }) => void;
     mocks.detectCountry.mockResolvedValue("KE");
     mocks.fetchDeliveryDetails.mockReturnValue(
@@ -179,6 +181,7 @@ describe("useDeliveryForm saved delivery profile", () => {
         city: "Nairobi",
         province: "NBI",
         country: "KE",
+        autofillCheckouts: true,
       });
     });
 
@@ -215,6 +218,7 @@ describe("useDeliveryForm saved delivery profile", () => {
       city: "Kampala",
       province: "C",
       country: "KE",
+      autofillCheckouts: true,
     });
 
     const { result } = renderHook(() =>

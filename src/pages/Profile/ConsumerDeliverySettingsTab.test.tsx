@@ -26,6 +26,7 @@ const savedDetails = {
   city: "Nairobi",
   province: "NBI",
   country: "KE",
+  autofillCheckouts: true,
 };
 
 beforeEach(() => {
@@ -45,6 +46,11 @@ describe("ConsumerDeliverySettingsTab", () => {
     const address = await screen.findByLabelText("Street address");
     expect(address).toHaveValue("1 Market Road");
     expect(mocks.loadLocations).toHaveBeenCalledWith("KE");
+    const autofill = screen.getByRole("checkbox", {
+      name: /Autofill all WRHSE checkouts/,
+    });
+    expect(autofill).toBeChecked();
+    fireEvent.click(autofill);
 
     fireEvent.change(address, { target: { value: "2 New Road" } });
     fireEvent.click(
@@ -54,6 +60,7 @@ describe("ConsumerDeliverySettingsTab", () => {
       expect(mocks.save).toHaveBeenCalledWith({
         ...savedDetails,
         address: "2 New Road",
+        autofillCheckouts: false,
       }),
     );
     expect(
@@ -72,6 +79,7 @@ describe("ConsumerDeliverySettingsTab", () => {
         city: "",
         province: "",
         country: "",
+        autofillCheckouts: false,
       }),
     );
   });
@@ -98,6 +106,7 @@ describe("ConsumerDeliverySettingsTab", () => {
       city: "",
       province: "",
       country: "",
+      autofillCheckouts: true,
     });
 
     render(<ConsumerDeliverySettingsTab />);

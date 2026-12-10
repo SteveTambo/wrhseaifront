@@ -87,8 +87,6 @@ function useSavedConsumerDeliveryProfile({
   useEffect(() => {
     if (
       !consumerAccountId ||
-      cinemaAttendance ||
-      foodOrder ||
       !open ||
       step !== detailsStep ||
       profileLoadedFor.current === consumerAccountId
@@ -100,7 +98,9 @@ function useSavedConsumerDeliveryProfile({
       .then((profile) => {
         if (controller.signal.aborted) return;
         profileLoadedFor.current = consumerAccountId;
-        if (profile.country) {
+        if (profile.autofillCheckouts === false) return;
+        const contactOnly = cinemaAttendance || foodOrder;
+        if (!contactOnly && profile.country) {
           preferredCountry.current =
             preferredCountry.current || profile.country;
           setDetectedCountry(preferredCountry.current);
@@ -110,9 +110,9 @@ function useSavedConsumerDeliveryProfile({
           name: current.name || profile.name,
           email: current.email || profile.email,
           phone: current.phone || profile.phone,
-          address: current.address || profile.address,
-          city: current.city || profile.city,
-          province: current.province || profile.province,
+          address: current.address || (contactOnly ? "" : profile.address),
+          city: current.city || (contactOnly ? "" : profile.city),
+          province: current.province || (contactOnly ? "" : profile.province),
         }));
       })
       .catch((error) => {

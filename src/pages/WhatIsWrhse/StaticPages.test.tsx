@@ -224,7 +224,7 @@ describe("legal page content", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/decides which local stores/)).toBeInTheDocument();
     expect(
-      screen.getByText(/if you choose to save a default delivery profile/),
+      screen.getByText(/if you save a checkout profile and enable autofill/),
     ).toBeInTheDocument();
   });
 

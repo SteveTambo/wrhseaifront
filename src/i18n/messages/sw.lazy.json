@@ -2095,6 +2095,8 @@
     "delivery": {
       "title": "Maelezo ya uwasilishaji",
       "subtitle": "Hifadhi mawasiliano na anwani yako ili zijazwe kiotomatiki wakati wa malipo. Unaweza kuzikagua au kuzibadilisha kabla ya kulipa.",
+      "autofillTitle": "Jaza kiotomatiki malipo yote ya WRHSE",
+      "autofillDescription": "Tumia maelezo yaliyohifadhiwa kwa ununuzi wa madukani, oda za chakula na tiketi za sinema. Sehemu zinazohitajika tu ndizo zitakazojazwa, na unaweza kuzikagua au kuzibadilisha kabla ya kulipa.",
       "fullName": "Jina kamili",
       "email": "Barua pepe ya masasisho ya oda",
       "invalidEmail": "Ingiza anwani sahihi ya barua pepe.",

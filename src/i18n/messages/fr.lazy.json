@@ -2095,6 +2095,8 @@
     "delivery": {
       "title": "Coordonnées de livraison",
       "subtitle": "Enregistrez vos coordonnées et votre adresse pour les préremplir lors du paiement. Vous pourrez les vérifier ou les modifier avant de payer.",
+      "autofillTitle": "Préremplir tous les paiements WRHSE",
+      "autofillDescription": "Utilisez vos informations enregistrées pour les achats en boutique, les commandes de repas et le cinéma. Seuls les champs nécessaires sont préremplis, et vous pouvez les vérifier ou les modifier avant le paiement.",
       "fullName": "Nom complet",
       "email": "E-mail pour les mises à jour de commande",
       "invalidEmail": "Saisissez une adresse e-mail valide.",

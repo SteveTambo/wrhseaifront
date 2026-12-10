@@ -61,7 +61,9 @@ export const LIMITS = {
   // cap; add 5 KB to preserve the same small headroom.
   // 2026-12-10: consumer delivery settings and checkout prefill need another
   // 10 KB across route code and localized labels; keep the same headroom.
-  jsTotal: 5.58 * KB * KB,
+  // 2026-12-10: the all-checkout autofill preference adds about 1.5 KB across
+  // profile UI, checkout logic and localized labels; preserve a small margin.
+  jsTotal: 5.59 * KB * KB,
   largestJs: 600 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.

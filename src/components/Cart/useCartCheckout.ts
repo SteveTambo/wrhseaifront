@@ -12,6 +12,7 @@ import { isCinemaCart, isFoodCart, resetCart } from "../../redux/cartReducer";
 
 export default function useCartCheckout(onClose: () => void) {
   const products = useSelector((state: RootState) => state.cart.products);
+  const currentUser = useSelector((state: RootState) => state.auth.user);
   const dispatch = useDispatch();
   const cinemaAttendance = isCinemaCart(products);
   const solanaWalletAddress = useSelector(selectWalletAddress);
@@ -50,6 +51,8 @@ export default function useCartCheckout(onClose: () => void) {
     open,
     cinemaAttendance,
     foodOrder: !cinemaAttendance && isFoodCart(products),
+    consumerAccountId:
+      currentUser?.accountMode === "CONSUMER" ? String(currentUser.id) : null,
   });
   const {
     customer,

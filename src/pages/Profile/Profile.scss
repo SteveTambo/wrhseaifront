@@ -60,6 +60,65 @@
   flex: 0 0 auto;
 }
 
+.deliverySettingsLoading {
+  display: grid;
+  min-height: 220px;
+  place-items: center;
+}
+
+.deliverySettingsTitle {
+  margin-bottom: 6px !important;
+  color: var(--color-ink);
+  font-weight: 700 !important;
+}
+
+.deliverySettingsIntro {
+  margin-bottom: 20px !important;
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem !important;
+  line-height: 1.5 !important;
+}
+
+.deliverySettingsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+
+  .MuiTextField-root {
+    min-width: 0;
+  }
+
+  .deliverySettingsAddress {
+    grid-column: 1 / -1;
+  }
+}
+
+.deliverySettingsActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+
+  .MuiButton-root {
+    min-height: 44px;
+    text-transform: none;
+  }
+}
+
+.deliverySettingsPanel {
+  padding: 28px 30px 34px;
+
+  .MuiButton-contained {
+    background: var(--color-ink);
+    box-shadow: none;
+  }
+
+  .MuiButton-outlined {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+  }
+}
+
 // A member row: initials, name and email on the left, a compact Remove on the
 // right. It stays one row on a phone; a long email wraps beside the button.
 .teamMemberRow {
@@ -156,6 +215,18 @@
 
   .teamMemberRemoveLabel {
     display: none;
+  }
+
+  .deliverySettingsGrid {
+    grid-template-columns: minmax(0, 1fr);
+
+    .deliverySettingsAddress {
+      grid-column: auto;
+    }
+  }
+
+  .deliverySettingsPanel {
+    padding: 22px 18px 26px;
   }
 }
 

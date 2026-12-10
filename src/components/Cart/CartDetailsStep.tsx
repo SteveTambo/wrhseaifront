@@ -30,6 +30,7 @@ interface CartDetailsStepProps {
   setCustomer: Dispatch<SetStateAction<CartCustomer>>;
   countryEligible: boolean | null;
   locationsFailed: boolean;
+  deliveryProfileLoadError?: boolean;
   loading: boolean;
   provinces: CartProvince[];
   cities: string[];
@@ -56,6 +57,7 @@ interface CartDetailsContentProps extends Pick<
   | "eligibilityStatus"
   | "countryEligible"
   | "locationsFailed"
+  | "deliveryProfileLoadError"
   | "attendanceOnly"
   | "quickOrder"
   | "customer"
@@ -76,6 +78,7 @@ function CartDetailsContent({
   eligibilityStatus,
   countryEligible,
   locationsFailed,
+  deliveryProfileLoadError = false,
   attendanceOnly,
   quickOrder,
   customer,
@@ -126,6 +129,11 @@ function CartDetailsContent({
           {locationsFailed && !attendanceOnly && !quickOrder && (
             <Alert severity="error" sx={{ mb: 1 }}>
               {t("cart.details.locationsLoadFailed")}
+            </Alert>
+          )}
+          {deliveryProfileLoadError && (
+            <Alert severity="warning" sx={{ mb: 1 }}>
+              {t("cart.details.savedDeliveryDetailsFailed")}
             </Alert>
           )}
           {attendanceOnly || quickOrder ? (
@@ -183,6 +191,7 @@ export default function CartDetailsStep({
   setCustomer,
   countryEligible,
   locationsFailed,
+  deliveryProfileLoadError = false,
   loading,
   provinces,
   cities,
@@ -230,6 +239,7 @@ export default function CartDetailsStep({
         eligibilityStatus={eligibilityStatus}
         countryEligible={countryEligible}
         locationsFailed={locationsFailed}
+        deliveryProfileLoadError={deliveryProfileLoadError}
         attendanceOnly={attendanceOnly}
         quickOrder={quickOrder}
         customer={customer}

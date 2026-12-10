@@ -130,6 +130,7 @@
       "walletNotEligible": "Anwani ya wallet yako haikidhi mahitaji ya AML/uzingatiaji wa sheria kwa muamala huu.",
       "walletCheckFailed": "Hatukuweza kuthibitisha ustahiki wa wallet yako. Tafadhali jaribu tena.",
       "unsupportedLocation": "WRHSE kwa sasa haileti bidhaa mahali ulipo. Tunatuma kwenda {{countries}}.",
+      "savedDeliveryDetailsFailed": "Maelezo ya uwasilishaji yaliyohifadhiwa hayakuweza kupakiwa. Unaweza kuyaingiza mwenyewe kwa oda hii.",
       "locationsLoadFailed": "Imeshindwa kupakia orodha ya maeneo ya uwasilishaji. Angalia mtandao wako na ufungue kikapu tena. Huwezi kukamilisha oda bila kuchagua mkoa na mji.",
       "cryptoConsent": "Naelewa kuwa hii ni malipo ya crypto ambayo <strong>ni ya mwisho na hayawezi kurudishwa, kughairiwa wala kurejeshewa</strong> yakishathibitishwa on-chain, kwamba bidhaa inauzwa na duka huru linalofanya biashara kwenye WRHSE, na nakubali <terms>Masharti ya Huduma</terms> na <privacy>Sera ya Faragha</privacy>.",
       "terms": "Masharti ya Huduma",

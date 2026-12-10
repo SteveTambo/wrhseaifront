@@ -47,6 +47,8 @@
       "usernameEmailAddressAndA": "username, email address, and a hashed password when you sign up.",
       "orderInformation": "Order information:",
       "fullNameEmailPhoneNumber": "full name, email, phone number, and delivery location, entered at checkout so a Store can fulfill your order.",
+      "savedDeliveryInformation": "Saved delivery details:",
+      "savedDeliveryDetailsExplanation": "if you choose to save a default delivery profile in Account settings, WRHSE stores the name, email, phone number, and address on your account so checkout can prefill them. These details are shared with a Store only when you submit them with an order. You can update or clear them in Account settings.",
       "walletInformation": "Wallet information:",
       "yourPublicWalletAddressOnce": "your public wallet address, once you connect a Solana wallet. We never receive or store your private keys or seed phrase. That's held entirely by your wallet app (Phantom, Solflare, etc.). Your address is kept in your browser only while the tab is open, not across sessions; on Android's mobile wallet connection it is kept on the device so you can reconnect. Payments on Solana are public, so the address you pay from, and what it paid to, can be seen on the public ledger by anyone.",
       "approximateLocation": "Approximate location:",
@@ -2067,7 +2069,8 @@
       "team": "My Team",
       "wallet": "Wallet",
       "advertising": "Advertising",
-      "subscriptions": "Subscriptions"
+      "subscriptions": "Subscriptions",
+      "delivery": "Delivery"
     },
     "account": {
       "username": "Username",
@@ -2088,6 +2091,28 @@
       "deleteHeading": "Delete account",
       "deleteBody": "Permanently deletes your login, your store with its products, categories, orders and tickets, your saved payments key, and every message and record that names you, keeping only an anonymous record that stops repeat rewards. This can't be undone. Download any receipts or order details you need first.",
       "deleteButton": "Delete my account"
+    },
+    "delivery": {
+      "title": "Delivery details",
+      "subtitle": "Save your contact and delivery details to prefill them at checkout. You can review or change them before paying.",
+      "fullName": "Full name",
+      "email": "Email for order updates",
+      "invalidEmail": "Enter a valid email address.",
+      "phone": "Phone number",
+      "streetAddress": "Street address",
+      "city": "City or town",
+      "province": "Province or state",
+      "country": "Country",
+      "chooseCountry": "Choose a country",
+      "chooseProvince": "Choose a province or state",
+      "save": "Save delivery details",
+      "saving": "Saving…",
+      "saved": "Delivery details saved.",
+      "loadFailed": "Could not load your saved delivery details.",
+      "saveFailed": "Could not save your delivery details. Please try again.",
+      "locationsFailed": "Could not load location options. Try selecting the country again.",
+      "retry": "Retry",
+      "clear": "Clear saved details"
     },
     "wallet": {
       "title": "HBX Wallet",

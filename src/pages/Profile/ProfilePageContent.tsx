@@ -7,17 +7,19 @@ import ManageAccountsRounded from "@mui/icons-material/ManageAccountsRounded";
 import AccountBalanceWalletRounded from "@mui/icons-material/AccountBalanceWalletRounded";
 import CampaignRounded from "@mui/icons-material/CampaignRounded";
 import CreditCardRounded from "@mui/icons-material/CreditCardRounded";
+import LocalShippingRounded from "@mui/icons-material/LocalShippingRounded";
 import { getInitials } from "./profileAvatar";
 import WalletPanel from "./WalletPanel";
 import AdvertisingTab from "./Advertising/AdvertisingTab";
 import AgentSubscriptionPanel from "./AgentSubscriptionPanel";
+import ConsumerDeliverySettingsTab from "./ConsumerDeliverySettingsTab";
 import { AccountSettingsTab, TeamManagementTab } from "./ProfilePanels";
 import type { AccountSettingsTabProps } from "./ProfilePanelsAccount";
 import type { ProfileFormHandlers } from "./profileFormHandlers";
 import type { TeamManagementProps } from "./profileTeamProps";
+import type { ProfileTab } from "./profileTabs";
 
-export type ProfileTab =
-  "account" | "team" | "wallet" | "advertising" | "subscriptions";
+export type { ProfileTab } from "./profileTabs";
 
 interface ProfileNavigationTabsProps {
   activeTab: ProfileTab;
@@ -53,6 +55,14 @@ function ProfileNavigationTabs({
         iconPosition="start"
         label={t("profile.tabs.account")}
       />
+      {isConsumer && (
+        <Tab
+          value="delivery"
+          icon={<LocalShippingRounded />}
+          iconPosition="start"
+          label={t("profile.tabs.delivery")}
+        />
+      )}
       {!isConsumer && (
         <Tab
           value="team"
@@ -90,6 +100,7 @@ interface ProfilePageContentProps
   profileForm: AccountSettingsTabProps["profileForm"];
   currentUser: {
     username?: string;
+    email?: string;
     rewardPoints?: number;
     accountMode?: "CONSUMER" | "BUSINESS" | null;
   } | null;
@@ -178,6 +189,8 @@ export default function ProfilePageContent(props: ProfilePageContentProps) {
             handlePasswordChange={handlePasswordChange}
             setDeleteOpen={setDeleteOpen}
           />
+        ) : activeTab === "delivery" && isConsumer ? (
+          <ConsumerDeliverySettingsTab defaultEmail={currentUser?.email} />
         ) : activeTab === "wallet" ? (
           <WalletPanel
             rewardPoints={currentUser?.rewardPoints ?? 0}
@@ -187,9 +200,9 @@ export default function ProfilePageContent(props: ProfilePageContentProps) {
           <AdvertisingTab />
         ) : activeTab === "subscriptions" ? (
           <AgentSubscriptionPanel />
-        ) : (
+        ) : activeTab === "team" ? (
           <TeamManagementTab {...teamProps} />
-        )}
+        ) : null}
       </Box>
     </Box>
   );

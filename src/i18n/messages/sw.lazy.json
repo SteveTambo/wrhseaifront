@@ -47,6 +47,8 @@
       "usernameEmailAddressAndA": "jina la mtumiaji, anwani ya email, na nenosiri lililofichwa (hashed) unapojisajili.",
       "orderInformation": "Taarifa za oda:",
       "fullNameEmailPhoneNumber": "jina kamili, email, nambari ya simu, na eneo la kupelekewa bidhaa, vinavyoingizwa wakati wa malipo ili Store iweze kutimiza oda yako.",
+      "savedDeliveryInformation": "Maelezo ya uwasilishaji yaliyohifadhiwa:",
+      "savedDeliveryDetailsExplanation": "ukichagua kuhifadhi wasifu chaguomsingi wa uwasilishaji kwenye mipangilio ya akaunti, WRHSE huhifadhi jina, barua pepe, nambari ya simu na anwani kwenye akaunti yako ili zijazwe kiotomatiki wakati wa malipo. Maelezo haya hushirikiwa na Store tu unapoyatuma pamoja na oda. Unaweza kuyasasisha au kuyafuta kwenye mipangilio ya akaunti.",
       "walletInformation": "Taarifa za wallet:",
       "yourPublicWalletAddressOnce": "anwani yako ya wallet ya umma, mara unapounganisha wallet ya Solana. Hatupokei wala kuhifadhi funguo zako za siri (private keys) au seed phrase. Hizo zinahifadhiwa kikamilifu na programu yako ya wallet (Phantom, Solflare, n.k.). Anwani yako huhifadhiwa kwenye kivinjari chako tu wakati kichupo kimefunguliwa, si kwa vipindi vyote; kwenye muunganisho wa wallet ya simu ya Android huhifadhiwa kwenye kifaa ili uweze kuunganisha tena. Malipo kwenye Solana ni ya wazi kwa umma, kwa hiyo anwani unayolipia na ile iliyolipiwa zinaweza kuonekana na yeyote kwenye leja ya umma.",
       "approximateLocation": "Eneo la makadirio:",
@@ -2067,7 +2069,8 @@
       "team": "Timu Yangu",
       "wallet": "Wallet",
       "advertising": "Matangazo",
-      "subscriptions": "Usajili"
+      "subscriptions": "Usajili",
+      "delivery": "Uwasilishaji"
     },
     "account": {
       "username": "Jina la mtumiaji",
@@ -2088,6 +2091,28 @@
       "deleteHeading": "Futa akaunti",
       "deleteBody": "Hufuta kabisa akaunti yako ya kuingia, duka lako pamoja na bidhaa, kategoria, oda na tiketi zake, ufunguo wako wa malipo uliohifadhiwa, na kila ujumbe na rekodi inayokutaja, na kubakiza tu rekodi isiyo na jina inayozuia zawadi kurudiwa. Hili haliwezi kutenduliwa. Pakua risiti au maelezo ya oda unayohitaji kwanza.",
       "deleteButton": "Futa akaunti yangu"
+    },
+    "delivery": {
+      "title": "Maelezo ya uwasilishaji",
+      "subtitle": "Hifadhi mawasiliano na anwani yako ili zijazwe kiotomatiki wakati wa malipo. Unaweza kuzikagua au kuzibadilisha kabla ya kulipa.",
+      "fullName": "Jina kamili",
+      "email": "Barua pepe ya masasisho ya oda",
+      "invalidEmail": "Ingiza anwani sahihi ya barua pepe.",
+      "phone": "Nambari ya simu",
+      "streetAddress": "Anwani ya mtaa",
+      "city": "Jiji au mji",
+      "province": "Mkoa",
+      "country": "Nchi",
+      "chooseCountry": "Chagua nchi",
+      "chooseProvince": "Chagua mkoa",
+      "save": "Hifadhi maelezo ya uwasilishaji",
+      "saving": "Inahifadhi…",
+      "saved": "Maelezo ya uwasilishaji yamehifadhiwa.",
+      "loadFailed": "Imeshindwa kupakia maelezo yako ya uwasilishaji yaliyohifadhiwa.",
+      "saveFailed": "Imeshindwa kuhifadhi maelezo yako ya uwasilishaji. Tafadhali jaribu tena.",
+      "locationsFailed": "Imeshindwa kupakia chaguo za maeneo. Jaribu kuchagua nchi tena.",
+      "retry": "Jaribu tena",
+      "clear": "Futa maelezo yaliyohifadhiwa"
     },
     "wallet": {
       "title": "Wallet ya HBX",

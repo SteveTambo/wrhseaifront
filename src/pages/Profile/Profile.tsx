@@ -3,6 +3,7 @@ import i18n from "../../i18n";
 import "../../i18n/lazy";
 import ProfileSkeleton from "./ProfileSkeleton";
 import ProfilePageContent from "./ProfilePageContent";
+import { profileTabFromQuery, type ProfileTab } from "./profileTabs";
 import ProfileDialogs from "./ProfileDialogs";
 import useProfileTeamManagement from "./useProfileTeamManagement";
 import {
@@ -49,26 +50,6 @@ interface ProfileUser {
   rewardPoints?: number;
   isAdmin?: boolean;
   accountMode?: "CONSUMER" | "BUSINESS" | null;
-}
-
-type ProfileTab =
-  "account" | "team" | "wallet" | "advertising" | "subscriptions";
-
-function profileTabFromQuery(
-  value: string | null,
-  accountMode?: ProfileUser["accountMode"],
-): ProfileTab {
-  if (
-    accountMode === "CONSUMER" &&
-    (value === "team" || value === "advertising")
-  )
-    return "account";
-  return value === "team" ||
-    value === "wallet" ||
-    value === "advertising" ||
-    value === "subscriptions"
-    ? value
-    : "account";
 }
 
 const initialAccountForms: AccountForms = {
@@ -168,6 +149,12 @@ const Profile = () => {
     if (
       currentUser?.accountMode === "CONSUMER" &&
       (requestedTab === "team" || requestedTab === "advertising")
+    ) {
+      setSearchParams({ tab: "account" }, { replace: true });
+    }
+    if (
+      currentUser?.accountMode === "BUSINESS" &&
+      requestedTab === "delivery"
     ) {
       setSearchParams({ tab: "account" }, { replace: true });
     }

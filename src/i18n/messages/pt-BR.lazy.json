@@ -47,6 +47,8 @@
       "usernameEmailAddressAndA": "nome de usuário, endereço de e-mail e uma senha com hash ao se inscrever.",
       "orderInformation": "Informações do pedido:",
       "fullNameEmailPhoneNumber": "nome completo, e-mail, telefone e local de entrega, inseridos na finalização da compra para que uma Loja possa atender seu pedido.",
+      "savedDeliveryInformation": "Dados de entrega salvos:",
+      "savedDeliveryDetailsExplanation": "se você optar por salvar um perfil de entrega padrão nas configurações da conta, o WRHSE armazenará em sua conta seu nome, e-mail, telefone e endereço para preenchê-los no checkout. Esses dados só são compartilhados com uma Loja quando enviados em um pedido. Você pode atualizá-los ou apagá-los nas configurações da conta.",
       "walletInformation": "Informações da carteira:",
       "yourPublicWalletAddressOnce": "seu endereço de carteira pública, depois de conectar uma carteira Solana. Nunca recebemos ou armazenamos suas chaves privadas ou frases iniciais. Isso é mantido inteiramente pelo seu aplicativo de carteira (Phantom, Solflare, etc.). Seu endereço é mantido no navegador apenas enquanto a guia está aberta, e não entre sessões; na conexão da carteira móvel do Android, ela é mantida no dispositivo para que você possa se reconectar. Os pagamentos no Solana são públicos, portanto, o endereço de onde você paga e para onde foi pago podem ser vistos no livro-razão público por qualquer pessoa.",
       "approximateLocation": "Localização aproximada:",
@@ -2067,7 +2069,8 @@
       "team": "Minha equipe",
       "wallet": "Carteira",
       "advertising": "Anúncio",
-      "subscriptions": "Assinaturas"
+      "subscriptions": "Assinaturas",
+      "delivery": "Entrega"
     },
     "account": {
       "username": "Nome de usuário",
@@ -2088,6 +2091,28 @@
       "deleteHeading": "Excluir conta",
       "deleteBody": "Exclui permanentemente seu login, sua loja com seus produtos, categorias, pedidos e ingressos, sua chave de pagamentos salva e todas as mensagens e registros que nomeiam você, mantendo apenas um registro anônimo que impede a repetição de recompensas. Isso não pode ser desfeito. Baixe todos os recibos ou detalhes do pedido que você precisa primeiro.",
       "deleteButton": "Excluir minha conta"
+    },
+    "delivery": {
+      "title": "Dados de entrega",
+      "subtitle": "Salve seus dados de contato e entrega para preencher o checkout automaticamente. Você pode revisá-los ou alterá-los antes de pagar.",
+      "fullName": "Nome completo",
+      "email": "E-mail para atualizações do pedido",
+      "invalidEmail": "Digite um endereço de e-mail válido.",
+      "phone": "Telefone",
+      "streetAddress": "Endereço",
+      "city": "Cidade",
+      "province": "Estado ou província",
+      "country": "País",
+      "chooseCountry": "Escolha um país",
+      "chooseProvince": "Escolha um estado ou província",
+      "save": "Salvar dados de entrega",
+      "saving": "Salvando…",
+      "saved": "Dados de entrega salvos.",
+      "loadFailed": "Não foi possível carregar seus dados de entrega salvos.",
+      "saveFailed": "Não foi possível salvar seus dados de entrega. Tente novamente.",
+      "locationsFailed": "Não foi possível carregar as opções de localidade. Tente selecionar o país novamente.",
+      "retry": "Tentar novamente",
+      "clear": "Limpar dados salvos"
     },
     "wallet": {
       "title": "Carteira HBX",

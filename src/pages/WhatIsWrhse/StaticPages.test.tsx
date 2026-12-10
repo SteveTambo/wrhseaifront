@@ -223,6 +223,9 @@ describe("legal page content", () => {
       screen.getByText(/if you sign up to the newsletter/),
     ).toBeInTheDocument();
     expect(screen.getByText(/decides which local stores/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/if you choose to save a default delivery profile/),
+    ).toBeInTheDocument();
   });
 
   it("the EULA links the other policies inside the app", () => {

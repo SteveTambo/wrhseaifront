@@ -17,7 +17,10 @@ interface MobileMenuProps {
   menuOpen: boolean;
   closeMobileMenu: () => void;
   isAuthenticated: boolean;
-  currentUser: { username?: string | null } | null;
+  currentUser: {
+    username?: string | null;
+    accountMode?: "CONSUMER" | "BUSINESS" | null;
+  } | null;
   handleLogout: () => void;
   loggingOut: boolean;
   logoutPending: boolean;
@@ -34,6 +37,71 @@ interface MobileMenuProps {
 
 function getMobileMenuInertProps(menuOpen: boolean) {
   return { inert: menuOpen ? undefined : "" };
+}
+
+function MobileAuthenticatedLinks({
+  currentUser,
+  closeMobileMenu,
+  handleLogout,
+  loggingOut,
+  logoutPending,
+}: Pick<
+  MobileMenuProps,
+  | "currentUser"
+  | "closeMobileMenu"
+  | "handleLogout"
+  | "loggingOut"
+  | "logoutPending"
+>) {
+  const { t } = useTranslation();
+  const isConsumer = currentUser?.accountMode === "CONSUMER";
+  return (
+    <>
+      <Link
+        className="link"
+        to="/account/profile"
+        onClick={closeMobileMenu}
+        {...prefetchRouteOnIntent("/account/profile")}
+      >
+        {t("nav.settings")}
+      </Link>
+      {!isConsumer && (
+        <Link
+          className="link"
+          to="/account/payments"
+          onClick={closeMobileMenu}
+          {...prefetchRouteOnIntent("/account/payments")}
+        >
+          {t("nav.payments")}
+        </Link>
+      )}
+      {isConsumer ? (
+        <Link
+          className="link"
+          to="/account/onboarding?intent=business"
+          onClick={closeMobileMenu}
+        >
+          {t("accountMode.startSelling")}
+        </Link>
+      ) : (
+        <Link
+          className="link"
+          to="/account/store"
+          onClick={closeMobileMenu}
+          {...prefetchRouteOnIntent("/account/store")}
+        >
+          {t("nav.myProfile")}
+        </Link>
+      )}
+      <button
+        className="mobileMenuButton"
+        onClick={handleLogout}
+        disabled={loggingOut || logoutPending}
+      >
+        {loggingOut || logoutPending ? t("nav.loggingOut") : t("nav.logout")}
+      </button>
+    </>
+  );
 }
 
 export default function MobileMenu({ props }: { props: MobileMenuProps }) {
@@ -77,41 +145,13 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
           </span>
           <div className="mobileMenuGrid">
             {isAuthenticated ? (
-              <>
-                <Link
-                  className="link"
-                  to="/account/profile"
-                  onClick={closeMobileMenu}
-                  {...prefetchRouteOnIntent("/account/profile")}
-                >
-                  {t("nav.settings")}
-                </Link>
-                <Link
-                  className="link"
-                  to="/account/payments"
-                  onClick={closeMobileMenu}
-                  {...prefetchRouteOnIntent("/account/payments")}
-                >
-                  {t("nav.payments")}
-                </Link>
-                <Link
-                  className="link"
-                  to="/account/store"
-                  onClick={closeMobileMenu}
-                  {...prefetchRouteOnIntent("/account/store")}
-                >
-                  {t("nav.myProfile")}
-                </Link>
-                <button
-                  className="mobileMenuButton"
-                  onClick={handleLogout}
-                  disabled={loggingOut || logoutPending}
-                >
-                  {loggingOut || logoutPending
-                    ? t("nav.loggingOut")
-                    : t("nav.logout")}
-                </button>
-              </>
+              <MobileAuthenticatedLinks
+                currentUser={currentUser}
+                closeMobileMenu={closeMobileMenu}
+                handleLogout={handleLogout}
+                loggingOut={loggingOut}
+                logoutPending={logoutPending}
+              />
             ) : (
               <>
                 <Link

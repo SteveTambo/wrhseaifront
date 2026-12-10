@@ -48,12 +48,17 @@ interface ProfileUser {
   createdAt?: string;
   rewardPoints?: number;
   isAdmin?: boolean;
+  accountMode?: "CONSUMER" | "BUSINESS" | null;
 }
 
 type ProfileTab =
   "account" | "team" | "wallet" | "advertising" | "subscriptions";
 
-function profileTabFromQuery(value: string | null): ProfileTab {
+function profileTabFromQuery(
+  value: string | null,
+  accountMode?: ProfileUser["accountMode"],
+): ProfileTab {
+  if (accountMode === "CONSUMER" && value === "advertising") return "account";
   return value === "team" ||
     value === "wallet" ||
     value === "advertising" ||
@@ -149,16 +154,23 @@ const Profile = () => {
   );
 
   const [activeTab, setActiveTab] = useState<ProfileTab>(() =>
-    profileTabFromQuery(searchParams.get("tab")),
+    profileTabFromQuery(searchParams.get("tab"), currentUser?.accountMode),
   );
   const { teamProps, teamDialogProps } = useProfileTeamManagement(activeTab);
 
   useEffect(() => {
-    const nextTab = profileTabFromQuery(searchParams.get("tab"));
+    const requestedTab = searchParams.get("tab");
+    const nextTab = profileTabFromQuery(requestedTab, currentUser?.accountMode);
+    if (
+      currentUser?.accountMode === "CONSUMER" &&
+      requestedTab === "advertising"
+    ) {
+      setSearchParams({ tab: "account" }, { replace: true });
+    }
     if (activeTab !== nextTab) {
       setActiveTab(nextTab);
     }
-  }, [searchParams, activeTab]);
+  }, [searchParams, activeTab, currentUser?.accountMode, setSearchParams]);
 
   useEffect(() => {
     if (currentUser && !profileForm.username && !profileForm.email) {
@@ -212,6 +224,7 @@ const Profile = () => {
     <>
       <ProfilePageContent
         activeTab={activeTab}
+        isConsumer={currentUser?.accountMode === "CONSUMER"}
         setActiveTab={setActiveTab}
         setSearchParams={setSearchParams}
         profileForm={profileForm}

@@ -12,7 +12,10 @@ interface AccountMenuProps {
   accountMenuRef: RefObject<HTMLDivElement | null>;
   accountTriggerRef: RefObject<HTMLButtonElement | null>;
   isAuthenticated: boolean;
-  currentUser: { username?: string | null } | null;
+  currentUser: {
+    username?: string | null;
+    accountMode?: "CONSUMER" | "BUSINESS" | null;
+  } | null;
   accountMenuOpen: boolean;
   handleAccountIconClick: () => void;
   loggingOut: boolean;
@@ -35,6 +38,7 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
     handleLogout,
     closeAccountMenu,
   } = props;
+  const isConsumer = currentUser?.accountMode === "CONSUMER";
 
   return (
     <div className="accountIconWrapper">
@@ -75,22 +79,35 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
                   <SettingsOutlinedIcon aria-hidden="true" />
                   {t("nav.accountSettings")}
                 </Link>
-                <Link
-                  className="link"
-                  to="/account/payments"
-                  onClick={closeAccountMenu}
-                >
-                  <PaymentsOutlinedIcon aria-hidden="true" />
-                  {t("nav.paymentsSetup")}
-                </Link>
-                <Link
-                  className="link"
-                  to="/account/store"
-                  onClick={closeAccountMenu}
-                >
-                  <StorefrontOutlinedIcon aria-hidden="true" />
-                  {t("nav.myProfile")}
-                </Link>
+                {!isConsumer && (
+                  <Link
+                    className="link"
+                    to="/account/payments"
+                    onClick={closeAccountMenu}
+                  >
+                    <PaymentsOutlinedIcon aria-hidden="true" />
+                    {t("nav.paymentsSetup")}
+                  </Link>
+                )}
+                {isConsumer ? (
+                  <Link
+                    className="link"
+                    to="/account/onboarding?intent=business"
+                    onClick={closeAccountMenu}
+                  >
+                    <StorefrontOutlinedIcon aria-hidden="true" />
+                    {t("accountMode.startSelling")}
+                  </Link>
+                ) : (
+                  <Link
+                    className="link"
+                    to="/account/store"
+                    onClick={closeAccountMenu}
+                  >
+                    <StorefrontOutlinedIcon aria-hidden="true" />
+                    {t("nav.myProfile")}
+                  </Link>
+                )}
                 <Link
                   className="link accountMenuWishlist"
                   to="/account/wishlist"

@@ -28,6 +28,21 @@
     "beta": "BETA",
     "betaTitle": "ESCRITO BETA"
   },
+  "accountMode": {
+    "eyebrow": "SUA CONTA WRHSE",
+    "title": "Como você quer usar o WRHSE?",
+    "intro": "Escolha a experiência ideal. Uma conta comercial também pode comprar.",
+    "consumerTitle": "Quero comprar",
+    "consumerDescription": "Explore lojas, compre produtos e ingressos, salve favoritos e gerencie sua conta.",
+    "businessTitle": "Quero vender",
+    "businessIntro": "Configure uma loja para anunciar produtos, gerenciar pedidos, ver análises e conectar agentes.",
+    "businessDescription": "Crie sua loja e acesse o espaço do lojista.",
+    "continueShopping": "Continuar como consumidor",
+    "continueBusiness": "Configurar negócio",
+    "saving": "Salvando…",
+    "saveFailed": "Não foi possível salvar sua escolha. Tente novamente.",
+    "startSelling": "Começar a vender"
+  },
   "auth": {
     "loginTitle": "Entrar",
     "signupTitle": "Crie sua conta",

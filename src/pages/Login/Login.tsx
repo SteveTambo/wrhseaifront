@@ -83,7 +83,13 @@ const Login = () => {
       const user = await verifyLoginOtp({ identifier, code });
       if (generation !== stepGenerationRef.current) return;
       dispatch(setCredentials({ user }));
-      const destination = location.state?.from;
+      const destination =
+        user.accountMode === null
+          ? "/account/onboarding"
+          : (location.state?.from ??
+            (user.accountMode === "CONSUMER"
+              ? { pathname: "/account/profile" }
+              : { pathname: "/account/payments" }));
       navigate(
         destination
           ? `${destination.pathname}${destination.search || ""}${destination.hash || ""}`

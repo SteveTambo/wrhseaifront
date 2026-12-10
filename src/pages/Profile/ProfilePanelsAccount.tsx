@@ -54,6 +54,31 @@ function AccountIdentityActions({
   );
 }
 
+function AccountTypeField({
+  accountMode,
+}: {
+  accountMode?: "CONSUMER" | "BUSINESS" | null;
+}) {
+  const { t } = useTranslation();
+  const value =
+    accountMode === "BUSINESS"
+      ? t("profile.account.businessAccount")
+      : accountMode === "CONSUMER"
+        ? t("profile.account.consumerAccount")
+        : t("profile.account.accountTypeUnset");
+
+  return (
+    <TextField
+      fullWidth
+      margin="dense"
+      label={t("profile.account.accountType")}
+      value={value}
+      InputProps={{ readOnly: true }}
+      helperText={t("profile.account.accountTypeHelp")}
+    />
+  );
+}
+
 export interface AccountSettingsTabProps extends ProfileFormHandlers {
   profileForm: { username: string; email: string };
   accountMode?: "CONSUMER" | "BUSINESS" | null;
@@ -106,20 +131,7 @@ export function AccountSettingsTab(props: AccountSettingsTabProps) {
             InputProps={{ readOnly: true }}
             helperText={t("profile.account.emailHelp")}
           />
-          <TextField
-            fullWidth
-            margin="dense"
-            label={t("profile.account.accountType")}
-            value={
-              accountMode === "BUSINESS"
-                ? t("profile.account.businessAccount")
-                : accountMode === "CONSUMER"
-                  ? t("profile.account.consumerAccount")
-                  : t("profile.account.accountTypeUnset")
-            }
-            InputProps={{ readOnly: true }}
-            helperText={t("profile.account.accountTypeHelp")}
-          />
+          <AccountTypeField accountMode={accountMode} />
         </div>
         <AccountIdentityActions
           emailChangeRequest={emailChangeRequest}

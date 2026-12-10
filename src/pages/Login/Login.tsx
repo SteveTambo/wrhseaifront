@@ -10,6 +10,34 @@ import "../Signup/Signup.scss";
 import "./Login.scss";
 import { LoginCredentialsForm, LoginOtpStep } from "./LoginViews";
 
+function returnPathFrom(value: unknown, fallback: string): string {
+  let pathname: unknown;
+  let search: unknown;
+  let hash: unknown;
+
+  if (typeof value === "string") {
+    pathname = value;
+  } else if (value && typeof value === "object") {
+    ({ pathname, search, hash } = value as {
+      pathname?: unknown;
+      search?: unknown;
+      hash?: unknown;
+    });
+  }
+
+  if (
+    typeof pathname !== "string" ||
+    !pathname.startsWith("/") ||
+    pathname.startsWith("//") ||
+    pathname === "/login" ||
+    pathname.startsWith("/login/")
+  ) {
+    return fallback;
+  }
+
+  return `${pathname}${typeof search === "string" && search.startsWith("?") ? search : ""}${typeof hash === "string" && hash.startsWith("#") ? hash : ""}`;
+}
+
 const Login = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -86,16 +114,13 @@ const Login = () => {
       const destination =
         user.accountMode === null
           ? "/account/onboarding"
-          : (location.state?.from ??
-            (user.accountMode === "CONSUMER"
-              ? { pathname: "/account/profile" }
-              : { pathname: "/account/payments" }));
-      navigate(
-        destination
-          ? `${destination.pathname}${destination.search || ""}${destination.hash || ""}`
-          : "/account/payments",
-        { replace: true },
-      );
+          : returnPathFrom(
+              location.state?.from,
+              user.accountMode === "CONSUMER"
+                ? "/account/profile"
+                : "/account/payments",
+            );
+      navigate(destination, { replace: true });
     } catch (err) {
       setCodeError(apiErrorMessage(err, t("auth.codeInvalid")));
     } finally {

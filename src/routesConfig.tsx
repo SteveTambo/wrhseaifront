@@ -335,7 +335,9 @@ export const createSharedChildren = ({
     path: "/account/team",
     element: (
       <ProtectedRoute>
-        <TeamWorkspaceLayout />
+        <BusinessAccountRoute>
+          <TeamWorkspaceLayout />
+        </BusinessAccountRoute>
       </ProtectedRoute>
     ),
     children: [

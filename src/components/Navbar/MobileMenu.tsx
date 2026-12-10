@@ -75,24 +75,16 @@ function MobileAuthenticatedLinks({
           {t("nav.payments")}
         </Link>
       )}
-      {isConsumer ? (
-        <Link
-          className="link"
-          to="/account/onboarding?intent=business"
-          onClick={closeMobileMenu}
-        >
-          {t("accountMode.startSelling")}
-        </Link>
-      ) : (
-        <Link
-          className="link"
-          to="/account/store"
-          onClick={closeMobileMenu}
-          {...prefetchRouteOnIntent("/account/store")}
-        >
-          {t("nav.myProfile")}
-        </Link>
-      )}
+      <Link
+        className="link"
+        to={isConsumer ? "/account/profile" : "/account/store"}
+        onClick={closeMobileMenu}
+        {...prefetchRouteOnIntent(
+          isConsumer ? "/account/profile" : "/account/store",
+        )}
+      >
+        {t("nav.myProfile")}
+      </Link>
       <button
         className="mobileMenuButton"
         onClick={handleLogout}

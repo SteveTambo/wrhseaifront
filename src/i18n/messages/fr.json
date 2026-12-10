@@ -66,6 +66,7 @@
     "enterCode": "Saisissez votre code",
     "codeSent": "Nous avons envoyé un code à 6 chiffres à l'adresse email de ce compte.",
     "codeSentTo": "Nous avons envoyé un code à 6 chiffres à {{email}}. Saisissez-le ci-dessous pour terminer la création de votre compte.",
+    "pendingSignupCodeTo": "Une inscription pour {{email}} attend encore confirmation. Saisissez le code déjà envoyé ou demandez-en un autre.",
     "newCode": "Un nouveau code arrive.",
     "codeLabel": "Code à 6 chiffres",
     "verify": "Vérifier",

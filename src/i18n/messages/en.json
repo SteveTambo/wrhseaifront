@@ -66,6 +66,7 @@
     "enterCode": "Enter your code",
     "codeSent": "We sent a 6-digit code to the email on that account.",
     "codeSentTo": "We sent a 6-digit code to {{email}}. Enter it below to finish creating your account.",
+    "pendingSignupCodeTo": "A sign-up for {{email}} is still waiting for confirmation. Enter the code already sent, or request another one.",
     "newCode": "A new code is on its way.",
     "codeLabel": "6-digit code",
     "verify": "Verify",

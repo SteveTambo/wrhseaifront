@@ -12,7 +12,7 @@ export interface ApiErrorLike {
       message?: string;
       code?: string;
       /** Some endpoints nest the message under the standard error envelope. */
-      error?: { message?: string };
+      error?: { message?: string; code?: string };
       [detail: string]: unknown;
     };
   };
@@ -35,4 +35,11 @@ export function apiErrorMessage(err: unknown, fallback: string): string {
         ? data.error.message
         : null;
   return message?.trim() ? message : fallback;
+}
+
+/** The API error code, including the standard nested error envelope. */
+export function apiErrorCode(err: unknown): string | null {
+  const data = asApiError(err).response?.data;
+  if (typeof data?.code === "string") return data.code;
+  return typeof data?.error?.code === "string" ? data.error.code : null;
 }

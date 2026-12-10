@@ -66,6 +66,7 @@
     "enterCode": "Digite seu código",
     "codeSent": "Enviamos um código de 6 dígitos para o e-mail dessa conta.",
     "codeSentTo": "Enviamos um código de 6 dígitos para {{email}}. Digite-o abaixo para terminar de criar sua conta.",
+    "pendingSignupCodeTo": "Um cadastro para {{email}} ainda aguarda confirmação. Digite o código enviado ou solicite outro.",
     "newCode": "Um novo código está a caminho.",
     "codeLabel": "Código de 6 dígitos",
     "verify": "Verificar",

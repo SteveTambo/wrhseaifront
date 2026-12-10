@@ -66,6 +66,7 @@
     "enterCode": "Ingiza msimbo wako",
     "codeSent": "Tumetuma msimbo wa tarakimu 6 kwa email ya akaunti hiyo.",
     "codeSentTo": "Tumetuma msimbo wa tarakimu 6 kwa {{email}}. Uingize hapa chini ili ukamilishe kufungua akaunti yako.",
+    "pendingSignupCodeTo": "Usajili wa {{email}} bado unasubiri uthibitisho. Weka msimbo uliotumwa au uombe mwingine.",
     "newCode": "Msimbo mpya unakuja.",
     "codeLabel": "Msimbo wa tarakimu 6",
     "verify": "Thibitisha",

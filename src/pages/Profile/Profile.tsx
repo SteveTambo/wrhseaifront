@@ -58,7 +58,11 @@ function profileTabFromQuery(
   value: string | null,
   accountMode?: ProfileUser["accountMode"],
 ): ProfileTab {
-  if (accountMode === "CONSUMER" && value === "advertising") return "account";
+  if (
+    accountMode === "CONSUMER" &&
+    (value === "team" || value === "advertising" || value === "subscriptions")
+  )
+    return "account";
   return value === "team" ||
     value === "wallet" ||
     value === "advertising" ||
@@ -163,7 +167,9 @@ const Profile = () => {
     const nextTab = profileTabFromQuery(requestedTab, currentUser?.accountMode);
     if (
       currentUser?.accountMode === "CONSUMER" &&
-      requestedTab === "advertising"
+      (requestedTab === "team" ||
+        requestedTab === "advertising" ||
+        requestedTab === "subscriptions")
     ) {
       setSearchParams({ tab: "account" }, { replace: true });
     }

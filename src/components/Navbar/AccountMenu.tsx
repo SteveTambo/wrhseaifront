@@ -89,25 +89,14 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
                     {t("nav.paymentsSetup")}
                   </Link>
                 )}
-                {isConsumer ? (
-                  <Link
-                    className="link"
-                    to="/account/onboarding?intent=business"
-                    onClick={closeAccountMenu}
-                  >
-                    <StorefrontOutlinedIcon aria-hidden="true" />
-                    {t("accountMode.startSelling")}
-                  </Link>
-                ) : (
-                  <Link
-                    className="link"
-                    to="/account/store"
-                    onClick={closeAccountMenu}
-                  >
-                    <StorefrontOutlinedIcon aria-hidden="true" />
-                    {t("nav.myProfile")}
-                  </Link>
-                )}
+                <Link
+                  className="link"
+                  to={isConsumer ? "/account/profile" : "/account/store"}
+                  onClick={closeAccountMenu}
+                >
+                  <StorefrontOutlinedIcon aria-hidden="true" />
+                  {t("nav.myProfile")}
+                </Link>
                 <Link
                   className="link accountMenuWishlist"
                   to="/account/wishlist"

@@ -53,12 +53,14 @@ function ProfileNavigationTabs({
         iconPosition="start"
         label={t("profile.tabs.account")}
       />
-      <Tab
-        value="team"
-        icon={<GroupsRounded />}
-        iconPosition="start"
-        label={t("profile.tabs.team")}
-      />
+      {!isConsumer && (
+        <Tab
+          value="team"
+          icon={<GroupsRounded />}
+          iconPosition="start"
+          label={t("profile.tabs.team")}
+        />
+      )}
       <Tab
         value="wallet"
         icon={<AccountBalanceWalletRounded />}
@@ -73,12 +75,14 @@ function ProfileNavigationTabs({
           label={t("profile.tabs.advertising")}
         />
       )}
-      <Tab
-        value="subscriptions"
-        icon={<CreditCardRounded />}
-        iconPosition="start"
-        label={t("profile.tabs.subscriptions")}
-      />
+      {!isConsumer && (
+        <Tab
+          value="subscriptions"
+          icon={<CreditCardRounded />}
+          iconPosition="start"
+          label={t("profile.tabs.subscriptions")}
+        />
+      )}
     </Tabs>
   );
 }

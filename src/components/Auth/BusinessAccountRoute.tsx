@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { selectCurrentUser } from "../../redux/authSlice";
 
@@ -8,16 +8,9 @@ export default function BusinessAccountRoute({
   children: React.ReactNode;
 }) {
   const currentUser = useSelector(selectCurrentUser);
-  const location = useLocation();
 
   if (currentUser?.accountMode === "CONSUMER") {
-    return (
-      <Navigate
-        to="/account/onboarding?intent=business"
-        state={{ from: location }}
-        replace
-      />
-    );
+    return <Navigate to="/account/profile" replace />;
   }
 
   return children;

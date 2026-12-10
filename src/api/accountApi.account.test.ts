@@ -15,10 +15,12 @@ import {
   changePassword,
   deleteAccount,
   fetchAccount,
+  fetchConsumerDeliveryDetails,
   fetchTeamMembers,
   fetchTeamMembersPage,
   fetchTeamWorkspaces,
   removeTeamMember,
+  saveConsumerDeliveryDetails,
   updateAccount,
 } from "./accountApi";
 
@@ -48,6 +50,35 @@ describe("account endpoints", () => {
     const { signal } = new AbortController();
     await fetchAccount({ signal });
     expect(http.get).toHaveBeenLastCalledWith("/account/me", { signal });
+  });
+
+  it("fetches and saves the consumer delivery profile", async () => {
+    const details = {
+      name: "Buyer",
+      email: "buyer@example.com",
+      phone: "555-0101",
+      address: "1 Market Road",
+      city: "Nairobi",
+      province: "NBI",
+      country: "KE",
+    } as const;
+    http.get.mockResolvedValue({ data: { data: details } });
+    const { signal } = new AbortController();
+    await expect(fetchConsumerDeliveryDetails({ signal })).resolves.toEqual(
+      details,
+    );
+    expect(http.get).toHaveBeenLastCalledWith("/account/me/delivery-details", {
+      signal,
+    });
+
+    http.put.mockResolvedValue({ data: { data: details } });
+    await expect(saveConsumerDeliveryDetails(details)).resolves.toEqual(
+      details,
+    );
+    expect(http.put).toHaveBeenCalledWith(
+      "/account/me/delivery-details",
+      details,
+    );
   });
 
   it("updates only the username", async () => {

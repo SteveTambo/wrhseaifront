@@ -130,6 +130,7 @@
       "walletNotEligible": "O endereço da sua carteira não atende aos requisitos de AML/conformidade para esta transação.",
       "walletCheckFailed": "Não foi possível verificar a elegibilidade da sua carteira. Por favor, tente novamente.",
       "unsupportedLocation": "Atualmente, o WRHSE não entrega em sua localização. Enviamos para {{countries}}.",
+      "savedDeliveryDetailsFailed": "Não foi possível carregar os dados de entrega salvos. Você pode inseri-los manualmente neste pedido.",
       "locationsLoadFailed": "Não foi possível carregar a lista de locais de entrega. Verifique sua conexão e reabra o carrinho. Você não pode concluir um pedido sem escolher uma província e uma cidade.",
       "cryptoConsent": "Entendo que este é um pagamento criptográfico que é <strong> final e não pode ser revertido, cancelado ou reembolsado </strong> uma vez confirmado na rede, que o item é vendido por uma loja independente negociada no WRHSE e aceito os Termos de Serviço <terms></terms> e <privacy>Política de Privacidade</privacy>.",
       "terms": "Termos de Serviço",

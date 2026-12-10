@@ -16,6 +16,8 @@ import { http as client } from "./httpClient";
 const MAX_TEAM_PAGES = 1000;
 
 export type TeamWorkspace = components["schemas"]["TeamWorkspace"];
+export type ConsumerDeliveryDetails =
+  components["schemas"]["ConsumerDeliveryDetails"];
 
 export async function fetchTeamWorkspaces({
   signal,
@@ -33,6 +35,26 @@ export async function fetchAccount({ signal }: { signal?: AbortSignal } = {}) {
     signal ? { signal } : undefined,
   );
   return data; // { id, username, email, createdAt }
+}
+
+export async function fetchConsumerDeliveryDetails({
+  signal,
+}: { signal?: AbortSignal } = {}) {
+  const { data } = await client.get<{ data: ConsumerDeliveryDetails }>(
+    "/account/me/delivery-details",
+    signal ? { signal } : undefined,
+  );
+  return data.data;
+}
+
+export async function saveConsumerDeliveryDetails(
+  details: ConsumerDeliveryDetails,
+) {
+  const { data } = await client.put<{ data: ConsumerDeliveryDetails }>(
+    "/account/me/delivery-details",
+    details,
+  );
+  return data.data;
 }
 
 // Username only; email changes go through an admin request (Profile.jsx).

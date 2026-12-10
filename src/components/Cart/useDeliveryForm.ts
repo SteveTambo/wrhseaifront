@@ -1,5 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import i18n from "../../i18n";
+import { fetchConsumerDeliveryDetails } from "../../api/accountApi";
 import { readEvmAttempt } from "../../lib/evmPending";
 import { detectCountry } from "../../lib/detectCountry";
 import {
@@ -7,6 +16,7 @@ import {
   getStatesOfCountry,
   getCitiesOfState,
   loadDeliveryLocations,
+  type DeliveryLocationsData,
 } from "../../lib/deliveryLocations";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -19,6 +29,33 @@ type Customer = {
   address: string;
 };
 
+type RecoveredCustomer = Customer & { country?: string };
+
+function recoveredCheckoutCustomer(): RecoveredCustomer {
+  const value = readEvmAttempt()?.request.customer;
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    return {
+      name: "",
+      email: "",
+      phone: "",
+      province: "",
+      city: "",
+      address: "",
+    };
+  const recovered = value as Record<string, unknown>;
+  return {
+    name: typeof recovered.name === "string" ? recovered.name : "",
+    email: typeof recovered.email === "string" ? recovered.email : "",
+    phone: typeof recovered.phone === "string" ? recovered.phone : "",
+    province: typeof recovered.province === "string" ? recovered.province : "",
+    city: typeof recovered.city === "string" ? recovered.city : "",
+    address: typeof recovered.address === "string" ? recovered.address : "",
+    ...(typeof recovered.country === "string"
+      ? { country: recovered.country }
+      : {}),
+  };
+}
+
 /** @param {{ step: string, detailsStep: string, open: boolean, cinemaAttendance: boolean, foodOrder: boolean }} options */
 export default function useDeliveryForm({
   step,
@@ -26,45 +63,113 @@ export default function useDeliveryForm({
   open,
   cinemaAttendance,
   foodOrder,
+  consumerAccountId = null,
 }: {
   step: string;
   detailsStep: string;
   open: boolean;
   cinemaAttendance: boolean;
   foodOrder: boolean;
+  consumerAccountId?: string | null;
 }) {
-  const [customer, setCustomer] = useState<Customer>(() => ({
-    name: "",
-    email: "",
-    phone: "",
-    province: "",
-    city: "",
-    address: "",
-    ...(readEvmAttempt()?.request.customer || ({} as Record<string, string>)),
-  }));
+  const recoveredCustomer = useRef(recoveredCheckoutCustomer());
+  const [customer, setCustomerState] = useState<Customer>(
+    recoveredCustomer.current,
+  );
+  const customerEdited = useRef(false);
+  const setCustomer = useCallback<Dispatch<SetStateAction<Customer>>>(
+    (update) => {
+      customerEdited.current = true;
+      setCustomerState(update);
+    },
+    [],
+  );
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [detectedCountry, setDetectedCountry] = useState<string | undefined>(
     undefined,
   );
+  const preferredCountry = useRef<string | undefined>(
+    recoveredCustomer.current.country?.toUpperCase(),
+  );
+  const profileLoadedFor = useRef<string | null>(null);
+  const activeAccount = useRef<string | null>(consumerAccountId);
+  const [deliveryProfileLoadError, setDeliveryProfileLoadError] =
+    useState(false);
+  const [locationData, setLocationData] = useState<{
+    country: string;
+    data: DeliveryLocationsData;
+  } | null>(null);
+  const [locationsFailed, setLocationsFailed] = useState(false);
+
+  useEffect(() => {
+    if (activeAccount.current === consumerAccountId) return;
+    activeAccount.current = consumerAccountId;
+    profileLoadedFor.current = null;
+    recoveredCustomer.current = recoveredCheckoutCustomer();
+    preferredCountry.current = recoveredCustomer.current.country?.toUpperCase();
+    customerEdited.current = false;
+    setCustomerState(recoveredCustomer.current);
+    setDetectedCountry(undefined);
+    setLocationData(null);
+    setDeliveryProfileLoadError(false);
+  }, [consumerAccountId]);
+
   useEffect(() => {
     if (step !== detailsStep || detectedCountry !== undefined) return;
     let cancelled = false;
     detectCountry().then((code) => {
-      if (!cancelled) setDetectedCountry(code.toUpperCase());
+      if (!cancelled)
+        setDetectedCountry(preferredCountry.current || code.toUpperCase());
     });
     return () => {
       cancelled = true;
     };
   }, [step, detailsStep, detectedCountry]);
 
+  useEffect(() => {
+    if (
+      !consumerAccountId ||
+      cinemaAttendance ||
+      foodOrder ||
+      !open ||
+      step !== detailsStep ||
+      profileLoadedFor.current === consumerAccountId
+    )
+      return;
+    const controller = new AbortController();
+    setDeliveryProfileLoadError(false);
+    fetchConsumerDeliveryDetails({ signal: controller.signal })
+      .then((profile) => {
+        if (controller.signal.aborted) return;
+        profileLoadedFor.current = consumerAccountId;
+        if (profile.country) {
+          preferredCountry.current =
+            preferredCountry.current || profile.country;
+          setDetectedCountry(preferredCountry.current);
+        }
+        if (customerEdited.current) return;
+        setCustomerState((current) => ({
+          name: current.name || profile.name,
+          email: current.email || profile.email,
+          phone: current.phone || profile.phone,
+          address: current.address || profile.address,
+          city: current.city || profile.city,
+          province: current.province || profile.province,
+        }));
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          console.error("Could not load saved checkout details:", error);
+          setDeliveryProfileLoadError(true);
+        }
+      });
+    return () => controller.abort();
+  }, [cinemaAttendance, consumerAccountId, detailsStep, foodOrder, open, step]);
+
   const countryEligible =
     detectedCountry === undefined
       ? null
       : foodOrder || SUPPORTED_COUNTRIES.includes(detectedCountry);
-  const [locationData, setLocationData] = useState<{
-    states: Array<{ name: string; isoCode: string; cities?: string[] }>;
-  } | null>(null);
-  const [locationsFailed, setLocationsFailed] = useState(false);
   useEffect(() => {
     if (
       cinemaAttendance ||
@@ -72,14 +177,14 @@ export default function useDeliveryForm({
       !open ||
       !countryEligible ||
       !detectedCountry ||
-      locationData
+      locationData?.country === detectedCountry
     )
       return undefined;
     let alive = true;
     setLocationsFailed(false);
     loadDeliveryLocations(detectedCountry)
       .then((data) => {
-        if (alive) setLocationData(data);
+        if (alive) setLocationData({ country: detectedCountry, data });
       })
       .catch((err) => {
         console.error("Could not load delivery locations:", err);
@@ -92,20 +197,29 @@ export default function useDeliveryForm({
     open,
     countryEligible,
     detectedCountry,
-    locationData,
+    locationData?.country,
     cinemaAttendance,
     foodOrder,
   ]);
 
   const provinces = useMemo(
     () =>
-      countryEligible && locationData ? getStatesOfCountry(locationData) : [],
-    [countryEligible, locationData],
+      countryEligible && locationData?.country === detectedCountry
+        ? getStatesOfCountry(locationData?.data)
+        : [],
+    [countryEligible, detectedCountry, locationData],
   );
   const cities = useMemo(
     () =>
-      countryEligible && detectedCountry && locationData && customer.province
-        ? getCitiesOfState(locationData, detectedCountry, customer.province)
+      countryEligible &&
+      detectedCountry &&
+      locationData?.country === detectedCountry &&
+      customer.province
+        ? getCitiesOfState(
+            locationData?.data,
+            detectedCountry,
+            customer.province,
+          )
         : [],
     [countryEligible, detectedCountry, customer.province, locationData],
   );
@@ -135,6 +249,7 @@ export default function useDeliveryForm({
     detectedCountry,
     countryEligible,
     locationsFailed,
+    deliveryProfileLoadError,
     provinces,
     cities,
     invalidFields,

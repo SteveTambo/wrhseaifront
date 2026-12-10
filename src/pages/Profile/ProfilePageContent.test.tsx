@@ -6,6 +6,9 @@ import { MemoryRouter } from "react-router-dom";
 vi.mock("./AgentSubscriptionPanel", () => ({
   default: () => <div>Subscription management</div>,
 }));
+vi.mock("./ConsumerDeliverySettingsTab", () => ({
+  default: () => <div>Delivery settings</div>,
+}));
 
 import ProfilePageContent from "./ProfilePageContent";
 
@@ -90,6 +93,7 @@ describe("ProfilePageContent subscription settings", () => {
       screen.getByRole("tab", { name: /Subscriptions/ }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: /Advertising/ })).toBeNull();
+    expect(screen.getByRole("tab", { name: /Delivery/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: /Subscriptions/ }));
     expect(setActiveTab).toHaveBeenLastCalledWith("subscriptions");
     rerender(
@@ -98,5 +102,24 @@ describe("ProfilePageContent subscription settings", () => {
       </MemoryRouter>,
     );
     expect(screen.getByText("Subscription management")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: /Delivery/ }));
+    expect(setActiveTab).toHaveBeenLastCalledWith("delivery");
+    expect(setSearchParams).toHaveBeenLastCalledWith(
+      { tab: "delivery" },
+      { replace: true },
+    );
+    rerender(
+      <MemoryRouter>
+        <ProfilePageContent {...props} activeTab="delivery" isConsumer />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("Delivery settings")).toBeInTheDocument();
+    rerender(
+      <MemoryRouter>
+        <ProfilePageContent {...props} activeTab="account" />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole("tab", { name: /Delivery/ })).toBeNull();
   });
 });

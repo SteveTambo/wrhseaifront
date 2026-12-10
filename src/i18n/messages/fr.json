@@ -130,6 +130,7 @@
       "walletNotEligible": "L'adresse de votre wallet ne satisfait pas aux exigences AML/de conformité pour cette transaction.",
       "walletCheckFailed": "Impossible de vérifier l'admissibilité de votre wallet. Veuillez réessayer.",
       "unsupportedLocation": "WRHSE ne livre pas encore dans votre région. Nous livrons dans les pays suivants : {{countries}}.",
+      "savedDeliveryDetailsFailed": "Impossible de charger les coordonnées de livraison enregistrées. Vous pouvez les saisir manuellement pour cette commande.",
       "locationsLoadFailed": "Impossible de charger la liste des lieux de livraison. Vérifiez votre connexion et rouvrez le panier. Vous ne pouvez pas finaliser une commande sans choisir une province et une ville.",
       "cryptoConsent": "Je comprends qu'il s'agit d'un paiement en crypto qui est <strong>définitif et ne peut être annulé, révoqué ni remboursé</strong> une fois confirmé sur la chaîne, que l'article est vendu par une boutique indépendante sur WRHSE, et j'accepte les <terms>Conditions d'utilisation</terms> et la <privacy>Politique de confidentialité</privacy>.",
       "terms": "Conditions d'utilisation",

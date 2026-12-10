@@ -131,6 +131,7 @@
       "walletCheckFailed": "We couldn’t verify your wallet’s eligibility. Please try again.",
       "unsupportedLocation": "WRHSE doesn’t currently deliver to your location. We ship to {{countries}}.",
       "locationsLoadFailed": "Couldn’t load the delivery location list. Check your connection and reopen the cart. You can’t complete an order without picking a province and city.",
+      "savedDeliveryDetailsFailed": "Saved delivery details could not be loaded. You can enter them manually for this checkout.",
       "cryptoConsent": "I understand this is a crypto payment that is <strong>final and cannot be reversed, cancelled or refunded</strong> once confirmed on-chain, that the item is sold by an independent store trading on WRHSE, and I accept the <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>.",
       "terms": "Terms of Service",
       "privacy": "Privacy Policy"

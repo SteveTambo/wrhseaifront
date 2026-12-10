@@ -47,6 +47,8 @@
       "usernameEmailAddressAndA": "nom d'utilisateur, adresse email et mot de passe haché lors de votre inscription.",
       "orderInformation": "Informations de commande :",
       "fullNameEmailPhoneNumber": "nom complet, adresse email, numéro de téléphone et lieu de livraison, saisis au checkout pour permettre à une boutique d'exécuter votre commande.",
+      "savedDeliveryInformation": "Coordonnées de livraison enregistrées :",
+      "savedDeliveryDetailsExplanation": "si vous choisissez d'enregistrer un profil de livraison par défaut dans les paramètres du compte, WRHSE conserve votre nom, votre adresse email, votre numéro de téléphone et votre adresse sur votre compte afin de préremplir le checkout. Ces informations ne sont communiquées à une boutique que lorsque vous les envoyez avec une commande. Vous pouvez les modifier ou les effacer dans les paramètres du compte.",
       "walletInformation": "Informations du wallet :",
       "yourPublicWalletAddressOnce": "votre adresse publique de wallet, lorsque vous connectez un wallet Solana. Nous ne recevons ni ne stockons jamais vos clés privées ou votre phrase de récupération, qui restent entièrement dans votre application de wallet (Phantom, Solflare, etc.). Votre adresse est conservée uniquement dans votre navigateur tant que l'onglet reste ouvert, et non d'une session à l'autre ; sur Android, la connexion au wallet mobile la conserve sur l'appareil pour permettre une reconnexion. Les paiements Solana sont publics : tout le monde peut voir sur le registre public l'adresse utilisée pour payer et le destinataire.",
       "approximateLocation": "Localisation approximative :",
@@ -2067,7 +2069,8 @@
       "team": "Mon équipe",
       "wallet": "Wallet",
       "advertising": "Publicité",
-      "subscriptions": "Abonnements"
+      "subscriptions": "Abonnements",
+      "delivery": "Livraison"
     },
     "account": {
       "username": "Nom d'utilisateur",
@@ -2088,6 +2091,28 @@
       "deleteHeading": "Supprimer le compte",
       "deleteBody": "Supprime définitivement vos identifiants de connexion, votre boutique et ses produits, catégories, commandes et billets, votre clé de paiement enregistrée, ainsi que chaque message et enregistrement vous identifiant. Seul un enregistrement anonyme empêchant l'attribution répétée de récompenses est conservé. Cette action est irréversible. Téléchargez d'abord les reçus ou détails de commande dont vous avez besoin.",
       "deleteButton": "Supprimer mon compte"
+    },
+    "delivery": {
+      "title": "Coordonnées de livraison",
+      "subtitle": "Enregistrez vos coordonnées et votre adresse pour les préremplir lors du paiement. Vous pourrez les vérifier ou les modifier avant de payer.",
+      "fullName": "Nom complet",
+      "email": "E-mail pour les mises à jour de commande",
+      "invalidEmail": "Saisissez une adresse e-mail valide.",
+      "phone": "Numéro de téléphone",
+      "streetAddress": "Adresse",
+      "city": "Ville",
+      "province": "Région ou département",
+      "country": "Pays",
+      "chooseCountry": "Choisir un pays",
+      "chooseProvince": "Choisir une région",
+      "save": "Enregistrer les coordonnées",
+      "saving": "Enregistrement…",
+      "saved": "Coordonnées de livraison enregistrées.",
+      "loadFailed": "Impossible de charger vos coordonnées de livraison enregistrées.",
+      "saveFailed": "Impossible d'enregistrer vos coordonnées. Veuillez réessayer.",
+      "locationsFailed": "Impossible de charger les choix de localisation. Essayez de sélectionner à nouveau le pays.",
+      "retry": "Réessayer",
+      "clear": "Effacer les coordonnées enregistrées"
     },
     "wallet": {
       "title": "Wallet HBX",

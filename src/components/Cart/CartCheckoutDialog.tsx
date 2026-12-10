@@ -87,6 +87,7 @@ export interface CartCheckoutDialogProps {
   setCustomer: Dispatch<SetStateAction<Customer>>;
   countryEligible: boolean | null;
   locationsFailed: boolean;
+  deliveryProfileLoadError?: boolean;
   provinces: Array<{ isoCode: string; name: string }>;
   cities: string[];
   consentAccepted: boolean;
@@ -262,6 +263,7 @@ export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
     setCustomer,
     countryEligible,
     locationsFailed,
+    deliveryProfileLoadError,
     provinces,
     cities,
     consentAccepted,
@@ -329,6 +331,7 @@ export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
           setCustomer={setCustomer}
           countryEligible={countryEligible}
           locationsFailed={locationsFailed}
+          deliveryProfileLoadError={deliveryProfileLoadError}
           loading={loading}
           provinces={provinces}
           cities={cities}

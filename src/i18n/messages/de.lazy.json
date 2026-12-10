@@ -47,6 +47,8 @@
       "usernameEmailAddressAndA": "Benutzername, email-Adresse und ein gehashtes Passwort, wenn Sie sich anmelden.",
       "orderInformation": "Bestellinformationen:",
       "fullNameEmailPhoneNumber": "Vollständiger Name, email, Telefonnummer und Lieferort, die an der Kasse eingegeben werden, damit ein Geschäft Ihre Bestellung ausführen kann.",
+      "savedDeliveryInformation": "Gespeicherte Lieferdetails:",
+      "savedDeliveryDetailsExplanation": "wenn Sie in den Kontoeinstellungen ein Standard-Lieferprofil speichern, speichert WRHSE Ihren Namen, Ihre E-Mail-Adresse, Telefonnummer und Anschrift in Ihrem Konto, damit sie an der Kasse vorausgefüllt werden können. Diese Angaben werden einem Geschäft erst übermittelt, wenn Sie sie mit einer Bestellung absenden. Sie können sie in den Kontoeinstellungen ändern oder löschen.",
       "walletInformation": "Wallet-Informationen:",
       "yourPublicWalletAddressOnce": "Ihre öffentliche wallet-Adresse, sobald Sie einen Solana wallet anschließen. Wir erhalten oder speichern niemals Ihre privaten Schlüssel oder Seed-Phrase. Dies wird vollständig von Ihrer wallet-App (Phantom, Solflare usw.) übernommen. Ihre Adresse wird in Ihrem Browser nur gespeichert, solange die Registerkarte geöffnet ist, nicht über mehrere Sitzungen hinweg; Bei der mobilen wallet-Verbindung von Android bleibt es auf dem Gerät, sodass Sie die Verbindung erneut herstellen können. Zahlungen auf Solana sind öffentlich, sodass die Adresse, von der Sie bezahlen, und der Empfänger der Zahlung für jeden im öffentlichen Hauptbuch einsehbar sind.",
       "approximateLocation": "Ungefährer Standort:",
@@ -2067,7 +2069,8 @@
       "team": "Mein Team",
       "wallet": "Wallet",
       "advertising": "Werbung",
-      "subscriptions": "Abonnements"
+      "subscriptions": "Abonnements",
+      "delivery": "Lieferung"
     },
     "account": {
       "username": "Benutzername",
@@ -2088,6 +2091,28 @@
       "deleteHeading": "Konto löschen",
       "deleteBody": "Löscht dauerhaft Ihr Login, Ihren Shop mit seinen Produkten, Kategorien, Bestellungen und Tickets, Ihren gespeicherten Zahlungsschlüssel sowie jede Nachricht und jeden Datensatz, der Sie nennt, und behält nur einen anonymen Datensatz, der wiederholte Prämien verhindert. Dies kann nicht rückgängig gemacht werden. Laden Sie zunächst alle benötigten Quittungen oder Bestelldetails herunter.",
       "deleteButton": "Mein Konto löschen"
+    },
+    "delivery": {
+      "title": "Lieferdetails",
+      "subtitle": "Speichern Sie Ihre Kontakt- und Lieferdaten, damit sie beim Bezahlen vorausgefüllt werden. Sie können sie vor der Zahlung überprüfen oder ändern.",
+      "fullName": "Vollständiger Name",
+      "email": "E-Mail für Bestellupdates",
+      "invalidEmail": "Geben Sie eine gültige E-Mail-Adresse ein.",
+      "phone": "Telefonnummer",
+      "streetAddress": "Straße und Hausnummer",
+      "city": "Stadt",
+      "province": "Bundesland oder Region",
+      "country": "Land",
+      "chooseCountry": "Land auswählen",
+      "chooseProvince": "Bundesland oder Region auswählen",
+      "save": "Lieferdetails speichern",
+      "saving": "Speichern…",
+      "saved": "Lieferdetails gespeichert.",
+      "loadFailed": "Ihre gespeicherten Lieferdetails konnten nicht geladen werden.",
+      "saveFailed": "Ihre Lieferdetails konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "locationsFailed": "Ortsoptionen konnten nicht geladen werden. Wählen Sie das Land erneut aus.",
+      "retry": "Erneut versuchen",
+      "clear": "Gespeicherte Details löschen"
     },
     "wallet": {
       "title": "HBX Wallet",

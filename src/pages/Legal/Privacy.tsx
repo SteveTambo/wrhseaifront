@@ -20,6 +20,10 @@ const privacyContent = (
         {i18n.t("pagesText.privacy.fullNameEmailPhoneNumber")}
       </p>
       <p>
+        <strong>{i18n.t("pagesText.privacy.savedDeliveryInformation")}</strong>{" "}
+        {i18n.t("pagesText.privacy.savedDeliveryDetailsExplanation")}
+      </p>
+      <p>
         <strong>{i18n.t("pagesText.privacy.walletInformation")}</strong>{" "}
         {i18n.t("pagesText.privacy.yourPublicWalletAddressOnce")}
       </p>
@@ -141,7 +145,7 @@ const privacyContent = (
 const Privacy = () => (
   <LegalLayout
     title={i18n.t("pagesText.privacy.privacyPolicy")}
-    updated="October 6, 2026"
+    updated="December 10, 2026"
   >
     {privacyContent}
   </LegalLayout>

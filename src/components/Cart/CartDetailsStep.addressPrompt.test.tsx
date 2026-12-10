@@ -88,4 +88,12 @@ describe("CartDetailsStep: the delivery address prompt", () => {
     expect(screen.queryByText(addressNote)).not.toBeInTheDocument();
     expect(screen.queryByText(noContactNote)).not.toBeInTheDocument();
   });
+
+  it("explains when saved checkout details could not be loaded", () => {
+    render(<CartDetailsStep {...base} deliveryProfileLoadError />);
+
+    expect(
+      screen.getByText(/saved delivery details could not be loaded/i),
+    ).toBeInTheDocument();
+  });
 });

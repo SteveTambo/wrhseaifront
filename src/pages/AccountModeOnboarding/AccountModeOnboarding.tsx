@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Alert, Box, Button, Typography } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { updateAccountMode, type AccountMode } from "../../api/authApi";
 import { apiErrorMessage } from "../../lib/apiErrorMessage";
 import { useTranslation } from "../../i18n";
@@ -18,6 +18,13 @@ export default function AccountModeOnboarding() {
   const [saving, setSaving] = useState<AccountMode | null>(null);
   const [error, setError] = useState("");
   const businessIntent = searchParams.get("intent") === "business";
+
+  if (currentUser?.accountMode === "CONSUMER") {
+    return <Navigate to="/account/profile" replace />;
+  }
+  if (currentUser?.accountMode === "BUSINESS") {
+    return <Navigate to="/account/store" replace />;
+  }
 
   async function choose(accountMode: AccountMode) {
     if (!currentUser || saving) return;
@@ -65,11 +72,7 @@ export default function AccountModeOnboarding() {
               {t("accountMode.consumerDescription")}
             </Typography>
             <Button
-              variant={
-                currentUser?.accountMode === "CONSUMER"
-                  ? "outlined"
-                  : "contained"
-              }
+              variant="contained"
               onClick={() => choose("CONSUMER")}
               disabled={saving !== null}
             >
@@ -86,11 +89,7 @@ export default function AccountModeOnboarding() {
               {t("accountMode.businessDescription")}
             </Typography>
             <Button
-              variant={
-                currentUser?.accountMode === "BUSINESS"
-                  ? "outlined"
-                  : "contained"
-              }
+              variant="contained"
               onClick={() => choose("BUSINESS")}
               disabled={saving !== null}
             >

@@ -30,12 +30,19 @@ const sections = [
   },
 ] as const;
 
-export default function CustomerWorkspace() {
+export default function CustomerWorkspace({
+  previewMode = false,
+}: {
+  previewMode?: boolean;
+}) {
   const { t } = useTranslation();
   const user = useSelector(selectCurrentUser);
-  if (user?.accountMode !== "CONSUMER") {
+  if (!previewMode && user?.accountMode !== "CONSUMER") {
     return <Navigate to="/account/store" replace />;
   }
+  const basePath = previewMode
+    ? "/customer-workspace-preview"
+    : "/account/customer";
 
   return (
     <main
@@ -67,7 +74,7 @@ export default function CustomerWorkspace() {
             {sections.map(({ path, icon: Icon, label }) => (
               <NavLink
                 key={path}
-                to={`/account/customer/${path}`}
+                to={`${basePath}/${path}`}
                 className="merchantSidebarLink"
                 end
               >

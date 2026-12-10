@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type ComponentType } from "react";
 import {
+  Navigate,
   useLocation,
   useNavigationType,
   type RouteObject,
@@ -49,6 +50,15 @@ const AccountModeOnboarding = lazyRoute(
   () => import("./pages/AccountModeOnboarding/AccountModeOnboarding"),
 );
 const Wishlist = lazyRoute(() => import("./pages/Wishlist/Wishlist"));
+const CustomerWorkspace = lazyRoute(
+  () => import("./pages/CustomerWorkspace/CustomerWorkspace"),
+);
+const CustomerWorkspacePreviewPanel = lazyRoute(
+  () => import("./pages/CustomerWorkspace/CustomerWorkspacePreviewPanel"),
+);
+const CustomerAgentDocs = lazyRoute(
+  () => import("./pages/CustomerWorkspace/CustomerAgentDocs"),
+);
 const TeamWorkspaceLayout = lazyRoute(
   () => import("./pages/Profile/TeamWorkspaceLayout"),
 );
@@ -363,6 +373,22 @@ const clientChildren = createSharedChildren({
 });
 if (import.meta.env.DEV) {
   clientChildren.push({ path: "/wishlist-preview", element: <Wishlist /> });
+  clientChildren.push({
+    path: "/customer-workspace-preview",
+    element: <CustomerWorkspace previewMode />,
+    children: [
+      { index: true, element: <Navigate to="agents" replace /> },
+      {
+        path: "agents",
+        element: <CustomerWorkspacePreviewPanel />,
+      },
+      {
+        path: "messages",
+        element: <CustomerWorkspacePreviewPanel section="messages" />,
+      },
+      { path: "docs", element: <CustomerAgentDocs /> },
+    ],
+  });
   clientChildren.push({
     path: "/discount-preview",
     element: <DiscountPreview />,

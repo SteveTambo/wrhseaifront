@@ -10,7 +10,7 @@ import BusinessAccountRoute from "./components/Auth/BusinessAccountRoute";
 import RouteError from "./components/RouteError/RouteError";
 import { lazyRoute } from "./lib/lazyRoute";
 import customerAccountRoutes from "./routes/CustomerAccountRoutes";
-import customerWorkspacePreviewRoutes from "./pages/CustomerWorkspace/CustomerWorkspacePreviewRoutes";
+import { createCustomerWorkspacePreviewRoutes } from "./pages/CustomerWorkspace/CustomerWorkspacePreviewRoutes";
 
 const ClientHome = lazyRoute(() => import("./pages/Home/Home"));
 const ClientArea = lazyRoute(() => import("./pages/Area/Area"));
@@ -364,7 +364,7 @@ const clientChildren = createSharedChildren({
 });
 if (import.meta.env.DEV) {
   clientChildren.push({ path: "/wishlist-preview", element: <Wishlist /> });
-  clientChildren.push(...customerWorkspacePreviewRoutes);
+  clientChildren.push(...createCustomerWorkspacePreviewRoutes());
   clientChildren.push({
     path: "/discount-preview",
     element: <DiscountPreview />,

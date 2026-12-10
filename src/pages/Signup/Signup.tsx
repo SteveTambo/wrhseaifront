@@ -4,7 +4,7 @@ import {
   signup,
   confirmEmail,
 } from "../../api/authApi";
-import { apiErrorMessage } from "../../lib/apiErrorMessage";
+import { apiErrorCode, apiErrorMessage } from "../../lib/apiErrorMessage";
 import { requireEmail } from "../../lib/formValidation";
 import { useTranslation } from "../../i18n";
 import "./Signup.scss";
@@ -22,6 +22,7 @@ const Signup = () => {
   );
   const [showPassword, setShowPassword] = useState(false);
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+  const [pendingSignup, setPendingSignup] = useState(false);
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -59,7 +60,12 @@ const Signup = () => {
       await signup(submittedForm);
       setSubmittedEmail(submittedForm.email.trim().toLowerCase());
     } catch (err) {
-      setError(apiErrorMessage(err, t("auth.signupError")));
+      if (apiErrorCode(err) === "PENDING_SIGNUP_CONFIRMATION_REQUIRED") {
+        setPendingSignup(true);
+        setSubmittedEmail(submittedForm.email.trim().toLowerCase());
+      } else {
+        setError(apiErrorMessage(err, t("auth.signupError")));
+      }
     } finally {
       setLoading(false);
     }
@@ -100,6 +106,7 @@ const Signup = () => {
     return (
       <SignupConfirmationStep
         email={submittedEmail}
+        pendingSignup={pendingSignup}
         confirmed={confirmed}
         resent={resent}
         code={code}
@@ -111,6 +118,7 @@ const Signup = () => {
         onResend={handleResend}
         onEdit={() => {
           setSubmittedEmail(null);
+          setPendingSignup(false);
           setCode("");
           setCodeError(null);
           setResent(false);

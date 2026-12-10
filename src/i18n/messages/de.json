@@ -66,6 +66,7 @@
     "enterCode": "Geben Sie Ihren Code ein",
     "codeSent": "Wir haben für dieses Konto einen 6-stelligen Code an email gesendet.",
     "codeSentTo": "Wir haben einen 6-stelligen Code an {{email}} gesendet. Geben Sie es unten ein, um die Erstellung Ihres Kontos abzuschließen.",
+    "pendingSignupCodeTo": "Eine Registrierung für {{email}} wartet noch auf Bestätigung. Geben Sie den bereits gesendeten Code ein oder fordern Sie einen neuen an.",
     "newCode": "Ein neuer Code ist auf dem Weg.",
     "codeLabel": "6-stelliger Code",
     "verify": "Überprüfen",

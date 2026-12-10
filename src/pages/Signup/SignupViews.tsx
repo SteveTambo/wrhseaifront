@@ -20,6 +20,7 @@ type Availability = { username: boolean | null; email: boolean | null };
 
 export function SignupConfirmationStep({
   email,
+  pendingSignup = false,
   confirmed,
   resent,
   code,
@@ -32,6 +33,7 @@ export function SignupConfirmationStep({
   onEdit,
 }: {
   email: string;
+  pendingSignup?: boolean;
   confirmed: boolean;
   resent: boolean;
   code: string;
@@ -77,7 +79,9 @@ export function SignupConfirmationStep({
         ) : (
           <>
             <Typography variant="body2" color="text.secondary" gutterBottom>
-              {t("auth.codeSentTo", { email })}
+              {pendingSignup
+                ? t("auth.pendingSignupCodeTo", { email })
+                : t("auth.codeSentTo", { email })}
             </Typography>
             {resent && (
               <Alert severity="success" sx={{ my: 2 }}>

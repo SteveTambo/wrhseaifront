@@ -59,7 +59,9 @@ export const LIMITS = {
   // total just over the previous limit; add 5 KB and retain the same headroom.
   // 2026-12-03: the security-patched dependency graph nudges output above the
   // cap; add 5 KB to preserve the same small headroom.
-  jsTotal: 5.57 * KB * KB,
+  // 2026-12-10: consumer delivery settings and checkout prefill need another
+  // 10 KB across route code and localized labels; keep the same headroom.
+  jsTotal: 5.58 * KB * KB,
   largestJs: 600 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.

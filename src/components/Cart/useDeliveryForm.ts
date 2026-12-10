@@ -89,12 +89,13 @@ function useSavedConsumerDeliveryProfile({
   setDeliveryProfileAutofilled: Dispatch<SetStateAction<boolean>>;
 }) {
   useEffect(() => {
-    if (
-      !consumerAccountId ||
-      !open ||
-      step !== detailsStep ||
-      profileLoadedFor.current === consumerAccountId
-    )
+    if (!open || step !== detailsStep) {
+      setDeliveryProfileLoading(false);
+      setDeliveryProfileAutofilled(false);
+      return;
+    }
+
+    if (!consumerAccountId || profileLoadedFor.current === consumerAccountId)
       return;
     const controller = new AbortController();
     setDeliveryProfileLoadError(false);
@@ -281,12 +282,6 @@ export default function useDeliveryForm({
     setDeliveryProfileLoading(false);
     setDeliveryProfileAutofilled(false);
   }, [consumerAccountId]);
-
-  useEffect(() => {
-    if (open && step === detailsStep) return;
-    setDeliveryProfileLoading(false);
-    setDeliveryProfileAutofilled(false);
-  }, [detailsStep, open, step]);
 
   useEffect(() => {
     if (step !== detailsStep || detectedCountry !== undefined) return;

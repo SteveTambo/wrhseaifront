@@ -36,6 +36,219 @@ const EMPTY_DETAILS: ConsumerDeliveryDetails = {
 };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function useDeliveryLocationOptions(country: string, province: string) {
+  const [locations, setLocations] = useState<{
+    country: string;
+    data: DeliveryLocationsData;
+  } | null>(null);
+  const [locationsError, setLocationsError] = useState(false);
+
+  useEffect(() => {
+    if (!country) {
+      setLocations(null);
+      setLocationsError(false);
+      return;
+    }
+    let active = true;
+    setLocationsError(false);
+    loadDeliveryLocations(country)
+      .then((data) => {
+        if (active) setLocations({ country, data });
+      })
+      .catch((locationError) => {
+        console.error(
+          "Could not load delivery settings locations:",
+          locationError,
+        );
+        if (active) setLocationsError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [country]);
+
+  const states = useMemo(
+    () =>
+      locations?.country === country ? getStatesOfCountry(locations.data) : [],
+    [country, locations],
+  );
+  const cities = useMemo(
+    () =>
+      locations?.country === country && province
+        ? getCitiesOfState(locations.data, country, province)
+        : [],
+    [country, locations, province],
+  );
+  return { states, cities, locationsError };
+}
+
+function DeliverySettingsLoadState({
+  loading,
+  onRetry,
+}: {
+  loading: boolean;
+  onRetry: () => void;
+}) {
+  const { t } = useTranslation();
+  if (loading) {
+    return (
+      <Box className="deliverySettingsPanel deliverySettingsLoading">
+        <CircularProgress size={26} />
+      </Box>
+    );
+  }
+  return (
+    <Box className="deliverySettingsPanel">
+      <Alert severity="error" sx={{ mb: 2 }}>
+        {t("profile.delivery.loadFailed")}
+      </Alert>
+      <Button variant="outlined" onClick={onRetry}>
+        {t("profile.delivery.retry")}
+      </Button>
+    </Box>
+  );
+}
+
+interface DeliverySettingsFormProps {
+  details: ConsumerDeliveryDetails;
+  states: ReturnType<typeof getStatesOfCountry>;
+  cities: string[];
+  saving: boolean;
+  emailInvalid: boolean;
+  onFieldChange: (field: keyof ConsumerDeliveryDetails, value: string) => void;
+  onEmailChange: (value: string) => void;
+  onCountryChange: (value: ConsumerDeliveryDetails["country"]) => void;
+  onProvinceChange: (value: string) => void;
+  onCityChange: (value: string) => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onClear: () => void;
+}
+
+function DeliverySettingsForm({
+  details,
+  states,
+  cities,
+  saving,
+  emailInvalid,
+  onFieldChange,
+  onEmailChange,
+  onCountryChange,
+  onProvinceChange,
+  onCityChange,
+  onSubmit,
+  onClear,
+}: DeliverySettingsFormProps) {
+  const { t } = useTranslation();
+  return (
+    <form className="deliverySettingsForm" onSubmit={onSubmit} noValidate>
+      <div className="deliverySettingsGrid">
+        <TextField
+          fullWidth
+          label={t("profile.delivery.fullName")}
+          value={details.name}
+          onChange={(event) => onFieldChange("name", event.target.value)}
+          disabled={saving}
+        />
+        <TextField
+          fullWidth
+          label={t("profile.delivery.email")}
+          type="email"
+          error={emailInvalid}
+          helperText={
+            emailInvalid ? t("profile.delivery.invalidEmail") : undefined
+          }
+          value={details.email}
+          onChange={(event) => onEmailChange(event.target.value)}
+          disabled={saving}
+        />
+        <TextField
+          fullWidth
+          label={t("profile.delivery.phone")}
+          type="tel"
+          autoComplete="tel"
+          value={details.phone}
+          onChange={(event) => onFieldChange("phone", event.target.value)}
+          disabled={saving}
+        />
+        <TextField
+          select
+          fullWidth
+          label={t("profile.delivery.country")}
+          value={details.country}
+          onChange={(event) =>
+            onCountryChange(
+              event.target.value as ConsumerDeliveryDetails["country"],
+            )
+          }
+          disabled={saving}
+        >
+          <MenuItem value="">{t("profile.delivery.chooseCountry")}</MenuItem>
+          {SUPPORTED_COUNTRIES.map((country) => (
+            <MenuItem key={country} value={country}>
+              {getCountryName(country)}
+            </MenuItem>
+          ))}
+        </TextField>
+        <TextField
+          select
+          fullWidth
+          label={t("profile.delivery.province")}
+          value={details.province}
+          onChange={(event) => onProvinceChange(event.target.value)}
+          disabled={saving || !details.country || states.length === 0}
+        >
+          <MenuItem value="">{t("profile.delivery.chooseProvince")}</MenuItem>
+          {states.map((state) => (
+            <MenuItem key={state.isoCode} value={state.isoCode}>
+              {state.name}
+            </MenuItem>
+          ))}
+        </TextField>
+        <Autocomplete
+          options={cities}
+          value={details.city || null}
+          onChange={(_event, city) => onCityChange(city || "")}
+          disabled={saving || !details.province}
+          renderInput={(params) => (
+            <TextField {...params} label={t("profile.delivery.city")} />
+          )}
+        />
+        <TextField
+          className="deliverySettingsAddress"
+          fullWidth
+          multiline
+          minRows={2}
+          label={t("profile.delivery.streetAddress")}
+          autoComplete="street-address"
+          value={details.address}
+          onChange={(event) => onFieldChange("address", event.target.value)}
+          disabled={saving}
+        />
+      </div>
+      <Box className="deliverySettingsActions">
+        <Button
+          type="submit"
+          variant="contained"
+          disabled={saving}
+          startIcon={
+            saving ? <CircularProgress size={18} color="inherit" /> : null
+          }
+        >
+          {saving ? t("profile.delivery.saving") : t("profile.delivery.save")}
+        </Button>
+        <Button
+          type="button"
+          variant="outlined"
+          disabled={saving || !Object.values(details).some(Boolean)}
+          onClick={onClear}
+        >
+          {t("profile.delivery.clear")}
+        </Button>
+      </Box>
+    </form>
+  );
+}
+
 export default function ConsumerDeliverySettingsTab({
   defaultEmail = "",
 }: {
@@ -52,11 +265,6 @@ export default function ConsumerDeliverySettingsTab({
   const [saved, setSaved] = useState(false);
   const [emailInvalid, setEmailInvalid] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
-  const [locations, setLocations] = useState<{
-    country: string;
-    data: DeliveryLocationsData;
-  } | null>(null);
-  const [locationsError, setLocationsError] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -79,43 +287,9 @@ export default function ConsumerDeliverySettingsTab({
     return () => controller.abort();
   }, [defaultEmail, loadAttempt]);
 
-  useEffect(() => {
-    if (!details.country) {
-      setLocations(null);
-      setLocationsError(false);
-      return;
-    }
-    let active = true;
-    setLocationsError(false);
-    loadDeliveryLocations(details.country)
-      .then((data) => {
-        if (active) setLocations({ country: details.country, data });
-      })
-      .catch((locationError) => {
-        console.error(
-          "Could not load delivery settings locations:",
-          locationError,
-        );
-        if (active) setLocationsError(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [details.country]);
-
-  const states = useMemo(
-    () =>
-      locations?.country === details.country
-        ? getStatesOfCountry(locations.data)
-        : [],
-    [details.country, locations],
-  );
-  const cities = useMemo(
-    () =>
-      locations?.country === details.country && details.province
-        ? getCitiesOfState(locations.data, details.country, details.province)
-        : [],
-    [details.country, details.province, locations],
+  const { states, cities, locationsError } = useDeliveryLocationOptions(
+    details.country,
+    details.province,
   );
 
   const updateField = (field: keyof ConsumerDeliveryDetails, value: string) =>
@@ -148,29 +322,32 @@ export default function ConsumerDeliverySettingsTab({
     void persist(details);
   };
 
-  if (loading) {
-    return (
-      <Box className="deliverySettingsPanel deliverySettingsLoading">
-        <CircularProgress size={26} />
-      </Box>
-    );
-  }
+  const handleEmailChange = (value: string) => {
+    updateField("email", value);
+    if (EMAIL_PATTERN.test(value.trim())) setEmailInvalid(false);
+  };
+  const handleCountryChange = (country: ConsumerDeliveryDetails["country"]) => {
+    setDetails((current) => ({
+      ...current,
+      country,
+      province: "",
+      city: "",
+    }));
+  };
+  const handleProvinceChange = (province: string) => {
+    setDetails((current) => ({ ...current, province, city: "" }));
+  };
+  const handleClear = () => {
+    void persist(EMPTY_DETAILS);
+  };
 
-  if (loadError || !loaded) {
+  if (loading || loadError || !loaded)
     return (
-      <Box className="deliverySettingsPanel">
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {t("profile.delivery.loadFailed")}
-        </Alert>
-        <Button
-          variant="outlined"
-          onClick={() => setLoadAttempt((attempt) => attempt + 1)}
-        >
-          {t("profile.delivery.retry")}
-        </Button>
-      </Box>
+      <DeliverySettingsLoadState
+        loading={loading}
+        onRetry={() => setLoadAttempt((attempt) => attempt + 1)}
+      />
     );
-  }
 
   return (
     <Box className="deliverySettingsPanel">
@@ -195,126 +372,20 @@ export default function ConsumerDeliverySettingsTab({
           {t("profile.delivery.locationsFailed")}
         </Alert>
       )}
-      <form className="deliverySettingsForm" onSubmit={handleSubmit} noValidate>
-        <div className="deliverySettingsGrid">
-          <TextField
-            fullWidth
-            label={t("profile.delivery.fullName")}
-            value={details.name}
-            onChange={(event) => updateField("name", event.target.value)}
-            disabled={saving}
-          />
-          <TextField
-            fullWidth
-            label={t("profile.delivery.email")}
-            type="email"
-            error={emailInvalid}
-            helperText={
-              emailInvalid ? t("profile.delivery.invalidEmail") : undefined
-            }
-            value={details.email}
-            onChange={(event) => {
-              updateField("email", event.target.value);
-              if (EMAIL_PATTERN.test(event.target.value.trim()))
-                setEmailInvalid(false);
-            }}
-            disabled={saving}
-          />
-          <TextField
-            fullWidth
-            label={t("profile.delivery.phone")}
-            type="tel"
-            autoComplete="tel"
-            value={details.phone}
-            onChange={(event) => updateField("phone", event.target.value)}
-            disabled={saving}
-          />
-          <TextField
-            select
-            fullWidth
-            label={t("profile.delivery.country")}
-            value={details.country}
-            onChange={(event) => {
-              setDetails((current) => ({
-                ...current,
-                country: event.target
-                  .value as ConsumerDeliveryDetails["country"],
-                province: "",
-                city: "",
-              }));
-            }}
-            disabled={saving}
-          >
-            <MenuItem value="">{t("profile.delivery.chooseCountry")}</MenuItem>
-            {SUPPORTED_COUNTRIES.map((country) => (
-              <MenuItem key={country} value={country}>
-                {getCountryName(country)}
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            select
-            fullWidth
-            label={t("profile.delivery.province")}
-            value={details.province}
-            onChange={(event) => {
-              setDetails((current) => ({
-                ...current,
-                province: event.target.value,
-                city: "",
-              }));
-            }}
-            disabled={saving || !details.country || states.length === 0}
-          >
-            <MenuItem value="">{t("profile.delivery.chooseProvince")}</MenuItem>
-            {states.map((state) => (
-              <MenuItem key={state.isoCode} value={state.isoCode}>
-                {state.name}
-              </MenuItem>
-            ))}
-          </TextField>
-          <Autocomplete
-            options={cities}
-            value={details.city || null}
-            onChange={(_event, city) => updateField("city", city || "")}
-            disabled={saving || !details.province}
-            renderInput={(params) => (
-              <TextField {...params} label={t("profile.delivery.city")} />
-            )}
-          />
-          <TextField
-            className="deliverySettingsAddress"
-            fullWidth
-            multiline
-            minRows={2}
-            label={t("profile.delivery.streetAddress")}
-            autoComplete="street-address"
-            value={details.address}
-            onChange={(event) => updateField("address", event.target.value)}
-            disabled={saving}
-          />
-        </div>
-        <Box className="deliverySettingsActions">
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={saving}
-            startIcon={
-              saving ? <CircularProgress size={18} color="inherit" /> : null
-            }
-          >
-            {saving ? t("profile.delivery.saving") : t("profile.delivery.save")}
-          </Button>
-          <Button
-            type="button"
-            variant="outlined"
-            disabled={saving || !Object.values(details).some(Boolean)}
-            onClick={() => void persist(EMPTY_DETAILS)}
-          >
-            {t("profile.delivery.clear")}
-          </Button>
-        </Box>
-      </form>
+      <DeliverySettingsForm
+        details={details}
+        states={states}
+        cities={cities}
+        saving={saving}
+        emailInvalid={emailInvalid}
+        onFieldChange={updateField}
+        onEmailChange={handleEmailChange}
+        onCountryChange={handleCountryChange}
+        onProvinceChange={handleProvinceChange}
+        onCityChange={(city) => updateField("city", city)}
+        onSubmit={handleSubmit}
+        onClear={handleClear}
+      />
     </Box>
   );
 }

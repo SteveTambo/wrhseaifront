@@ -30,6 +30,7 @@ type Customer = {
 };
 
 type RecoveredCustomer = Customer & { country?: string };
+type MutableValue<T> = { current: T };
 
 function recoveredCheckoutCustomer(): RecoveredCustomer {
   const value = readEvmAttempt()?.request.customer;
@@ -54,6 +55,150 @@ function recoveredCheckoutCustomer(): RecoveredCustomer {
       ? { country: recovered.country }
       : {}),
   };
+}
+
+function useSavedConsumerDeliveryProfile({
+  consumerAccountId,
+  cinemaAttendance,
+  foodOrder,
+  open,
+  step,
+  detailsStep,
+  customerEdited,
+  preferredCountry,
+  profileLoadedFor,
+  setCustomerState,
+  setDetectedCountry,
+  setDeliveryProfileLoadError,
+}: {
+  consumerAccountId: string | null;
+  cinemaAttendance: boolean;
+  foodOrder: boolean;
+  open: boolean;
+  step: string;
+  detailsStep: string;
+  customerEdited: MutableValue<boolean>;
+  preferredCountry: MutableValue<string | undefined>;
+  profileLoadedFor: MutableValue<string | null>;
+  setCustomerState: Dispatch<SetStateAction<Customer>>;
+  setDetectedCountry: Dispatch<SetStateAction<string | undefined>>;
+  setDeliveryProfileLoadError: Dispatch<SetStateAction<boolean>>;
+}) {
+  useEffect(() => {
+    if (
+      !consumerAccountId ||
+      cinemaAttendance ||
+      foodOrder ||
+      !open ||
+      step !== detailsStep ||
+      profileLoadedFor.current === consumerAccountId
+    )
+      return;
+    const controller = new AbortController();
+    setDeliveryProfileLoadError(false);
+    fetchConsumerDeliveryDetails({ signal: controller.signal })
+      .then((profile) => {
+        if (controller.signal.aborted) return;
+        profileLoadedFor.current = consumerAccountId;
+        if (profile.country) {
+          preferredCountry.current =
+            preferredCountry.current || profile.country;
+          setDetectedCountry(preferredCountry.current);
+        }
+        if (customerEdited.current) return;
+        setCustomerState((current) => ({
+          name: current.name || profile.name,
+          email: current.email || profile.email,
+          phone: current.phone || profile.phone,
+          address: current.address || profile.address,
+          city: current.city || profile.city,
+          province: current.province || profile.province,
+        }));
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          console.error("Could not load saved checkout details:", error);
+          setDeliveryProfileLoadError(true);
+        }
+      });
+    return () => controller.abort();
+  }, [
+    cinemaAttendance,
+    consumerAccountId,
+    customerEdited,
+    detailsStep,
+    foodOrder,
+    open,
+    preferredCountry,
+    profileLoadedFor,
+    setCustomerState,
+    setDeliveryProfileLoadError,
+    setDetectedCountry,
+    step,
+  ]);
+}
+
+function useDeliveryLocations({
+  consumerAccountId,
+  open,
+  countryEligible,
+  detectedCountry,
+  cinemaAttendance,
+  foodOrder,
+}: {
+  consumerAccountId: string | null;
+  open: boolean;
+  countryEligible: boolean | null;
+  detectedCountry: string | undefined;
+  cinemaAttendance: boolean;
+  foodOrder: boolean;
+}) {
+  const [locationData, setLocationData] = useState<{
+    country: string;
+    data: DeliveryLocationsData;
+  } | null>(null);
+  const [locationsFailed, setLocationsFailed] = useState(false);
+  const previousAccount = useRef(consumerAccountId);
+
+  useEffect(() => {
+    if (previousAccount.current === consumerAccountId) return;
+    previousAccount.current = consumerAccountId;
+    setLocationData(null);
+  }, [consumerAccountId]);
+
+  useEffect(() => {
+    if (
+      cinemaAttendance ||
+      foodOrder ||
+      !open ||
+      !countryEligible ||
+      !detectedCountry ||
+      locationData?.country === detectedCountry
+    )
+      return undefined;
+    let alive = true;
+    setLocationsFailed(false);
+    loadDeliveryLocations(detectedCountry)
+      .then((data) => {
+        if (alive) setLocationData({ country: detectedCountry, data });
+      })
+      .catch((err) => {
+        console.error("Could not load delivery locations:", err);
+        if (alive) setLocationsFailed(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [
+    open,
+    countryEligible,
+    detectedCountry,
+    locationData?.country,
+    cinemaAttendance,
+    foodOrder,
+  ]);
+
+  return { locationData, locationsFailed };
 }
 
 /** @param {{ step: string, detailsStep: string, open: boolean, cinemaAttendance: boolean, foodOrder: boolean }} options */
@@ -95,11 +240,6 @@ export default function useDeliveryForm({
   const activeAccount = useRef<string | null>(consumerAccountId);
   const [deliveryProfileLoadError, setDeliveryProfileLoadError] =
     useState(false);
-  const [locationData, setLocationData] = useState<{
-    country: string;
-    data: DeliveryLocationsData;
-  } | null>(null);
-  const [locationsFailed, setLocationsFailed] = useState(false);
 
   useEffect(() => {
     if (activeAccount.current === consumerAccountId) return;
@@ -110,7 +250,6 @@ export default function useDeliveryForm({
     customerEdited.current = false;
     setCustomerState(recoveredCustomer.current);
     setDetectedCountry(undefined);
-    setLocationData(null);
     setDeliveryProfileLoadError(false);
   }, [consumerAccountId]);
 
@@ -126,81 +265,33 @@ export default function useDeliveryForm({
     };
   }, [step, detailsStep, detectedCountry]);
 
-  useEffect(() => {
-    if (
-      !consumerAccountId ||
-      cinemaAttendance ||
-      foodOrder ||
-      !open ||
-      step !== detailsStep ||
-      profileLoadedFor.current === consumerAccountId
-    )
-      return;
-    const controller = new AbortController();
-    setDeliveryProfileLoadError(false);
-    fetchConsumerDeliveryDetails({ signal: controller.signal })
-      .then((profile) => {
-        if (controller.signal.aborted) return;
-        profileLoadedFor.current = consumerAccountId;
-        if (profile.country) {
-          preferredCountry.current =
-            preferredCountry.current || profile.country;
-          setDetectedCountry(preferredCountry.current);
-        }
-        if (customerEdited.current) return;
-        setCustomerState((current) => ({
-          name: current.name || profile.name,
-          email: current.email || profile.email,
-          phone: current.phone || profile.phone,
-          address: current.address || profile.address,
-          city: current.city || profile.city,
-          province: current.province || profile.province,
-        }));
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) {
-          console.error("Could not load saved checkout details:", error);
-          setDeliveryProfileLoadError(true);
-        }
-      });
-    return () => controller.abort();
-  }, [cinemaAttendance, consumerAccountId, detailsStep, foodOrder, open, step]);
+  useSavedConsumerDeliveryProfile({
+    consumerAccountId,
+    cinemaAttendance,
+    foodOrder,
+    open,
+    step,
+    detailsStep,
+    customerEdited,
+    preferredCountry,
+    profileLoadedFor,
+    setCustomerState,
+    setDetectedCountry,
+    setDeliveryProfileLoadError,
+  });
 
   const countryEligible =
     detectedCountry === undefined
       ? null
       : foodOrder || SUPPORTED_COUNTRIES.includes(detectedCountry);
-  useEffect(() => {
-    if (
-      cinemaAttendance ||
-      foodOrder ||
-      !open ||
-      !countryEligible ||
-      !detectedCountry ||
-      locationData?.country === detectedCountry
-    )
-      return undefined;
-    let alive = true;
-    setLocationsFailed(false);
-    loadDeliveryLocations(detectedCountry)
-      .then((data) => {
-        if (alive) setLocationData({ country: detectedCountry, data });
-      })
-      .catch((err) => {
-        console.error("Could not load delivery locations:", err);
-        if (alive) setLocationsFailed(true);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [
+  const { locationData, locationsFailed } = useDeliveryLocations({
+    consumerAccountId,
     open,
     countryEligible,
     detectedCountry,
-    locationData?.country,
     cinemaAttendance,
     foodOrder,
-  ]);
+  });
 
   const provinces = useMemo(
     () =>

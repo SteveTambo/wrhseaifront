@@ -75,14 +75,12 @@ function ProfileNavigationTabs({
           label={t("profile.tabs.advertising")}
         />
       )}
-      {!isConsumer && (
-        <Tab
-          value="subscriptions"
-          icon={<CreditCardRounded />}
-          iconPosition="start"
-          label={t("profile.tabs.subscriptions")}
-        />
-      )}
+      <Tab
+        value="subscriptions"
+        icon={<CreditCardRounded />}
+        iconPosition="start"
+        label={t("profile.tabs.subscriptions")}
+      />
     </Tabs>
   );
 }

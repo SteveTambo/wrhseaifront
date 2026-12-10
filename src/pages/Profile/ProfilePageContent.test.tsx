@@ -80,5 +80,23 @@ describe("ProfilePageContent subscription settings", () => {
       </MemoryRouter>,
     );
     expect(screen.getByText("Subscription management")).toBeInTheDocument();
+
+    rerender(
+      <MemoryRouter>
+        <ProfilePageContent {...props} activeTab="account" isConsumer />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByRole("tab", { name: /Subscriptions/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /Advertising/ })).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: /Subscriptions/ }));
+    expect(setActiveTab).toHaveBeenLastCalledWith("subscriptions");
+    rerender(
+      <MemoryRouter>
+        <ProfilePageContent {...props} activeTab="subscriptions" isConsumer />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("Subscription management")).toBeInTheDocument();
   });
 });

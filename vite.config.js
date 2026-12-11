@@ -22,6 +22,96 @@ import {
 const wishlistMockPort = process.env.WRHSE_WISHLIST_MOCK_PORT || "4178";
 const statusMockPort = process.env.WRHSE_STATUS_MOCK_PORT || "4180";
 
+function buyerAgentMockApi() {
+  return {
+    name: "wrhse-buyer-agent-mock-api",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = new URL(req.url || "/", "http://localhost");
+        if (!url.pathname.startsWith("/api/buyer-agent-keys")) return next();
+
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        res.setHeader("Cache-Control", "no-store");
+        const send = (status, body) => {
+          res.statusCode = status;
+          res.end(body === undefined ? "" : JSON.stringify(body));
+        };
+
+        if (
+          req.method === "GET" &&
+          url.pathname === "/api/buyer-agent-keys/subscription"
+        ) {
+          send(200, {
+            data: {
+              tier: "FREE",
+              proUntil: null,
+              pendingIntentId: null,
+              monthlyPriceUsdc: 5,
+              periodDays: 30,
+            },
+          });
+          return;
+        }
+
+        if (req.method === "GET" && url.pathname === "/api/buyer-agent-keys") {
+          send(200, {
+            data: [
+              {
+                id: "buyer-agent-preview-1",
+                name: "Everyday shopping assistant",
+                kind: "BUYER",
+                keyPrefix: "wrhse_agent_buyer",
+                scopes: ["checkout:purchase", "wishlist:read"],
+                createdAt: "2026-11-12T10:00:00.000Z",
+                lastUsedAt: "2026-12-11T18:20:00.000Z",
+                revokedAt: null,
+              },
+              {
+                id: "buyer-agent-preview-2",
+                name: "Price watch",
+                kind: "BUYER",
+                keyPrefix: "wrhse_agent_buyer",
+                scopes: ["wishlist:read", "wishlist:track"],
+                createdAt: "2026-11-03T10:00:00.000Z",
+                lastUsedAt: "2026-12-10T14:15:00.000Z",
+                revokedAt: null,
+              },
+            ],
+          });
+          return;
+        }
+
+        if (req.method === "POST" && url.pathname === "/api/buyer-agent-keys") {
+          send(201, {
+            data: {
+              id: "buyer-agent-preview-created",
+              name: "Preview agent",
+              kind: "BUYER",
+              keyPrefix: "wrhse_agent_buyer",
+              scopes: ["checkout:purchase"],
+              createdAt: new Date().toISOString(),
+              lastUsedAt: null,
+              revokedAt: null,
+              key: "wrhse_agent_buyer_preview_secret",
+            },
+          });
+          return;
+        }
+
+        if (
+          req.method === "DELETE" ||
+          (req.method === "POST" && url.pathname.endsWith("/rotate"))
+        ) {
+          send(req.method === "DELETE" ? 204 : 201, undefined);
+          return;
+        }
+
+        send(404, { error: { message: "Mock endpoint not found." } });
+      });
+    },
+  };
+}
+
 // `npm run dev` bypasses server.js and the Worker, so serve store
 // manifests here too.
 function storeManifestDev() {
@@ -138,6 +228,7 @@ export default defineConfig((configEnv) => {
       ? { alias: { "react-router-dom": "react-router" } }
       : undefined,
     plugins: [
+      buyerAgentMockApi(),
       react(),
       storeManifestDev(),
       nodePolyfills({

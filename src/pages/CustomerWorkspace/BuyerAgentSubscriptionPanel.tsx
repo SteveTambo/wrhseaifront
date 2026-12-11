@@ -16,6 +16,7 @@ import {
 import useFeePayment from "../../hooks/payment/useFeePayment";
 import { apiErrorMessage } from "../../lib/apiErrorMessage";
 import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import "../Profile/MerchantAgentAccess.scss";
 import BuyerAgentProDialog from "./BuyerAgentProDialog";
 
@@ -77,20 +78,20 @@ export default function BuyerAgentSubscriptionPanel({
         aria-label={t("fees.agentPro.panelLabel")}
       >
         <span className="subscriptionPanelEyebrow">
-          {t("fees.agentPro.eyebrow")}
+          {t("customerWorkspace.agentPlanEyebrow")}
         </span>
         <Typography
           variant="h6"
           className="subscriptionPanelTitle profileUndergroundHeading"
         >
-          {t("fees.agentPro.title")}
+          {t("customerWorkspace.agentPlanTitle")}
         </Typography>
         <Typography
           variant="body2"
           color="text.secondary"
           className="subscriptionPanelIntro"
         >
-          {t("fees.agentPro.intro")}
+          {t("customerWorkspace.agentPlanIntro")}
         </Typography>
         {error && <Alert severity="error">{error}</Alert>}
         {loading ? (
@@ -113,7 +114,7 @@ export default function BuyerAgentSubscriptionPanel({
                         subscription?.proUntil || Date.now(),
                       ).toLocaleDateString(),
                     })
-                  : t("fees.agentPro.freeIncludes", { fee })}
+                  : t("customerWorkspace.agentPlanFree", { fee })}
               </Typography>
             </Box>
             <Button

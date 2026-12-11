@@ -33,6 +33,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../walletProviders", () => ({
   getActiveProvider: mocks.getActiveProvider,
   isMobileBrowser: mocks.isMobileBrowser,
+  isMobileDevice: () => false,
   getStoredWalletId: () => "phantom",
   clearStoredWallet: vi.fn(),
   ensureConnected: vi.fn(),

@@ -156,7 +156,6 @@ function MethodStepContent({ props }: { props: CartCheckoutDialogProps }) {
             evmChain={evmChain}
             wallets={evmWallets}
             walletAddress={evmWalletAddress}
-            products={products}
             connecting={evmConnecting}
             onConnect={connectEvm}
           />

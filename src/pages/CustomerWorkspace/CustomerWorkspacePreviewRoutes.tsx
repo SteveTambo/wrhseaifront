@@ -3,6 +3,7 @@ import { lazyRoute } from "../../lib/lazyRoute";
 
 export function createCustomerWorkspacePreviewRoutes(): RouteObject[] {
   const CustomerWorkspace = lazyRoute(() => import("./CustomerWorkspace"));
+  const CustomerAgentAccess = lazyRoute(() => import("./CustomerAgentAccess"));
   const CustomerWorkspacePreviewPanel = lazyRoute(
     () => import("./CustomerWorkspacePreviewPanel"),
   );
@@ -14,7 +15,7 @@ export function createCustomerWorkspacePreviewRoutes(): RouteObject[] {
       element: <CustomerWorkspace previewMode />,
       children: [
         { index: true, element: <Navigate to="agents" replace /> },
-        { path: "agents", element: <CustomerWorkspacePreviewPanel /> },
+        { path: "agents", element: <CustomerAgentAccess /> },
         {
           path: "messages",
           element: <CustomerWorkspacePreviewPanel section="messages" />,

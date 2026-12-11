@@ -14,7 +14,7 @@ import {
 import type { EvmWallet } from "../../lib/evmWallet";
 import { readPendingPayment } from "../../lib/pendingPayment";
 import { checkoutOffersScan } from "../../lib/checkoutScanMode";
-import { isMobileBrowser } from "../../walletProviders";
+import { isMobileBrowser, isMobileDevice } from "../../walletProviders";
 import { isMwaAvailable } from "../../lib/mwaBridge";
 
 type PaymentFlow = {
@@ -51,6 +51,7 @@ export default function useCartChainActions(options: Options) {
       (chain) => chain.chain === options.paymentChain,
     ),
   ) => {
+    if (isMobileDevice()) return;
     if (!target || options.isEvmConnecting?.()) return;
     options.setEvmConnecting?.(true);
     try {
@@ -94,6 +95,7 @@ export default function useCartChainActions(options: Options) {
 
   const changeChain = async (chain: string) => {
     if (chain === options.paymentChain || options.loading) return;
+    if (isMobileDevice() && chain.startsWith("evm:")) return;
     if (
       readPendingPayment("checkout") ||
       options.solanaPaymentFlow.hasPendingScan() ||

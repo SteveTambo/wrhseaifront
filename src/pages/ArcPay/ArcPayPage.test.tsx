@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   discoverEvmWallets: vi.fn(),
   bindArcScanIntent: vi.fn(),
   settleArcIntent: vi.fn(),
+  mobile: false,
 }));
 
 vi.mock("../../api/httpClient", () => ({ http: { get: mocks.get } }));
@@ -31,6 +32,9 @@ vi.mock("../../lib/arcScanPay", async (importOriginal) => {
     settleArcIntent: mocks.settleArcIntent,
   };
 });
+vi.mock("../../walletProviders", () => ({
+  isMobileDevice: () => mocks.mobile,
+}));
 
 import ArcPayPage from "./ArcPayPage";
 
@@ -55,6 +59,7 @@ describe("ArcPayPage", () => {
       breakdown: { total: 4.25 },
     });
     mocks.settleArcIntent.mockResolvedValue({});
+    mocks.mobile = false;
   });
 
   it("opens MetaMask and starts payment automatically after the QR page loads", async () => {
@@ -92,6 +97,23 @@ describe("ArcPayPage", () => {
     expect(
       await screen.findByText("This Arc payment QR was cancelled."),
     ).toBeInTheDocument();
+    expect(mocks.connectEvmWallet).not.toHaveBeenCalled();
+  });
+
+  it("does not load or connect Arc payments on mobile", async () => {
+    mocks.mobile = true;
+    render(
+      <MemoryRouter initialEntries={["/pay/arc/session-token"]}>
+        <Routes>
+          <Route path="/pay/arc/:token" element={<ArcPayPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByText("Arc payments are available on desktop only."),
+    ).toBeInTheDocument();
+    expect(mocks.get).not.toHaveBeenCalled();
     expect(mocks.connectEvmWallet).not.toHaveBeenCalled();
   });
 });

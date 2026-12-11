@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   restoreEvmAccount: vi.fn(),
   canExecuteAtomicBatch: vi.fn(),
   clearQuote: vi.fn(),
+  mobile: false,
   actions: {} as Record<string, (value: never) => void>,
 }));
 
@@ -38,6 +39,7 @@ vi.mock("../../hooks/useEvmPaymentFlow", () => ({
 }));
 vi.mock("../../walletProviders", () => ({
   isMobileBrowser: () => false,
+  isMobileDevice: () => mocks.mobile,
   getStoredWalletId: () => null,
 }));
 vi.mock("../../lib/mwaBridge", () => ({ isMwaAvailable: () => false }));
@@ -86,6 +88,7 @@ describe("useCartPaymentChain", () => {
       "0x1111111111111111111111111111111111111111",
     );
     mocks.canExecuteAtomicBatch.mockResolvedValue(true);
+    mocks.mobile = false;
   });
 
   it("drops the previous cart's chains when the next fetch fails", async () => {
@@ -116,6 +119,21 @@ describe("useCartPaymentChain", () => {
       "evm:80002",
       "evm:5042002",
     ]);
+  });
+
+  it("offers Solana only on mobile and does not discover EVM wallets", async () => {
+    mocks.mobile = true;
+    mocks.fetchCheckoutChains.mockResolvedValue([arcChain]);
+    const { result } = render(["a"]);
+
+    await waitFor(() => expect(result.current.paymentChain).toBe("solana"));
+    expect(result.current.chainOptions.map((chain) => chain.chain)).toEqual([
+      "solana",
+    ]);
+    expect(result.current.evmAvailable).toBe(false);
+    expect(result.current.showPicker).toBe(false);
+    expect(mocks.fetchCheckoutChains).not.toHaveBeenCalled();
+    expect(mocks.discoverEvmWallets).not.toHaveBeenCalled();
   });
 
   it("drops the EVM quote when the cart changes", async () => {

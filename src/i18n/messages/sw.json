@@ -387,6 +387,7 @@
       "cancelled": "QR hii ya malipo ya Arc imeghairiwa.",
       "install": "Sakinisha MetaMask, kisha ufungue ukurasa huu tena.",
       "walletConnectUnavailable": "Muunganisho wa QR wa MetaMask haujasanidiwa kwa malipo haya.",
+      "desktopOnly": "Malipo ya Arc yanapatikana kwenye kompyuta tu.",
       "failed": "Malipo haya hayakuweza kukamilika."
     },
     "success": {

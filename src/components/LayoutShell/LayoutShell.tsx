@@ -44,7 +44,11 @@ export default function LayoutShell({
 }: {
   routeViewRef?: RefObject<HTMLElement>;
 }) {
-  const isEmbed = useLocation().pathname.startsWith("/embed/");
+  const pathname = useLocation().pathname;
+  const isEmbed = pathname.startsWith("/embed/");
+  const isCustomerWorkspace =
+    pathname.startsWith("/account/customer") ||
+    pathname.startsWith("/customer-workspace-preview");
   return (
     <div className={isEmbed ? "app embedApp" : "app"}>
       {!isEmbed && (
@@ -70,9 +74,9 @@ export default function LayoutShell({
         <>
           <IdleMount>
             <NewsletterDialog />
-            <AssistantWidget />
+            {!isCustomerWorkspace && <AssistantWidget />}
           </IdleMount>
-          <StoreMap />
+          {!isCustomerWorkspace && <StoreMap />}
           <Toast />
           <ServerWakingNotice />
         </>

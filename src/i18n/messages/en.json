@@ -387,6 +387,7 @@
       "cancelled": "This Arc payment QR was cancelled.",
       "install": "Install MetaMask, then open this page again.",
       "walletConnectUnavailable": "MetaMask QR pairing is not configured for this checkout.",
+      "desktopOnly": "Arc payments are available on desktop only.",
       "failed": "This payment could not be completed."
     },
     "success": {

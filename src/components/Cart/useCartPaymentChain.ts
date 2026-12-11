@@ -16,7 +16,11 @@ import { SOLANA_CLUSTER } from "../../lib/solanaCluster";
 import usePaymentFlow from "../../hooks/usePaymentFlow";
 import useEvmPaymentFlow from "../../hooks/useEvmPaymentFlow";
 import { checkoutOffersScan } from "../../lib/checkoutScanMode";
-import { isMobileBrowser, getStoredWalletId } from "../../walletProviders";
+import {
+  isMobileBrowser,
+  isMobileDevice,
+  getStoredWalletId,
+} from "../../walletProviders";
 import { isMwaAvailable } from "../../lib/mwaBridge";
 import useArcDesktopScan from "./useArcDesktopScan";
 import type { CartItem } from "../../redux/cartReducer";
@@ -87,14 +91,33 @@ const chooseFlow = (
   evmFlow: ReturnType<typeof useEvmPaymentFlow>,
   solanaFlow: ReturnType<typeof usePaymentFlow>,
 ) => (isEvm || evmFlow.completedOrder ? evmFlow : solanaFlow);
-const useCheckoutChains = (productKey: string) => {
+const chainOptionsFor = (
+  chains: Awaited<ReturnType<typeof fetchCheckoutChains>>,
+  mobile: boolean,
+) => {
+  const checkoutChains = mobile
+    ? []
+    : chains.filter((chain) => chain.chain === ARC_TESTNET_CHAIN);
+  return {
+    evmAvailable: checkoutChains.length > 0,
+    chainOptions: [
+      {
+        chain: "solana",
+        name: "Solana",
+        testnet: SOLANA_CLUSTER === "devnet",
+      },
+      ...checkoutChains,
+    ],
+  };
+};
+const useCheckoutChains = (productKey: string, mobile: boolean) => {
   const [chains, setChains] = useState<
     Awaited<ReturnType<typeof fetchCheckoutChains>>
   >([]);
   useEffect(() => {
     const noChains = (current: typeof chains) =>
       current.length ? [] : current;
-    if (!EVM_CHECKOUT_ENABLED || !productKey) {
+    if (mobile || !EVM_CHECKOUT_ENABLED || !productKey) {
       setChains(noChains);
       return;
     }
@@ -115,7 +138,7 @@ const useCheckoutChains = (productKey: string) => {
         if (!controller.signal.aborted) setChains(noChains);
       });
     return () => controller.abort();
-  }, [productKey]);
+  }, [mobile, productKey]);
   return chains;
 };
 
@@ -125,17 +148,20 @@ export default function useCartPaymentChain({
   setStep,
   setOpen,
 }: Options) {
+  const mobile = isMobileDevice();
   const [paymentChain, setPaymentChain] = useState<string>(() =>
-    String(
-      readEvmAttempt()?.request.paymentChain ||
-        (import.meta.env.DEV &&
-        import.meta.env.VITE_LOCAL_ARC_PREVIEW === "true"
-          ? "evm:5042002"
-          : "solana"),
-    ),
+    mobile
+      ? "solana"
+      : String(
+          readEvmAttempt()?.request.paymentChain ||
+            (import.meta.env.DEV &&
+            import.meta.env.VITE_LOCAL_ARC_PREVIEW === "true"
+              ? "evm:5042002"
+              : "solana"),
+        ),
   );
   const productKey = products.map((product) => product.id).join(",");
-  const chains = useCheckoutChains(productKey);
+  const chains = useCheckoutChains(productKey, mobile);
   const [evmWalletAddress, setEvmWalletAddress] = useState<string | null>(null);
   const isEvm = paymentChain.startsWith("evm:");
   const walletAddress = isEvm ? evmWalletAddress : solanaWalletAddress;
@@ -183,14 +209,7 @@ export default function useCartPaymentChain({
   }, [availablePaymentMethods, paymentMethod]);
 
   useClearQuoteOnCartChange(products, evmPaymentFlow.clearQuote);
-  const checkoutChains = chains.filter(
-    (chain) => chain.chain === ARC_TESTNET_CHAIN,
-  );
-  const evmAvailable = checkoutChains.length > 0;
-  const chainOptions = [
-    { chain: "solana", name: "Solana", testnet: SOLANA_CLUSTER === "devnet" },
-    ...checkoutChains,
-  ];
+  const { evmAvailable, chainOptions } = chainOptionsFor(chains, mobile);
   const [evmWallets, setEvmWallets] = useState<EvmWallet[]>([]);
   const [evmConnecting, setEvmConnectingState] = useState(false);
   const evmConnectingRef = useRef(false);
@@ -198,23 +217,25 @@ export default function useCartPaymentChain({
     evmConnectingRef.current = connecting;
     setEvmConnectingState(connecting);
   };
-  const showPicker = showChainPicker({
-    evmAvailable,
-    solanaAddress: solanaWalletAddress,
-    walletId: getStoredWalletId(),
-    onEvm: isEvm,
-    evmWalletAvailable:
-      isEvm && paymentChain === ARC_TESTNET_CHAIN
-        ? evmWallets.some((wallet) => wallet.brand === "metamask")
-        : evmWallets.some(
-            (wallet) =>
-              wallet.brand === "phantom" || wallet.brand === "metamask",
-          ),
-  });
+  const showPicker =
+    !mobile &&
+    showChainPicker({
+      evmAvailable,
+      solanaAddress: solanaWalletAddress,
+      walletId: getStoredWalletId(),
+      onEvm: isEvm,
+      evmWalletAvailable:
+        isEvm && paymentChain === ARC_TESTNET_CHAIN
+          ? evmWallets.some((wallet) => wallet.brand === "metamask")
+          : evmWallets.some(
+              (wallet) =>
+                wallet.brand === "phantom" || wallet.brand === "metamask",
+            ),
+    });
   const evmAddressRef = useRef(evmWalletAddress);
   evmAddressRef.current = evmWalletAddress;
   useEffect(() => {
-    if (!EVM_CHECKOUT_ENABLED || !productKey) return;
+    if (mobile || !EVM_CHECKOUT_ENABLED || !productKey) return;
     let cancelled = false;
     const isArc = isEvm && paymentChain === ARC_TESTNET_CHAIN;
     discoverCheckoutWallets(isArc, isEvm && !evmAddressRef.current).then(
@@ -228,7 +249,7 @@ export default function useCartPaymentChain({
     return () => {
       cancelled = true;
     };
-  }, [isEvm, paymentChain, productKey]);
+  }, [isEvm, mobile, paymentChain, productKey]);
 
   const { connectEvm, changeChain } = useCartChainActions({
     chains,

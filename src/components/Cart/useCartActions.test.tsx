@@ -22,6 +22,7 @@ vi.mock("../../lib/evmPending", () => ({
 }));
 vi.mock("../../walletProviders", () => ({
   getActiveProvider: mocks.getActiveProvider,
+  isMobileDevice: () => false,
 }));
 vi.mock("../../lib/toastStore", () => ({ showToast: mocks.showToast }));
 vi.mock("../../lib/orderPdf", () => ({

@@ -9,6 +9,7 @@ import {
 } from "../api/multichainApi";
 import { repriceCart } from "../redux/cartReducer";
 import { canonicalShoeSize } from "../lib/shoeSizes";
+import { PAYMENT_REQUEST_TIMEOUT_MS } from "../lib/paymentRequestTimeout";
 import { readPendingPayment } from "../lib/pendingPayment";
 import {
   clearEvmAttempt,
@@ -106,11 +107,15 @@ async function prepareEvmAttempt(
     saveEvmAttempt(attempt);
     let data;
     try {
-      ({ data } = await http.post("/webthree/create-payment-intent", {
-        ...request,
-        idempotencyKey: attempt.key,
-        ...(attempt.replaces ? { replacesAttemptKey: attempt.replaces } : {}),
-      }));
+      ({ data } = await http.post(
+        "/webthree/create-payment-intent",
+        {
+          ...request,
+          idempotencyKey: attempt.key,
+          ...(attempt.replaces ? { replacesAttemptKey: attempt.replaces } : {}),
+        },
+        { timeout: PAYMENT_REQUEST_TIMEOUT_MS },
+      ));
     } catch (error) {
       if (isUnstartedCheckoutRejection(error)) clearEvmAttempt();
       throw error;

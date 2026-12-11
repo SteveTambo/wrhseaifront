@@ -1,5 +1,6 @@
 import { z } from "zod/mini";
 import { http } from "./httpClient";
+import { PAYMENT_REQUEST_TIMEOUT_MS } from "../lib/paymentRequestTimeout";
 import { isCartSize } from "../lib/shoeSizes";
 import { config } from "../config";
 
@@ -114,7 +115,7 @@ export async function getEvmCheckoutStatus(
       items: intent.catalogItems,
       ...(signature ? { signature } : {}),
     },
-    { baseURL: config.publicApiUrl },
+    { baseURL: config.publicApiUrl, timeout: PAYMENT_REQUEST_TIMEOUT_MS },
   );
   return z
     .object({

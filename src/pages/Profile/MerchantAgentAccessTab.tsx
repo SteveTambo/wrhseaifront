@@ -74,15 +74,9 @@ function NewAgentKeyAlert({ access }: { access: AgentAccess }) {
   );
 }
 
-export default function MerchantAgentAccessTab({
-  buyerMode = false,
-}: {
-  buyerMode?: boolean;
-}) {
+export default function MerchantAgentAccessTab() {
   const { t } = useTranslation();
-  const access = useMerchantAgentAccess(
-    buyerMode ? ["checkout:purchase"] : ["catalog:read", "catalog:draft"],
-  );
+  const access = useMerchantAgentAccess(["catalog:read", "catalog:draft"]);
   const isPro = access.subscription?.tier === "PRO";
   return (
     <main
@@ -92,9 +86,7 @@ export default function MerchantAgentAccessTab({
       <header className="merchantDocsHeader">
         <div>
           <span className="merchantDocsEyebrow">
-            {buyerMode
-              ? t("pagesText.merchantSidebar.workspace")
-              : t("agentAccess.workspace")}
+            {t("agentAccess.workspace")}
           </span>
           <h1 id="agent-access-title">{t("agentAccess.title")}</h1>
           <Stack
@@ -117,7 +109,7 @@ export default function MerchantAgentAccessTab({
                   : t("agentAccess.tierFree"),
               })}
             </span>
-            {!buyerMode && !isPro && (
+            {!isPro && (
               <Button
                 href="/account/profile?tab=subscriptions"
                 variant="contained"
@@ -177,7 +169,7 @@ export default function MerchantAgentAccessTab({
           </Alert>
         )}
         <NewAgentKeyAlert access={access} />
-        <MerchantAgentKeyForm access={access} buyerMode={buyerMode} />
+        <MerchantAgentKeyForm access={access} />
         <AgentKeyList access={access} />
         <AgentActivity access={access} />
         <McpConnectionPanel access={access} />

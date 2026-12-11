@@ -2263,12 +2263,12 @@
         "description": "Vorteil: Zugestellte Bestellungen und eingelöste Tickets archivieren und anschließend archivierte Datensätze wiederherstellen. Die Bestell- und Zulassungshistorie bleibt erhalten."
       },
       "messagesRead": {
-        "title": "Lesen Sie Käufernachrichten",
-        "description": "Kostenlos und Pro: Lesen Sie Ihre privaten Gespräche mit Käufern. Käuferadressen email werden nicht angezeigt."
+        "title": "Kundennachrichten lesen",
+        "description": "Kostenlos und Pro: Lesen Sie die privaten Gespräche Ihres Shops mit Kunden. Kunden-E-Mail-Adressen werden nicht angezeigt."
       },
       "messagesWrite": {
-        "title": "Antwort an Käufer",
-        "description": "Vorteil: Senden Sie Nachrichten an Käufer in den Gesprächen Ihres Shops, da Ihr Shop."
+        "title": "Kunden antworten",
+        "description": "Pro: Senden Sie im Namen Ihres Shops Nachrichten an Kunden in den Shop-Gesprächen."
       },
       "agentChatWorker": {
         "title": "Mit meinem Agenten sprechen",
@@ -2303,8 +2303,8 @@
     "permissionGroups": {
       "catalog": "Katalog und Angebote",
       "store": "Shop-Profil",
-      "orders": "Bestellungen und Checkout",
-      "buyers": "Käufernachrichten und Wunschlisten",
+      "orders": "Bestellungen",
+      "buyers": "Kundengespräche",
       "agent": "Agenten-Chat"
     },
     "permissionSelectionCount": "{{selected}} von {{total}} ausgewählt",
@@ -2319,6 +2319,7 @@
     "revoke": "Widerrufen",
     "yourIntegrations": "Ihre Integrationen",
     "noIntegrations": "Noch keine KI-Integrationen.",
+    "legacyBuyerKey": "Dieser ältere Schlüssel erlaubt weiterhin Käufer-Checkouts oder den Zugriff auf Wunschlisten. Neue Händlerschlüssel können diese Berechtigungen nicht enthalten. Beim Rotieren wird ein reiner Händlerschlüssel erstellt; widerrufen Sie den alten, wenn Sie ihn nicht mehr benötigen.",
     "mcpHeading": "MCP-Verbindung",
     "mcpCopy": "Verwenden Sie diesen Serverendpunkt und den Agentenschlüssel WRHSE als Bearer-Anmeldeinformationen in Ihrem MCP-Client.",
     "mcpEndpoint": "MCP-Endpunkt",
@@ -2695,6 +2696,7 @@
     "agentSecurity": "Einkaufsagenten laufen auf deinem Computer. Ihre privaten Schlüssel bleiben in deiner lokalen Umgebung; WRHSE erhält nur genehmigte Anfragen und kann ohne deinen eingerichteten Signierer keine Gelder bewegen.",
     "stepCreateKey": "Erstelle eine KI-Agenten-Integration und erteile nur die benötigten Berechtigungen.",
     "stepConfigure": "Wähle unten ein Netzwerk und richte eine separate Test-Wallet ein.",
-    "stepApprove": "Prüfe den Gesamtbetrag und das Ziel, bevor du jeden Checkout bestätigst."
+    "stepApprove": "Prüfe den Gesamtbetrag und das Ziel, bevor du jeden Checkout bestätigst.",
+    "legacyKeyWarning": "Dieser ältere Schlüssel mit Käuferfunktionen bleibt aktiv, bis du ihn widerrufst oder er abläuft. Durch Rotation wird er durch einen reinen Käuferschlüssel ersetzt und das alte Geheimnis deaktiviert."
   }
 }

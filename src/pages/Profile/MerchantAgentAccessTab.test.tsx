@@ -99,14 +99,12 @@ describe("MerchantAgentAccessTab", () => {
     await user.click(
       screen.getByRole("button", { name: /Catalog and listings/ }),
     );
+    await user.click(screen.getByRole("button", { name: /^Orders/ }));
     await user.click(
-      screen.getByRole("button", { name: /Orders and checkout/ }),
-    );
-    await user.click(
-      screen.getByRole("button", { name: /Buyer messages and wishlists/ }),
+      screen.getByRole("button", { name: /Customer conversations/ }),
     );
     expect(screen.queryByLabelText(/Edit store profile/)).toBeNull();
-    expect(screen.getByLabelText(/Read buyer messages/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Read customer messages/)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Publish drafts/)).toBeNull();
     expect(screen.queryByText(/unlock with Pro/i)).toBeNull();
   });
@@ -129,8 +127,8 @@ describe("MerchantAgentAccessTab", () => {
     for (const group of [
       "Catalog and listings",
       "Store profile",
-      "Orders and checkout",
-      "Buyer messages and wishlists",
+      "Orders",
+      "Customer conversations",
       "Agent chat",
     ]) {
       await user.click(screen.getByRole("button", { name: new RegExp(group) }));
@@ -139,8 +137,8 @@ describe("MerchantAgentAccessTab", () => {
       await screen.findByLabelText(/Edit store profile/),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/Publish drafts/)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Read buyer messages/)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Reply to buyers/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Read customer messages/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Reply to customers/)).toBeInTheDocument();
     expect(
       screen.getByLabelText(/Read orders and tickets/),
     ).toBeInTheDocument();

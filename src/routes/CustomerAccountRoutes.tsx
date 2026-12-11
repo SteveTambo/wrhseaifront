@@ -13,10 +13,10 @@ const CustomerWorkspace = lazyRoute(
 const CustomerAgentDocs = lazyRoute(
   () => import("../pages/CustomerWorkspace/CustomerAgentDocs"),
 );
-const Messages = lazyRoute(() => import("../pages/StoreSetup/Messages"));
-const MerchantAgentAccessTab = lazyRoute(
-  () => import("../pages/Profile/MerchantAgentAccessTab"),
+const CustomerAgentAccess = lazyRoute(
+  () => import("../pages/CustomerWorkspace/CustomerAgentAccess"),
 );
+const Messages = lazyRoute(() => import("../pages/StoreSetup/Messages"));
 
 const customerAccountRoutes: RouteObject[] = [
   {
@@ -44,7 +44,7 @@ const customerAccountRoutes: RouteObject[] = [
     ),
     children: [
       { index: true, element: <Navigate to="agents" replace /> },
-      { path: "agents", element: <MerchantAgentAccessTab buyerMode /> },
+      { path: "agents", element: <CustomerAgentAccess /> },
       { path: "messages", element: <Messages /> },
       { path: "docs", element: <CustomerAgentDocs /> },
     ],

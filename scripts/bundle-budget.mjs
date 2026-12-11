@@ -63,7 +63,9 @@ export const LIMITS = {
   // 10 KB across route code and localized labels; keep the same headroom.
   // 2026-12-10: the all-checkout autofill preference adds about 1.5 KB across
   // profile UI, checkout logic and localized labels; preserve a small margin.
-  jsTotal: 5.59 * KB * KB,
+  // 2026-12-11: split buyer and merchant agent-key management adds about
+  // 15 KB across route code and localized labels; keep roughly 6 KB of margin.
+  jsTotal: 5.61 * KB * KB,
   largestJs: 600 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.

@@ -8,20 +8,24 @@ export type MerchantAgentScope =
   | "catalog:direct_publish"
   | "catalog:manage"
   | "store:write"
-  | "checkout:purchase"
-  | "wishlist:read"
-  | "wishlist:track"
   | "orders:read"
   | "orders:manage"
   | "messages:read"
   | "messages:write"
   | "agent-chat:worker";
 
+export type BuyerAgentScope =
+  "checkout:purchase" | "wishlist:read" | "wishlist:track";
+
+export type AgentScope = MerchantAgentScope | BuyerAgentScope;
+export type AgentKeyKind = "MERCHANT" | "BUYER" | "LEGACY";
+
 export interface MerchantAgentKey {
   id: string;
   name: string;
+  kind: AgentKeyKind;
   keyPrefix: string;
-  scopes: MerchantAgentScope[];
+  scopes: AgentScope[];
   createdAt: string;
   lastUsedAt: string | null;
   revokedAt: string | null;

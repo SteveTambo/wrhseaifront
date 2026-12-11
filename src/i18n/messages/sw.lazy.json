@@ -2263,12 +2263,12 @@
         "description": "Pro: hifadhi kumbukumbuni oda zilizowasilishwa na tiketi zilizotumika, kisha urejeshe rekodi zilizohifadhiwa. Historia ya oda na kuingia hubaki."
       },
       "messagesRead": {
-        "title": "Soma jumbe za wanunuzi",
-        "description": "Bure na Pro: soma mazungumzo yako ya faragha na wanunuzi. Anwani za email za wanunuzi hazionyeshwi."
+        "title": "Soma jumbe za wateja",
+        "description": "Bure na Pro: soma mazungumzo ya faragha ya duka lako na wateja. Anwani za barua pepe za wateja hazionyeshwi."
       },
       "messagesWrite": {
-        "title": "Jibu wanunuzi",
-        "description": "Pro: tuma jumbe kwa wanunuzi kwenye mazungumzo ya duka lako, kama duka lako."
+        "title": "Jibu wateja",
+        "description": "Pro: tuma jumbe kwa wateja kwenye mazungumzo ya duka lako, kwa niaba ya duka."
       },
       "agentChatWorker": {
         "title": "Zungumza na ajenti yangu",
@@ -2303,8 +2303,8 @@
     "permissionGroups": {
       "catalog": "Katalogi na bidhaa",
       "store": "Wasifu wa duka",
-      "orders": "Oda na malipo",
-      "buyers": "Jumbe za wanunuzi na wishlist",
+      "orders": "Oda",
+      "buyers": "Mazungumzo ya wateja",
       "agent": "Soga ya wakala"
     },
     "permissionSelectionCount": "{{selected}} kati ya {{total}} zimechaguliwa",
@@ -2319,6 +2319,7 @@
     "revoke": "Batilisha",
     "yourIntegrations": "Miunganisho yako",
     "noIntegrations": "Bado hakuna miunganisho ya AI.",
+    "legacyBuyerKey": "Ufunguo huu wa zamani bado unaruhusu malipo ya mnunuzi au ufikiaji wa orodha ya matamanio. Funguo mpya za mfanyabiashara haziwezi kuwa na ruhusa hizo. Kuubadilisha hutengeneza ufunguo wa mfanyabiashara pekee; uondoe ruhusa ya zamani usipouhitaji tena.",
     "mcpHeading": "Muunganisho wa MCP",
     "mcpCopy": "Tumia anwani hii ya seva na agent key ya WRHSE kama Bearer credential kwenye MCP client yako.",
     "mcpEndpoint": "MCP endpoint",
@@ -2695,6 +2696,7 @@
     "agentSecurity": "Mawakala wa ununuzi huendeshwa kwenye kompyuta yako. Funguo zao za faragha hubaki kwenye mazingira yako ya ndani; WRHSE hupokea maombi yaliyoidhinishwa pekee na haiwezi kuhamisha fedha bila msaini uliyosanidi.",
     "stepCreateKey": "Unda muunganisho wa wakala wa AI na upe ruhusa anazohitaji pekee.",
     "stepConfigure": "Chagua mtandao hapa chini na usanidi pochi maalum ya majaribio.",
-    "stepApprove": "Kagua jumla ya kiasi na unakopeleka kabla ya kuidhinisha kila malipo."
+    "stepApprove": "Kagua jumla ya kiasi na unakopeleka kabla ya kuidhinisha kila malipo.",
+    "legacyKeyWarning": "Ufunguo huu wa zamani wenye uwezo wa mnunuzi utaendelea kufanya kazi hadi uondolewe au muda wake uishe. Kuubadilisha hutengeneza ufunguo wa mnunuzi pekee na kuzima siri ya zamani."
   }
 }

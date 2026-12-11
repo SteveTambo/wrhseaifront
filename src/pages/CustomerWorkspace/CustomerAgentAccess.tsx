@@ -8,8 +8,8 @@ import {
   BuyerAgentAccessIntro,
   BuyerAgentKeyForm,
   BuyerAgentKeyList,
-  CustomerAgentAccessHeader,
 } from "./CustomerAgentAccessSections";
+import CustomerAgentAccessHeader from "./CustomerAgentAccessHeader";
 import { useCustomerAgentAccess } from "./useCustomerAgentAccess";
 import BuyerAgentSubscriptionPanel from "./BuyerAgentSubscriptionPanel";
 

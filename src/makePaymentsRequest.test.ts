@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PAYMENT_REQUEST_TIMEOUT_MS } from "./lib/paymentRequestTimeout";
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
@@ -38,7 +39,7 @@ describe("makePaymentsRequest", () => {
     expect(makePaymentsRequest).toBe(mocks.create.mock.results[0].value);
     expect(mocks.create).toHaveBeenCalledWith({
       baseURL: "http://localhost:1338/api",
-      timeout: 20000,
+      timeout: PAYMENT_REQUEST_TIMEOUT_MS,
     });
     expect(mocks.attachRetry).toHaveBeenCalledWith(makePaymentsRequest);
     expect(mocks.attachNormalizer).toHaveBeenCalledWith(makePaymentsRequest);

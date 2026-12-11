@@ -13,6 +13,40 @@ export interface BuyerAgentKey {
   key?: string;
 }
 
+export interface BuyerAgentSubscription {
+  tier: "FREE" | "PRO";
+  proUntil: string | null;
+  pendingIntentId: string | null;
+  monthlyPriceUsdc: number;
+  periodDays: number;
+}
+
+export async function fetchBuyerAgentSubscription() {
+  const { data } = await http.get<{ data: BuyerAgentSubscription }>(
+    "/buyer-agent-keys/subscription",
+  );
+  return data.data;
+}
+
+export async function createBuyerAgentSubscriptionIntent(
+  idempotencyKey: string,
+  replaceIntentId?: string | null,
+) {
+  const { data } = await http.post<{ data: { intentId: string } }>(
+    "/buyer-agent-keys/subscription/intent",
+    { idempotencyKey, replaceIntentId: replaceIntentId || undefined },
+  );
+  return data.data;
+}
+
+export async function activateBuyerAgentSubscription(intentId: string) {
+  const { data } = await http.post<{ data: { tier: "PRO"; proUntil: string } }>(
+    "/buyer-agent-keys/subscription/activate",
+    { intentId },
+  );
+  return data.data;
+}
+
 export async function fetchBuyerAgentKeys() {
   const { data } = await http.get<{ data: BuyerAgentKey[] }>(
     "/buyer-agent-keys",

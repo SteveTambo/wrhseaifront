@@ -1,19 +1,65 @@
+import React from "react";
+import { configureStore } from "@reduxjs/toolkit";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Provider } from "react-redux";
+import walletReducer from "../../redux/walletSlice";
 
 const api = vi.hoisted(() => ({
   createBuyerAgentKey: vi.fn(),
   fetchBuyerAgentKeys: vi.fn(),
+  fetchBuyerAgentSubscription: vi.fn(),
 }));
 
 vi.mock("../../api/buyerAgentApi", () => api);
 
 import CustomerAgentAccess from "./CustomerAgentAccess";
 
+function renderAccess() {
+  const store = configureStore({ reducer: { wallet: walletReducer } });
+  return render(
+    <Provider store={store}>
+      <CustomerAgentAccess />
+    </Provider>,
+  );
+}
+
 describe("CustomerAgentAccess", () => {
   beforeEach(() => {
     api.fetchBuyerAgentKeys.mockResolvedValue([]);
+    api.fetchBuyerAgentSubscription.mockResolvedValue({
+      tier: "FREE",
+      proUntil: null,
+      pendingIntentId: null,
+      monthlyPriceUsdc: 5,
+      periodDays: 30,
+    });
+  });
+
+  it("shows the account's Free badge", async () => {
+    renderAccess();
+
+    expect(
+      await screen.findByLabelText("Subscription tier: Free"),
+    ).toHaveTextContent("Free plan");
+  });
+
+  it("shows the account's Pro badge", async () => {
+    api.fetchBuyerAgentSubscription.mockResolvedValue({
+      tier: "PRO",
+      proUntil: "2030-01-01T00:00:00.000Z",
+      pendingIntentId: null,
+      monthlyPriceUsdc: 5,
+      periodDays: 30,
+    });
+    renderAccess();
+
+    await waitFor(() =>
+      expect(screen.getByLabelText("Subscription tier: Pro")).toHaveTextContent(
+        "Pro plan",
+      ),
+    );
   });
 
   it("offers buyer scopes and creates buyer keys separately from merchant tools", async () => {
@@ -29,7 +75,7 @@ describe("CustomerAgentAccess", () => {
       key: "wrhse_agent_buyer_secret",
     });
     const user = userEvent.setup();
-    render(<CustomerAgentAccess />);
+    renderAccess();
 
     expect(await screen.findByLabelText(/Allow agent purchases/)).toBeChecked();
     expect(

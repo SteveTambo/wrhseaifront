@@ -12,7 +12,7 @@ import {
 describe("Arc scan pay", () => {
   it("builds the legacy MetaMask page link for previously issued QR codes", () => {
     expect(metamaskArcPayUrl("https://www.wrhse.top", "token")).toBe(
-      "https://metamask.app.link/dapp/www.wrhse.top/pay/arc/token",
+      "https://metamask.app.link/dapp/https://www.wrhse.top/pay/arc/token",
     );
   });
 

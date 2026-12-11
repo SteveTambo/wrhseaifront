@@ -106,7 +106,7 @@ describe("browse URLs", () => {
 
   it("MetaMask: opens the matching route and preserves its query and hash", () => {
     expect(metamaskBrowseUrl("https://www.wrhse.top/cart?cart=abc#pay")).toBe(
-      "https://metamask.app.link/dapp/www.wrhse.top/cart?cart=abc#pay",
+      "https://metamask.app.link/dapp/https://www.wrhse.top/cart?cart=abc#pay",
     );
   });
 

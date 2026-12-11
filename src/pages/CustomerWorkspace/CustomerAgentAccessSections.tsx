@@ -15,7 +15,10 @@ import ContentCopyRounded from "@mui/icons-material/ContentCopyRounded";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import RefreshRounded from "@mui/icons-material/RefreshRounded";
-import type { BuyerAgentKey } from "../../api/buyerAgentApi";
+import type {
+  BuyerAgentKey,
+  BuyerAgentSubscription,
+} from "../../api/buyerAgentApi";
 import type { BuyerAgentScope } from "../../api/merchantAgentApi";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
@@ -43,8 +46,13 @@ const scopeOptions = [
   description: string;
 }[];
 
-export function CustomerAgentAccessHeader() {
+export function CustomerAgentAccessHeader({
+  subscription,
+}: {
+  subscription: BuyerAgentSubscription | null;
+}) {
   const { t } = useTranslation();
+  const isPro = subscription?.tier === "PRO";
   return (
     <header className="merchantDocsHeader">
       <div>
@@ -54,6 +62,27 @@ export function CustomerAgentAccessHeader() {
         <h1 id="buyer-agent-access-title">
           {t("customerWorkspace.connectAgent")}
         </h1>
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={1}
+          className="merchantAgentPlanActions"
+        >
+          <span
+            className={`agentTierBadge ${isPro ? "agentTierBadge--pro" : ""}`}
+            aria-label={t("agentAccess.tierLabel", {
+              tier: isPro
+                ? t("agentAccess.tierPro")
+                : t("agentAccess.tierFree"),
+            })}
+          >
+            {t("agentAccess.planBadge", {
+              tier: isPro
+                ? t("agentAccess.tierPro")
+                : t("agentAccess.tierFree"),
+            })}
+          </span>
+        </Stack>
         <p>{t("customerWorkspace.instructionsSummary")}</p>
       </div>
       <div className="merchantDocsHeaderArt" aria-hidden="true">

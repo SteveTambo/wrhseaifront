@@ -87,9 +87,16 @@ function AgentKeyCard({
   const { t } = useTranslation();
   const active = !agentKey.revokedAt;
   const activeScopes =
-    access.subscription?.tier === "PRO"
+    agentKey.kind === "LEGACY"
       ? agentKey.scopes
-      : agentKey.scopes.filter(isFreeAgentScope);
+      : access.subscription?.tier === "PRO"
+        ? agentKey.scopes
+        : agentKey.scopes.filter(isFreeAgentScope);
+  const includesLegacyBuyerScopes =
+    agentKey.kind === "LEGACY" &&
+    agentKey.scopes.some((scope) =>
+      ["checkout:purchase", "wishlist:read", "wishlist:track"].includes(scope),
+    );
   return (
     <Box className="merchantAgentKeyCard">
       <Stack
@@ -116,6 +123,16 @@ function AgentKeyCard({
               ? activeScopes.join(", ")
               : t("agentAccess.noPermissions")}
           </Typography>
+          {includesLegacyBuyerScopes && (
+            <Typography
+              variant="caption"
+              display="block"
+              color="warning.main"
+              role="note"
+            >
+              {t("agentAccess.legacyBuyerKey")}
+            </Typography>
+          )}
           <Typography variant="caption" display="block" color="text.secondary">
             {agentKey.lastUsedAt
               ? t("agentAccess.lastUsed", {

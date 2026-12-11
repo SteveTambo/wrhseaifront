@@ -2263,12 +2263,12 @@
         "description": "Pro : archiver les commandes livrées et les billets utilisés, puis restaurer les enregistrements archivés. L'historique des commandes et des entrées est conservé."
       },
       "messagesRead": {
-        "title": "Lire les messages des acheteurs",
-        "description": "Gratuit et Pro : lire vos conversations privées avec les acheteurs. Leurs adresses email ne sont pas affichées."
+        "title": "Lire les messages des clients",
+        "description": "Gratuit et Pro : lire les conversations privées de votre boutique avec les clients. Leurs adresses email ne sont pas affichées."
       },
       "messagesWrite": {
-        "title": "Répondre aux acheteurs",
-        "description": "Pro : envoyer des messages aux acheteurs dans les conversations de votre boutique, en son nom."
+        "title": "Répondre aux clients",
+        "description": "Pro : envoyer des messages aux clients dans les conversations de votre boutique, au nom de celle-ci."
       },
       "agentChatWorker": {
         "title": "Parler à mon agent",
@@ -2303,8 +2303,8 @@
     "permissionGroups": {
       "catalog": "Catalogue et annonces",
       "store": "Profil de la boutique",
-      "orders": "Commandes et paiement",
-      "buyers": "Messages des acheteurs et listes de souhaits",
+      "orders": "Commandes",
+      "buyers": "Conversations clients",
       "agent": "Chat de l'agent"
     },
     "permissionSelectionCount": "{{selected}} sur {{total}} sélectionnées",
@@ -2319,6 +2319,7 @@
     "revoke": "Révoquer",
     "yourIntegrations": "Vos intégrations",
     "noIntegrations": "Aucune intégration IA pour le moment.",
+    "legacyBuyerKey": "Cette ancienne clé autorise encore les checkouts acheteurs ou l’accès aux listes de souhaits. Les nouvelles clés marchandes ne peuvent pas inclure ces autorisations. La rotation crée une clé marchande uniquement ; révoquez l’ancienne lorsqu’elle n’est plus nécessaire.",
     "mcpHeading": "Connexion MCP",
     "mcpCopy": "Utilisez ce point de terminaison de serveur et la clé d'agent WRHSE comme ****** dans votre client MCP.",
     "mcpEndpoint": "Point de terminaison MCP",
@@ -2695,6 +2696,7 @@
     "agentSecurity": "Les agents d'achat fonctionnent sur votre ordinateur. Leurs clés privées restent dans votre environnement local ; WRHSE ne reçoit que les demandes approuvées et ne peut pas déplacer des fonds sans le signataire que vous avez configuré.",
     "stepCreateKey": "Créez une intégration d'agent IA et accordez-lui uniquement les autorisations nécessaires.",
     "stepConfigure": "Choisissez un réseau ci-dessous et configurez un portefeuille de test dédié.",
-    "stepApprove": "Vérifiez le montant total et la destination avant d'approuver chaque paiement."
+    "stepApprove": "Vérifiez le montant total et la destination avant d'approuver chaque paiement.",
+    "legacyKeyWarning": "Cette ancienne clé avec fonctions d’achat reste active jusqu’à sa révocation ou son expiration. La rotation la remplace par une clé réservée aux acheteurs et désactive l’ancien secret."
   }
 }

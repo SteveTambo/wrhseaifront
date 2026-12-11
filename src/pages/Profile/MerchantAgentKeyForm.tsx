@@ -53,17 +53,12 @@ const permissionGroups: {
   {
     id: "orders",
     title: "agentAccess.permissionGroups.orders",
-    scopes: ["orders:read", "checkout:purchase", "orders:manage"],
+    scopes: ["orders:read", "orders:manage"],
   },
   {
     id: "buyers",
     title: "agentAccess.permissionGroups.buyers",
-    scopes: [
-      "wishlist:read",
-      "wishlist:track",
-      "messages:read",
-      "messages:write",
-    ],
+    scopes: ["messages:read", "messages:write"],
   },
   {
     id: "agent",
@@ -72,28 +67,16 @@ const permissionGroups: {
   },
 ];
 
-const BUYER_SCOPES: AgentScope[] = [
-  "checkout:purchase",
-  "wishlist:read",
-  "wishlist:track",
-  "messages:read",
-  "messages:write",
-];
-
 export default function MerchantAgentKeyForm({
   access,
-  buyerMode,
 }: {
   access: AgentAccess;
-  buyerMode: boolean;
 }) {
   const { t } = useTranslation();
   const isPro = access.subscription?.tier === "PRO";
   const [expandedGroups, setExpandedGroups] = React.useState<string[]>([]);
   const visibleScopes = scopeOptions.filter(
-    (scope) =>
-      (!buyerMode || BUYER_SCOPES.includes(scope.id)) &&
-      (isPro || isFreeAgentScope(scope.id)),
+    (scope) => isPro || isFreeAgentScope(scope.id),
   );
 
   return (

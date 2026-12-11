@@ -2263,12 +2263,12 @@
         "description": "Pro: archive delivered orders and redeemed tickets, then restore archived records. Order and admission history is retained."
       },
       "messagesRead": {
-        "title": "Read buyer messages",
-        "description": "Free and Pro: read your private conversations with buyers. Buyer email addresses are not shown."
+        "title": "Read customer messages",
+        "description": "Free and Pro: read your store's private conversations with customers. Customer email addresses are not shown."
       },
       "messagesWrite": {
-        "title": "Reply to buyers",
-        "description": "Pro: send messages to buyers in your store's conversations, as your store."
+        "title": "Reply to customers",
+        "description": "Pro: send messages to customers in your store's conversations, as your store."
       },
       "agentChatWorker": {
         "title": "Talk to my agent",
@@ -2303,8 +2303,8 @@
     "permissionGroups": {
       "catalog": "Catalog and listings",
       "store": "Store profile",
-      "orders": "Orders and checkout",
-      "buyers": "Buyer messages and wishlists",
+      "orders": "Orders",
+      "buyers": "Customer conversations",
       "agent": "Agent chat"
     },
     "permissionSelectionCount": "{{selected}} of {{total}} selected",
@@ -2319,6 +2319,7 @@
     "revoke": "Revoke",
     "yourIntegrations": "Your integrations",
     "noIntegrations": "No AI integrations yet.",
+    "legacyBuyerKey": "This older key still grants buyer checkout or wishlist access. New merchant keys cannot include those permissions. Rotating it creates a merchant-only key; revoke it when it is no longer needed.",
     "mcpHeading": "MCP connection",
     "mcpCopy": "Use this server endpoint and the WRHSE agent key as a Bearer credential in your MCP client.",
     "mcpEndpoint": "MCP endpoint",
@@ -2695,6 +2696,7 @@
     "agentSecurity": "Buyer agents run on your own computer. Their private keys stay in your local environment; WRHSE receives only approved requests and cannot move funds without your configured signer.",
     "stepCreateKey": "Create an AI agent integration and grant only the permissions it needs.",
     "stepConfigure": "Choose a network setup below and configure a dedicated test wallet.",
-    "stepApprove": "Review the full amount and destination before approving each checkout."
+    "stepApprove": "Review the full amount and destination before approving each checkout.",
+    "legacyKeyWarning": "This older buyer-enabled key stays active until you revoke it or it expires. Rotating it replaces it with a buyer-only key and disables the old secret."
   }
 }

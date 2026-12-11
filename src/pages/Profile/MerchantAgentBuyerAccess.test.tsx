@@ -1,7 +1,5 @@
-import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { render, screen } from "@testing-library/react";
 
 const api = vi.hoisted(() => ({
   createMerchantAgentKey: vi.fn(),
@@ -14,7 +12,7 @@ vi.mock("../../api/merchantAgentApi", () => api);
 
 import MerchantAgentAccessTab from "./MerchantAgentAccessTab";
 
-describe("MerchantAgentAccessTab buyer checkout", () => {
+describe("MerchantAgentAccessTab buyer capability boundary", () => {
   beforeEach(() => {
     api.fetchMerchantAgentActions.mockResolvedValue([]);
     api.fetchMerchantAgentSubscription.mockResolvedValue({
@@ -26,35 +24,16 @@ describe("MerchantAgentAccessTab buyer checkout", () => {
     });
   });
 
-  it("adds checkout purchasing only when the merchant opts in", async () => {
+  it("does not offer buyer purchase or wishlist scopes to merchant keys", async () => {
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
-    api.createMerchantAgentKey.mockResolvedValue({
-      id: "agent-buyer",
-      name: "Buyer agent",
-      key: "wrhse_agent_buyer_secret",
-    });
-    const user = userEvent.setup();
     render(<MerchantAgentAccessTab />);
 
-    await user.type(
-      await screen.findByRole("textbox", { name: /Integration name/ }),
-      "Buyer agent",
-    );
-    await user.type(
-      screen.getByLabelText("Confirm with your current password"),
-      "correct horse",
-    );
-    const purchasePermission = screen.getByLabelText(/Allow agent purchases/);
-    expect(purchasePermission).not.toBeChecked();
-    await user.click(purchasePermission);
-    await user.click(screen.getByRole("button", { name: "Create agent key" }));
-
-    await waitFor(() =>
-      expect(api.createMerchantAgentKey).toHaveBeenCalledWith({
-        name: "Buyer agent",
-        scopes: ["catalog:read", "catalog:draft", "checkout:purchase"],
-        currentPassword: "correct horse",
-      }),
-    );
+    await screen.findByRole("textbox", { name: /Integration name/ });
+    expect(screen.queryByLabelText(/Allow agent purchases/)).toBeNull();
+    expect(
+      screen.queryByLabelText(/Read wishlist and price trends/),
+    ).toBeNull();
+    expect(screen.queryByLabelText(/Track wishlist prices/)).toBeNull();
+    expect(api.createMerchantAgentKey).not.toHaveBeenCalled();
   });
 });

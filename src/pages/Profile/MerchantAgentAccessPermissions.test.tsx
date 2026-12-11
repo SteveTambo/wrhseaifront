@@ -39,7 +39,7 @@ describe("Free merchant agent permissions", () => {
     });
   });
 
-  it("keeps buyer data out of catalog reads and offers order reads on Free", async () => {
+  it("keeps buyer checkout and wishlist permissions out of the merchant workspace", async () => {
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
     const user = userEvent.setup();
     render(<MerchantAgentAccessTab />);
@@ -47,11 +47,9 @@ describe("Free merchant agent permissions", () => {
     await user.click(
       await screen.findByRole("button", { name: /Catalog and listings/ }),
     );
+    await user.click(screen.getByRole("button", { name: /^Orders/ }));
     await user.click(
-      screen.getByRole("button", { name: /Orders and checkout/ }),
-    );
-    await user.click(
-      screen.getByRole("button", { name: /Buyer messages and wishlists/ }),
+      screen.getByRole("button", { name: /Customer conversations/ }),
     );
     const read = await screen.findByLabelText(/Read store data/);
     expect(read).toBeChecked();
@@ -61,15 +59,22 @@ describe("Free merchant agent permissions", () => {
     expect(
       screen.getByText(/browse public storefronts and live listings/i),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(/Read buyer messages/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Read customer messages/)).toBeInTheDocument();
     expect(
       screen.getByLabelText(/Read orders and tickets/),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(/Allow agent purchases/)).not.toBeChecked();
+    expect(
+      screen.queryByLabelText(/Allow agent purchases/),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(/Read wishlist and price trends/),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByLabelText(/Archive completed orders and used tickets/),
     ).not.toBeInTheDocument();
-    expect(screen.queryByLabelText(/Reply to buyers/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(/Reply to customers/),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByLabelText(/Edit store profile/),
     ).not.toBeInTheDocument();
@@ -116,9 +121,7 @@ describe("Free agent order permissions", () => {
     const user = userEvent.setup();
     render(<MerchantAgentAccessTab />);
 
-    await user.click(
-      await screen.findByRole("button", { name: /Orders and checkout/ }),
-    );
+    await user.click(await screen.findByRole("button", { name: /^Orders/ }));
     const orderRead = await screen.findByLabelText(/Read orders and tickets/);
     expect(orderRead).toBeEnabled();
     expect(orderRead).not.toBeChecked();

@@ -2263,12 +2263,12 @@
         "description": "Pró: arquive pedidos entregues e ingressos resgatados e, em seguida, restaure registros arquivados. O histórico de pedidos e admissões é mantido."
       },
       "messagesRead": {
-        "title": "Leia as mensagens do comprador",
-        "description": "Gratuito e Pro: leia suas conversas privadas com compradores. Os endereços de e-mail do comprador não são mostrados."
+        "title": "Ler mensagens de clientes",
+        "description": "Grátis e Pro: leia as conversas privadas da sua loja com clientes. Os endereços de e-mail dos clientes não são exibidos."
       },
       "messagesWrite": {
-        "title": "Responder aos compradores",
-        "description": "Pró: envie mensagens aos compradores nas conversas da sua loja, como sua loja."
+        "title": "Responder aos clientes",
+        "description": "Pro: envie mensagens aos clientes nas conversas da sua loja, em nome da loja."
       },
       "agentChatWorker": {
         "title": "Falar com meu agente",
@@ -2303,8 +2303,8 @@
     "permissionGroups": {
       "catalog": "Catálogo e anúncios",
       "store": "Perfil da loja",
-      "orders": "Pedidos e checkout",
-      "buyers": "Mensagens de compradores e listas de desejos",
+      "orders": "Pedidos",
+      "buyers": "Conversas com clientes",
       "agent": "Chat do agente"
     },
     "permissionSelectionCount": "{{selected}} de {{total}} selecionadas",
@@ -2319,6 +2319,7 @@
     "revoke": "Revogar",
     "yourIntegrations": "Suas integrações",
     "noIntegrations": "Ainda não há integrações de IA.",
+    "legacyBuyerKey": "Esta chave antiga ainda permite checkouts de compradores ou acesso à lista de desejos. Novas chaves de lojista não podem incluir essas permissões. A rotação cria uma chave somente para lojista; revogue a antiga quando ela não for mais necessária.",
     "mcpHeading": "Conexão MCP",
     "mcpCopy": "Use esse terminal de servidor e a chave do agente WRHSE como uma credencial de portador em seu cliente MCP.",
     "mcpEndpoint": "Ponto final do MCP",
@@ -2695,6 +2696,7 @@
     "agentSecurity": "Os agentes de compras são executados no seu computador. As chaves privadas ficam no seu ambiente local; a WRHSE recebe apenas solicitações aprovadas e não pode movimentar fundos sem o signatário configurado por você.",
     "stepCreateKey": "Crie uma integração de agente de IA e conceda somente as permissões necessárias.",
     "stepConfigure": "Escolha uma rede abaixo e configure uma carteira de testes dedicada.",
-    "stepApprove": "Confira o valor total e o destino antes de aprovar cada checkout."
+    "stepApprove": "Confira o valor total e o destino antes de aprovar cada checkout.",
+    "legacyKeyWarning": "Esta chave antiga com recursos de compra continua ativa até ser revogada ou expirar. A rotação a substitui por uma chave exclusiva de comprador e desativa o segredo antigo."
   }
 }

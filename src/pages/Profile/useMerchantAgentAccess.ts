@@ -18,6 +18,7 @@ import {
   fetchMerchantAgentSubscription,
   type MerchantAgentKey,
   type MerchantAgentAction,
+  type AgentScope,
   type MerchantAgentScope,
   type MerchantAgentSubscription,
 } from "../../api/merchantAgentApi";
@@ -76,19 +77,6 @@ export const scopeOptions: ScopeOption[] = [
     title: () => i18n.t("agentAccess.scopes.ordersRead.title"),
     description: () => i18n.t("agentAccess.scopes.ordersRead.description"),
   }),
-  scope("checkout:purchase", {
-    title: () => i18n.t("agentAccess.scopes.checkoutPurchase.title"),
-    description: () =>
-      i18n.t("agentAccess.scopes.checkoutPurchase.description"),
-  }),
-  scope("wishlist:read", {
-    title: () => i18n.t("agentAccess.scopes.wishlistRead.title"),
-    description: () => i18n.t("agentAccess.scopes.wishlistRead.description"),
-  }),
-  scope("wishlist:track", {
-    title: () => i18n.t("agentAccess.scopes.wishlistTrack.title"),
-    description: () => i18n.t("agentAccess.scopes.wishlistTrack.description"),
-  }),
   scope("orders:manage", {
     title: () => i18n.t("agentAccess.scopes.ordersManage.title"),
     description: () => i18n.t("agentAccess.scopes.ordersManage.description"),
@@ -106,6 +94,16 @@ export const scopeOptions: ScopeOption[] = [
     description: () => i18n.t("agentAccess.scopes.agentChatWorker.description"),
   }),
 ];
+
+const BUYER_SCOPES = new Set<AgentScope>([
+  "checkout:purchase",
+  "wishlist:read",
+  "wishlist:track",
+]);
+
+function isMerchantAgentScope(scope: AgentScope): scope is MerchantAgentScope {
+  return !BUYER_SCOPES.has(scope);
+}
 
 export function getAgentErrorMessage(error: unknown): string {
   const apiError = asApiError(error);
@@ -125,14 +123,11 @@ function getMcpEndpoint(): string {
   }
 }
 
-export function isFreeAgentScope(scope: MerchantAgentScope): boolean {
+export function isFreeAgentScope(scope: AgentScope): boolean {
   return [
     "catalog:read",
     "catalog:draft",
     "orders:read",
-    "checkout:purchase",
-    "wishlist:read",
-    "wishlist:track",
     "messages:read",
   ].includes(scope);
 }
@@ -354,10 +349,12 @@ export default function useMerchantAgentAccess(
       async (id, password) => {
         const rotated = await rotateMerchantAgentKey(id, {
           name: key.name,
-          scopes:
-            subscription?.tier === "PRO"
-              ? key.scopes
-              : key.scopes.filter(isFreeAgentScope),
+          scopes: key.scopes
+            .filter(isMerchantAgentScope)
+            .filter(
+              (scope) =>
+                subscription?.tier === "PRO" || isFreeAgentScope(scope),
+            ),
           currentPassword: password || "",
         });
         setNewKey(rotated.key || "");

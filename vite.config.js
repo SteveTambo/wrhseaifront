@@ -13,7 +13,11 @@ import {
   STORE_MANIFEST_PATH,
   buildStoreManifest,
 } from "./src/lib/storeManifest.js";
-import { WALLETCONNECT_PROJECT_ID } from "./scripts/public-build-config.mjs";
+import {
+  ARC_PAYMENT_CONTRACT,
+  ARC_QUOTE_AUTHORIZER,
+  WALLETCONNECT_PROJECT_ID,
+} from "./scripts/public-build-config.mjs";
 
 const wishlistMockPort = process.env.WRHSE_WISHLIST_MOCK_PORT || "4178";
 const statusMockPort = process.env.WRHSE_STATUS_MOCK_PORT || "4180";
@@ -113,6 +117,18 @@ export default defineConfig((configEnv) => {
       "import.meta.env.VITE_WALLETCONNECT_PROJECT_ID": JSON.stringify(
         env.VITE_WALLETCONNECT_PROJECT_ID ||
           (configEnv.mode === "production" ? WALLETCONNECT_PROJECT_ID : ""),
+      ),
+      "import.meta.env.VITE_ARC_CHECKOUT": JSON.stringify(
+        env.VITE_ARC_CHECKOUT ||
+          (configEnv.mode === "production" ? "true" : ""),
+      ),
+      "import.meta.env.VITE_ARC_PAYMENT_CONTRACT": JSON.stringify(
+        env.VITE_ARC_PAYMENT_CONTRACT ||
+          (configEnv.mode === "production" ? ARC_PAYMENT_CONTRACT : ""),
+      ),
+      "import.meta.env.VITE_ARC_QUOTE_AUTHORIZER": JSON.stringify(
+        env.VITE_ARC_QUOTE_AUTHORIZER ||
+          (configEnv.mode === "production" ? ARC_QUOTE_AUTHORIZER : ""),
       ),
     },
     // react-router-dom and react-router have separate contexts in SSR. Point

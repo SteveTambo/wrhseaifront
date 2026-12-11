@@ -5,7 +5,11 @@
 // Keep REQUIRED_VARS in step with requiredNames in src/config.ts, which is
 // where the app reads them.
 import { config } from "dotenv";
-import { WALLETCONNECT_PROJECT_ID } from "./public-build-config.mjs";
+import {
+  ARC_PAYMENT_CONTRACT,
+  ARC_QUOTE_AUTHORIZER,
+  WALLETCONNECT_PROJECT_ID,
+} from "./public-build-config.mjs";
 
 const mode = process.argv.includes("--mode=production")
   ? "production"
@@ -17,6 +21,12 @@ config({ path: envFiles });
 
 // Label for messages.
 const envFile = mode === "production" ? ".env.production" : ".env";
+
+if (mode === "production") {
+  process.env.VITE_ARC_CHECKOUT ||= "true";
+  process.env.VITE_ARC_PAYMENT_CONTRACT ||= ARC_PAYMENT_CONTRACT;
+  process.env.VITE_ARC_QUOTE_AUTHORIZER ||= ARC_QUOTE_AUTHORIZER;
+}
 
 const REQUIRED_VARS = [
   "VITE_API_URL",

@@ -2,17 +2,15 @@ import { useRef, type MutableRefObject } from "react";
 import i18n from "../i18n";
 import type { Dispatch, UnknownAction } from "redux";
 import { http } from "../api/httpClient";
-import {
-  evmIntentSchema,
-  getEvmCheckoutStatus,
-  type EvmIntent,
-} from "../api/multichainApi";
+import { evmIntentSchema, type EvmIntent } from "../api/multichainApi";
 import { repriceCart } from "../redux/cartReducer";
 import { canonicalShoeSize } from "../lib/shoeSizes";
 import { PAYMENT_REQUEST_TIMEOUT_MS } from "../lib/paymentRequestTimeout";
 import { readPendingPayment } from "../lib/pendingPayment";
 import {
   clearEvmAttempt,
+  consumeReplacedEvmAttempt,
+  locallyUnsentEvmAttempt,
   readEvmAttempt,
   saveEvmAttempt,
   type EvmAttempt,
@@ -20,7 +18,10 @@ import {
 import { sendEvmTransfers, waitUntilWalletIdle } from "../lib/evmWallet";
 import { isUnstartedCheckoutRejection } from "../lib/checkoutCreation";
 import { readCinemaCheckoutAttemptFor } from "../lib/cinemaCheckoutAttempt";
-import { isAbandonableEvmAttempt } from "./evmPaymentRecovery";
+import {
+  isAbandonableEvmAttempt,
+  readCheckoutProgress,
+} from "./evmPaymentRecovery";
 import { messageFor, type Product } from "./evmPaymentModel";
 
 type PayInput = {
@@ -97,12 +98,13 @@ async function prepareEvmAttempt(
     }
   }
   if (!attempt) {
+    const replaced = replaces || consumeReplacedEvmAttempt();
     attempt = {
       key: crypto.randomUUID(),
       fingerprint,
       request,
       beforeWallet: true,
-      ...(replaces ? { replaces } : {}),
+      ...(replaced ? { replaces: replaced } : {}),
     };
     saveEvmAttempt(attempt);
     let data;
@@ -160,11 +162,15 @@ async function settleEvmTransfers(
   ) {
     throw new Error(i18n.t("ui.useEvmPaymentAction.thisPaymentBelongsToA"));
   }
-  options.setStage(
-    i18n.t("ui.useEvmPaymentAction.checkingYourWalletForUnconfirmed"),
-  );
-  await waitUntilWalletIdle(input.walletAddress!);
-  const progress = await getEvmCheckoutStatus(intent, attempt.signature);
+  // Nothing from this browser is in flight, so a pending nonce or a failed
+  // chain-log read must not delay the confirmation prompt.
+  if (!locallyUnsentEvmAttempt(attempt)) {
+    options.setStage(
+      i18n.t("ui.useEvmPaymentAction.checkingYourWalletForUnconfirmed"),
+    );
+    await waitUntilWalletIdle(input.walletAddress!);
+  }
+  const progress = await readCheckoutProgress(attempt, intent);
   if (progress.status === "completed" || progress.status === "confirming") {
     await options.recover(attempt);
     return;

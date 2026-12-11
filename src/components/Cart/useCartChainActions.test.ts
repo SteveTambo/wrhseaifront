@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PaymentChain } from "../../api/multichainApi";
 import type { EvmWallet } from "../../lib/evmWallet";
 import useCartChainActions from "./useCartChainActions";
+import {
+  clearEvmAttempt,
+  readEvmAttempt,
+  saveEvmAttempt,
+} from "../../lib/evmPending";
 
 const mocks = vi.hoisted(() => ({
   connectEvmWallet: vi.fn(),
@@ -77,6 +82,8 @@ describe("Arc wallet connection", () => {
     mocks.discoverEvmWallets.mockResolvedValue([wallet]);
     mocks.mobile = false;
     mocks.androidWallet = false;
+    clearEvmAttempt();
+    sessionStorage.clear();
   });
 
   it("accepts a wallet only after it reports atomic-batch support", async () => {
@@ -145,5 +152,42 @@ describe("Arc wallet connection", () => {
 
     expect(config.setPaymentMode).toHaveBeenCalledWith("wallet");
     expect(mocks.connectEvmWallet).toHaveBeenCalledWith(arcChain, metaMask);
+  });
+
+  it("leaves an unpaid Arc quote for Solana without asking the payments host", async () => {
+    saveEvmAttempt({
+      key: "unsent-quote",
+      fingerprint: "saved",
+      request: { paymentChain: arcChain.chain },
+      beforeWallet: true,
+      intent: { intentId: "evm:5042002:unsent" } as never,
+    });
+    const config = options();
+    const actions = useCartChainActions(config);
+    await actions.changeChain("solana");
+
+    expect(config.evmPaymentFlow.checkBeforeSwitch).not.toHaveBeenCalled();
+    expect(readEvmAttempt()).toBeNull();
+    expect(config.setPaymentChain).toHaveBeenCalledWith("solana");
+    expect(sessionStorage.getItem("wrhse.multichain.replaces")).toBe(
+      "unsent-quote",
+    );
+  });
+
+  it("does not leave a payment that may already have been sent", async () => {
+    saveEvmAttempt({
+      key: "sent-quote",
+      fingerprint: "saved",
+      request: { paymentChain: arcChain.chain },
+      signature: "0xsent",
+    });
+    const config = options();
+    config.evmPaymentFlow.checkBeforeSwitch.mockResolvedValueOnce(false);
+    const actions = useCartChainActions(config);
+    await actions.changeChain("solana");
+
+    expect(config.evmPaymentFlow.checkBeforeSwitch).toHaveBeenCalledOnce();
+    expect(config.setPaymentChain).not.toHaveBeenCalled();
+    expect(readEvmAttempt()?.key).toBe("sent-quote");
   });
 });

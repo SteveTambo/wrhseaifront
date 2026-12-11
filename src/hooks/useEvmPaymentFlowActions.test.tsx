@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { evmIntentSchema } from "../api/multichainApi";
+import { saveEvmAttempt } from "../lib/evmPending";
 
 const mocks = vi.hoisted(() => ({
   post: vi.fn(),
@@ -109,6 +110,78 @@ describe("EVM payment flow actions", () => {
     await act(async () => result.current.retrySaveOrder());
     await waitFor(() => expect(result.current.completedOrder).toBeTruthy());
     expect(mocks.send).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens the wallet when the chain log read fails before anything was sent", async () => {
+    const chainLogFailure = Object.assign(
+      new Error(
+        "Payment engine unavailable. Retain your payment attempt and retry.",
+      ),
+      {
+        response: {
+          status: 502,
+          data: { error: { code: "UNKNOWN_ERROR" } },
+        },
+      },
+    );
+    mocks.status.mockImplementation(async () => {
+      if (!mocks.send.mock.calls.length) throw chainLogFailure;
+      return settled;
+    });
+    const { result } = renderHook(() => useEvmPaymentFlow());
+    await act(() => result.current.pay(props));
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+    expect(result.current.completedOrder).toBeTruthy();
+    expect(result.current.error).toBeNull();
+  });
+
+  it("opens the wallet for a saved unsent quote when chain status fails", async () => {
+    const request = {
+      checkoutProtocol: 1,
+      customer: { ...props.customer, country: "KE" },
+      lineItems: [{ productId: 1, quantity: 1 }],
+      walletAddress: payer,
+      paymentChain: "evm:8453",
+      paymentMethod: "USDC",
+    };
+    saveEvmAttempt({
+      key: "unsent-quote",
+      fingerprint: JSON.stringify(request),
+      request,
+      intent,
+      beforeWallet: true,
+    });
+    mocks.status.mockImplementation(async () => {
+      if (!mocks.send.mock.calls.length)
+        throw new Error("chain log unavailable");
+      return settled;
+    });
+    const { result } = renderHook(() => useEvmPaymentFlow());
+    await act(() => result.current.pay(props));
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+    expect(result.current.error).toBeNull();
+  });
+
+  it("does not open the wallet when chain status fails after a payment was submitted", async () => {
+    saveEvmAttempt({
+      key: "submitted-quote",
+      fingerprint: "already-sent",
+      request: { paymentChain: "evm:8453" },
+      intent,
+      signature: "0xsubmitted",
+    });
+    mocks.status.mockRejectedValue(new Error("chain log unavailable"));
+    const { result } = renderHook(() => useEvmPaymentFlow());
+    await waitFor(() =>
+      expect(result.current.error).toMatch(/chain log unavailable/),
+    );
+    await act(() => result.current.pay(props));
+    expect(mocks.send).not.toHaveBeenCalled();
+    let allowed = true;
+    await act(async () => {
+      allowed = await result.current.checkBeforeSwitch();
+    });
+    expect(allowed).toBe(false);
   });
 
   it("reset clears the visible payment error and stage", async () => {

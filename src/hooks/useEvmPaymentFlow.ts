@@ -9,6 +9,7 @@ import i18n from "../i18n";
 import { useDispatch } from "react-redux";
 import {
   clearEvmAttempt,
+  locallyUnsentEvmAttempt,
   readEvmAttempt,
   type EvmAttempt,
 } from "../lib/evmPending";
@@ -184,6 +185,10 @@ export default function useEvmPaymentFlow() {
           setError(i18n.t("ui.evmPaymentRecovery.yourSavedPaymentCouldNot"));
           return "stop";
         }
+        // An unpaid quote this browser never handed to a wallet has no chain
+        // progress to poll. A failing log read would hold `busy` and the pay
+        // button would give up before opening the wallet.
+        if (locallyUnsentEvmAttempt(attempt) && attempt.intent) return "idle";
         if (busy.current) return "inflight";
         busy.current = true;
         try {

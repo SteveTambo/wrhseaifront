@@ -1,6 +1,12 @@
 import type { PaymentChain } from "../../api/multichainApi";
 import i18n from "../../i18n";
 import {
+  clearEvmAttempt,
+  locallyUnsentEvmAttempt,
+  readEvmAttempt,
+  rememberReplacedEvmAttempt,
+} from "../../lib/evmPending";
+import {
   connectEvmWallet,
   canExecuteAtomicBatch,
   discoverEvmWallets,
@@ -13,6 +19,12 @@ import { isMwaAvailable } from "../../lib/mwaBridge";
 
 type PaymentFlow = {
   showError: (message: string) => void;
+  clearQuote?: () => void;
+};
+type EvmPaymentFlow = PaymentFlow & {
+  // Only the EVM flow clears its message by passing null.
+  showError: (message: string | null) => void;
+  checkBeforeSwitch: () => Promise<boolean>;
 };
 type ChainOption = PaymentChain;
 type Options = {
@@ -21,7 +33,7 @@ type Options = {
   setPaymentChain: (chain: string) => void;
   loading: boolean;
   paymentFlow: PaymentFlow;
-  evmPaymentFlow: PaymentFlow & { checkBeforeSwitch: () => Promise<boolean> };
+  evmPaymentFlow: EvmPaymentFlow;
   solanaPaymentFlow: PaymentFlow & { hasPendingScan: () => boolean };
   solanaWalletAddress: string | null;
   setEvmWalletAddress: (address: string | null) => void;
@@ -92,7 +104,17 @@ export default function useCartChainActions(options: Options) {
       );
       return;
     }
-    if (!(await options.evmPaymentFlow.checkBeforeSwitch())) return;
+    const attempt = readEvmAttempt();
+    if (locallyUnsentEvmAttempt(attempt)) {
+      // Nothing was handed to a wallet, so a slow or failed status check must
+      // not trap the buyer on this network.
+      if (attempt.intent) rememberReplacedEvmAttempt(attempt.key);
+      clearEvmAttempt();
+      options.evmPaymentFlow.clearQuote?.();
+      options.evmPaymentFlow.showError(null);
+    } else if (attempt && !(await options.evmPaymentFlow.checkBeforeSwitch())) {
+      return;
+    }
     options.setPaymentChain(chain);
     options.setEvmWalletAddress(null);
     const desktopArc =

@@ -9,6 +9,8 @@ import { recordOrder } from "../api/storeApi";
 import { resetCart } from "../redux/cartReducer";
 import {
   clearEvmAttempt,
+  locallyUnsentEvmAttempt,
+  readEvmAttempt,
   saveEvmAttempt,
   type EvmAttempt,
 } from "../lib/evmPending";
@@ -56,6 +58,41 @@ export const isNeverOfferedEvmAttempt = async (attempt: EvmAttempt) => {
   }
 };
 
+/**
+ * Reads chain progress for a quote. A locally unsent attempt has not been
+ * handed to a wallet, so a failed log read (Arc's 502 UNKNOWN_ERROR) must not
+ * stop the buyer from confirming. A signature, batch, or sent leg still
+ * requires a real answer before anything else is submitted.
+ */
+export async function readCheckoutProgress(
+  attempt: EvmAttempt,
+  intent: EvmIntent,
+) {
+  const unsent = locallyUnsentEvmAttempt(attempt);
+  try {
+    return await getEvmCheckoutStatus(
+      intent,
+      attempt.signature,
+      unsent ? { idempotent: false } : undefined,
+    );
+  } catch (error) {
+    const current = readEvmAttempt();
+    if (current?.key === attempt.key && locallyUnsentEvmAttempt(current)) {
+      return {
+        intentId: intent.intentId,
+        chain: intent.chain,
+        status: "pending" as const,
+        success: false as const,
+        safeToReplace: false,
+        signature: null,
+        walletAddress: intent.payer,
+        legs: intent.transfers.map(() => ({ paid: false })),
+      };
+    }
+    throw error;
+  }
+}
+
 type RecoverySetters = {
   dispatch: Dispatch<UnknownAction>;
   setRecordingOrder: (value: boolean) => void;
@@ -80,6 +117,7 @@ export const recoverEvmPayment = async (
 ): Promise<RecoveryState> => {
   if (attempt.unreadable)
     throw new Error(i18n.t("ui.evmPaymentRecovery.yourSavedPaymentCouldNot"));
+  const stillCurrent = () => readEvmAttempt()?.key === attempt.key;
   if (!attempt.intent) {
     let data;
     try {
@@ -103,12 +141,14 @@ export const recoverEvmPayment = async (
       );
       return "rejected";
     }
+    if (!stillCurrent()) return "rejected";
     attempt.intent = evmIntentSchema.parse(data);
     saveEvmAttempt(attempt);
   }
+  if (!stillCurrent()) return "rejected";
   const intent = attempt.intent;
   setQuote(intent.breakdown);
-  const result = await getEvmCheckoutStatus(intent, attempt.signature);
+  const result = await readCheckoutProgress(attempt, intent);
   if (
     result.success === true &&
     result.status === "completed" &&

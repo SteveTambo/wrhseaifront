@@ -27,6 +27,39 @@ export type EvmAttempt = {
   unreadable?: boolean;
 };
 const KEY = "wrhse.multichain.checkout";
+const REPLACES_KEY = "wrhse.multichain.replaces";
+
+export function locallyUnsentEvmAttempt(
+  attempt: EvmAttempt | null,
+): attempt is EvmAttempt {
+  return Boolean(
+    attempt &&
+    !attempt.unreadable &&
+    attempt.beforeWallet === true &&
+    !attempt.signature &&
+    !attempt.batch &&
+    !Object.keys(attempt.sent || {}).length,
+  );
+}
+
+/** The open quote a network change abandoned, so the next Arc payment can replace it. */
+export function rememberReplacedEvmAttempt(key: string) {
+  try {
+    sessionStorage.setItem(REPLACES_KEY, key);
+  } catch {
+    // The next payment still proceeds; the old quote expires on its own.
+  }
+}
+
+export function consumeReplacedEvmAttempt() {
+  try {
+    const key = sessionStorage.getItem(REPLACES_KEY) || undefined;
+    if (key) sessionStorage.removeItem(REPLACES_KEY);
+    return key;
+  } catch {
+    return undefined;
+  }
+}
 export function readEvmAttempt(): EvmAttempt | null {
   try {
     const value = localStorage.getItem(KEY) || sessionStorage.getItem(KEY);

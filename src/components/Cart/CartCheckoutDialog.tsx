@@ -105,6 +105,10 @@ export interface CartCheckoutDialogProps {
   arcAmountOnPhone?: boolean;
   recheckArcScan?: () => void;
   replaceArcScan?: () => void;
+  pendingEvmPaymentActions?: boolean;
+  canCancelPendingEvmPayment?: boolean;
+  cancelUnsentPendingEvmPayment?: () => Promise<boolean>;
+  recoverPendingEvmPayment?: () => void;
 }
 
 function MethodStepContent({ props }: { props: CartCheckoutDialogProps }) {
@@ -131,6 +135,10 @@ function MethodStepContent({ props }: { props: CartCheckoutDialogProps }) {
     scanAvailable,
     paymentMode,
     setPaymentMode,
+    pendingEvmPaymentActions,
+    canCancelPendingEvmPayment,
+    cancelUnsentPendingEvmPayment,
+    recoverPendingEvmPayment,
   } = props;
   const evmChain = chains.find((chain) => chain.chain === paymentChain);
   return (
@@ -158,6 +166,11 @@ function MethodStepContent({ props }: { props: CartCheckoutDialogProps }) {
       paymentMethod={paymentMethod}
       setPaymentMethod={setPaymentMethod}
       error={error}
+      pendingEvmPaymentActions={pendingEvmPaymentActions}
+      canCancelPendingEvmPayment={canCancelPendingEvmPayment}
+      pendingPaymentActionLoading={props.loading}
+      onRecoverPendingEvmPayment={recoverPendingEvmPayment ?? handleNext}
+      onCancelPendingEvmPayment={cancelUnsentPendingEvmPayment}
       handleClose={handleClose}
       handleNext={handleNext}
       scanAvailable={scanAvailable}

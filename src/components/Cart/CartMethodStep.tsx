@@ -45,6 +45,11 @@ interface CartMethodStepProps {
   paymentMode: "wallet" | "scan";
   setPaymentMode: (mode: "wallet" | "scan") => void;
   topSlot?: ReactNode;
+  pendingEvmPaymentActions?: boolean;
+  canCancelPendingEvmPayment?: boolean;
+  pendingPaymentActionLoading?: boolean;
+  onRecoverPendingEvmPayment?: () => void;
+  onCancelPendingEvmPayment?: () => Promise<boolean>;
 }
 
 function CheckoutModeSelector({
@@ -100,6 +105,95 @@ function CheckoutHeader({ onClose }: { onClose: () => void }) {
   );
 }
 
+function PaymentErrorAlert({
+  error,
+  pending,
+  canCancel,
+  loading,
+  onRecover,
+  onCancel,
+}: {
+  error: string | null;
+  pending: boolean;
+  canCancel: boolean;
+  loading: boolean;
+  onRecover?: () => void;
+  onCancel?: () => Promise<boolean>;
+}) {
+  const { t } = useTranslation();
+  if (!error) return null;
+  return (
+    <Alert severity="error" sx={{ mb: 2 }}>
+      <div>{error}</div>
+      {pending && (
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 1,
+            alignItems: "center",
+            mt: 1,
+          }}
+        >
+          <Button
+            size="small"
+            variant="contained"
+            disabled={loading}
+            onClick={onRecover}
+          >
+            {t("ui.useEvmPaymentFlow.recoverPendingPayment")}
+          </Button>
+          {canCancel ? (
+            <>
+              <Button
+                size="small"
+                disabled={loading}
+                onClick={() => void onCancel?.()}
+              >
+                {t("ui.useEvmPaymentFlow.cancelUnsentPayment")}
+              </Button>
+              <Typography
+                component="p"
+                variant="caption"
+                sx={{ m: 0, flexBasis: "100%" }}
+              >
+                {t("ui.useEvmPaymentFlow.unsentAttemptNote")}
+              </Typography>
+            </>
+          ) : (
+            <Typography component="p" variant="caption" sx={{ m: 0 }}>
+              {t("ui.useEvmPaymentFlow.cannotCancelSubmitted")}
+            </Typography>
+          )}
+        </Box>
+      )}
+    </Alert>
+  );
+}
+
+function WalletStatusRow({
+  walletAddress,
+  paymentMode,
+}: Pick<CartMethodStepProps, "walletAddress" | "paymentMode">) {
+  const { t } = useTranslation();
+  return (
+    <Box className="walletStatusRow">
+      <span className="walletStatusLabel">
+        {paymentMode === "scan"
+          ? t("checkout.payOnPhone")
+          : t("checkout.wallet")}
+      </span>
+      <span className="walletStatusValue">
+        {paymentMode === "scan"
+          ? t("checkout.noDesktopWallet")
+          : walletAddress
+            ? `${walletAddress.slice(0, 6)}…${walletAddress.slice(-4)}`
+            : t("checkout.notConnected")}
+      </span>
+    </Box>
+  );
+}
+
 export default function CartMethodStep({
   walletAddress,
   products,
@@ -114,6 +208,11 @@ export default function CartMethodStep({
   paymentMode,
   setPaymentMode,
   topSlot = null,
+  pendingEvmPaymentActions = false,
+  canCancelPendingEvmPayment = false,
+  pendingPaymentActionLoading = false,
+  onRecoverPendingEvmPayment,
+  onCancelPendingEvmPayment,
 }: CartMethodStepProps) {
   const { t } = useTranslation();
   const subtotal = checkoutQuote?.netAmount ?? netAmount(products);
@@ -132,26 +231,19 @@ export default function CartMethodStep({
             setPaymentMode={setPaymentMode}
           />
         )}
-        <Box className="walletStatusRow">
-          <span className="walletStatusLabel">
-            {paymentMode === "scan"
-              ? t("checkout.payOnPhone")
-              : t("checkout.wallet")}
-          </span>
-          <span className="walletStatusValue">
-            {paymentMode === "scan"
-              ? t("checkout.noDesktopWallet")
-              : walletAddress
-                ? `${walletAddress.slice(0, 6)}…${walletAddress.slice(-4)}`
-                : t("checkout.notConnected")}
-          </span>
-        </Box>
+        <WalletStatusRow
+          walletAddress={walletAddress}
+          paymentMode={paymentMode}
+        />
 
-        {error && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            {error}
-          </Alert>
-        )}
+        <PaymentErrorAlert
+          error={error}
+          pending={pendingEvmPaymentActions}
+          canCancel={canCancelPendingEvmPayment}
+          loading={pendingPaymentActionLoading}
+          onRecover={onRecoverPendingEvmPayment}
+          onCancel={onCancelPendingEvmPayment}
+        />
         {!availablePaymentMethods.length && (
           <Alert severity="warning" sx={{ mb: 2 }}>
             {t("checkout.incompatibleCurrencies")}

@@ -28,6 +28,7 @@ export interface CartActionsOptions {
   paymentFlow: PaymentChainState["paymentFlow"];
   solanaPaymentFlow: PaymentChainState["solanaPaymentFlow"];
   walletAddress: string | null;
+  setEvmWalletAddress: (address: string | null) => void;
   paymentMode: string;
   availablePaymentMethods: PaymentMethod[];
   isEvm: boolean;
@@ -43,6 +44,51 @@ export interface CartActionsOptions {
   setStep: (step: string) => void;
   setOpen: (open: boolean) => void;
   setStaleBuild: (stale: boolean) => void;
+}
+
+async function checkEvmFundsForCart(
+  options: CartActionsOptions,
+  walletAddress: string | null,
+  paymentChain: string,
+) {
+  const target = options.chains.find(
+    (chain: { chain: string }) => chain.chain === paymentChain,
+  );
+  if (!target)
+    throw new Error(i18n.t("ui.useCartActions.chooseAPaymentNetworkFirst"));
+  if (!walletAddress)
+    throw new Error(i18n.t("ui.useCartActions.pleaseConnectYourWalletFirst"));
+  const total =
+    options.paymentFlow.checkoutQuote?.total ?? totalAmount(options.products);
+  await checkEvmFunds(target, walletAddress, BigInt(Math.round(total * 1e6)));
+}
+
+async function ensureEvmPaymentReady(
+  options: CartActionsOptions,
+  attempt: ReturnType<typeof readEvmAttempt>,
+  payerAddress: string,
+) {
+  const intendedChain =
+    typeof attempt?.request.paymentChain === "string"
+      ? attempt.request.paymentChain
+      : options.paymentChain;
+  const target = options.chains.find(
+    (chain: { chain: string }) => chain.chain === intendedChain,
+  );
+  if (!target)
+    throw new Error(i18n.t("ui.useCartActions.chooseAPaymentNetworkFirst"));
+  if (!(await evmAccountOnChain(target, payerAddress))) {
+    const connectedAddress = await connectEvmWallet(target);
+    if (attempt) {
+      if (connectedAddress.toLowerCase() !== payerAddress.toLowerCase())
+        throw new Error(i18n.t("ui.evmWallet.walletNetworkOrPaymentTerms"));
+    } else {
+      payerAddress = connectedAddress;
+      options.setEvmWalletAddress(connectedAddress);
+    }
+  }
+  await checkEvmFundsForCart(options, payerAddress, intendedChain);
+  return payerAddress;
 }
 
 function handleCheckoutClick(options: CartActionsOptions) {
@@ -70,61 +116,61 @@ function handleCheckoutClick(options: CartActionsOptions) {
 }
 
 export default function useCartActions(options: CartActionsOptions) {
-  const evmFundsCheck = async () => {
-    const target = options.chains.find(
-      (chain: { chain: string }) => chain.chain === options.paymentChain,
-    );
-    if (!target)
-      throw new Error(i18n.t("ui.useCartActions.chooseAPaymentNetworkFirst"));
-    if (!options.walletAddress)
-      throw new Error(i18n.t("ui.useCartActions.pleaseConnectYourWalletFirst"));
-    const total =
-      options.paymentFlow.checkoutQuote?.total ?? totalAmount(options.products);
-    await checkEvmFunds(
-      target,
-      options.walletAddress,
-      BigInt(Math.round(total * 1e6)),
-    );
-  };
-
   const handleNext = async () => {
     if (!options.availablePaymentMethods.length) {
       options.paymentFlow.showError(
         i18n.t("ui.useCartActions.theseProductsDoNotShare"),
       );
-      return;
+      return false;
     }
     if (options.isEvm && options.paymentMode === "scan") {
       options.paymentFlow.showError(
         i18n.t("ui.useCartActions.pleaseConnectYourWalletFirst"),
       );
-      return;
+      return false;
     }
     if (options.paymentMode !== "scan" && !options.walletAddress) {
       options.paymentFlow.showError(
         i18n.t("ui.useCartActions.pleaseConnectYourWalletFirst"),
       );
-      return;
+      return false;
     }
     if (options.isEvm && options.paymentMode !== "scan" && !readEvmAttempt()) {
       try {
-        await evmFundsCheck();
+        await checkEvmFundsForCart(
+          options,
+          options.walletAddress,
+          options.paymentChain,
+        );
       } catch (error) {
         options.paymentFlow.showError(
           error instanceof Error
             ? error.message
             : i18n.t("ui.useCartActions.couldNotCheckWalletFunds"),
         );
-        return;
+        return false;
       }
     }
     // Only the EVM flow's showError accepts null to clear the message.
     if (options.isEvm)
       (options.paymentFlow.showError as (message: string | null) => void)(null);
     options.setStep(STEP.DETAILS);
+    return true;
   };
 
   const handlePayment = async () => {
+    const evmAttempt = options.isEvm ? readEvmAttempt() : null;
+    let payerAddress = options.walletAddress;
+    if (evmAttempt) {
+      const intentPayer = evmAttempt.intent?.payer;
+      const requestPayer = evmAttempt.request.walletAddress;
+      payerAddress =
+        typeof intentPayer === "string"
+          ? intentPayer
+          : typeof requestPayer === "string"
+            ? requestPayer
+            : payerAddress;
+    }
     if (!options.isEvm && readEvmAttempt()) {
       options.solanaPaymentFlow.showError(
         i18n.t("ui.useCartActions.resolveYourPreviousEvmPayment"),
@@ -143,23 +189,27 @@ export default function useCartActions(options: CartActionsOptions) {
       options.paymentFlow.showError(i18n.t("checkout.scan.arcPending"));
       return;
     }
+    const validationError =
+      options.paymentMode === "scan" || payerAddress
+        ? options.validateForm()
+        : null;
+    const mayHaveBeenSent = Boolean(
+      evmAttempt?.signature ||
+      evmAttempt?.batch ||
+      Object.keys(evmAttempt?.sent || {}).length,
+    );
     if (
       options.isEvm &&
-      options.walletAddress &&
-      !options.validateForm() &&
-      !readEvmAttempt()
+      payerAddress &&
+      !validationError &&
+      (!evmAttempt || (evmAttempt.beforeWallet === true && !mayHaveBeenSent))
     ) {
       try {
-        const target = options.chains.find(
-          (chain: { chain: string }) => chain.chain === options.paymentChain,
+        payerAddress = await ensureEvmPaymentReady(
+          options,
+          evmAttempt,
+          payerAddress,
         );
-        if (!target)
-          throw new Error(
-            i18n.t("ui.useCartActions.chooseAPaymentNetworkFirst"),
-          );
-        if (!(await evmAccountOnChain(target, options.walletAddress)))
-          await connectEvmWallet(target);
-        await evmFundsCheck();
       } catch (error) {
         options.paymentFlow.showError(
           error instanceof Error
@@ -169,10 +219,6 @@ export default function useCartActions(options: CartActionsOptions) {
         return;
       }
     }
-    const validationError =
-      options.paymentMode === "scan" || options.walletAddress
-        ? options.validateForm()
-        : null;
     if (validationError) {
       options.setAttemptedPay(true);
       const first = options.missingFields.find(
@@ -194,7 +240,7 @@ export default function useCartActions(options: CartActionsOptions) {
       products: options.products,
       customer: options.customer,
       detectedCountry: options.detectedCountry,
-      walletAddress: options.walletAddress,
+      walletAddress: payerAddress,
       paymentMethod: options.paymentMethod,
       ...(options.isEvm ? { paymentChain: options.paymentChain } : {}),
       validationError,

@@ -48,6 +48,7 @@ function makeOptions(overrides = {}) {
     setAttemptedPay: vi.fn(),
     setStep: vi.fn(),
     setOpen: vi.fn(),
+    setEvmWalletAddress: vi.fn(),
     setStaleBuild: vi.fn(),
     paymentFlow: {
       checkoutQuote: null,
@@ -74,7 +75,7 @@ describe("useCartActions", () => {
     vi.resetAllMocks();
     mocks.readEvmAttempt.mockReturnValue(null);
     mocks.checkEvmFunds.mockResolvedValue(true);
-    mocks.connectEvmWallet.mockResolvedValue(true);
+    mocks.connectEvmWallet.mockResolvedValue("wallet-address");
     mocks.evmAccountOnChain.mockResolvedValue(false);
     mocks.getActiveProvider.mockReturnValue(null);
     mocks.preloadPdfTools.mockResolvedValue(undefined);
@@ -155,6 +156,55 @@ describe("useCartActions", () => {
     await useCartActions(asOptions(options)).handlePayment();
     expect(mocks.connectEvmWallet).toHaveBeenCalledWith(target);
     expect(mocks.checkEvmFunds).toHaveBeenCalled();
+  });
+
+  it("uses the account returned by the wallet reconnect for a new attempt", async () => {
+    const connectedAddress = "0x2222222222222222222222222222222222222222";
+    mocks.connectEvmWallet.mockResolvedValue(connectedAddress);
+    const target = { chain: "evm:5042002", chainId: 5042002 };
+    const options = makeOptions({
+      isEvm: true,
+      walletAddress: "0x1111111111111111111111111111111111111111",
+      chains: [target],
+      paymentChain: target.chain,
+    });
+
+    await useCartActions(asOptions(options)).handlePayment();
+
+    expect(options.setEvmWalletAddress).toHaveBeenCalledWith(connectedAddress);
+    expect(options.paymentFlow.pay).toHaveBeenCalledWith(
+      expect.objectContaining({ walletAddress: connectedAddress }),
+    );
+  });
+
+  it("reconnects an unsent EVM attempt before retrying its original quote", async () => {
+    const payer = "0x1111111111111111111111111111111111111111";
+    const target = { chain: "evm:5042002", chainId: 5042002 };
+    mocks.readEvmAttempt.mockReturnValue({
+      beforeWallet: true,
+      request: { walletAddress: payer, paymentChain: target.chain },
+      intent: { payer },
+    });
+    mocks.connectEvmWallet.mockResolvedValue(payer);
+    const options = makeOptions({
+      isEvm: true,
+      walletAddress: payer,
+      chains: [target],
+      paymentChain: target.chain,
+    });
+
+    await useCartActions(asOptions(options)).handlePayment();
+
+    expect(mocks.evmAccountOnChain).toHaveBeenCalledWith(target, payer);
+    expect(mocks.connectEvmWallet).toHaveBeenCalledWith(target);
+    expect(mocks.checkEvmFunds).toHaveBeenCalledWith(
+      target,
+      payer,
+      expect.anything(),
+    );
+    expect(options.paymentFlow.pay).toHaveBeenCalledWith(
+      expect.objectContaining({ walletAddress: payer }),
+    );
   });
 
   it("records stale PDF preload errors while opening checkout", async () => {

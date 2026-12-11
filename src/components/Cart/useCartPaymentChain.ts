@@ -82,6 +82,11 @@ const getAvailablePaymentMethods = (
       ),
     CART_PAYMENT_METHODS.filter((method) => !isEvm || method === "USDC"),
   );
+const chooseFlow = (
+  isEvm: boolean,
+  evmFlow: ReturnType<typeof useEvmPaymentFlow>,
+  solanaFlow: ReturnType<typeof usePaymentFlow>,
+) => (isEvm || evmFlow.completedOrder ? evmFlow : solanaFlow);
 const useCheckoutChains = (productKey: string) => {
   const [chains, setChains] = useState<
     Awaited<ReturnType<typeof fetchCheckoutChains>>
@@ -136,8 +141,7 @@ export default function useCartPaymentChain({
   const walletAddress = isEvm ? evmWalletAddress : solanaWalletAddress;
   const solanaPaymentFlow = usePaymentFlow();
   const evmPaymentFlow = useEvmPaymentFlow();
-  const paymentFlow =
-    isEvm || evmPaymentFlow.completedOrder ? evmPaymentFlow : solanaPaymentFlow;
+  const paymentFlow = chooseFlow(isEvm, evmPaymentFlow, solanaPaymentFlow);
   const { loading, completedOrder } = paymentFlow;
   const scan = "scan" in paymentFlow ? paymentFlow.scan : null;
   const arcDesktop = useArcDesktopScan({ products, setStep, setOpen });
@@ -247,6 +251,7 @@ export default function useCartPaymentChain({
     paymentChain,
     isEvm,
     walletAddress,
+    setEvmWalletAddress,
     chains,
     evmWalletAddress,
     evmWallets,

@@ -28,7 +28,9 @@ export const isAbandonableEvmAttempt = async (attempt: EvmAttempt) => {
     return false;
   try {
     const progress = await getEvmCheckoutStatus(attempt.intent);
-    return !progress.legs?.some((leg) => leg.paid);
+    return (
+      Array.isArray(progress.legs) && !progress.legs.some((leg) => leg.paid)
+    );
   } catch {
     return false;
   }
@@ -45,7 +47,9 @@ export const isNeverOfferedEvmAttempt = async (attempt: EvmAttempt) => {
     return false;
   try {
     const progress = await getEvmCheckoutStatus(attempt.intent);
-    return !progress.legs?.some((leg) => leg.paid);
+    return (
+      Array.isArray(progress.legs) && !progress.legs.some((leg) => leg.paid)
+    );
   } catch {
     return false;
   }

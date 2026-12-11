@@ -1097,7 +1097,11 @@
       "thisPaymentIsNoLonger": "Diese Zahlung ist nicht mehr zahlbar. Überprüfen Sie den Status noch einmal, bevor Sie es erneut versuchen."
     },
     "useEvmPaymentFlow": {
-      "thePreviousPaymentIsStill": "Die vorherige Zahlung ist noch aktiv. Versuchen Sie es erneut oder warten Sie auf den bestätigten Ablauf, bevor Sie die Ketten ändern."
+      "thePreviousPaymentIsStill": "Die vorherige Zahlung ist noch aktiv. Versuchen Sie es erneut oder warten Sie auf den bestätigten Ablauf, bevor Sie die Ketten ändern.",
+      "recoverPendingPayment": "Zahlung wiederherstellen",
+      "cancelUnsentPayment": "Nicht gesendete Zahlung abbrechen",
+      "unsentAttemptNote": "Es wurde keine Wallet-Transaktion gesendet. Dadurch wird der gespeicherte Versuch gelöscht; das Serverangebot kann bis zum Ablauf offen bleiben.",
+      "cannotCancelSubmitted": "Eine Wallet-Transaktion wurde möglicherweise bereits übermittelt und kann hier nicht abgebrochen werden."
     },
     "useFeeScan": {},
     "useFocusTrap": {},

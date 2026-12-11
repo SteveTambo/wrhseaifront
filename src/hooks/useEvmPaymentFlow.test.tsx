@@ -269,6 +269,36 @@ describe("EVM checkout recovery and cart changes", () => {
     expect(allowed).toBe(true);
     expect(readEvmAttempt()).toBeNull();
   });
+  it("does not cancel a payment that may have reached the wallet", async () => {
+    const request = savedRequest();
+    saveEvmAttempt({
+      key: "submitted-attempt",
+      fingerprint: JSON.stringify(request),
+      request,
+      intent,
+      signature: "0xsubmitted",
+    });
+    mocks.status.mockResolvedValue(
+      pendingStatus([{ paid: false }, { paid: false }, { paid: false }]),
+    );
+    const { result } = renderHook(() => useEvmPaymentFlow());
+    await waitFor(() => expect(mocks.status).toHaveBeenCalled());
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    await act(async () => {
+      await result.current.checkBeforeSwitch();
+    });
+    expect(result.current.pendingPaymentActions).toBe(true);
+    expect(result.current.canCancelPendingPayment).toBe(false);
+    let cancelled;
+    await act(async () => {
+      cancelled = await result.current.cancelUnsentPendingPayment();
+    });
+    expect(cancelled).toBe(false);
+    expect(readEvmAttempt()?.key).toBe("submitted-attempt");
+  });
   it("after a price change, an edited cart gets a fresh quote instead of being blocked", async () => {
     const pending = pendingStatus([]);
     mocks.status.mockResolvedValue(pending);

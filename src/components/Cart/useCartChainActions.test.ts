@@ -23,6 +23,7 @@ vi.mock("../../lib/evmWallet", () => ({
 }));
 vi.mock("../../walletProviders", () => ({
   isMobileBrowser: () => mocks.mobile,
+  isMobileDevice: () => mocks.mobile,
 }));
 vi.mock("../../lib/mwaBridge", () => ({
   isMwaAvailable: () => mocks.androidWallet,
@@ -150,8 +151,20 @@ describe("Arc wallet connection", () => {
     const actions = useCartChainActions(config);
     await actions.changeChain(arcChain.chain);
 
-    expect(config.setPaymentMode).toHaveBeenCalledWith("wallet");
-    expect(mocks.connectEvmWallet).toHaveBeenCalledWith(arcChain, metaMask);
+    expect(config.setPaymentChain).not.toHaveBeenCalled();
+    expect(config.setPaymentMode).not.toHaveBeenCalled();
+    expect(mocks.connectEvmWallet).not.toHaveBeenCalled();
+  });
+
+  it("rejects direct EVM wallet connection on a phone", async () => {
+    mocks.mobile = true;
+    const config = options();
+    const actions = useCartChainActions(config);
+
+    await actions.connectEvm(metaMask, arcChain);
+
+    expect(mocks.connectEvmWallet).not.toHaveBeenCalled();
+    expect(config.setEvmWalletAddress).not.toHaveBeenCalled();
   });
 
   it("leaves an unpaid Arc quote for Solana without asking the payments host", async () => {

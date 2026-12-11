@@ -54,7 +54,9 @@ export default function CustomerWorkspace({
           <span className="merchantDocsEyebrow">
             {t("pagesText.merchantSidebar.workspace")}
           </span>
-          <h1 id="customer-workspace-title">{t("nav.myProfile")}</h1>
+          <h1 id="customer-workspace-title">
+            {t("customerWorkspace.workspace")}
+          </h1>
         </div>
       </header>
       <div className="customerWorkspaceBody">

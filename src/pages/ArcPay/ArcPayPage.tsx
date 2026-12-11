@@ -15,6 +15,7 @@ import {
   connectEvmWallet,
   discoverEvmWallets,
 } from "../../lib/evmWallet";
+import { isMobileDevice } from "../../walletProviders";
 import "./ArcPay.scss";
 
 type ScanStatus = {
@@ -28,13 +29,15 @@ export default function ArcPayPage() {
   const [session, setSession] = useState<ScanStatus | null>(null);
   const [intent, setIntent] = useState<EvmIntent | null>(null);
   const [address, setAddress] = useState("");
-  const [phase, setPhase] = useState("loading");
+  const mobile = isMobileDevice();
+  const [phase, setPhase] = useState(mobile ? "desktop-only" : "loading");
   const [message, setMessage] = useState("");
   const autoStarted = useRef(false);
 
   useDocumentMeta({ title: t("checkout.arcPay.title"), description: "" });
 
   useEffect(() => {
+    if (mobile) return;
     let stop = false;
     http
       .get<ScanStatus>(`/webthree/evm/arc-scan/${encodeURIComponent(token)}`)
@@ -59,7 +62,7 @@ export default function ArcPayPage() {
     return () => {
       stop = true;
     };
-  }, [token, t]);
+  }, [mobile, token, t]);
 
   const connectAndPay = useCallback(async () => {
     if (!session || phase === "connecting" || phase === "paying") return;
@@ -132,6 +135,9 @@ export default function ArcPayPage() {
       ) : null}
       {phase === "expired" ? <p>{t("checkout.arcPay.expired")}</p> : null}
       {phase === "cancelled" ? <p>{t("checkout.arcPay.cancelled")}</p> : null}
+      {phase === "desktop-only" ? (
+        <p role="alert">{t("checkout.arcPay.desktopOnly")}</p>
+      ) : null}
       {phase === "update" || phase === "error" ? (
         <p role="alert">{message}</p>
       ) : null}

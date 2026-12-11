@@ -387,6 +387,7 @@
       "cancelled": "Dieser Arc-Zahlungs-QR-Code wurde abgebrochen.",
       "install": "Installieren Sie MetaMask und öffnen Sie diese Seite erneut.",
       "walletConnectUnavailable": "Die MetaMask-QR-Verbindung ist für diesen Checkout nicht konfiguriert.",
+      "desktopOnly": "Arc-Zahlungen sind nur auf dem Desktop verfügbar.",
       "failed": "Diese Zahlung konnte nicht abgeschlossen werden."
     },
     "success": {

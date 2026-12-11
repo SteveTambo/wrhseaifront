@@ -3,6 +3,7 @@ import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
 import "../StoreSetup/MerchantDocs.scss";
 import "../Profile/MerchantAgentAccess.scss";
+import "./CustomerAgentAccess.scss";
 import BuyerAgentActionDialog from "./BuyerAgentActionDialog";
 import {
   BuyerAgentAccessIntro,
@@ -29,14 +30,16 @@ export default function CustomerAgentAccess() {
 
   return (
     <main
-      className="merchantDocs merchantAgentPage customerAgentAccessPage"
+      className="merchantDocs customerAgentAccessPage"
       aria-labelledby="buyer-agent-access-title"
     >
-      <CustomerAgentAccessHeader subscription={access.subscription} />
-      <BuyerAgentSubscriptionPanel
-        subscription={access.subscription}
-        onSubscriptionChange={access.setSubscription}
-      />
+      <div className="customerAgentAccessTop">
+        <CustomerAgentAccessHeader subscription={access.subscription} />
+        <BuyerAgentSubscriptionPanel
+          subscription={access.subscription}
+          onSubscriptionChange={access.setSubscription}
+        />
+      </div>
       <section
         className="merchantAgentSetup"
         aria-label={t("customerWorkspace.connectAgent")}

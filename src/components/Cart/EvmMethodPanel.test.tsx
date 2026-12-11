@@ -1,8 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { openExternal } = vi.hoisted(() => ({ openExternal: vi.fn() }));
-vi.mock("../../lib/native", () => ({ openExternal }));
+const { isMobileDevice } = vi.hoisted(() => ({
+  isMobileDevice: vi.fn(() => false),
+}));
+vi.mock("../../walletProviders", () => ({ isMobileDevice }));
 
 import EvmMethodPanel from "./EvmMethodPanel";
 
@@ -19,7 +21,7 @@ const arcChain = {
 function renderPanel(overrides = {}) {
   const onChangeChain = vi.fn();
   const onConnect = vi.fn();
-  render(
+  const view = render(
     <EvmMethodPanel
       options={options}
       paymentChain="solana"
@@ -30,10 +32,21 @@ function renderPanel(overrides = {}) {
       {...overrides}
     />,
   );
-  return { onChangeChain, onConnect };
+  return { ...view, onChangeChain, onConnect };
 }
 
 describe("EvmMethodPanel", () => {
+  beforeEach(() => {
+    isMobileDevice.mockReturnValue(false);
+  });
+
+  it("does not render Arc or wallet controls on mobile", () => {
+    isMobileDevice.mockReturnValue(true);
+    const { container } = renderPanel({ isEvm: true, evmChain: arcChain });
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it("lists enabled networks and changes the selected network", async () => {
     const { onChangeChain } = renderPanel();
     fireEvent.mouseDown(
@@ -43,7 +56,7 @@ describe("EvmMethodPanel", () => {
     expect(onChangeChain).toHaveBeenCalledWith("evm:137");
   });
 
-  it("shows the mobile Phantom link when no EVM wallet is detected", () => {
+  it("shows the Phantom fallback when no EVM wallet is detected", () => {
     const { onConnect } = renderPanel({ isEvm: true });
     expect(screen.getByText(/network fee/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Phantom" })).toHaveAttribute(
@@ -156,64 +169,5 @@ describe("EvmMethodPanel", () => {
       screen.getByRole("button", { name: "Use another account" }),
     );
     expect(onConnect).toHaveBeenCalledWith(metamask);
-  });
-});
-
-describe("MetaMask wallet behavior", () => {
-  it("uses the MetaMask app link in the generic mobile wallet fallback", () => {
-    Object.defineProperty(navigator, "userAgent", {
-      value:
-        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1",
-      configurable: true,
-    });
-    try {
-      renderPanel({ isEvm: true });
-
-      expect(screen.getByRole("link", { name: "MetaMask" })).toHaveAttribute(
-        "href",
-        expect.stringMatching(
-          /^https:\/\/metamask\.app\.link\/dapp\/http:\/\/localhost/,
-        ),
-      );
-    } finally {
-      Reflect.deleteProperty(navigator, "userAgent");
-    }
-  });
-
-  it("opens MetaMask on mobile with the cart carried in the deeplink", () => {
-    vi.mocked(openExternal).mockClear();
-    Object.defineProperty(navigator, "userAgent", {
-      value:
-        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1",
-      configurable: true,
-    });
-    try {
-      const { onConnect } = renderPanel({
-        isEvm: true,
-        evmChain: arcChain,
-        products: [
-          {
-            id: 1,
-            title: "Coffee",
-            price: 5,
-            isConsignment: false,
-            supplierWallet: null,
-            quantity: 1,
-            tenantSlug: null,
-            areaIds: [],
-          },
-        ],
-      });
-
-      fireEvent.click(screen.getByRole("button", { name: "Open in MetaMask" }));
-
-      const href = vi.mocked(openExternal).mock.calls[0]?.[0];
-      expect(href).toMatch(/^https:\/\/metamask\.app\.link\/dapp\//);
-      expect(href).toContain("/dapp/http://localhost");
-      expect(new URL(href!).searchParams.get("cart")).toBeTruthy();
-      expect(onConnect).not.toHaveBeenCalled();
-    } finally {
-      Reflect.deleteProperty(navigator, "userAgent");
-    }
   });
 });

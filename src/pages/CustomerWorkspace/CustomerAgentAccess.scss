@@ -1,0 +1,210 @@
+.customerAgentAccessPage {
+  padding: 20px;
+
+  .customerAgentAccessTop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .merchantDocsHeader {
+    min-height: 214px;
+    align-items: flex-start;
+    padding: 24px;
+    border: 1px solid var(--color-border-light);
+    background:
+      radial-gradient(
+        circle at 85% 20%,
+        var(--color-brand-orange-soft),
+        transparent 34%
+      ),
+      linear-gradient(
+        135deg,
+        var(--color-paper) 0%,
+        color-mix(in srgb, var(--color-accent-soft) 34%, var(--color-paper))
+          100%
+      );
+    box-shadow: 0 10px 28px var(--color-chat-shadow);
+    color: var(--color-ink);
+
+    h1 {
+      max-width: 540px;
+      margin: 8px 0 10px;
+      font-family: inherit;
+      font-size: clamp(1.55rem, 2.6vw, 2rem);
+      font-weight: 780;
+      letter-spacing: -0.035em;
+      line-height: 1.16;
+      text-transform: none;
+    }
+
+    p {
+      max-width: 520px;
+      color: var(--color-ink-muted);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+    }
+  }
+
+  .merchantDocsHeader .merchantDocsEyebrow {
+    color: var(--color-brand-orange-hover);
+  }
+
+  .merchantDocsHeaderArt {
+    width: 90px;
+    height: 90px;
+    margin: 0 -8px 0 10px;
+  }
+
+  .merchantDocsHeaderPlanet {
+    top: 14px;
+    right: 16px;
+    width: 48px;
+    height: 48px;
+  }
+
+  .merchantDocsHeaderOrbit {
+    top: 29px;
+    right: 1px;
+    width: 78px;
+  }
+
+  .merchantDocsHeaderMark {
+    top: 30px;
+    right: 32px;
+  }
+
+  .merchantAgentPlanActions {
+    margin-top: 10px;
+  }
+
+  .agentTierBadge {
+    border-color: var(--color-border);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .agentTierBadge--pro {
+    border-color: var(--color-brand-orange);
+    background: var(--color-brand-orange);
+    color: var(--color-paper);
+  }
+
+  .subscriptionPanel {
+    min-width: 0;
+    align-content: start;
+    padding: 22px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 15px;
+    background: var(--color-paper);
+    box-shadow: 0 10px 28px var(--color-chat-shadow);
+  }
+
+  .subscriptionPanelTitle {
+    font-size: 1.125rem !important;
+  }
+
+  .subscriptionPanelIntro {
+    margin-bottom: 2px !important;
+    color: var(--color-ink-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .subscriptionPlanCard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 12px;
+    box-shadow: none;
+  }
+
+  .subscriptionPlanName {
+    font-size: 0.8125rem;
+  }
+
+  .subscriptionPlanCard .MuiButton-root {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+  }
+
+  .merchantAgentSetup {
+    padding-top: 22px;
+  }
+
+  .merchantAgentIntro,
+  .merchantAgentForm {
+    border-radius: 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  .customerAgentAccessPage {
+    padding: 14px;
+
+    .customerAgentAccessTop {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .merchantDocsHeader {
+      min-height: 0;
+      padding: 20px;
+
+      h1 {
+        max-width: 100%;
+        font-size: 1.45rem;
+      }
+
+      p {
+        max-width: 100%;
+        font-size: 0.75rem;
+      }
+    }
+
+    .merchantDocsHeaderArt {
+      display: none;
+    }
+
+    .subscriptionPanel {
+      padding: 18px;
+    }
+
+    .subscriptionPlanCard {
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .merchantAgentSetup {
+      padding-top: 18px;
+    }
+  }
+}
+
+@media (max-width: 420px) {
+  .customerAgentAccessPage {
+    padding: 10px;
+
+    .merchantDocsHeader,
+    .subscriptionPanel {
+      padding: 16px;
+      border-radius: 13px;
+    }
+
+    .merchantDocsHeader h1 {
+      font-size: 1.3rem;
+    }
+
+    .subscriptionPanelTitle {
+      font-size: 1.05rem !important;
+    }
+
+    .subscriptionPlanCard .MuiButton-root {
+      min-height: 44px;
+    }
+  }
+}

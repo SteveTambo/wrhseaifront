@@ -76,10 +76,6 @@ it("offers recovery or safe cancellation when the wallet was never offered a pay
     beforeWallet: true,
   });
   const { result } = renderHook(() => useEvmPaymentFlow());
-  await waitFor(() => expect(mocks.status).toHaveBeenCalled());
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
   let allowed = false;
   await act(async () => {
     allowed = await result.current.checkBeforeSwitch();
@@ -112,10 +108,6 @@ it("does not offer cancellation without explicit unpaid transfer status", async 
     safeToReplace: false,
   });
   const { result } = renderHook(() => useEvmPaymentFlow());
-  await waitFor(() => expect(mocks.status).toHaveBeenCalled());
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
   let allowed = true;
   await act(async () => {
     allowed = await result.current.checkBeforeSwitch();

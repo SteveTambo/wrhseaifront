@@ -107,6 +107,7 @@ export async function fetchMerchantChains() {
 export async function getEvmCheckoutStatus(
   intent: EvmIntent,
   signature?: string,
+  request?: { idempotent?: boolean },
 ) {
   const { data } = await http.post(
     "/webthree/evm/status",
@@ -118,7 +119,10 @@ export async function getEvmCheckoutStatus(
     {
       baseURL: config.publicApiUrl,
       timeout: PAYMENT_REQUEST_TIMEOUT_MS,
-      idempotent: true,
+      // A quote this browser has not handed to a wallet must fail fast. The
+      // waking retry would hold the pay button for up to 90s and the wallet
+      // prompt would never open.
+      idempotent: request?.idempotent !== false,
     },
   );
   return z

@@ -3,9 +3,9 @@ import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
 import "../StoreSetup/MerchantDocs.scss";
 import "../Profile/MerchantAgentAccess.scss";
+import BuyerAgentActionDialog from "./BuyerAgentActionDialog";
 import {
   BuyerAgentAccessIntro,
-  BuyerAgentActionDialog,
   BuyerAgentKeyForm,
   BuyerAgentKeyList,
   CustomerAgentAccessHeader,

@@ -237,7 +237,7 @@ describe("EVM checkout recovery and cart changes", () => {
     expect(mocks.status.mock.calls.length - before).toBeLessThanOrEqual(1);
     expect(result.current.paymentStage).toBeNull();
   });
-  it("blocks another chain until the engine proves expiry", async () => {
+  it("lets an expired unpaid quote change chains", async () => {
     mocks.status.mockResolvedValue({
       success: false,
       status: "expired",
@@ -255,8 +255,8 @@ describe("EVM checkout recovery and cart changes", () => {
     await act(async () => {
       allowed = await result.current.checkBeforeSwitch();
     });
-    expect(allowed).toBe(false);
-    expect(readEvmAttempt()).toBeTruthy();
+    expect(allowed).toBe(true);
+    expect(readEvmAttempt()).toBeNull();
     mocks.status.mockResolvedValue({
       success: false,
       status: "expired",

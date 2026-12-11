@@ -48,10 +48,10 @@ export const quoteHasNoPayment = async (attempt: EvmAttempt) => {
       progress.status === "completed" ||
       progress.status === "confirming" ||
       progress.status === "underpaid" ||
-      (progress.status === "expired" && progress.safeToReplace !== true)
+      progress.legs?.some((leg) => leg.paid)
     )
       return false;
-    return !progress.legs?.some((leg) => leg.paid);
+    return true;
   } catch {
     return true;
   }

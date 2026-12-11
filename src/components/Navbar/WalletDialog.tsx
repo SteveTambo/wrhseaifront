@@ -26,6 +26,7 @@ export default function WalletDialog({
   evmWalletAddress,
 }: WalletDialogProps) {
   const { t } = useTranslation();
+  const mobile = isMobileDevice();
   const [connectingId, setConnectingId] = useState<
     WalletId | "metamask" | null
   >(null);
@@ -33,9 +34,9 @@ export default function WalletDialog({
   const [metaMaskDiscoveryComplete, setMetaMaskDiscoveryComplete] =
     useState(false);
   const canOpenMetaMaskInApp =
-    metaMaskDiscoveryComplete && !metaMaskWallet && isMobileDevice();
+    metaMaskDiscoveryComplete && !metaMaskWallet && mobile;
   useEffect(() => {
-    if (!open || !connectMetaMask) {
+    if (!open || !connectMetaMask || mobile) {
       setConnectingId(null);
       setMetaMaskWallet(undefined);
       setMetaMaskDiscoveryComplete(false);
@@ -53,7 +54,7 @@ export default function WalletDialog({
     return () => {
       active = false;
     };
-  }, [open, connectMetaMask]);
+  }, [mobile, open, connectMetaMask]);
   return (
     <SharedDialog
       open={open}
@@ -109,7 +110,7 @@ export default function WalletDialog({
             </span>
           </button>
         ))}
-        {connectMetaMask && (
+        {connectMetaMask && !mobile && (
           <button
             className="walletModalOption"
             disabled={connectingId !== null}

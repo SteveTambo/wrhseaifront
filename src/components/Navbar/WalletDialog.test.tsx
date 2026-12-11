@@ -23,6 +23,7 @@ const option = (name: RegExp) => screen.getByRole("button", { name });
 
 describe("WalletDialog", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     isMobileDevice.mockReturnValue(false);
     listWalletProviders.mockReturnValue([
       { id: "phantom", name: "Phantom", icon: "/p.png", installed: true },
@@ -128,8 +129,7 @@ describe("WalletDialog", () => {
     );
   });
 
-  it("offers to open MetaMask when the mobile app is not injected", async () => {
-    const user = userEvent.setup();
+  it("hides MetaMask entirely on mobile", async () => {
     const connectMetaMask = vi.fn().mockResolvedValue(false);
     isMobileDevice.mockReturnValue(true);
     discoverEvmWallets.mockResolvedValueOnce([]);
@@ -143,16 +143,8 @@ describe("WalletDialog", () => {
       />,
     );
 
-    await vi.waitFor(() =>
-      expect(option(/MetaMask/)).toHaveTextContent("Open in MetaMask"),
-    );
-    expect(option(/MetaMask/)).toHaveTextContent("needs the app");
-    expect(option(/MetaMask/).querySelector("img")).toHaveAttribute(
-      "src",
-      "/img/metamask.svg",
-    );
-    await user.click(option(/MetaMask/));
-
-    expect(connectMetaMask).toHaveBeenCalledWith(undefined);
+    expect(screen.queryByRole("button", { name: /MetaMask/ })).toBeNull();
+    expect(discoverEvmWallets).not.toHaveBeenCalled();
+    expect(connectMetaMask).not.toHaveBeenCalled();
   });
 });

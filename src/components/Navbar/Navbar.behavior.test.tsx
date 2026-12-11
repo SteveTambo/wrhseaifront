@@ -38,7 +38,10 @@ vi.mock("../../hooks/useWalletConnection", () => ({
     disconnectWallet: vi.fn(),
   }),
 }));
-vi.mock("../../walletProviders", () => ({ listWalletProviders: () => [] }));
+vi.mock("../../walletProviders", () => ({
+  listWalletProviders: () => [],
+  isMobileDevice: () => false,
+}));
 vi.mock("../../hooks/useBackButton", () => ({ default: () => {} }));
 vi.mock("../Cart/Cart", () => ({ default: () => null }));
 

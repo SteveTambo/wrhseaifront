@@ -45,7 +45,7 @@ afterEach(() => {
 });
 
 describe("useNavbarMetaMask", () => {
-  it("opens MetaMask on mobile with the cart preserved in the deep link", async () => {
+  it("does not offer or open MetaMask on mobile", async () => {
     setUserAgent(
       "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1",
     );
@@ -58,11 +58,8 @@ describe("useNavbarMetaMask", () => {
       await result.current.connectMetaMask();
     });
 
-    expect(openExternal).toHaveBeenCalledTimes(1);
-    const deepLink = openExternal.mock.calls[0]?.[0];
-    expect(deepLink).toMatch(/^https:\/\/metamask\.app\.link\/dapp\//);
-    expect(deepLink).toContain("/dapp/http://localhost");
-    expect(new URL(deepLink!).searchParams.get("cart")).toBeTruthy();
+    expect(openExternal).not.toHaveBeenCalled();
+    expect(discoverEvmWallets).not.toHaveBeenCalled();
   });
 
   it("keeps the MetaMask install fallback on desktop", async () => {

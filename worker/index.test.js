@@ -58,13 +58,25 @@ describe("Cloudflare worker", () => {
     let upstreamRequest;
     const apiFetch = vi.fn(async (request) => {
       upstreamRequest = request;
-      return new Response(JSON.stringify({ status: "pending" }), {
+      const response = new Response(JSON.stringify({ status: "pending" }), {
         status: 200,
         headers: {
           "Content-Type": "application/json",
           "Set-Cookie": "session=test; Domain=.wrhse.top; HttpOnly",
         },
       });
+      Object.defineProperty(response, "headers", {
+        value: new Proxy(response.headers, {
+          get(target, property) {
+            const value = Reflect.get(target, property, target);
+            return typeof value === "function" ? value.bind(target) : value;
+          },
+          set() {
+            throw new TypeError("Upstream response headers are immutable");
+          },
+        }),
+      });
+      return response;
     });
     globalThis.fetch = apiFetch;
     try {

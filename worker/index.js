@@ -49,7 +49,12 @@ async function proxyApiRequest(request, apiBaseUrl) {
     init.duplex = "half";
   }
   const upstreamRequest = new Request(target, init);
-  return fetch(upstreamRequest);
+  const upstreamResponse = await fetch(upstreamRequest);
+  return new Response(upstreamResponse.body, {
+    status: upstreamResponse.status,
+    statusText: upstreamResponse.statusText,
+    headers: new Headers(upstreamResponse.headers),
+  });
 }
 
 async function loadEmbedFrameAncestors(url, apiBaseUrl) {

@@ -3,7 +3,6 @@ import { recordOrder } from "../../api/storeApi";
 import { asPaymentError } from "../../lib/paymentTypes";
 import { clearPendingPayment } from "../../lib/pendingPayment";
 import { verifyPaymentWithRetry } from "../../lib/verifyPaymentWithRetry";
-import { USDC_TO_HBX_RATE } from "../../lib/orderTotals";
 import { requestWalletBalanceRefresh } from "../../lib/walletBalanceEvents";
 import { clearCinemaCheckoutAttempt } from "../../lib/cinemaCheckoutAttempt";
 import type {
@@ -50,7 +49,6 @@ export function useOrderRecording({
         items: order.items,
         customer: order.customer,
         totalAmount: order.totals.total,
-        hbxRate: USDC_TO_HBX_RATE,
         paymentMethod: order.paymentMethod,
         walletAddress: order.walletAddress,
         externalOrderId: order.orderId,

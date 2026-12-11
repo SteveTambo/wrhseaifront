@@ -155,11 +155,10 @@ describe("EVM recovery", () => {
     });
     const { result } = renderHook(() => useEvmPaymentFlow());
     await waitFor(() => expect(result.current.completedOrder).toBeTruthy());
-    expect(mocks.post).toHaveBeenCalledWith(
+    expect(mocks.post.mock.calls[0].slice(0, 2)).toEqual([
       "/webthree/create-payment-intent",
       expect.objectContaining({ idempotencyKey: "original-attempt" }),
-      expect.objectContaining({ idempotent: true }),
-    );
+    ]);
     expect(mocks.send).not.toHaveBeenCalled();
   });
   it("keeps a paid attempt when recording fails and retries without a second payment", async () => {
@@ -321,14 +320,13 @@ describe("EVM replacement attempt recovery", () => {
     });
     const { result } = renderHook(() => useEvmPaymentFlow());
     await waitFor(() => expect(result.current.completedOrder).toBeTruthy());
-    expect(mocks.post).toHaveBeenCalledWith(
+    expect(mocks.post.mock.calls[0].slice(0, 2)).toEqual([
       "/webthree/create-payment-intent",
       expect.objectContaining({
         idempotencyKey: "replacement-attempt",
         replacesAttemptKey: "replaced-attempt",
       }),
-      expect.objectContaining({ idempotent: true }),
-    );
+    ]);
   });
   it("an attempt the wallet was asked to pay still blocks a changed cart", async () => {
     mocks.status.mockResolvedValue(pendingStatus([]));

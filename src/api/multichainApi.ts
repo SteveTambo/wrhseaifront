@@ -115,7 +115,11 @@ export async function getEvmCheckoutStatus(
       items: intent.catalogItems,
       ...(signature ? { signature } : {}),
     },
-    { baseURL: config.publicApiUrl, timeout: PAYMENT_REQUEST_TIMEOUT_MS },
+    {
+      baseURL: config.publicApiUrl,
+      timeout: PAYMENT_REQUEST_TIMEOUT_MS,
+      idempotent: true,
+    },
   );
   return z
     .object({

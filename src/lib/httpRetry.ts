@@ -1,7 +1,6 @@
-// Retry with backoff for the browser axios clients, GET requests only.
-// Retrying payment POSTs could duplicate intent or clash with wallet
-// signing, and intent creation has its own idempotency key. Checking the
-// method means new routes can't opt in by accident.
+// Retry with backoff for the browser axios clients. GET requests are always
+// retryable; POSTs require an explicit idempotent opt-in because wallet and
+// payment writes must not be retried accidentally.
 import { beginServerWaking, endServerWaking } from "./serverWaking";
 
 type RetryConfig = {
@@ -10,6 +9,7 @@ type RetryConfig = {
   _retryCount?: number;
   _wakeStartedAt?: number;
   _waking?: boolean;
+  idempotent?: boolean;
 };
 type RetryError = {
   code?: string;
@@ -92,10 +92,10 @@ function delay(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 /**
- * Retries failed GET requests. A server that looks asleep is retried with
- * exponential backoff for up to wakeBudgetMs, with the waking notice shown;
- * other 5xx errors get `retries` attempts with linear backoff. Never retries
- * other methods.
+ * Retries failed GET requests and explicitly idempotent POST requests. A server
+ * that looks asleep is retried with exponential backoff for up to wakeBudgetMs,
+ * with the waking notice shown; other 5xx errors get `retries` attempts with
+ * linear backoff.
  */
 export function attachIdempotentRetry(
   client: RetryClient,
@@ -109,8 +109,10 @@ export function attachIdempotentRetry(
     const config = error.config;
     const method = (config?.method || "get").toLowerCase();
     const kind = failureKind(error);
+    const retryableMethod =
+      method === "get" || (method === "post" && config?.idempotent === true);
 
-    if (!config || method !== "get" || !kind) {
+    if (!config || !retryableMethod || !kind) {
       return Promise.reject(error);
     }
 

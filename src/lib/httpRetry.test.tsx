@@ -162,6 +162,20 @@ describe("retry behavior", () => {
     expect(adapter).toHaveBeenCalledTimes(1);
   });
 
+  it("retries an explicitly idempotent POST", async () => {
+    adapter
+      .mockImplementationOnce(mockErrorResponse(502))
+      .mockImplementationOnce(mockSuccessResponse({ ok: true }));
+
+    const promise = client.post("/test", { data: 1 }, { idempotent: true });
+
+    await vi.advanceTimersByTimeAsync(400);
+
+    const response = await promise;
+    expect(response.data).toEqual({ ok: true });
+    expect(adapter).toHaveBeenCalledTimes(2);
+  });
+
   it("uses linear backoff for retry delays", async () => {
     adapter.mockImplementation(mockErrorResponse(500));
 

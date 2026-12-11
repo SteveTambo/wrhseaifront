@@ -9,6 +9,8 @@ declare module "axios" {
     // Skip the sign-out that a SESSION_ENDED reply normally causes
     // (lib/sessionExpiry.js). For optional, page-enhancing calls only.
     keepSessionOnExpiry?: boolean;
+    // Allow a POST to be retried only when its operation is safely repeatable.
+    idempotent?: boolean;
   }
 }
 

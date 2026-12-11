@@ -41,6 +41,7 @@ describe("getEvmCheckoutStatus", () => {
       {
         baseURL: config.publicApiUrl,
         timeout: PAYMENT_REQUEST_TIMEOUT_MS,
+        idempotent: true,
       },
     );
   });

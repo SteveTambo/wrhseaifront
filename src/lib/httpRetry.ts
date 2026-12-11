@@ -36,6 +36,17 @@ const MAX_WAKE_DELAY_MS = 8_000;
 // What a proxy returns while the origin is asleep or booting (Render,
 // Cloudflare 52x).
 const WAKING_STATUSES = new Set([502, 503, 504, 520, 521, 522, 523, 524]);
+// Upstream payment failures the API already turned into a JSON 502. They clear
+// when the payments host answers, so an idempotent checkout may retry them.
+// A 502 with any other code (a mismatched quote, for example) is final.
+const TRANSIENT_UPSTREAM_CODES = new Set([
+  "CHAIN_UNAVAILABLE",
+  "PAYMENTS_SERVICE_UNREACHABLE",
+  "PAYMENT_INTENT_CREATE_FAILED",
+  "PAYMENT_INTENT_RESPONSE_INVALID",
+  "PAYMENT_TRANSACTION_RESPONSE_INVALID",
+  "PAYMENT_VERIFICATION_UNAVAILABLE",
+]);
 
 /**
  * "waking" for a server that is asleep or restarting, "server" for other
@@ -66,7 +77,12 @@ function failureKind(error: RetryError): "waking" | "server" | null {
   // and won't fix themselves, so they are not retried at all;
   // SERVER_DRAINING means it's restarting.
   if (WAKING_STATUSES.has(status)) {
-    if (!apiCode || apiCode === "SERVER_DRAINING") return "waking";
+    if (
+      !apiCode ||
+      apiCode === "SERVER_DRAINING" ||
+      TRANSIENT_UPSTREAM_CODES.has(apiCode)
+    )
+      return "waking";
     return null;
   }
   if (status >= 500 && status < 600) return "server";

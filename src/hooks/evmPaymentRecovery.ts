@@ -13,6 +13,7 @@ import {
   type EvmAttempt,
 } from "../lib/evmPending";
 import { isUnstartedCheckoutRejection } from "../lib/checkoutCreation";
+import { PAYMENT_REQUEST_TIMEOUT_MS } from "../lib/paymentRequestTimeout";
 import type { Completed } from "./evmPaymentModel";
 import type { Dispatch, UnknownAction } from "redux";
 
@@ -82,11 +83,15 @@ export const recoverEvmPayment = async (
   if (!attempt.intent) {
     let data;
     try {
-      ({ data } = await http.post("/webthree/create-payment-intent", {
-        ...attempt.request,
-        idempotencyKey: attempt.key,
-        ...(attempt.replaces ? { replacesAttemptKey: attempt.replaces } : {}),
-      }));
+      ({ data } = await http.post(
+        "/webthree/create-payment-intent",
+        {
+          ...attempt.request,
+          idempotencyKey: attempt.key,
+          ...(attempt.replaces ? { replacesAttemptKey: attempt.replaces } : {}),
+        },
+        { timeout: PAYMENT_REQUEST_TIMEOUT_MS, idempotent: true },
+      ));
     } catch (error) {
       if (!isUnstartedCheckoutRejection(error)) throw error;
       clearEvmAttempt();

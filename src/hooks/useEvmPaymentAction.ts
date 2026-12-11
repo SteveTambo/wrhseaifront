@@ -114,7 +114,7 @@ async function prepareEvmAttempt(
           idempotencyKey: attempt.key,
           ...(attempt.replaces ? { replacesAttemptKey: attempt.replaces } : {}),
         },
-        { timeout: PAYMENT_REQUEST_TIMEOUT_MS },
+        { timeout: PAYMENT_REQUEST_TIMEOUT_MS, idempotent: true },
       ));
     } catch (error) {
       if (isUnstartedCheckoutRejection(error)) clearEvmAttempt();

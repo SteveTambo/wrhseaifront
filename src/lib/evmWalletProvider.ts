@@ -245,11 +245,8 @@ export async function evmAccountOnChain(
     ]);
     const connected =
       Array.isArray(accounts) &&
-      accounts.some(
-        (item) =>
-          typeof item === "string" &&
-          item.toLowerCase() === address.toLowerCase(),
-      );
+      typeof accounts[0] === "string" &&
+      accounts[0].toLowerCase() === address.toLowerCase();
     return connected && Number(reported) === chain.chainId;
   } catch {
     return false;

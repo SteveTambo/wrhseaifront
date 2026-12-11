@@ -259,10 +259,11 @@ export async function sendEvmTransfers(
   onSent: (index: number, hash: string) => void,
   batch?: BatchRecord,
   rpc: Rpc = injected(),
+  beforeSend?: () => void,
 ) {
   const { BrowserProvider, Contract, parseUnits } = await import("ethers");
   const provider = new BrowserProvider(rpc);
-  const signer = await provider.getSigner();
+  const signer = await provider.getSigner(intent.payer);
   const account = await signer.getAddress();
   const total = intent.transfers.reduce(
     (sum, leg) => sum + BigInt(leg.amountUnits),
@@ -375,6 +376,7 @@ export async function sendEvmTransfers(
         count: legs.length,
       }),
     );
+    beforeSend?.();
     const tx = await token.transfer(leg.to, BigInt(leg.amountUnits));
     onSent(index, tx.hash);
     onStage(waitingStage(position, legs.length));

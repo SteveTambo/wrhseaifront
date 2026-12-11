@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MutableRefObject,
+} from "react";
 import i18n from "../i18n";
 import { useDispatch } from "react-redux";
 import {
@@ -26,6 +32,102 @@ const isSentEvmAttempt = (attempt: EvmAttempt) =>
     Object.keys(attempt.sent || {}).length,
   );
 
+type RecoveryState = "completed" | "expired" | "pending" | "rejected";
+type EvmFlowControls = {
+  busy: MutableRefObject<boolean>;
+  recover: (attempt: EvmAttempt) => Promise<RecoveryState>;
+  setLoading: (value: boolean) => void;
+  setError: (value: string | null) => void;
+  setQuote: (value: EvmIntent["breakdown"] | null) => void;
+  setPendingPaymentActions: (value: boolean) => void;
+  setCanCancelPendingPayment: (value: boolean) => void;
+  clearPendingPaymentPrompt: () => void;
+};
+
+async function checkBeforeSwitch(options: EvmFlowControls) {
+  if (options.busy.current) return false;
+  options.clearPendingPaymentPrompt();
+  const attempt = readEvmAttempt();
+  if (!attempt) {
+    options.setError(null);
+    return true;
+  }
+  options.busy.current = true;
+  options.setLoading(true);
+  try {
+    const state = await options.recover(attempt);
+    if (state === "pending") {
+      options.setPendingPaymentActions(true);
+      options.setCanCancelPendingPayment(
+        await isNeverOfferedEvmAttempt(attempt),
+      );
+      options.setError(
+        i18n.t("ui.useEvmPaymentFlow.thePreviousPaymentIsStill"),
+      );
+      return false;
+    }
+    options.clearPendingPaymentPrompt();
+    return state === "expired" || state === "rejected";
+  } catch (error) {
+    options.clearPendingPaymentPrompt();
+    options.setError(messageFor(error));
+    return false;
+  } finally {
+    options.busy.current = false;
+    options.setLoading(false);
+  }
+}
+
+async function cancelUnsentEvmPayment(options: EvmFlowControls) {
+  if (options.busy.current) {
+    options.setError(
+      i18n.t("ui.useEvmPaymentAction.stillCheckingPreviousPayment"),
+    );
+    return false;
+  }
+  const attempt = readEvmAttempt();
+  if (!attempt) {
+    options.clearPendingPaymentPrompt();
+    options.setError(null);
+    return true;
+  }
+  options.busy.current = true;
+  options.setLoading(true);
+  try {
+    const confirmedUnsent = await isNeverOfferedEvmAttempt(attempt);
+    const currentAttempt = readEvmAttempt();
+    const stillUnsent = Boolean(
+      currentAttempt &&
+      currentAttempt.key === attempt.key &&
+      currentAttempt.fingerprint === attempt.fingerprint &&
+      currentAttempt.beforeWallet === true &&
+      !currentAttempt.signature &&
+      !currentAttempt.batch &&
+      !Object.keys(currentAttempt.sent || {}).length,
+    );
+    if (!confirmedUnsent || !stillUnsent) {
+      options.setCanCancelPendingPayment(false);
+      options.setError(
+        i18n.t("ui.useEvmPaymentFlow.thePreviousPaymentIsStill"),
+      );
+      return false;
+    }
+    clearEvmAttempt();
+    if (readEvmAttempt()) {
+      options.setCanCancelPendingPayment(false);
+      options.setError(i18n.t("ui.evmPending.browserStorageIsRequiredTo"));
+      return false;
+    }
+    options.setQuote(null);
+    options.clearPendingPaymentPrompt();
+    options.setError(null);
+    return true;
+  } finally {
+    options.busy.current = false;
+    options.setLoading(false);
+  }
+}
+
 export { evmPaymentStage };
 export type { Completed, PaymentStage };
 
@@ -38,7 +140,13 @@ export default function useEvmPaymentFlow() {
   const [completedOrder, setCompletedOrder] = useState<Completed | null>(null);
   const [quote, setQuote] = useState<EvmIntent["breakdown"] | null>(null);
   const [orderRecordFailed, setOrderRecordFailed] = useState(false);
+  const [pendingPaymentActions, setPendingPaymentActions] = useState(false);
+  const [canCancelPendingPayment, setCanCancelPendingPayment] = useState(false);
   const busy = useRef(false);
+  const clearPendingPaymentPrompt = useCallback(() => {
+    setPendingPaymentActions(false);
+    setCanCancelPendingPayment(false);
+  }, []);
   const recover = useCallback(
     (attempt: EvmAttempt) =>
       recoverEvmPayment(attempt, {
@@ -53,33 +161,18 @@ export default function useEvmPaymentFlow() {
     [dispatch],
   );
 
-  const checkBeforeSwitch = async () => {
-    if (busy.current) return false;
-    const attempt = readEvmAttempt();
-    if (!attempt) return true;
-    busy.current = true;
-    setLoading(true);
-    try {
-      const state = await recover(attempt);
-      if (state === "pending") {
-        if (await isNeverOfferedEvmAttempt(attempt)) {
-          clearEvmAttempt();
-          setQuote(null);
-          setError(null);
-          return true;
-        }
-        setError(i18n.t("ui.useEvmPaymentFlow.thePreviousPaymentIsStill"));
-        return false;
-      }
-      return state === "expired" || state === "rejected";
-    } catch (error) {
-      setError(messageFor(error));
-      return false;
-    } finally {
-      busy.current = false;
-      setLoading(false);
-    }
+  const flowControls = {
+    busy,
+    recover,
+    setLoading,
+    setError,
+    setQuote,
+    setPendingPaymentActions,
+    setCanCancelPendingPayment,
+    clearPendingPaymentPrompt,
   };
+  const checkPendingBeforeSwitch = () => checkBeforeSwitch(flowControls);
+  const cancelUnsentPendingPayment = () => cancelUnsentEvmPayment(flowControls);
 
   useEffect(
     () =>
@@ -95,16 +188,20 @@ export default function useEvmPaymentFlow() {
         busy.current = true;
         try {
           const state = await recover(attempt);
-          if (state !== "pending") return "idle";
+          if (state !== "pending") {
+            clearPendingPaymentPrompt();
+            return "idle";
+          }
           return isSentEvmAttempt(attempt) ? "inflight" : "idle";
         } catch (error) {
+          clearPendingPaymentPrompt();
           setError(messageFor(error));
           return "error";
         } finally {
           busy.current = false;
         }
       }),
-    [recover],
+    [clearPendingPaymentPrompt, recover],
   );
 
   const pay = useEvmPaymentAction({
@@ -117,7 +214,7 @@ export default function useEvmPaymentFlow() {
     setQuote,
   });
   const retrySaveOrder = () => {
-    void checkBeforeSwitch();
+    void checkPendingBeforeSwitch();
   };
   return {
     loading,
@@ -131,8 +228,12 @@ export default function useEvmPaymentFlow() {
     orderRecordFailed,
     txSignature: completedOrder?.txSignature || null,
     checkoutQuote: quote,
+    pendingPaymentActions,
+    canCancelPendingPayment,
+    cancelUnsentPendingPayment,
+    clearPendingPaymentPrompt,
     pay,
-    checkBeforeSwitch,
+    checkBeforeSwitch: checkPendingBeforeSwitch,
     retrySaveOrder,
     showError: setError,
     // The quote belongs to the cart it was priced for.

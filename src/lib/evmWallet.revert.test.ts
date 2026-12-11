@@ -1,11 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 
 // A saved transfer whose receipt says it reverted moved no money; that leg must be paid again.
-const state = vi.hoisted(() => ({ transfers: [] as Array<[string, bigint]> }));
+const state = vi.hoisted(() => ({
+  transfers: [] as Array<[string, bigint]>,
+  events: [] as string[],
+  signerAddress: undefined as string | undefined,
+}));
 vi.mock("ethers", async (importOriginal) => {
   const real = await importOriginal<typeof import("ethers")>();
   class BrowserProvider {
-    async getSigner() {
+    async getSigner(address?: string) {
+      state.signerAddress = address;
       return {
         getAddress: async () => "0x1111111111111111111111111111111111111111",
       };
@@ -29,6 +34,7 @@ vi.mock("ethers", async (importOriginal) => {
     }
     async transfer(to: string, amount: bigint) {
       state.transfers.push([to, amount]);
+      state.events.push("transfer");
       return { hash: "0xnew", wait: async () => ({ status: 1 }) };
     }
   }
@@ -71,7 +77,48 @@ describe("resuming after a reverted transfer", () => {
       onSent,
     );
     expect(state.transfers).toHaveLength(1);
+    expect(state.signerAddress).toBe(account);
     expect(hashes).toEqual(["0xnew"]);
     expect(onSent).toHaveBeenCalledWith(0, "0xnew");
+  });
+
+  it("marks the attempt as offered before opening the wallet transaction prompt", async () => {
+    const account = "0x1111111111111111111111111111111111111111";
+    (window as unknown as { ethereum: unknown }).ethereum = {
+      request: async ({ method }: { method: string }) =>
+        method === "eth_accounts"
+          ? [account]
+          : method === "eth_chainId"
+            ? "0x2105"
+            : null,
+    };
+    state.events = [];
+    const intent = {
+      chainId: 8453,
+      payer: account,
+      tokenIdentifier: "mock", // gitleaks:allow
+      amountUnits: "5000000",
+      expiresAt: new Date(Date.now() + 600000).toISOString(),
+      breakdown: { total: 5 },
+      transfers: [
+        {
+          to: "0x2222222222222222222222222222222222222222",
+          amountUnits: "5000000",
+        },
+      ],
+    } as never;
+
+    await sendEvmTransfers(
+      intent,
+      [0],
+      {},
+      vi.fn(),
+      vi.fn(),
+      undefined,
+      undefined,
+      () => state.events.push("before-send"),
+    );
+
+    expect(state.events).toEqual(["before-send", "transfer"]);
   });
 });

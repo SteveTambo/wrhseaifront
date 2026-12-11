@@ -203,6 +203,12 @@ async function settleEvmTransfers(
           },
         },
         undefined,
+        () => {
+          if (attempt.beforeWallet) {
+            delete attempt.beforeWallet;
+            saveEvmAttempt(attempt);
+          }
+        },
       );
       if (attempt.beforeWallet) {
         delete attempt.beforeWallet;

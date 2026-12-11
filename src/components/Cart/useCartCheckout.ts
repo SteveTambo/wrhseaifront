@@ -29,6 +29,7 @@ export default function useCartCheckout(onClose: () => void) {
     paymentChain,
     isEvm,
     walletAddress,
+    setEvmWalletAddress,
     chains,
     evmAvailable,
     scanAvailable,
@@ -37,6 +38,7 @@ export default function useCartCheckout(onClose: () => void) {
     availablePaymentMethods,
     paymentFlow,
     solanaPaymentFlow,
+    evmPaymentFlow,
     arcReceipt,
     hasPendingArcScan,
   } = paymentState;
@@ -88,6 +90,7 @@ export default function useCartCheckout(onClose: () => void) {
     paymentFlow,
     solanaPaymentFlow,
     walletAddress,
+    setEvmWalletAddress,
     paymentMode,
     availablePaymentMethods,
     isEvm,
@@ -104,6 +107,10 @@ export default function useCartCheckout(onClose: () => void) {
     setOpen,
     setStaleBuild,
   });
+  const recoverPendingEvmPayment = async () => {
+    if (await cartActions.handleNext())
+      evmPaymentFlow.clearPendingPaymentPrompt();
+  };
   const cartPdf = useCartPdf({
     completedOrder,
     setTicketsDownloaded,
@@ -127,6 +134,10 @@ export default function useCartCheckout(onClose: () => void) {
     ...checkoutSteps,
     ...cartActions,
     ...cartPdf,
+    pendingEvmPaymentActions: evmPaymentFlow.pendingPaymentActions,
+    canCancelPendingEvmPayment: evmPaymentFlow.canCancelPendingPayment,
+    cancelUnsentPendingEvmPayment: evmPaymentFlow.cancelUnsentPendingPayment,
+    recoverPendingEvmPayment,
     completedOrder,
     txSignature: arcReceipt?.txSignature || paymentFlow.txSignature,
     hasProducts: Boolean(cartPdf.hasProducts),

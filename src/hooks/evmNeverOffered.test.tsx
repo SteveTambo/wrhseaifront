@@ -67,7 +67,7 @@ beforeEach(() => {
   });
 });
 
-it("allows a chain change when the wallet was never offered a payment", async () => {
+it("offers recovery or safe cancellation when the wallet was never offered a payment", async () => {
   saveEvmAttempt({
     key: "never-offered",
     fingerprint: "current-cart",
@@ -77,11 +77,50 @@ it("allows a chain change when the wallet was never offered a payment", async ()
   });
   const { result } = renderHook(() => useEvmPaymentFlow());
   await waitFor(() => expect(mocks.status).toHaveBeenCalled());
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
   let allowed = false;
   await act(async () => {
     allowed = await result.current.checkBeforeSwitch();
   });
-  expect(allowed).toBe(true);
+  expect(allowed).toBe(false);
+  expect(result.current.pendingPaymentActions).toBe(true);
+  expect(result.current.canCancelPendingPayment).toBe(true);
+  expect(readEvmAttempt()).toBeTruthy();
+
+  let cancelled = false;
+  await act(async () => {
+    cancelled = await result.current.cancelUnsentPendingPayment();
+  });
+  expect(cancelled).toBe(true);
   expect(readEvmAttempt()).toBeNull();
   expect(result.current.error).toBeNull();
+});
+
+it("does not offer cancellation without explicit unpaid transfer status", async () => {
+  saveEvmAttempt({
+    key: "unverified-payment",
+    fingerprint: "current-cart",
+    request: {},
+    intent,
+    beforeWallet: true,
+  });
+  mocks.status.mockResolvedValue({
+    success: false,
+    status: "pending",
+    safeToReplace: false,
+  });
+  const { result } = renderHook(() => useEvmPaymentFlow());
+  await waitFor(() => expect(mocks.status).toHaveBeenCalled());
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  let allowed = true;
+  await act(async () => {
+    allowed = await result.current.checkBeforeSwitch();
+  });
+  expect(allowed).toBe(false);
+  expect(result.current.canCancelPendingPayment).toBe(false);
+  expect(readEvmAttempt()).toBeTruthy();
 });

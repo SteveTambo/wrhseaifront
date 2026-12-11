@@ -1097,7 +1097,11 @@
       "thisPaymentIsNoLonger": "This payment is no longer payable. Recheck its status before trying again."
     },
     "useEvmPaymentFlow": {
-      "thePreviousPaymentIsStill": "The previous payment is still active. Retry or wait for its confirmed expiry before changing chains."
+      "thePreviousPaymentIsStill": "The previous payment is still active. Retry or wait for its confirmed expiry before changing chains.",
+      "recoverPendingPayment": "Recover payment",
+      "cancelUnsentPayment": "Cancel unsent payment",
+      "unsentAttemptNote": "No wallet transaction was sent. This clears the saved attempt; the server quote may remain open until it expires.",
+      "cannotCancelSubmitted": "A wallet transaction may already have been submitted, so it cannot be cancelled here."
     },
     "useFeeScan": {},
     "useFocusTrap": {},

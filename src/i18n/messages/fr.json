@@ -1080,7 +1080,11 @@
       "thisPaymentIsNoLonger": "Ce paiement ne peut plus être effectué. Vérifiez de nouveau son statut avant de réessayer."
     },
     "useEvmPaymentFlow": {
-      "thePreviousPaymentIsStill": "Le paiement précédent est toujours actif. Réessayez ou attendez la confirmation de son expiration avant de changer de chaîne."
+      "thePreviousPaymentIsStill": "Le paiement précédent est toujours actif. Réessayez ou attendez la confirmation de son expiration avant de changer de chaîne.",
+      "recoverPendingPayment": "Récupérer le paiement",
+      "cancelUnsentPayment": "Annuler le paiement non envoyé",
+      "unsentAttemptNote": "Aucune transaction du portefeuille n'a été envoyée. Cela efface la tentative enregistrée ; le devis du serveur peut rester ouvert jusqu'à son expiration.",
+      "cannotCancelSubmitted": "Une transaction de portefeuille a peut-être déjà été soumise et ne peut pas être annulée ici."
     },
     "usePaymentFlow": {
       "previousPaymentCompleted": "Votre paiement précédent a été effectué. Votre commande est en cours d'enregistrement et votre reçu sera envoyé par email. Ne payez pas à nouveau.",

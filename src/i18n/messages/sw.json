@@ -1097,7 +1097,11 @@
       "thisPaymentIsNoLonger": "Malipo haya hayawezi kulipwa tena. Kagua hali yake kabla ya kujaribu tena."
     },
     "useEvmPaymentFlow": {
-      "thePreviousPaymentIsStill": "Malipo ya awali bado yanaendelea. Jaribu tena au subiri uthibitisho wa kuisha kabla ya kubadilisha mtandao."
+      "thePreviousPaymentIsStill": "Malipo ya awali bado yanaendelea. Jaribu tena au subiri uthibitisho wa kuisha kabla ya kubadilisha mtandao.",
+      "recoverPendingPayment": "Rejesha malipo",
+      "cancelUnsentPayment": "Ghairi malipo ambayo hayajatumwa",
+      "unsentAttemptNote": "Hakuna muamala wa wallet uliotumwa. Hii itafuta jaribio lililohifadhiwa; nukuu ya seva inaweza kubaki wazi hadi muda wake uishe.",
+      "cannotCancelSubmitted": "Muamala unaweza kuwa tayari umetumwa kupitia wallet na hauwezi kughairiwa hapa."
     },
     "useFeeScan": {},
     "useFocusTrap": {},

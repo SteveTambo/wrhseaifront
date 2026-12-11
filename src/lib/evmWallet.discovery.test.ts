@@ -2,10 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   connectEvmWallet,
   discoverEvmWallets,
+  evmAccountOnChain,
   restoreEvmAccount,
 } from "./evmWallet";
 
 const account = "0x1111111111111111111111111111111111111111";
+const otherAccount = "0x2222222222222222222222222222222222222222";
 type Handlers = Record<string, (params?: unknown[]) => unknown>;
 function provider(handlers: Handlers = {}) {
   const calls: Array<{ method: string; params?: unknown[] }> = [];
@@ -100,6 +102,25 @@ describe("restoring a connection after a reload", () => {
     expect(
       await restoreEvmAccount({ id: "ph", name: "Phantom", provider: wallet }),
     ).toBeNull();
+  });
+
+  it("only treats the wallet's active first account as connected", async () => {
+    const wallet = provider({
+      eth_accounts: () => [otherAccount, account],
+      eth_chainId: () => "0x4cef52",
+    });
+    await restoreEvmAccount({
+      id: "metamask",
+      name: "MetaMask",
+      provider: wallet,
+    });
+
+    await expect(
+      evmAccountOnChain({ chainId: 5042002 }, account),
+    ).resolves.toBe(false);
+    await expect(
+      evmAccountOnChain({ chainId: 5042002 }, otherAccount),
+    ).resolves.toBe(true);
   });
 });
 

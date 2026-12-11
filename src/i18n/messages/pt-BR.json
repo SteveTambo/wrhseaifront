@@ -1097,7 +1097,11 @@
       "thisPaymentIsNoLonger": "Este pagamento não pode mais ser efetuado. Verifique o status dele antes de tentar novamente."
     },
     "useEvmPaymentFlow": {
-      "thePreviousPaymentIsStill": "O pagamento anterior ainda está ativo. Tente novamente ou aguarde a expiração confirmada antes de alterar as correntes."
+      "thePreviousPaymentIsStill": "O pagamento anterior ainda está ativo. Tente novamente ou aguarde a expiração confirmada antes de alterar as correntes.",
+      "recoverPendingPayment": "Recuperar pagamento",
+      "cancelUnsentPayment": "Cancelar pagamento não enviado",
+      "unsentAttemptNote": "Nenhuma transação da carteira foi enviada. Isso limpa a tentativa salva; a cotação do servidor pode continuar aberta até expirar.",
+      "cannotCancelSubmitted": "Uma transação da carteira pode já ter sido enviada e não pode ser cancelada aqui."
     },
     "useFeeScan": {},
     "useFocusTrap": {},

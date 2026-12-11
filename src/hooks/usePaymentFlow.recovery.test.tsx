@@ -187,6 +187,7 @@ describe("usePaymentFlow checkout recovery", () => {
         txSignature: "paid-signature",
       }),
     );
+    expect(mocks.recordOrder.mock.calls[0][0]).not.toHaveProperty("hbxRate");
     expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
   });
 
@@ -256,6 +257,7 @@ describe("usePaymentFlow checkout recovery", () => {
         txSignature: signature,
       }),
     );
+    expect(mocks.recordOrder.mock.calls[1][0]).not.toHaveProperty("hbxRate");
     expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
     restored.unmount();
   });

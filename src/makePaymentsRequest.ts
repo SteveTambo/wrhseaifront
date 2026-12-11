@@ -2,6 +2,7 @@ import axios from "axios";
 import { attachIdempotentRetry } from "./lib/httpRetry";
 import { attachApiErrorNormalizer } from "./lib/apiError";
 import { config } from "./config";
+import { PAYMENT_REQUEST_TIMEOUT_MS } from "./lib/paymentRequestTimeout";
 
 // Client for the payment service's public, intent-scoped routes (payment
 // intent status, AML check, build/submit/verify). The intentId is the
@@ -13,7 +14,7 @@ export const makePaymentsRequest = axios.create({
   baseURL: config.paymentsApiUrl,
   // Cap on the HTTP round trip only; wallet and confirmation waits are
   // handled in the payment hooks.
-  timeout: 20000,
+  timeout: PAYMENT_REQUEST_TIMEOUT_MS,
 });
 
 // GET-only retry (lib/httpRetry.js). The only GET here is the AML check;

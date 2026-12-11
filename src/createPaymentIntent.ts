@@ -4,6 +4,7 @@ import { z } from "zod/mini";
 import { attachApiErrorNormalizer } from "./lib/apiError";
 import { getCreateIntentUrl } from "./config";
 import { isCartSize } from "./lib/shoeSizes";
+import { PAYMENT_REQUEST_TIMEOUT_MS } from "./lib/paymentRequestTimeout";
 
 const customerSchema = z.record(z.string(), z.unknown());
 
@@ -71,7 +72,7 @@ export interface CreatePaymentIntentInput {
   walletAddress?: string;
 }
 
-const client = axios.create({ timeout: 20000 });
+const client = axios.create({ timeout: PAYMENT_REQUEST_TIMEOUT_MS });
 attachApiErrorNormalizer(client);
 
 export async function createPaymentIntent({

@@ -20,6 +20,10 @@ if (env.VITE_EVM_CHECKOUT === "true" && env.VITE_ARC_CHECKOUT === "true")
 
 export const config = Object.freeze({
   apiUrl: env.VITE_API_URL || "",
+  // Public checkout status stays on the storefront origin in production.
+  // Authenticated API calls remain on VITE_API_URL so host-only session cookies
+  // continue to be sent.
+  publicApiUrl: env.PROD ? "/api" : env.VITE_API_URL || "",
   createIntentUrl: env.VITE_CREATE_INTENT_URL || "",
   paymentsApiUrl: env.VITE_PAYMENTS_API_URL || "",
   solanaCluster: env.VITE_SOLANA_CLUSTER || "",

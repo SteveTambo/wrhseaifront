@@ -53,6 +53,51 @@ describe("Cloudflare worker", () => {
     expect(render).not.toHaveBeenCalled();
   });
 
+  it("proxies API requests through the storefront origin", async () => {
+    const originalFetch = globalThis.fetch;
+    let upstreamRequest;
+    const apiFetch = vi.fn(async (request) => {
+      upstreamRequest = request;
+      return new Response(JSON.stringify({ status: "pending" }), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json",
+          "Set-Cookie": "session=test; Domain=.wrhse.top; HttpOnly",
+        },
+      });
+    });
+    globalThis.fetch = apiFetch;
+    try {
+      const { default: worker } = await import("./index.js");
+      const request = new Request(
+        "https://www.wrhse.top/api/webthree/evm/status?preview=true",
+        {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer test",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ checkoutToken: "test" }),
+        },
+      );
+      const response = await worker.fetch(request, {
+        API_BASE_URL: "https://api.wrhse.top/api",
+      });
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ status: "pending" });
+      expect(response.headers.get("set-cookie")).toContain("session=test");
+      expect(upstreamRequest.url).toBe(
+        "https://api.wrhse.top/api/webthree/evm/status?preview=true",
+      );
+      expect(upstreamRequest.method).toBe("POST");
+      expect(upstreamRequest.headers.get("authorization")).toBe("Bearer test");
+      expect(apiFetch).toHaveBeenCalledOnce();
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
   it("renders dynamic SSR pages and returns route status", async () => {
     const { default: worker } = await import("./index.js");
 

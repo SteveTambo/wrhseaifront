@@ -11,12 +11,16 @@ import {
   clearEvmAttempt,
   locallyUnsentEvmAttempt,
   readEvmAttempt,
+  rememberReplacedEvmAttempt,
   type EvmAttempt,
 } from "../lib/evmPending";
 import type { EvmIntent } from "../api/multichainApi";
 import { recoverEvmPayment } from "./evmPaymentRecovery";
 import useEvmPaymentAction from "./useEvmPaymentAction";
-import { isNeverOfferedEvmAttempt } from "./evmPaymentRecovery";
+import {
+  isNeverOfferedEvmAttempt,
+  quoteHasNoPayment,
+} from "./evmPaymentRecovery";
 import { startEvmRecoveryPolling } from "./evmRecoveryPolling";
 import {
   evmPaymentStage,
@@ -57,6 +61,13 @@ async function checkBeforeSwitch(options: EvmFlowControls) {
   options.setLoading(true);
   try {
     const state = await options.recover(attempt);
+    if (state === "pending" && (await quoteHasNoPayment(attempt))) {
+      if (attempt.intent) rememberReplacedEvmAttempt(attempt.key);
+      clearEvmAttempt();
+      options.clearPendingPaymentPrompt();
+      options.setError(null);
+      return true;
+    }
     if (state === "pending") {
       options.setPendingPaymentActions(true);
       options.setCanCancelPendingPayment(

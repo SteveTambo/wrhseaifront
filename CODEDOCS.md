@@ -2885,7 +2885,7 @@ bottom border (the generic list rule used to remove it from the last row).
   stylesheet `index.html` links to 50 KB gzipped (every page waits for it; about
   26.5 KB in the 2026-10-28 production build), each route's stylesheet to
   15 KB gzipped (about 8.4 KB for the largest), the JavaScript total to
-  4.48 MB and the largest chunk to 600 KB. The JS aggregate cap includes the
+  5.62 MB and the largest chunk to 600 KB. The JS aggregate cap includes the
   route-lazy agent buyer checkout guide (about 8 KB across locale bundles);
   that content does not increase the initial storefront payload. A total of
   raw CSS across all routes used to be the gate; it blocked a deploy over

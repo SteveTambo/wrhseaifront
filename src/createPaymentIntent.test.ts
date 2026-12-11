@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CreatePaymentIntentInput } from "./createPaymentIntent";
+import { PAYMENT_REQUEST_TIMEOUT_MS } from "./lib/paymentRequestTimeout";
 
 // The module builds its axios instance at import time, so the fake client has
 // to exist before the import below — hence vi.hoisted.
@@ -72,7 +73,9 @@ describe("createPaymentIntent", () => {
   // Regression guard: this call used bare `axios.post`, with no timeout, while
   // both sibling clients set one. It is the first request checkout makes.
   it("posts through an instance with a bounded timeout, not bare axios", () => {
-    expect(create).toHaveBeenCalledWith({ timeout: 20000 });
+    expect(create).toHaveBeenCalledWith({
+      timeout: PAYMENT_REQUEST_TIMEOUT_MS,
+    });
     expect(interceptorUse).toHaveBeenCalled();
   });
 

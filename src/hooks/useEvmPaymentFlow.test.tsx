@@ -197,7 +197,6 @@ describe("EVM recovery", () => {
     expect(mocks.send).toHaveBeenCalledTimes(1);
   });
 });
-
 describe("EVM checkout recovery and cart changes", () => {
   it("keeps a timed-out quote when a transfer was already sent for it", async () => {
     const stale = {

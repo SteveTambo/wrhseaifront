@@ -3,11 +3,16 @@ import {
   createBuyerAgentKey,
   deleteBuyerAgentKey,
   fetchBuyerAgentKeys,
+  fetchBuyerAgentSubscription,
   revokeBuyerAgentKey,
   rotateBuyerAgentKey,
   type BuyerAgentKey,
+  type BuyerAgentSubscription,
 } from "../../api/buyerAgentApi";
-import type { AgentScope, BuyerAgentScope } from "../../api/merchantAgentApi";
+import {
+  type AgentScope,
+  type BuyerAgentScope,
+} from "../../api/merchantAgentApi";
 import { getAgentErrorMessage } from "../Profile/useMerchantAgentAccess";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
@@ -31,6 +36,8 @@ export function useCustomerAgentAccess() {
   const { t } = useTranslation();
   const [keys, setKeys] = useState<BuyerAgentKey[]>([]);
   const [loading, setLoading] = useState(true);
+  const [subscription, setSubscription] =
+    useState<BuyerAgentSubscription | null>(null);
   const [saving, setSaving] = useState(false);
   const [actionKey, setActionKey] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -59,6 +66,20 @@ export function useCustomerAgentAccess() {
   useEffect(() => {
     refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    let active = true;
+    fetchBuyerAgentSubscription()
+      .then((value) => {
+        if (active) setSubscription(value);
+      })
+      .catch((requestError) => {
+        if (active) setError(getAgentErrorMessage(requestError));
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const toggleScope = (scope: BuyerAgentScope) => {
     setScopes((current) =>
@@ -133,6 +154,8 @@ export function useCustomerAgentAccess() {
   return {
     keys,
     loading,
+    subscription,
+    setSubscription,
     saving,
     actionKey,
     error,

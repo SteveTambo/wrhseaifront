@@ -61,6 +61,7 @@ describe("useNavbarMetaMask", () => {
     expect(openExternal).toHaveBeenCalledTimes(1);
     const deepLink = openExternal.mock.calls[0]?.[0];
     expect(deepLink).toMatch(/^https:\/\/metamask\.app\.link\/dapp\//);
+    expect(deepLink).toContain("/dapp/http://localhost");
     expect(new URL(deepLink!).searchParams.get("cart")).toBeTruthy();
   });
 

@@ -11,6 +11,7 @@ import {
   CustomerAgentAccessHeader,
 } from "./CustomerAgentAccessSections";
 import { useCustomerAgentAccess } from "./useCustomerAgentAccess";
+import BuyerAgentSubscriptionPanel from "./BuyerAgentSubscriptionPanel";
 
 export default function CustomerAgentAccess() {
   const { t } = useTranslation();
@@ -31,7 +32,11 @@ export default function CustomerAgentAccess() {
       className="merchantDocs merchantAgentPage customerAgentAccessPage"
       aria-labelledby="buyer-agent-access-title"
     >
-      <CustomerAgentAccessHeader />
+      <CustomerAgentAccessHeader subscription={access.subscription} />
+      <BuyerAgentSubscriptionPanel
+        subscription={access.subscription}
+        onSubscriptionChange={access.setSubscription}
+      />
       <section
         className="merchantAgentSetup"
         aria-label={t("customerWorkspace.connectAgent")}

@@ -172,7 +172,7 @@ describe("MetaMask wallet behavior", () => {
       expect(screen.getByRole("link", { name: "MetaMask" })).toHaveAttribute(
         "href",
         expect.stringMatching(
-          /^https:\/\/metamask\.app\.link\/dapp\/localhost/,
+          /^https:\/\/metamask\.app\.link\/dapp\/http:\/\/localhost/,
         ),
       );
     } finally {
@@ -209,6 +209,7 @@ describe("MetaMask wallet behavior", () => {
 
       const href = vi.mocked(openExternal).mock.calls[0]?.[0];
       expect(href).toMatch(/^https:\/\/metamask\.app\.link\/dapp\//);
+      expect(href).toContain("/dapp/http://localhost");
       expect(new URL(href!).searchParams.get("cart")).toBeTruthy();
       expect(onConnect).not.toHaveBeenCalled();
     } finally {

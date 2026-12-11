@@ -10,8 +10,11 @@ import { sendEvmTransfers } from "./evmWallet";
 import type { InjectedProvider } from "./evmWalletProvider";
 
 export function metamaskArcPayUrl(origin: string, token: string) {
-  const host = new URL(origin).host;
-  return `https://metamask.app.link/dapp/${host}/pay/arc/${encodeURIComponent(token)}`;
+  const url = new URL(origin);
+  url.pathname = `/pay/arc/${encodeURIComponent(token)}`;
+  url.search = "";
+  url.hash = "";
+  return `https://metamask.app.link/dapp/${url.href}`;
 }
 
 export function canReplaceArcScan(status: string, expiresAt: string) {

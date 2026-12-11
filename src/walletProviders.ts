@@ -62,9 +62,11 @@ export function isMobileBrowser() {
 }
 
 // Opens this page in MetaMask's in-app browser, retaining its route and query.
+// The dapp segment requires the full URL, including the scheme; omitting it
+// makes MetaMask open an ordinary browser without an injected provider.
 export function metamaskBrowseUrl(href = window.location.href) {
   const url = new URL(href);
-  return `https://metamask.app.link/dapp/${url.host}${url.pathname}${url.search}${url.hash}`;
+  return `https://metamask.app.link/dapp/${url.href}`;
 }
 
 // Opens `href` in Phantom's in-app browser, where window.phantom.solana is

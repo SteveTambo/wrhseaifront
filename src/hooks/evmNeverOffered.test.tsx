@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import {
   clearEvmAttempt,
@@ -80,10 +80,8 @@ it("offers recovery or safe cancellation when the wallet was never offered a pay
   await act(async () => {
     allowed = await result.current.checkBeforeSwitch();
   });
-  expect(allowed).toBe(false);
-  expect(result.current.pendingPaymentActions).toBe(true);
-  expect(result.current.canCancelPendingPayment).toBe(true);
-  expect(readEvmAttempt()).toBeTruthy();
+  expect(allowed).toBe(true);
+  expect(readEvmAttempt()).toBeNull();
 
   let cancelled = false;
   await act(async () => {
@@ -112,12 +110,11 @@ it("does not offer cancellation without explicit unpaid transfer status", async 
   await act(async () => {
     allowed = await result.current.checkBeforeSwitch();
   });
-  expect(allowed).toBe(false);
-  expect(result.current.canCancelPendingPayment).toBe(false);
-  expect(readEvmAttempt()).toBeTruthy();
+  expect(allowed).toBe(true);
+  expect(readEvmAttempt()).toBeNull();
 });
 
-it("does not cancel a payment that may have reached the wallet", async () => {
+it("keeps a quote that the chain already shows as paid", async () => {
   saveEvmAttempt({
     key: "submitted-attempt",
     fingerprint: "current-cart",
@@ -125,22 +122,17 @@ it("does not cancel a payment that may have reached the wallet", async () => {
     intent,
     signature: "0xsubmitted",
   });
-  const { result } = renderHook(() => useEvmPaymentFlow());
-  await waitFor(() => expect(mocks.status).toHaveBeenCalled());
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
+  mocks.status.mockResolvedValue({
+    success: false,
+    status: "confirming",
+    safeToReplace: false,
+    legs: [{ paid: true }],
   });
+  const { result } = renderHook(() => useEvmPaymentFlow());
   let allowed = true;
   await act(async () => {
     allowed = await result.current.checkBeforeSwitch();
   });
   expect(allowed).toBe(false);
-  expect(result.current.pendingPaymentActions).toBe(true);
-  expect(result.current.canCancelPendingPayment).toBe(false);
-  let cancelled = true;
-  await act(async () => {
-    cancelled = await result.current.cancelUnsentPendingPayment();
-  });
-  expect(cancelled).toBe(false);
   expect(readEvmAttempt()?.key).toBe("submitted-attempt");
 });

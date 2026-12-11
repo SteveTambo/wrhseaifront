@@ -20,6 +20,7 @@ import { isUnstartedCheckoutRejection } from "../lib/checkoutCreation";
 import { readCinemaCheckoutAttemptFor } from "../lib/cinemaCheckoutAttempt";
 import {
   isAbandonableEvmAttempt,
+  quoteHasNoPayment,
   readCheckoutProgress,
 } from "./evmPaymentRecovery";
 import { messageFor, type Product } from "./evmPaymentModel";
@@ -81,7 +82,12 @@ async function prepareEvmAttempt(
     const state = await options.recover(attempt);
     if (state === "completed") return null;
     if (state === "expired" || state === "rejected") attempt = null;
-    else if (await isAbandonableEvmAttempt(attempt)) {
+    else if (await quoteHasNoPayment(attempt)) {
+      replaces = attempt.key;
+      clearEvmAttempt();
+      options.setQuote(null);
+      attempt = null;
+    } else if (await isAbandonableEvmAttempt(attempt)) {
       clearEvmAttempt();
       options.setQuote(null);
       attempt = null;
@@ -171,6 +177,15 @@ async function settleEvmTransfers(
     await waitUntilWalletIdle(input.walletAddress!);
   }
   const progress = await readCheckoutProgress(attempt, intent);
+  if (
+    progress.deferred === true &&
+    !locallyUnsentEvmAttempt(attempt) &&
+    progress.legs?.some((leg) => leg.paid)
+  ) {
+    throw new Error(
+      i18n.t("ui.useEvmPaymentAction.stillCheckingPreviousPayment"),
+    );
+  }
   if (progress.status === "completed" || progress.status === "confirming") {
     await options.recover(attempt);
     return;

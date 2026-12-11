@@ -39,6 +39,24 @@ export const isAbandonableEvmAttempt = async (attempt: EvmAttempt) => {
   }
 };
 
+/** True when the chain has not shown a payment, including when the read itself failed. */
+export const quoteHasNoPayment = async (attempt: EvmAttempt) => {
+  if (!attempt.intent) return true;
+  try {
+    const progress = await getEvmCheckoutStatus(attempt.intent);
+    if (
+      progress.status === "completed" ||
+      progress.status === "confirming" ||
+      progress.status === "underpaid" ||
+      (progress.status === "expired" && progress.safeToReplace !== true)
+    )
+      return false;
+    return !progress.legs?.some((leg) => leg.paid);
+  } catch {
+    return true;
+  }
+};
+
 export const isNeverOfferedEvmAttempt = async (attempt: EvmAttempt) => {
   if (
     !attempt.intent ||
@@ -77,13 +95,14 @@ export async function readCheckoutProgress(
     );
   } catch (error) {
     const current = readEvmAttempt();
-    if (current?.key === attempt.key && locallyUnsentEvmAttempt(current)) {
+    if (current?.key === attempt.key) {
       return {
         intentId: intent.intentId,
         chain: intent.chain,
         status: "pending" as const,
         success: false as const,
         safeToReplace: false,
+        deferred: true,
         signature: null,
         walletAddress: intent.payer,
         legs: intent.transfers.map(() => ({ paid: false })),

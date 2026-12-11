@@ -132,6 +132,8 @@ export async function getEvmCheckoutStatus(
       status: z.string(),
       success: z.boolean(),
       safeToReplace: z.boolean(),
+      // The engine is up, but this chain read failed. Do not send the payment again.
+      deferred: z.optional(z.boolean()),
       signature: z.nullable(z.string()),
       walletAddress: z.string(),
       confirmationLevel: z.optional(z.nullable(z.string())),

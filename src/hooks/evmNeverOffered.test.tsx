@@ -124,3 +124,31 @@ it("does not offer cancellation without explicit unpaid transfer status", async 
   expect(result.current.canCancelPendingPayment).toBe(false);
   expect(readEvmAttempt()).toBeTruthy();
 });
+
+it("does not cancel a payment that may have reached the wallet", async () => {
+  saveEvmAttempt({
+    key: "submitted-attempt",
+    fingerprint: "current-cart",
+    request: {},
+    intent,
+    signature: "0xsubmitted",
+  });
+  const { result } = renderHook(() => useEvmPaymentFlow());
+  await waitFor(() => expect(mocks.status).toHaveBeenCalled());
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  let allowed = true;
+  await act(async () => {
+    allowed = await result.current.checkBeforeSwitch();
+  });
+  expect(allowed).toBe(false);
+  expect(result.current.pendingPaymentActions).toBe(true);
+  expect(result.current.canCancelPendingPayment).toBe(false);
+  let cancelled = true;
+  await act(async () => {
+    cancelled = await result.current.cancelUnsentPendingPayment();
+  });
+  expect(cancelled).toBe(false);
+  expect(readEvmAttempt()?.key).toBe("submitted-attempt");
+});

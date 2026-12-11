@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { config } from "../config";
+import { PAYMENT_REQUEST_TIMEOUT_MS } from "../lib/paymentRequestTimeout";
 
 const mocks = vi.hoisted(() => ({ post: vi.fn() }));
 
@@ -37,7 +38,10 @@ describe("getEvmCheckoutStatus", () => {
         checkoutToken: "checkout-token",
         items: [],
       },
-      { baseURL: config.publicApiUrl },
+      {
+        baseURL: config.publicApiUrl,
+        timeout: PAYMENT_REQUEST_TIMEOUT_MS,
+      },
     );
   });
 });

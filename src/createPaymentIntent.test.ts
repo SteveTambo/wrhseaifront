@@ -75,8 +75,9 @@ describe("createPaymentIntent", () => {
   it("posts through an instance with a bounded timeout, not bare axios", () => {
     expect(create).toHaveBeenCalledWith({
       timeout: PAYMENT_REQUEST_TIMEOUT_MS,
+      idempotent: true,
     });
-    expect(interceptorUse).toHaveBeenCalled();
+    expect(interceptorUse).toHaveBeenCalledTimes(2);
   });
 
   it("sends the order and returns the intent", async () => {

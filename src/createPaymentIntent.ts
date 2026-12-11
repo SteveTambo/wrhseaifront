@@ -2,6 +2,7 @@ import axios from "axios";
 import i18n from "./i18n";
 import { z } from "zod/mini";
 import { attachApiErrorNormalizer } from "./lib/apiError";
+import { attachIdempotentRetry } from "./lib/httpRetry";
 import { getCreateIntentUrl } from "./config";
 import { isCartSize } from "./lib/shoeSizes";
 import { PAYMENT_REQUEST_TIMEOUT_MS } from "./lib/paymentRequestTimeout";
@@ -72,7 +73,11 @@ export interface CreatePaymentIntentInput {
   walletAddress?: string;
 }
 
-const client = axios.create({ timeout: PAYMENT_REQUEST_TIMEOUT_MS });
+const client = axios.create({
+  timeout: PAYMENT_REQUEST_TIMEOUT_MS,
+  idempotent: true,
+});
+attachIdempotentRetry(client);
 attachApiErrorNormalizer(client);
 
 export async function createPaymentIntent({

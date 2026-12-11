@@ -83,6 +83,12 @@ export async function createServer({
     },
   );
 
+  if (allowLighthouseMockApi) {
+    app.get("/api/country", (_req, res) => {
+      res.json({ country_code: "KE" });
+    });
+  }
+
   // Express 5's path matcher requires a named wildcard. The braced form
   // includes `/` itself as well as every nested frontend route.
   app.use(

@@ -1,3 +1,5 @@
+import { AREA_SCENE_ASSETS } from "./areaSceneAssets.js";
+
 // Per-area look for the Area hero. Each scene is a few CSS variables set
 // inline on the hero: the --color-shelf-* tokens it overrides, a wall
 // backdrop (a tiny SVG in public/img/area, fetched only on that area's page)
@@ -10,11 +12,11 @@
  * @param ledge a ledge texture and its background-size
  */
 const scene = (
-  name: string,
+  name: keyof typeof AREA_SCENE_ASSETS,
   colors: string[],
   ledge?: [string, string],
 ): Record<string, string> => ({
-  "--area-scene": `url(/img/area/${name}.svg)`,
+  "--area-scene": `url(${AREA_SCENE_ASSETS[name]})`,
   // Each panorama fills the strip once, preventing clipped graffiti from
   // restarting mid-mural as a repeated tile.
   "--area-scene-size": "100% 100%",
@@ -34,7 +36,7 @@ export const AREA_SCENES = {
   // Red velvet curtains and a film strip; the ledge is a stage lip with
   // footlights.
   cinema: scene(
-    "cinema-graffiti",
+    "cinema",
     [
       "#12040a",
       "#1c050c",
@@ -53,7 +55,7 @@ export const AREA_SCENES = {
   ),
   // Mirror-bulb vanity wall over a rose-marble counter.
   beauty: scene(
-    "beauty-graffiti",
+    "beauty",
     [
       "#240c1b",
       "#33102a",
@@ -84,7 +86,7 @@ export const AREA_SCENES = {
   ]),
   // Pegboard with hooks and merch, plywood shelf.
   merchandise: scene(
-    "merchandise-graffiti",
+    "merchandise",
     [
       "#0f1f22",
       "#16292d",
@@ -103,7 +105,7 @@ export const AREA_SCENES = {
   ),
   // Jewellery case: velvet navy, hanging chains and gems, gold-trimmed glass.
   accessories: scene(
-    "accessories-graffiti",
+    "accessories",
     [
       "#080d1e",
       "#0e1630",
@@ -122,7 +124,7 @@ export const AREA_SCENES = {
   ),
   // Market stall: striped awning over tiled wall, butcher-block counter.
   food: scene(
-    "food-graffiti",
+    "food",
     [
       "#1d0f08",
       "#2a160c",
@@ -142,7 +144,7 @@ export const AREA_SCENES = {
   // Sneaker wall: charcoal brick-stripe wall with a tagged high-top, matte
   // dark counter.
   sneakers: scene(
-    "sneakers-graffiti",
+    "sneakers",
     [
       "#101218",
       "#171a22",
@@ -161,7 +163,7 @@ export const AREA_SCENES = {
   ),
   // Concert stage: truss, spotlights and beams, LED-lit stage edge.
   events: scene(
-    "events-graffiti",
+    "events",
     [
       "#0b0710",
       "#150a1a",

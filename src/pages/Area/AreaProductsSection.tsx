@@ -109,7 +109,7 @@ export default function AreaProductsSection({
           ) : productsLoading ? (
             <div className="areaProductGrid">
               {Array.from({ length: 4 }).map((_, index) => (
-                <CardSkeleton key={index} />
+                <CardSkeleton key={index} earlyAreaProductImage={index === 0} />
               ))}
             </div>
           ) : products?.length === 0 ? (

@@ -11,6 +11,17 @@ interface CachedCountry {
   at: number;
 }
 
+interface EarlyCountry {
+  country: string;
+  cacheable: boolean;
+}
+
+declare global {
+  interface Window {
+    __WRHSE_EARLY_COUNTRY_PROMISE__?: Promise<EarlyCountry>;
+  }
+}
+
 let inFlight: Promise<string> | null = null;
 
 function isCachedCountry(value: unknown): value is CachedCountry {
@@ -58,6 +69,29 @@ export async function detectCountry(): Promise<string> {
   if (known) return known;
   if (typeof window === "undefined") return FALLBACK_COUNTRY;
   if (inFlight) return inFlight;
+
+  const earlyCountry = window.__WRHSE_EARLY_COUNTRY_PROMISE__;
+  if (earlyCountry) {
+    inFlight = earlyCountry
+      .then(({ country, cacheable }) => {
+        if (!/^[a-z]{2}$/i.test(country)) {
+          throw new Error(i18n.t("ui.detectCountry.unknownCountry"));
+        }
+        const normalized = country.toLowerCase();
+        if (cacheable) {
+          localStore.set(
+            CACHE_KEY,
+            JSON.stringify({ country: normalized, at: Date.now() }),
+          );
+        }
+        return normalized;
+      })
+      .catch(() => FALLBACK_COUNTRY)
+      .finally(() => {
+        inFlight = null;
+      });
+    return inFlight;
+  }
 
   inFlight = (async () => {
     let timeout: ReturnType<typeof setTimeout> | undefined;

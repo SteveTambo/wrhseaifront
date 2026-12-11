@@ -3,9 +3,26 @@ import Skeleton from "react-loading-skeleton";
 import "./Card.scss";
 
 // Loading placeholder that reuses Card's classes so sizes match.
-const CardSkeleton = () => (
+const CardSkeleton = ({
+  earlyAreaProductImage = false,
+}: {
+  earlyAreaProductImage?: boolean;
+}) => (
   <div className="card">
     <div className="image">
+      {earlyAreaProductImage && (
+        <img
+          data-early-area-product-image
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          width={195}
+          height={395}
+          suppressHydrationWarning
+        />
+      )}
       <Skeleton height="100%" containerClassName="cardSkeletonImage" />
     </div>
     <Skeleton width={70} height={12} />

@@ -80,6 +80,23 @@ describe("production SSR server", () => {
     expect(await response.text()).toBe("Not Found");
   });
 
+  it("serves a deterministic country lookup for Lighthouse only", async () => {
+    const { createServer } = await import("./server.js");
+    const result = await createServer({
+      production: true,
+      start: true,
+      port: 0,
+      allowLighthouseMockApi: true,
+    });
+    server = result.server;
+
+    const response = await fetch(
+      `http://127.0.0.1:${server.address().port}/api/country`,
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ country_code: "KE" });
+  });
+
   it("serves static files with security headers", async () => {
     const { createServer } = await import("./server.js");
     const result = await createServer({

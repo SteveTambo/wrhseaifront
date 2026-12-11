@@ -21,15 +21,18 @@ async function run() {
 
 function configurePage(pathname: string) {
   document.head.innerHTML =
-    '<meta name="api-base-url" content="https://api.example.test/api">';
+    '<meta name="api-base-url" content="https://api.example.test/api"><meta name="public-site-url" content="https://shop.example.test">';
   window.history.pushState({}, "", pathname);
 }
 
 afterEach(() => {
   vi.unstubAllGlobals();
   document.head.innerHTML = "";
+  document.body.innerHTML = "";
   window.history.pushState({}, "", "/");
   delete window.__WRHSE_EARLY_PRODUCT__;
+  delete window.__WRHSE_EARLY_COUNTRY_PROMISE__;
+  delete window.__WRHSE_EARLY_AREA_PRODUCTS_PROMISE__;
 });
 
 describe("public/early-catalog.js", () => {
@@ -73,6 +76,47 @@ describe("public/early-catalog.js", () => {
     expect(
       document.head.querySelector('link[rel="preload"]')?.getAttribute("href"),
     ).toBe(cloudinaryUrl(photo, 400));
+  });
+
+  it("starts the area catalog with the detected country and preloads its first image", async () => {
+    configurePage("/area/cinema");
+    const earlyImage = document.createElement("img");
+    earlyImage.setAttribute("data-early-area-product-image", "");
+    document.body.appendChild(earlyImage);
+    const request = vi.fn((url: string) => {
+      if (url === "https://shop.example.test/api/country") {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ country_code: "KE" }),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        json: async () => ({ data: [{ id: 1, title: "Film", img: photo }] }),
+      });
+    });
+    vi.stubGlobal("fetch", request);
+
+    await run();
+
+    const productUrl = new URL(request.mock.calls[1][0]);
+    expect(productUrl.pathname).toBe("/api/products");
+    expect(productUrl.searchParams.get("areaSlug")).toBe("cinema");
+    expect(productUrl.searchParams.get("buyerCountry")).toBe("KE");
+    expect(productUrl.searchParams.get("pageSize")).toBe("24");
+    expect(productUrl.searchParams.get("sort")).toBe("price:asc");
+    await expect(
+      window.__WRHSE_EARLY_AREA_PRODUCTS_PROMISE__,
+    ).resolves.toMatchObject({
+      areaSlug: "cinema",
+      buyerCountry: "KE",
+      data: [{ title: "Film" }],
+    });
+    expect(
+      document.head.querySelector('link[rel="preload"]')?.getAttribute("href"),
+    ).toBe(cloudinaryUrl(photo, 400));
+    expect(earlyImage.getAttribute("src")).toBe(cloudinaryUrl(photo, 400));
+    expect(earlyImage.getAttribute("sizes")).toBe("195px");
   });
 
   it("skips private product links and pages without an API base", async () => {

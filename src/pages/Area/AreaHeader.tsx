@@ -13,7 +13,7 @@ export default function AreaHeader({ name }: AreaHeaderProps) {
       <div className="areaPoweredBy">
         <span className="areaPoweredByLabel">{t("area.poweredBy")}</span>
         <img
-          src="/img/newivanalogo.png"
+          src="/img/newivanalogo.webp"
           alt="ivana"
           width={103}
           height={34}

@@ -52,6 +52,9 @@
     .mainImg {
       z-index: 1;
     }
+    [data-early-area-product-image][src] {
+      z-index: 1;
+    }
     &.image--poster {
       background: var(--color-ink);
       img {

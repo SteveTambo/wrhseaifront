@@ -25,6 +25,33 @@ const ssrLimiter = createRateLimiter({ windowMs: 60_000, max: 300 });
 const museLimiter = createRateLimiter({ windowMs: 60_000, max: 60 });
 const embedPolicyPath = /^\/embed\/(store|product)\/([^/]+)$/;
 
+function apiProxyUrl(url, apiBaseUrl) {
+  if (!apiBaseUrl) throw new Error("Missing API_BASE_URL Worker binding");
+  const target = new URL(apiBaseUrl);
+  target.pathname = `${target.pathname.replace(/\/+$/, "")}${url.pathname.replace(/^\/api/, "")}`;
+  target.search = url.search;
+  return target;
+}
+
+async function proxyApiRequest(request, apiBaseUrl) {
+  const url = new URL(request.url);
+  const target = apiProxyUrl(url, apiBaseUrl);
+  const headers = new Headers(request.headers);
+  headers.delete("host");
+  headers.delete("content-length");
+  const init = {
+    method: request.method,
+    headers,
+    redirect: "manual",
+  };
+  if (request.body) {
+    init.body = request.body;
+    init.duplex = "half";
+  }
+  const upstreamRequest = new Request(target, init);
+  return fetch(upstreamRequest);
+}
+
 async function loadEmbedFrameAncestors(url, apiBaseUrl) {
   const match = url.pathname.match(embedPolicyPath);
   if (!match) return undefined;
@@ -81,14 +108,20 @@ export default {
       // Per-store manifests (src/lib/storeManifest.js), answered before SSR.
       // Not in dist/, so the asset handler passes it through.
       const url = new URL(request.url);
+      if (url.pathname.startsWith("/api/")) {
+        if (url.pathname === "/api/country")
+          return applySecurityHeaders(countryResponse(request), { request });
+        return applySecurityHeaders(
+          await proxyApiRequest(request, env?.API_BASE_URL),
+          { request },
+        );
+      }
       if (url.pathname.startsWith("/muse/v1/")) {
         return applySecurityHeaders(
           await handleMuseConnector(request, museLimiter(clientIp)),
           { request },
         );
       }
-      if (url.pathname === "/api/country")
-        return applySecurityHeaders(countryResponse(request), { request });
       if (url.pathname === STORE_MANIFEST_PATH) {
         const limit = manifestLimiter(clientIp);
         if (!limit.allowed)
@@ -161,15 +194,17 @@ export default {
       // Unlike server.js (a local dev server), don't leak the stack trace to
       // a public response.
       const pathname = new URL(request.url).pathname;
-      const routeClass = pathname.startsWith("/muse/")
-        ? "muse"
-        : pathname === STORE_MANIFEST_PATH
-          ? "manifest"
-          : pathname === "/api/country"
-            ? "country"
-            : embedPolicyPath.test(pathname)
-              ? "embed"
-              : "ssr";
+      const routeClass = pathname.startsWith("/api/")
+        ? "api"
+        : pathname.startsWith("/muse/")
+          ? "muse"
+          : pathname === STORE_MANIFEST_PATH
+            ? "manifest"
+            : pathname === "/api/country"
+              ? "country"
+              : embedPolicyPath.test(pathname)
+                ? "embed"
+                : "ssr";
       // No raw URL, IP, wallet, ticket or reset token leaves the request boundary.
       console.error(
         JSON.stringify({

@@ -1,6 +1,7 @@
 import { z } from "zod/mini";
 import { http } from "./httpClient";
 import { isCartSize } from "../lib/shoeSizes";
+import { config } from "../config";
 
 export const chainSchema = z.looseObject({
   chain: z.string(),
@@ -106,11 +107,15 @@ export async function getEvmCheckoutStatus(
   intent: EvmIntent,
   signature?: string,
 ) {
-  const { data } = await http.post("/webthree/evm/status", {
-    checkoutToken: intent.checkoutToken,
-    items: intent.catalogItems,
-    ...(signature ? { signature } : {}),
-  });
+  const { data } = await http.post(
+    "/webthree/evm/status",
+    {
+      checkoutToken: intent.checkoutToken,
+      items: intent.catalogItems,
+      ...(signature ? { signature } : {}),
+    },
+    { baseURL: config.publicApiUrl },
+  );
   return z
     .object({
       intentId: z.string(),

@@ -12,6 +12,7 @@ describe("detectCountry", () => {
   beforeEach(() => {
     localStorage.clear();
     vi.unstubAllGlobals();
+    delete window.__WRHSE_EARLY_COUNTRY_PROMISE__;
   });
 
   it("returns the cached country without hitting the network", async () => {
@@ -93,5 +94,23 @@ describe("detectCountry", () => {
     expect(a).toBe("ke");
     expect(b).toBe("ke");
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("reuses the early country lookup and caches a successful result", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    window.__WRHSE_EARLY_COUNTRY_PROMISE__ = Promise.resolve({
+      country: "rw",
+      cacheable: true,
+    });
+
+    const detectCountry = await freshDetectCountry();
+    await expect(detectCountry()).resolves.toBe("rw");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(
+      JSON.parse(localStorage.getItem("wrhse_country") || "null"),
+    ).toMatchObject({
+      country: "rw",
+    });
   });
 });

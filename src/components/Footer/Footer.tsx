@@ -57,7 +57,7 @@ const Footer = () => {
         <div className="left">
           <img
             className="footerBrandLogo"
-            src="/img/logo.png"
+            src="/img/logo.webp"
             alt="WRHSE"
             width={84}
             height={52}
@@ -69,7 +69,7 @@ const Footer = () => {
         <div className="right">
           <span className="poweredBy">{t("footer.poweredBy")}</span>
           <img
-            src="/img/newivanalogo.png"
+            src="/img/newivanalogo.webp"
             alt="ivana"
             width={103}
             height={34}

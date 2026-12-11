@@ -85,6 +85,31 @@ describe("Area page hydration", () => {
     expect(container.querySelectorAll(".areaStoreCard")).toHaveLength(4);
   });
 
+  it("hydrates the early product image in the first area skeleton without a mismatch", async () => {
+    container.innerHTML = renderToString(page(newClient()));
+    const earlyImage = container.querySelector(
+      "[data-early-area-product-image]",
+    );
+    expect(earlyImage).not.toBeNull();
+    earlyImage?.setAttribute("src", "/img/hero-1-800.webp");
+    earlyImage?.setAttribute("srcset", "/img/hero-1-800.webp 400w");
+    earlyImage?.setAttribute("sizes", "195px");
+
+    const errors = watchHydrationErrors();
+    const onRecoverableError = vi.fn();
+    await act(async () => {
+      root = hydrateRoot(container, page(newClient()), { onRecoverableError });
+    });
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(errors.messages()).toEqual([]);
+    expect(
+      container
+        .querySelector("[data-early-area-product-image]")
+        ?.getAttribute("src"),
+    ).toBe("/img/hero-1-800.webp");
+  });
+
   it("titles an area by its slug in words until the area list arrives", () => {
     container.innerHTML = renderToString(
       page(newClient(), "wholesale-and-supplies"),

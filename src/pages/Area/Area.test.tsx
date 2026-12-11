@@ -30,6 +30,7 @@ vi.mock("../../api/marketplaceApi", () => ({
     mocks.fetchCatalog(...args),
   fetchProducts: (...args: Parameters<typeof fetchProducts>) =>
     mocks.fetchProducts(...args),
+  parseProducts: (value: unknown) => value,
 }));
 
 vi.mock("../../lib/detectCountry", () => ({
@@ -87,9 +88,40 @@ const renderArea = (slug = "westlands") => {
   );
 };
 
+const usesMatchingEarlyAreaProducts = async () => {
+  window.__WRHSE_EARLY_AREA_PRODUCTS_PROMISE__ = Promise.resolve({
+    areaSlug: "westlands",
+    buyerCountry: "KE",
+    data: [{ id: 2, title: "Early film", price: 10 }],
+    at: Date.now(),
+  });
+
+  renderArea();
+
+  expect(await screen.findByText("Early film")).toBeInTheDocument();
+  expect(mocks.fetchProducts).not.toHaveBeenCalled();
+};
+
+const ignoresEarlyAreaProductsForAnotherCountry = async () => {
+  window.__WRHSE_EARLY_AREA_PRODUCTS_PROMISE__ = Promise.resolve({
+    areaSlug: "westlands",
+    buyerCountry: "UG",
+    data: [{ id: 2, title: "Wrong country", price: 10 }],
+    at: Date.now(),
+  });
+
+  renderArea();
+
+  expect(await screen.findByText("Nyama choma")).toBeInTheDocument();
+  expect(mocks.fetchProducts).toHaveBeenCalledWith(
+    expect.objectContaining({ areaSlug: "westlands", buyerCountry: "KE" }),
+  );
+};
+
 describe("Area", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.__WRHSE_EARLY_AREA_PRODUCTS_PROMISE__ = undefined;
     mocks.detectCountry.mockResolvedValue("ke");
     mocks.fetchAreas.mockResolvedValue([
       { id: 1, slug: "westlands", name: "Westlands" },
@@ -108,6 +140,16 @@ describe("Area", () => {
       { id: 1, title: "Nyama choma", price: 12 },
     ] as Awaited<ReturnType<typeof fetchProducts>>);
   });
+
+  it(
+    "uses the early product page only when its area and country match",
+    usesMatchingEarlyAreaProducts,
+  );
+
+  it(
+    "does not use an early product page for a different country",
+    ignoresEarlyAreaProductsForAnotherCountry,
+  );
 
   it("scopes categories, sub-categories and products to the area through the API layer", async () => {
     renderArea();

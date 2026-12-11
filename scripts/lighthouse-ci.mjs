@@ -90,7 +90,9 @@ const mockApi = createServer((request, response) => {
   const requestUrl = new URL(request.url, `http://127.0.0.1:${apiPort}`);
   const path = requestUrl.pathname;
   let body = { data: [] };
-  if (path === "/api/areas") {
+  if (path === "/api/country") {
+    body = { country_code: "KE" };
+  } else if (path === "/api/areas") {
     body = {
       data: [{ id: 1, slug: "cinema", name: "Cinema" }],
     };

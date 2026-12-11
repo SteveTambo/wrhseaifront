@@ -87,6 +87,12 @@ describe("route styles", () => {
     const css = (path: string) => routeHeadTags(table, path);
     expect(css("/")).toContain('href="/assets/Home-x.css"');
     expect(css("/area/food")).toContain('href="/assets/Area-x.css"');
+    expect(css("/area/cinema")).toContain(
+      '<link rel="preload" as="image" href="/img/area/cinema-graffiti.svg" fetchpriority="high">',
+    );
+    expect(css("/area/books-and-comics")).not.toContain(
+      'rel="preload" as="image"',
+    );
     expect(css("/store/acme")).toContain('href="/assets/Store-x.css"');
     expect(css("/store/private/token")).toContain('href="/assets/Store-x.css"');
     expect(css("/product/42")).toContain('href="/assets/Product-x.css"');

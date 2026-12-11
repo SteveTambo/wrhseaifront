@@ -5,6 +5,7 @@ import {
   fetchAreas,
   fetchCatalog,
   fetchProducts,
+  parseProducts,
   fetchStores,
 } from "../../api/marketplaceApi";
 import {
@@ -19,6 +20,44 @@ import {
   getAreaCategoryFilter,
   useAreaCategorySelection,
 } from "./areaCategoryFilters";
+
+interface EarlyAreaProducts {
+  areaSlug: string;
+  buyerCountry: string;
+  data: unknown;
+  at: number;
+}
+
+declare global {
+  interface Window {
+    __WRHSE_EARLY_AREA_PRODUCTS_PROMISE__?: Promise<EarlyAreaProducts | null>;
+  }
+}
+
+async function earlyAreaProducts(
+  areaSlug: string,
+  buyerCountry: string,
+): Promise<ReturnType<typeof parseProducts> | undefined> {
+  if (typeof window === "undefined") return undefined;
+  const earlyPromise = window.__WRHSE_EARLY_AREA_PRODUCTS_PROMISE__;
+  if (!earlyPromise) return undefined;
+
+  try {
+    const early = await earlyPromise;
+    if (
+      !early ||
+      early.areaSlug !== areaSlug ||
+      early.buyerCountry !== buyerCountry.toUpperCase() ||
+      Date.now() - early.at < 0 ||
+      Date.now() - early.at >= 30_000
+    ) {
+      return undefined;
+    }
+    return parseProducts(early.data);
+  } catch {
+    return undefined;
+  }
+}
 
 function useBuyerCountry() {
   const [buyerCountry, setBuyerCountry] = useState<string | undefined>(() =>
@@ -121,12 +160,24 @@ export function useAreaPageData(areaSlug: string) {
   const productPageSize = 24;
   const productsQuery = useInfiniteQuery({
     queryKey: ["products", "infinite", productParams],
-    queryFn: ({ pageParam }) =>
-      fetchProducts({
+    queryFn: async ({ pageParam }) => {
+      const canUseEarlyProducts =
+        pageParam == null &&
+        buyerCountry !== undefined &&
+        activeCategoryId === null &&
+        selectedSubCats.length === 0 &&
+        maxPrice === null &&
+        sort === "asc";
+      if (canUseEarlyProducts) {
+        const early = await earlyAreaProducts(areaSlug, buyerCountry);
+        if (early) return early;
+      }
+      return fetchProducts({
         ...productParams,
         pageSize: productPageSize,
         ...(pageParam && { cursor: pageParam }),
-      }),
+      });
+    },
     initialPageParam: null as string | number | null,
     getNextPageParam: (lastPage) =>
       lastPage.length === productPageSize ? lastPage.at(-1)?.id : undefined,

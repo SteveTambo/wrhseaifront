@@ -1,4 +1,5 @@
 // @ts-check
+import { AREA_SCENE_ASSETS } from "../pages/Area/areaSceneAssets.js";
 
 /**
  * Head markup (route stylesheets and chunk preloads) for a page, from the table
@@ -12,7 +13,14 @@ export function routeHeadTags(table, pathname) {
   const entry = table?.find(({ pattern }) =>
     new RegExp(pattern).test(pathname),
   );
-  return entry?.tags ?? "";
+  const areaSlug = pathname.match(/^\/area\/([^/]+)\/?$/)?.[1];
+  const scene = areaSlug
+    ? Object.entries(AREA_SCENE_ASSETS).find(([slug]) => slug === areaSlug)?.[1]
+    : undefined;
+  const scenePreload = scene
+    ? `<link rel="preload" as="image" href="${scene}" fetchpriority="high">`
+    : "";
+  return `${scenePreload}${entry?.tags ?? ""}`;
 }
 
 /**

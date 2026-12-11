@@ -158,6 +158,7 @@ describe("EVM recovery", () => {
     expect(mocks.post).toHaveBeenCalledWith(
       "/webthree/create-payment-intent",
       expect.objectContaining({ idempotencyKey: "original-attempt" }),
+      expect.objectContaining({ idempotent: true }),
     );
     expect(mocks.send).not.toHaveBeenCalled();
   });
@@ -326,6 +327,7 @@ describe("EVM replacement attempt recovery", () => {
         idempotencyKey: "replacement-attempt",
         replacesAttemptKey: "replaced-attempt",
       }),
+      expect.objectContaining({ idempotent: true }),
     );
   });
   it("an attempt the wallet was asked to pay still blocks a changed cart", async () => {

@@ -96,7 +96,7 @@ export async function fetchCheckoutChains(
   const { data } = await http.post(
     "/webthree/checkout-chains",
     { productIds },
-    { signal },
+    { signal, timeout: PAYMENT_REQUEST_TIMEOUT_MS, idempotent: true },
   );
   return z.object({ chains: z.array(chainSchema) }).parse(data).chains;
 }

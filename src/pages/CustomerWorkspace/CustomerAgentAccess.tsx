@@ -30,7 +30,7 @@ export default function CustomerAgentAccess() {
 
   return (
     <main
-      className="merchantDocs customerAgentAccessPage"
+      className="merchantDocs merchantAgentPage customerAgentAccessPage"
       aria-labelledby="buyer-agent-access-title"
     >
       <div className="customerAgentAccessTop">

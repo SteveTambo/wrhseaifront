@@ -38,8 +38,11 @@ describe("CustomerAgentAccess", () => {
   });
 
   it("shows the account's Free badge", async () => {
-    renderAccess();
+    const { container } = renderAccess();
 
+    expect(container.querySelector(".customerAgentAccessPage")).toHaveClass(
+      "merchantAgentPage",
+    );
     expect(
       await screen.findByLabelText("Subscription tier: Free"),
     ).toHaveTextContent("Free plan");

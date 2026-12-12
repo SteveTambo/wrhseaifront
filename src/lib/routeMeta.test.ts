@@ -2,6 +2,14 @@ import { describe, expect, it } from "vitest";
 import { getRouteMeta, injectRouteMetaIntoHtml } from "./routeMeta";
 
 describe("getRouteMeta", () => {
+  it("uses concise homepage SEO metadata", () => {
+    expect(getRouteMeta("/")).toMatchObject({
+      title: "Independent brands and direct USDC payments · WRHSE",
+      description:
+        "Discover independent fashion, beauty, food and other products on WRHSE. Shop from independent stores and pay merchants directly with USDC.",
+    });
+  });
+
   it("canonicalises the home page and drops trailing slashes and query strings", () => {
     expect(getRouteMeta("/").canonical).toBe("https://www.wrhse.top/");
     expect(getRouteMeta("/store/vipwc/?ref=x").canonical).toBe(

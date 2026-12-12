@@ -18,13 +18,12 @@ const Home = () => {
   });
   return (
     <div className="home">
-      {/* The page's one h1; the cover slider has no text of its own. */}
-      <h1 className="srOnly">{t("home.accessibilityHeadline")}</h1>
       <Slider />
       <FeaturedProducts
         title={t("home.featuredProducts")}
         description={merchDescription}
         query={{ type: "featured" }}
+        fallbackToGlobal
       />
       <IdleMount>
         <HomeBelowFold description={merchDescription} />

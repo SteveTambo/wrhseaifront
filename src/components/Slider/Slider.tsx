@@ -10,6 +10,7 @@ import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { readCarouselCache, writeCarouselCache } from "../../lib/carouselCache";
 import { takeCarouselPrefetch } from "../../lib/carouselPrefetch";
 import AdvertisingLearnMoreLink from "./AdvertisingLearnMoreLink";
+import HeroHeadline from "./HeroHeadline";
 
 // Homepage hero. The hero-* images in public/img are 1600w and 800w WebP
 // with a 1600w JPEG fallback. Only the first slide loads up front (58KB
@@ -141,6 +142,7 @@ const Slider = () => {
   return (
     <div className={`slider${armed ? " slider--armed" : ""}`}>
       <span className="slider__editorPick">{t("slider.editorPick")}</span>
+      <HeroHeadline slideIndex={currentSlide} />
       <div className={`container container--slide-${currentSlide}`}>
         {SLIDES.map((n, i) => {
           const ad = ads[n];

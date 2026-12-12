@@ -38,6 +38,8 @@ yarn.lock
 
 # Local assessment document
 payment-hardening-assessment.md
+/CODEDOCS.md
+/CONSUMER-BUSINESS-ONBOARDING-PLAN.md
 
 # Playwright artifacts
 playwright-report/

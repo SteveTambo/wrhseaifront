@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import i18n from "../../i18n";
 import MobileMenu from "./MobileMenu";
 import DesktopNavLinks from "./DesktopNavLinks";
@@ -7,7 +8,7 @@ import NavbarOverlays from "./NavbarOverlays";
 import useNavbarController from "./useNavbarController";
 import useNavbarMetaMask from "./useNavbarMetaMask";
 import { tapFeedback } from "../../lib/native";
-import { getStoredWalletName } from "../../walletProviders";
+import { getStoredWalletName, type WalletId } from "../../walletProviders";
 import "./Navbar.scss";
 
 function getWalletButtonPresentation({
@@ -108,7 +109,7 @@ function NavbarContent({
     setMenuOpen,
   } = controller;
   const handleWalletButtonClick = evmWalletAddress
-    ? () => controller.setWalletModalOpen(true)
+    ? () => controller.openWalletDialog(true)
     : controller.handleWalletButtonClick;
 
   return (
@@ -186,6 +187,27 @@ function NavbarContent({
 export default function Navbar() {
   const evmWallet = useNavbarMetaMask();
   const controller = useNavbarController();
+  const { clearEvmWallet, connectMetaMask: connectToMetaMask } = evmWallet;
+  const {
+    connectWallet: connectToSolanaWallet,
+    disconnectWallet: disconnectSolanaWallet,
+  } = controller;
+  const connectWallet = useCallback(
+    async (walletId: WalletId) => {
+      const connected = await connectToSolanaWallet(walletId);
+      if (connected) clearEvmWallet();
+      return connected;
+    },
+    [clearEvmWallet, connectToSolanaWallet],
+  );
+  const connectMetaMask = useCallback(
+    async (...args: Parameters<typeof connectToMetaMask>) => {
+      const connected = await connectToMetaMask(...args);
+      if (connected) await disconnectSolanaWallet();
+      return connected;
+    },
+    [connectToMetaMask, disconnectSolanaWallet],
+  );
   const { walletButtonLabel, connectedWalletName } =
     getWalletButtonPresentation({
       evmWalletAddress: evmWallet.evmWalletAddress,
@@ -217,8 +239,8 @@ export default function Navbar() {
         walletDialogLoaded={controller.walletDialogLoaded}
         walletModalOpen={controller.walletModalOpen}
         setWalletModalOpen={controller.setWalletModalOpen}
-        connectWallet={controller.connectWallet}
-        connectMetaMask={evmWallet.connectMetaMask}
+        connectWallet={connectWallet}
+        connectMetaMask={connectMetaMask}
         evmWalletAddress={evmWallet.evmWalletAddress}
       />
     </div>

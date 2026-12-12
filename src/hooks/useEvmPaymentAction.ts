@@ -49,12 +49,6 @@ type Options = {
   setQuote: (value: EvmIntent["breakdown"] | null) => void;
 };
 
-const neverOffered = (attempt: EvmAttempt) =>
-  attempt.beforeWallet === true &&
-  !attempt.signature &&
-  !attempt.batch &&
-  !Object.keys(attempt.sent || {}).length;
-
 async function prepareEvmAttempt(
   input: PayInput,
   options: Pick<Options, "dispatch" | "recover" | "setError" | "setQuote">,
@@ -88,11 +82,6 @@ async function prepareEvmAttempt(
       options.setQuote(null);
       attempt = null;
     } else if (await isAbandonableEvmAttempt(attempt)) {
-      clearEvmAttempt();
-      options.setQuote(null);
-      attempt = null;
-    } else if (attempt.fingerprint !== fingerprint && neverOffered(attempt)) {
-      replaces = attempt.key;
       clearEvmAttempt();
       options.setQuote(null);
       attempt = null;
@@ -177,11 +166,7 @@ async function settleEvmTransfers(
     await waitUntilWalletIdle(input.walletAddress!);
   }
   const progress = await readCheckoutProgress(attempt, intent);
-  if (
-    progress.deferred === true &&
-    !locallyUnsentEvmAttempt(attempt) &&
-    progress.legs?.some((leg) => leg.paid)
-  ) {
+  if (progress.deferred === true && !locallyUnsentEvmAttempt(attempt)) {
     throw new Error(
       i18n.t("ui.useEvmPaymentAction.stillCheckingPreviousPayment"),
     );
@@ -244,10 +229,15 @@ async function settleEvmTransfers(
       const code = (error as { code?: number | string })?.code;
       const nothingSent = (error as { notSent?: boolean })?.notSent === true;
       if (
-        attempt.beforeWallet &&
-        (code === 4001 || code === "ACTION_REJECTED")
+        ((error as { notSent?: boolean })?.notSent === true ||
+          code === 4001 ||
+          code === "ACTION_REJECTED") &&
+        !attempt.signature &&
+        !attempt.batch &&
+        !Object.keys(attempt.sent || {}).length
       ) {
         delete attempt.beforeWallet;
+        attempt.knownNotSent = true;
         saveEvmAttempt(attempt);
       }
       if (!nothingSent && code !== 4001 && code !== "ACTION_REJECTED") {

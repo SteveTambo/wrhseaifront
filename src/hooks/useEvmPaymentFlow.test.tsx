@@ -184,10 +184,14 @@ describe("EVM recovery", () => {
       intent: stale,
     });
     mocks.status
-      .mockResolvedValueOnce(pendingStatus())
-      .mockResolvedValueOnce(pendingStatus())
-      .mockResolvedValueOnce(pendingStatus())
-      .mockResolvedValueOnce(pendingStatus())
+      .mockResolvedValueOnce({
+        ...pendingStatus([{ paid: false }, { paid: false }, { paid: false }]),
+        status: "expired",
+        safeToReplace: true,
+      })
+      .mockResolvedValueOnce(
+        pendingStatus([{ paid: false }, { paid: false }, { paid: false }]),
+      )
       .mockResolvedValue(settled);
     const { result } = renderHook(() => useEvmPaymentFlow());
     await waitFor(() => expect(mocks.status).toHaveBeenCalled());
@@ -198,7 +202,7 @@ describe("EVM recovery", () => {
   });
 });
 describe("EVM checkout recovery and cart changes", () => {
-  it("keeps a timed-out quote when a transfer was already sent for it", async () => {
+  it("does not replace a timed-out quote while a transfer was already sent", async () => {
     const stale = {
       ...intent,
       expiresAt: new Date(Date.now() - 60000).toISOString(),
@@ -216,9 +220,10 @@ describe("EVM checkout recovery and cart changes", () => {
     const { result } = renderHook(() => useEvmPaymentFlow());
     await waitFor(() => expect(mocks.status).toHaveBeenCalled());
     await act(() => result.current.pay(props));
-    expect(mocks.post).toHaveBeenCalled();
-    expect(mocks.send).toHaveBeenCalled();
-    expect(result.current.completedOrder).toBeTruthy();
+    expect(mocks.post).not.toHaveBeenCalled();
+    expect(mocks.send).not.toHaveBeenCalled();
+    expect(readEvmAttempt()?.key).toBe("old-attempt");
+    expect(result.current.error).toMatch(/previous payment is still/i);
   });
   it("a failure before anything reached the wallet is reported at once, never as a payment in flight", async () => {
     mocks.status.mockResolvedValue(pendingStatus());
@@ -237,7 +242,7 @@ describe("EVM checkout recovery and cart changes", () => {
     expect(mocks.status.mock.calls.length - before).toBeLessThanOrEqual(1);
     expect(result.current.paymentStage).toBeNull();
   });
-  it("lets an expired unpaid quote change chains", async () => {
+  it("only lets an expired unpaid quote change chains after IVANA confirms it is safe", async () => {
     mocks.status.mockResolvedValue({
       success: false,
       status: "expired",
@@ -255,12 +260,13 @@ describe("EVM checkout recovery and cart changes", () => {
     await act(async () => {
       allowed = await result.current.checkBeforeSwitch();
     });
-    expect(allowed).toBe(true);
-    expect(readEvmAttempt()).toBeNull();
+    expect(allowed).toBe(false);
+    expect(readEvmAttempt()?.key).toBe("original-attempt");
     mocks.status.mockResolvedValue({
       success: false,
       status: "expired",
       safeToReplace: true,
+      legs: [{ paid: false }],
     });
     await act(async () => {
       allowed = await result.current.checkBeforeSwitch();
@@ -269,7 +275,11 @@ describe("EVM checkout recovery and cart changes", () => {
     expect(readEvmAttempt()).toBeNull();
   });
   it("after a price change, an edited cart gets a fresh quote instead of being blocked", async () => {
-    const pending = pendingStatus([]);
+    const pending = pendingStatus([
+      { paid: false },
+      { paid: false },
+      { paid: false },
+    ]);
     mocks.status.mockResolvedValue(pending);
     mocks.post.mockResolvedValueOnce({
       data: {
@@ -325,9 +335,11 @@ describe("EVM replacement attempt recovery", () => {
       }),
     ]);
   });
-  it("an attempt the wallet was asked to pay still blocks a changed cart", async () => {
+  it("allows a changed cart after the wallet explicitly rejects submission", async () => {
     mocks.status.mockImplementation(async () =>
-      mocks.send.mock.calls.length > 1 ? settled : pendingStatus([]),
+      mocks.send.mock.calls.length > 1
+        ? settled
+        : pendingStatus([{ paid: false }, { paid: false }, { paid: false }]),
     );
     mocks.send.mockRejectedValueOnce(
       Object.assign(new Error("declined"), { code: 4001 }),
@@ -346,7 +358,7 @@ describe("EVM replacement attempt recovery", () => {
     expect(mocks.post).toHaveBeenCalledTimes(2);
     expect(mocks.send).toHaveBeenCalledTimes(2);
   });
-  it("an attempt saved before this release is treated as possibly sent", async () => {
+  it("does not replace a legacy attempt that may have been sent", async () => {
     mocks.status.mockImplementation(async () =>
       mocks.send.mock.calls.length ? settled : pendingStatus([]),
     );
@@ -360,9 +372,10 @@ describe("EVM replacement attempt recovery", () => {
     await waitFor(() => expect(mocks.status).toHaveBeenCalled());
     await act(async () => {});
     await act(() => result.current.pay(props));
-    expect(result.current.completedOrder).toBeTruthy();
-    expect(mocks.post).toHaveBeenCalled();
-    expect(mocks.send).toHaveBeenCalled();
+    expect(result.current.completedOrder).toBeNull();
+    expect(readEvmAttempt()?.key).toBe("legacy-attempt");
+    expect(mocks.post).not.toHaveBeenCalled();
+    expect(mocks.send).not.toHaveBeenCalled();
   });
 });
 

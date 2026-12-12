@@ -162,23 +162,33 @@ describe("EVM payment flow actions", () => {
     expect(result.current.error).toBeNull();
   });
 
-  it("lets the buyer retry when chain status fails after a payment was submitted", async () => {
+  it("does not resubmit or replace a payment while chain status is unavailable", async () => {
+    const request = {
+      checkoutProtocol: 1,
+      customer: { ...props.customer, country: "KE" },
+      lineItems: [{ productId: 1, quantity: 1 }],
+      walletAddress: payer,
+      paymentChain: "evm:8453",
+      paymentMethod: "USDC",
+    };
     saveEvmAttempt({
       key: "submitted-quote",
-      fingerprint: "already-sent",
-      request: { paymentChain: "evm:8453" },
+      fingerprint: JSON.stringify(request),
+      request,
       intent,
       signature: "0xsubmitted",
     });
     mocks.status.mockRejectedValue(new Error("chain log unavailable"));
     const { result } = renderHook(() => useEvmPaymentFlow());
     await act(() => result.current.pay(props));
-    expect(mocks.send).toHaveBeenCalledTimes(1);
+    expect(mocks.send).not.toHaveBeenCalled();
+    expect(result.current.error).toMatch(/still checking/i);
     let allowed = false;
     await act(async () => {
       allowed = await result.current.checkBeforeSwitch();
     });
-    expect(allowed).toBe(true);
+    expect(allowed).toBe(false);
+    expect(mocks.post).not.toHaveBeenCalled();
   });
 
   it("reset clears the visible payment error and stage", async () => {

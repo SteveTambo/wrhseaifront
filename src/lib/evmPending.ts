@@ -22,6 +22,8 @@ export type EvmAttempt = {
    * Attempts saved before this field existed lack it and are treated as possibly sent.
    */
   beforeWallet?: true;
+  /** Set only when the wallet explicitly rejected submission or code proved nothing was sent. */
+  knownNotSent?: true;
   /** The attempt key of this browser's own unpaid quote that this attempt replaces (an edited cart). */
   replaces?: string;
   unreadable?: boolean;
@@ -36,6 +38,19 @@ export function locallyUnsentEvmAttempt(
     attempt &&
     !attempt.unreadable &&
     attempt.beforeWallet === true &&
+    !attempt.signature &&
+    !attempt.batch &&
+    !Object.keys(attempt.sent || {}).length,
+  );
+}
+
+export function definitelyUnsentEvmAttempt(
+  attempt: EvmAttempt | null,
+): attempt is EvmAttempt {
+  return Boolean(
+    attempt &&
+    !attempt.unreadable &&
+    (attempt.beforeWallet === true || attempt.knownNotSent === true) &&
     !attempt.signature &&
     !attempt.batch &&
     !Object.keys(attempt.sent || {}).length,

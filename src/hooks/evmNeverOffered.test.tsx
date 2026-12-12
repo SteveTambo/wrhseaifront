@@ -92,7 +92,7 @@ it("offers recovery or safe cancellation when the wallet was never offered a pay
   expect(result.current.error).toBeNull();
 });
 
-it("does not offer cancellation without explicit unpaid transfer status", async () => {
+it("does not clear an attempt without complete unpaid transfer status", async () => {
   saveEvmAttempt({
     key: "unverified-payment",
     fingerprint: "current-cart",
@@ -110,8 +110,8 @@ it("does not offer cancellation without explicit unpaid transfer status", async 
   await act(async () => {
     allowed = await result.current.checkBeforeSwitch();
   });
-  expect(allowed).toBe(true);
-  expect(readEvmAttempt()).toBeNull();
+  expect(allowed).toBe(false);
+  expect(readEvmAttempt()?.key).toBe("unverified-payment");
 });
 
 it("keeps a quote that the chain already shows as paid", async () => {

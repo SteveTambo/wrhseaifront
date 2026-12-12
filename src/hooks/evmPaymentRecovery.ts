@@ -9,6 +9,7 @@ import { recordOrder } from "../api/storeApi";
 import { resetCart } from "../redux/cartReducer";
 import {
   clearEvmAttempt,
+  definitelyUnsentEvmAttempt,
   locallyUnsentEvmAttempt,
   readEvmAttempt,
   saveEvmAttempt,
@@ -32,28 +33,38 @@ export const isAbandonableEvmAttempt = async (attempt: EvmAttempt) => {
   try {
     const progress = await getEvmCheckoutStatus(attempt.intent);
     return (
-      Array.isArray(progress.legs) && !progress.legs.some((leg) => leg.paid)
+      progress.status === "expired" &&
+      progress.safeToReplace === true &&
+      progress.deferred !== true &&
+      Array.isArray(progress.legs) &&
+      progress.legs.length === attempt.intent.transfers.length &&
+      !progress.legs.some((leg) => leg.paid)
     );
   } catch {
     return false;
   }
 };
 
-/** True when the chain has not shown a payment, including when the read itself failed. */
+/** True only when a definitely-unsent attempt has an explicit, complete no-payment status. */
 export const quoteHasNoPayment = async (attempt: EvmAttempt) => {
+  if (!definitelyUnsentEvmAttempt(attempt)) return false;
   if (!attempt.intent) return true;
   try {
     const progress = await getEvmCheckoutStatus(attempt.intent);
     if (
+      progress.deferred === true ||
+      !Array.isArray(progress.legs) ||
+      progress.legs.length !== attempt.intent.transfers.length ||
       progress.status === "completed" ||
       progress.status === "confirming" ||
       progress.status === "underpaid" ||
+      (progress.status === "expired" && !progress.safeToReplace) ||
       progress.legs?.some((leg) => leg.paid)
     )
       return false;
-    return true;
+    return progress.status === "pending" || progress.safeToReplace === true;
   } catch {
-    return true;
+    return false;
   }
 };
 
@@ -69,7 +80,9 @@ export const isNeverOfferedEvmAttempt = async (attempt: EvmAttempt) => {
   try {
     const progress = await getEvmCheckoutStatus(attempt.intent);
     return (
-      Array.isArray(progress.legs) && !progress.legs.some((leg) => leg.paid)
+      Array.isArray(progress.legs) &&
+      progress.legs.length === attempt.intent.transfers.length &&
+      !progress.legs.some((leg) => leg.paid)
     );
   } catch {
     return false;

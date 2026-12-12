@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   AD_HEIGHT,
   AD_WIDTH,
@@ -6,6 +6,10 @@ import {
   uploadAdPhoto,
   validateSourceFile,
 } from "./adImage";
+
+vi.mock("../config", () => ({
+  config: { apiUrl: "https://api.wrhse.top/api" },
+}));
 
 describe("cropGeometry", () => {
   const frame = { frameW: 300, frameH: 355.5 };
@@ -73,26 +77,30 @@ describe("validateSourceFile", () => {
 });
 
 describe("uploadAdPhoto", () => {
-  it("returns the delivery URL, and an error message when Cloudinary refuses", async () => {
-    const ok = async () =>
-      new Response(
+  it("uploads through the authenticated WRHSE API and returns its delivery URL", async () => {
+    let requestUrl = "";
+    let requestInit: RequestInit | undefined;
+    const ok: typeof fetch = async (input, init) => {
+      requestUrl = String(input);
+      requestInit = init;
+      return new Response(
         JSON.stringify({
-          secure_url: "https://res.cloudinary.com/x/image/upload/v1/a.jpg",
+          imageUrl: "https://res.cloudinary.com/x/image/upload/v1/a.jpg",
         }),
         { status: 200 },
       );
-    expect(await uploadAdPhoto(new Blob(["x"]), ok)).toBe(
-      "https://res.cloudinary.com/x/image/upload/v1/a.jpg",
-    );
-    const refused = async () =>
-      new Response(
-        JSON.stringify({ error: { message: "Upload preset not found" } }),
-        {
-          status: 400,
-        },
-      );
-    await expect(uploadAdPhoto(new Blob(["x"]), refused)).rejects.toThrow(
-      "Upload preset not found",
-    );
+    };
+    expect(
+      await uploadAdPhoto(new Blob(["x"], { type: "image/jpeg" }), ok),
+    ).toBe("https://res.cloudinary.com/x/image/upload/v1/a.jpg");
+    expect(requestUrl).toContain("/images?purpose=advertising");
+    expect(requestInit?.credentials).toBe("include");
+    const refused: typeof fetch = async () =>
+      new Response(JSON.stringify({ error: { message: "Please sign in." } }), {
+        status: 401,
+      });
+    await expect(
+      uploadAdPhoto(new Blob(["x"], { type: "image/jpeg" }), refused),
+    ).rejects.toThrow("Please sign in.");
   });
 });

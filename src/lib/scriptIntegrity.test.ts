@@ -1,22 +1,12 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import {
-  CLOUDINARY_UPLOAD_WIDGET_INTEGRITY,
-  CLOUDINARY_UPLOAD_WIDGET_SCRIPT,
-  isAuthorizedScript,
-  prepareAuthorizedScript,
-} from "./scriptIntegrity";
+import { isAuthorizedScript } from "./scriptIntegrity";
 
 describe("script integrity", () => {
-  it("requires exact origin, integrity and anonymous CORS for Cloudinary", () => {
+  it("rejects the obsolete Cloudinary upload widget", () => {
     const script = document.createElement("script");
-    script.src = CLOUDINARY_UPLOAD_WIDGET_SCRIPT;
+    script.src = "https://upload-widget.cloudinary.com/global/all.js";
     expect(isAuthorizedScript(script, "https://www.wrhse.top")).toBe(false);
-
-    prepareAuthorizedScript(script, CLOUDINARY_UPLOAD_WIDGET_SCRIPT);
-    expect(script.integrity).toBe(CLOUDINARY_UPLOAD_WIDGET_INTEGRITY);
-    expect(script.crossOrigin).toBe("anonymous");
-    expect(isAuthorizedScript(script, "https://www.wrhse.top")).toBe(true);
   });
 
   it("allows first-party scripts and JSON-LD, but rejects arbitrary externals", () => {

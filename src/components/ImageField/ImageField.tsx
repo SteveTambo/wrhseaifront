@@ -1,9 +1,14 @@
-import { config } from "../../config";
 import { TextField } from "@mui/material";
 import UploadWidget from "../UploadWidget/UploadWidget";
 
-const CLOUD_NAME = config.cloudinaryCloudName;
-const UPLOAD_PRESET = config.cloudinaryUploadPreset;
+const PURPOSE_BY_FOLDER: Record<
+  string,
+  "category" | "store_logo" | "store_banner"
+> = {
+  "wrhse-categories": "category",
+  "wrhse-stores/logos": "store_logo",
+  "wrhse-stores/banners": "store_banner",
+};
 
 // Single-image field: paste a URL or upload through Cloudinary. Used for
 // store logo/banner and category images.
@@ -20,6 +25,7 @@ function ImageField({
   onChange: (value: string) => void;
   folder?: string;
 }) {
+  const uploadPurpose = PURPOSE_BY_FOLDER[folder || "wrhse-categories"];
   return (
     <div className="storeImageField">
       {label && <span className="storeImageFieldLabel">{label}</span>}
@@ -45,17 +51,8 @@ function ImageField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />
-        {UPLOAD_PRESET && (
-          <UploadWidget
-            uwConfig={{
-              multiple: false,
-              cloudName: CLOUD_NAME,
-              uploadPreset: UPLOAD_PRESET,
-              folder,
-              clientAllowedFormats: ["image"],
-            }}
-            onUpload={onChange}
-          />
+        {uploadPurpose && (
+          <UploadWidget purpose={uploadPurpose} onUpload={onChange} />
         )}
       </div>
       {helperText && <span className="fieldHint">{helperText}</span>}

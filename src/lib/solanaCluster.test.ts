@@ -49,52 +49,45 @@ describe("solanaCluster", () => {
 
   it("getSolanaClusterConfig returns correct configuration for devnet", async () => {
     vi.stubEnv("VITE_SOLANA_CLUSTER", "devnet");
-    vi.stubEnv("VITE_SOLANA_RPC", "");
+    vi.stubEnv("VITE_API_URL", "https://api.wrhse.top/api");
     vi.stubEnv("VITE_USDC_MINT_ADDRESS", "");
     const { getSolanaClusterConfig } = await import("./solanaCluster");
 
     const config = getSolanaClusterConfig();
     expect(config.cluster).toBe("devnet");
     expect(config.label).toBe("Devnet");
-    expect(config.rpc).toBe("https://api.devnet.solana.com");
+    expect(config.rpc).toBe("https://api.wrhse.top/api/solana/rpc");
     expect(config.usdcMint).toBe(
       "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
     );
     expect(config.explorerBase).toBe("https://solscan.io?cluster=devnet");
   });
 
-  it("getSolanaClusterConfig returns custom RPC and Mint if provided via env", async () => {
+  it("routes Solana RPC through the configured WRHSE API base", async () => {
     vi.stubEnv("VITE_SOLANA_CLUSTER", "mainnet");
-    vi.stubEnv("VITE_SOLANA_RPC", "https://custom.rpc");
+    vi.stubEnv("VITE_API_URL", "https://api.wrhse.top/api/");
+    vi.stubEnv("VITE_SOLANA_RPC", "https://legacy.example/secret-key");
     vi.stubEnv("VITE_USDC_MINT_ADDRESS", "custom-mint-address");
     const { getSolanaClusterConfig } = await import("./solanaCluster");
 
     const config = getSolanaClusterConfig();
     expect(config.cluster).toBe("mainnet");
     expect(config.label).toBe("Mainnet");
-    expect(config.rpc).toBe("https://custom.rpc");
+    expect(config.rpc).toBe("https://api.wrhse.top/api/solana/rpc");
+    expect(config.rpc).not.toContain("legacy.example");
     expect(config.usdcMint).toBe("custom-mint-address");
     expect(config.explorerBase).toBe("https://solscan.io");
   });
 
-  it("uses the matching Alchemy host for its WebSocket endpoint", async () => {
-    const { getSolanaWsEndpoint } = await import("./solanaCluster");
-    expect(
-      getSolanaWsEndpoint(
-        "https://solana-devnet.g.alchemy.com/v2/test-key?region=eu",
-      ),
-    ).toBe("wss://solana-devnet.streaming.alchemy.com/v2/test-key?region=eu");
-    expect(
-      getSolanaWsEndpoint("https://solana-mainnet.g.alchemy.com/v2/test-key"),
-    ).toBe("wss://solana-mainnet.streaming.alchemy.com/v2/test-key");
-  });
-
-  it("allows the Alchemy WebSocket endpoints used by the Solana RPC", async () => {
+  it("restricts CSP images to the Cloudinary delivery host", async () => {
     const { SECURITY_HEADERS } = await import("./securityHeaders.js");
     const policy = SECURITY_HEADERS["Content-Security-Policy"];
-    expect(policy).toContain("wss://solana-mainnet.g.alchemy.com");
-    expect(policy).toContain("wss://solana-devnet.g.alchemy.com");
-    expect(policy).toContain("wss://solana-mainnet.streaming.alchemy.com");
-    expect(policy).toContain("wss://solana-devnet.streaming.alchemy.com");
+    const imageDirective = policy
+      .split(";")
+      .map((directive) => directive.trim())
+      .find((directive) => directive.startsWith("img-src "));
+    expect(imageDirective).toBe(
+      "img-src 'self' data: blob: https://res.cloudinary.com",
+    );
   });
 });

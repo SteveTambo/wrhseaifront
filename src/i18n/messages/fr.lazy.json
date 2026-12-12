@@ -1368,7 +1368,7 @@
       "addProduct": "Ajouter un produit",
       "updateTheDetailsBelowChanges": "Mettez à jour les détails ci-dessous. Les modifications seront publiées dès l'enregistrement.",
       "addWhatShoppersNeedTo": "Indiquez les informations utiles aux acheteurs. Les photos apparaissent à droite.",
-      "imageUploadIsnTConfigured": "L'envoi d'images n'est pas encore configuré (VITE_CLOUDINARY_UPLOAD_PRESET manque). Vous pouvez enregistrer le produit sans photo et les ajouter ultérieurement.",
+      "imageUploadIsnTConfigured": "L'envoi d'images n'est pas encore configuré (service de téléversement côté serveur indisponible). Vous pouvez enregistrer le produit sans photo et les ajouter ultérieurement.",
       "afterPublishingPriceQuantityPhotos": "Après publication, vous pouvez modifier le prix, la réduction, la quantité, les photos, la description, les catégories et les moyens de paiement acceptés, ainsi que corriger le wallet d'un fournisseur en consignation. Pour changer les autres détails de l'annonce, supprimez-la et recréez-la.",
       "saveChanges": "Enregistrer les modifications",
       "savingProduct": "Enregistrement du produit…",
@@ -1568,7 +1568,7 @@
     },
     "storeProfileStatusNotices": {
       "renewNow": "Renouveler maintenant",
-      "imageUploadIsnTConfigured": "L'envoi d'images n'est pas encore configuré (VITE_CLOUDINARY_UPLOAD_PRESET manque). Vous pouvez tout de même coller des URL d'images ci-dessous.",
+      "imageUploadIsnTConfigured": "L'envoi d'images n'est pas encore configuré (service de téléversement côté serveur indisponible). Vous pouvez tout de même coller des URL d'images ci-dessous.",
       "yourPublicListingIsPaid": "Votre annonce publique est payée jusqu'au",
       "renewForAnotherYear": ". Renouvelez pour une année supplémentaire (",
       "usdcToStayOnThe": "USDC) afin de rester sur la marketplace. Après cette date, la boutique devient privée jusqu'au renouvellement.",

@@ -1,7 +1,6 @@
 import { IconBox } from "./ProductFormIcons";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
-import { config } from "../../config";
 import UploadWidget from "../../components/UploadWidget/UploadWidget";
 import type { Dispatch, SetStateAction } from "react";
 
@@ -9,9 +8,6 @@ import type { Dispatch, SetStateAction } from "react";
 // photo in the WRHSE card style. Its README holds the install steps.
 export const PHOTO_SKILL_URL =
   "https://github.com/SteveTambo/wrhseimageskill#readme";
-
-const CLOUD_NAME = config.cloudinaryCloudName;
-const UPLOAD_PRESET = config.cloudinaryUploadPreset;
 
 interface ProductFormMediaPanelProps {
   images: string[];
@@ -50,15 +46,9 @@ export default function ProductFormMediaPanel({
           </button>
         </div>
       ))}
-      {UPLOAD_PRESET && images.length < 2 && (
+      {images.length < 2 && (
         <UploadWidget
-          uwConfig={{
-            multiple: false,
-            cloudName: CLOUD_NAME,
-            uploadPreset: UPLOAD_PRESET,
-            folder: "wrhse-products",
-            clientAllowedFormats: ["image"],
-          }}
+          purpose="product"
           onUpload={(url: string) =>
             setImages((previous) => [...previous, url])
           }

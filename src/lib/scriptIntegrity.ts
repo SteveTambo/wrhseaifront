@@ -1,9 +1,3 @@
-export const CLOUDINARY_UPLOAD_WIDGET_SCRIPT =
-  "https://upload-widget.cloudinary.com/global/all.js";
-
-export const CLOUDINARY_UPLOAD_WIDGET_INTEGRITY =
-  "sha384-9+4CCPWUUXTFa6eWMlJsTPC3SzXygSyW/NAmK01Bs5KSDeuBlCAws1sGUbZWK2JA";
-
 export type AuthorizedScript = {
   src: string;
   integrity?: string;
@@ -12,12 +6,6 @@ export type AuthorizedScript = {
 };
 
 export const AUTHORIZED_SCRIPTS: readonly AuthorizedScript[] = [
-  {
-    src: CLOUDINARY_UPLOAD_WIDGET_SCRIPT,
-    integrity: CLOUDINARY_UPLOAD_WIDGET_INTEGRITY,
-    owner: "Cloudinary",
-    purpose: "Merchant image and advertising uploads",
-  },
   {
     src: "https://static.cloudflareinsights.com/",
     owner: "Cloudflare",
@@ -60,18 +48,6 @@ export function isAuthorizedScript(
     script.integrity === authorized.integrity &&
     script.crossOrigin === "anonymous"
   );
-}
-
-export function prepareAuthorizedScript(
-  script: HTMLScriptElement,
-  src: string,
-): boolean {
-  const authorized = AUTHORIZED_SCRIPTS.find((entry) => entry.src === src);
-  if (!authorized) return false;
-  script.src = authorized.src;
-  if (authorized.integrity) script.integrity = authorized.integrity;
-  script.crossOrigin = "anonymous";
-  return true;
 }
 
 export function startScriptIntegrityMonitor(): () => void {

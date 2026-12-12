@@ -1368,7 +1368,7 @@
       "addProduct": "Adicionar produto",
       "updateTheDetailsBelowChanges": "Atualize os detalhes abaixo. As alterações entram em vigor assim que você salva.",
       "addWhatShoppersNeedTo": "Adicione o que os compradores precisam saber. As fotos vão à direita.",
-      "imageUploadIsnTConfigured": "O upload da imagem ainda não está configurado (VITE_CLOUDINARY_UPLOAD_PRESET está faltando). Você ainda pode salvar um produto sem fotos e adicioná-lo posteriormente.",
+      "imageUploadIsnTConfigured": "O upload da imagem ainda não está configurado (serviço de envio no servidor não configurado). Você ainda pode salvar um produto sem fotos e adicioná-lo posteriormente.",
       "afterPublishingPriceQuantityPhotos": "Após a publicação, preço, desconto, quantidade, fotos, descrição, categorias e formas de pagamento aceitas podem mudar. Você também pode corrigir uma carteira de fornecedor em consignação. Exclua e recrie para alterar outros detalhes da listagem.",
       "saveChanges": "Salvar alterações",
       "savingProduct": "Salvando produto…",
@@ -1568,7 +1568,7 @@
     },
     "storeProfileStatusNotices": {
       "renewNow": "Renove agora",
-      "imageUploadIsnTConfigured": "O upload da imagem ainda não está configurado (VITE_CLOUDINARY_UPLOAD_PRESET está faltando). Você ainda pode colar URLs de imagens diretamente abaixo.",
+      "imageUploadIsnTConfigured": "O upload da imagem ainda não está configurado (serviço de envio no servidor não configurado). Você ainda pode colar URLs de imagens diretamente abaixo.",
       "yourPublicListingIsPaid": "Sua listagem pública é paga até",
       "renewForAnotherYear": ". Renovar por mais um ano (",
       "usdcToStayOnThe": "USDC) para permanecer no mercado. Após essa data a loja se torna privada até você renovar.",

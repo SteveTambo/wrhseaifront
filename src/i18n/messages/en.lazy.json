@@ -1368,7 +1368,7 @@
       "addProduct": "Add Product",
       "updateTheDetailsBelowChanges": "Update the details below. Changes go live as soon as you save.",
       "addWhatShoppersNeedTo": "Add what shoppers need to know. Photos go on the right.",
-      "imageUploadIsnTConfigured": "Image upload isn't configured yet (VITE_CLOUDINARY_UPLOAD_PRESET is missing). You can still save a product without photos and add them later.",
+      "imageUploadIsnTConfigured": "Image upload isn't configured yet (server-side image uploads are not configured). You can still save a product without photos and add them later.",
       "afterPublishingPriceQuantityPhotos": "After publishing, price, discount, quantity, photos, description, categories, and accepted payment methods can change. You can also correct a consignment supplier wallet. Delete and recreate to change other listing details.",
       "saveChanges": "Save Changes",
       "savingProduct": "Saving product…",
@@ -1568,7 +1568,7 @@
     },
     "storeProfileStatusNotices": {
       "renewNow": "Renew now",
-      "imageUploadIsnTConfigured": "Image upload isn't configured yet (VITE_CLOUDINARY_UPLOAD_PRESET is missing). You can still paste image URLs directly below.",
+      "imageUploadIsnTConfigured": "Image upload isn't configured yet (server-side image uploads are not configured). You can still paste image URLs directly below.",
       "yourPublicListingIsPaid": "Your public listing is paid until",
       "renewForAnotherYear": ". Renew for another year (",
       "usdcToStayOnThe": "USDC) to stay on the marketplace. After that date the store becomes private until you renew.",

@@ -1,4 +1,4 @@
-import { getSolanaClusterConfig, getSolanaWsEndpoint } from "./solanaCluster";
+import { getSolanaClusterConfig } from "./solanaCluster";
 
 // A confirmed-commitment connection to the configured RPC. @solana/web3.js
 // is imported here, on first use, rather than at the top of each payment
@@ -10,6 +10,5 @@ export async function createSolanaConnection() {
   const solanaRpc = getSolanaClusterConfig().rpc;
   return new Connection(solanaRpc, {
     commitment: "confirmed",
-    wsEndpoint: getSolanaWsEndpoint(solanaRpc),
   });
 }

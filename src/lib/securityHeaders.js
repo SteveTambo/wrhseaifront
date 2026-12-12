@@ -4,8 +4,7 @@
 // without the Worker; keep all three in sync.
 //
 // The CSP lists every external origin the app loads from. A new third-party
-// host needs adding here or it will be blocked in production. A wrong CSP
-// can break the wallet hand-off or the image upload widget.
+// host needs adding here or it will be blocked in production.
 export const SECURITY_HEADERS = /** @type {Record<string, string>} */ ({
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
@@ -14,7 +13,7 @@ export const SECURITY_HEADERS = /** @type {Record<string, string>} */ ({
     "camera=(self), geolocation=(), microphone=(), payment=(self)",
   "Content-Security-Policy": [
     "default-src 'self'",
-    "img-src 'self' data: blob: https:",
+    "img-src 'self' data: blob: https://res.cloudinary.com",
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self' data:",
     // upload-widget.cloudinary.com: the upload widget script (UploadWidget).

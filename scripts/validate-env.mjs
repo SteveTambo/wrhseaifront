@@ -33,11 +33,8 @@ const REQUIRED_VARS = [
   "VITE_CREATE_INTENT_URL",
   "VITE_PAYMENTS_API_URL",
   "VITE_SOLANA_CLUSTER",
-  "VITE_SOLANA_RPC",
   "VITE_USDC_MINT_ADDRESS",
   "VITE_PUBLIC_SITE_URL",
-  "VITE_CLOUDINARY_CLOUD_NAME",
-  "VITE_CLOUDINARY_UPLOAD_PRESET",
 ];
 if (
   mode === "production" &&
@@ -94,7 +91,6 @@ if (unset.length > 0) {
 const cluster = String(process.env.VITE_SOLANA_CLUSTER || "")
   .trim()
   .toLowerCase();
-const rpc = String(process.env.VITE_SOLANA_RPC || "").trim();
 const mint = String(process.env.VITE_USDC_MINT_ADDRESS || "").trim();
 const mainnetMint = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const devnetMint = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
@@ -104,27 +100,6 @@ const devnetMint = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
 if (!["mainnet", "devnet"].includes(cluster)) {
   console.error(
     `env validation (${envFile}): VITE_SOLANA_CLUSTER must be "mainnet" or "devnet".`,
-  );
-  process.exit(1);
-}
-
-if (!rpc.startsWith("https://")) {
-  console.error(
-    `env validation (${envFile}): VITE_SOLANA_RPC must be an HTTPS URL.`,
-  );
-  process.exit(1);
-}
-
-if (cluster === "mainnet" && /devnet|testnet/i.test(rpc)) {
-  console.error(
-    `env validation (${envFile}): VITE_SOLANA_CLUSTER=mainnet requires a mainnet HTTPS VITE_SOLANA_RPC URL.`,
-  );
-  process.exit(1);
-}
-
-if (cluster === "devnet" && /mainnet/i.test(rpc)) {
-  console.error(
-    `env validation (${envFile}): VITE_SOLANA_CLUSTER=devnet requires a devnet VITE_SOLANA_RPC URL.`,
   );
   process.exit(1);
 }

@@ -1368,7 +1368,7 @@
       "addProduct": "Produkt hinzufügen",
       "updateTheDetailsBelowChanges": "Aktualisieren Sie die Details unten. Änderungen werden wirksam, sobald Sie speichern.",
       "addWhatShoppersNeedTo": "Fügen Sie hinzu, was Käufer wissen müssen. Fotos folgen rechts.",
-      "imageUploadIsnTConfigured": "Der Bild-Upload ist noch nicht konfiguriert (VITE_CLOUDINARY_UPLOAD_PRESET fehlt). Sie können ein Produkt auch ohne Fotos speichern und später hinzufügen.",
+      "imageUploadIsnTConfigured": "Der Bild-Upload ist noch nicht konfiguriert (serverseitiger Bild-Upload nicht konfiguriert). Sie können ein Produkt auch ohne Fotos speichern und später hinzufügen.",
       "afterPublishingPriceQuantityPhotos": "Nach der Veröffentlichung können sich Preis, Rabatt, Menge, Fotos, Beschreibung, Kategorien und akzeptierte Zahlungsmethoden ändern. Sie können auch einen Konsignationslieferanten wallet korrigieren. Löschen und neu erstellen, um andere Eintragsdetails zu ändern.",
       "saveChanges": "Änderungen speichern",
       "savingProduct": "Produkt wird gespeichert…",
@@ -1568,7 +1568,7 @@
     },
     "storeProfileStatusNotices": {
       "renewNow": "Jetzt verlängern",
-      "imageUploadIsnTConfigured": "Der Bild-Upload ist noch nicht konfiguriert (VITE_CLOUDINARY_UPLOAD_PRESET fehlt). Sie können Bild-URLs weiterhin direkt unten einfügen.",
+      "imageUploadIsnTConfigured": "Der Bild-Upload ist noch nicht konfiguriert (serverseitiger Bild-Upload nicht konfiguriert). Sie können Bild-URLs weiterhin direkt unten einfügen.",
       "yourPublicListingIsPaid": "Ihr öffentlicher Eintrag ist bezahlt bis",
       "renewForAnotherYear": ". Um ein weiteres Jahr verlängern (",
       "usdcToStayOnThe": "USDC), um auf dem Markt zu bleiben. Nach diesem Datum wird der Shop privat, bis Sie ihn verlängern.",

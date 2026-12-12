@@ -1,5 +1,6 @@
 import i18n from "../i18n";
 import { config } from "../config";
+import { uploadMerchantImage } from "../api/imageUpload";
 
 // Cropping and uploading homepage advertising photos. The API accepts exactly
 // AD_WIDTH × AD_HEIGHT (wrhseapi lib/advertising.ts), so the browser cuts the
@@ -114,34 +115,17 @@ export function renderCrop(
   );
 }
 
-export const canUploadAdPhotos = (): boolean =>
-  Boolean(config.cloudinaryCloudName && config.cloudinaryUploadPreset);
+export const canUploadAdPhotos = (): boolean => Boolean(config.apiUrl);
 
-/** Uploads the cropped file to Cloudinary (unsigned) and returns its delivery URL. */
+/** Uploads the cropped file through the authenticated WRHSE API. */
 export async function uploadAdPhoto(
   blob: Blob,
   fetchImpl: typeof fetch = fetch,
 ): Promise<string> {
-  const form = new FormData();
-  form.append("file", blob);
-  form.append("upload_preset", config.cloudinaryUploadPreset);
-  const response = await fetchImpl(
-    `https://api.cloudinary.com/v1_1/${config.cloudinaryCloudName}/image/upload`,
-    { method: "POST", body: form },
-  );
-  const result: unknown = await response.json().catch(() => null);
-  const payload =
-    result && typeof result === "object"
-      ? (result as {
-          secure_url?: unknown;
-          error?: { message?: unknown };
-        })
-      : null;
-  if (!response.ok || typeof payload?.secure_url !== "string") {
-    throw new Error(
-      (typeof payload?.error?.message === "string" && payload.error.message) ||
-        i18n.t("ads.uploadFailed"),
-    );
+  try {
+    return await uploadMerchantImage(blob, "advertising", fetchImpl);
+  } catch (error) {
+    if (error instanceof Error && error.message) throw error;
+    throw new Error(i18n.t("ads.uploadFailed"));
   }
-  return payload.secure_url;
 }

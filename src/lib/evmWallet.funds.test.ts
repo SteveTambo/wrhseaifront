@@ -20,7 +20,8 @@ vi.mock("ethers", async (importOriginal) => {
   return { ...real, BrowserProvider, Contract };
 });
 
-import { checkEvmFunds, readEvmUsdcBalance } from "./evmWalletProvider";
+import { checkEvmFunds } from "./evmWalletProvider";
+import { readEvmUsdcBalance } from "./evmWalletBalance";
 
 const account = "0x1111111111111111111111111111111111111111";
 const token = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";

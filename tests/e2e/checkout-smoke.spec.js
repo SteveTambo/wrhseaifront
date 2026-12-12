@@ -38,32 +38,6 @@ for (const { loseResponse, scan, paymentMethod } of [
       // Fonts, analytics and remote images are irrelevant to this checkout.
       return route.abort();
     });
-    await page.routeWebSocket(
-      /^wss:\/\/solana-mainnet\.(?:g|streaming)\.alchemy\.com\//,
-      (socket) => {
-        socket.onMessage((message) => {
-          const request = JSON.parse(String(message));
-          socket.send(
-            JSON.stringify({
-              jsonrpc: "2.0",
-              id: request.id,
-              result: request.method === "signatureSubscribe" ? 1 : true,
-            }),
-          );
-          if (request.method === "signatureSubscribe")
-            socket.send(
-              JSON.stringify({
-                jsonrpc: "2.0",
-                method: "signatureNotification",
-                params: {
-                  subscription: 1,
-                  result: { context: { slot: 1 }, value: { err: null } },
-                },
-              }),
-            );
-        });
-      },
-    );
     if (!scan)
       await page.addInitScript((wallet) => {
         const provider = {
@@ -273,85 +247,82 @@ for (const { loseResponse, scan, paymentMethod } of [
       return route.abort();
     });
 
-    await page.route(
-      "https://solana-mainnet.g.alchemy.com/**",
-      async (route) => {
-        const body = route.request().postDataJSON?.() || {};
-        let result = null;
-        if (body.method === "sendTransaction") {
-          sends += 1;
-          if (loseResponse) return route.abort("failed");
-          result = SIGNATURE;
-        }
-        if (body.method === "getLatestBlockhash")
-          result = {
-            context: { slot: 1 },
-            value: { blockhash: BLOCKHASH, lastValidBlockHeight: 100 },
-          };
-        if (body.method === "getBlockHeight") result = 1;
-        if (body.method === "getSignaturesForAddress")
-          result = scanned
-            ? [
-                {
-                  signature: SIGNATURE,
-                  slot: 1,
-                  err: null,
-                  memo: null,
-                  blockTime: Math.floor(Date.now() / 1000),
-                  confirmationStatus: "confirmed",
-                },
-              ]
-            : [];
-        if (body.method === "getTransaction")
-          result = {
-            slot: 1,
-            blockTime: Math.floor(Date.now() / 1000),
-            meta: {
-              err: null,
-              fee: 5000,
-              preBalances: [100000],
-              postBalances: [95000],
-              innerInstructions: null,
-              logMessages: [],
-              preTokenBalances: [],
-              postTokenBalances: [],
-              rewards: [],
-            },
-            transaction: {
-              signatures: [SIGNATURE],
-              message: {
-                accountKeys: [WALLET],
-                header: {
-                  numRequiredSignatures: 1,
-                  numReadonlySignedAccounts: 0,
-                  numReadonlyUnsignedAccounts: 0,
-                },
-                instructions: [],
-                recentBlockhash: BLOCKHASH,
-              },
-            },
-          };
-        if (body.method === "getTokenAccountsByOwner")
-          result = { context: { slot: 1 }, value: [] };
-        if (body.method === "getSignatureStatuses") {
-          result = {
-            context: { slot: 1 },
-            value: [
+    await page.route("**/api/solana/rpc", async (route) => {
+      const body = route.request().postDataJSON?.() || {};
+      let result = null;
+      if (body.method === "sendTransaction") {
+        sends += 1;
+        if (loseResponse) return route.abort("failed");
+        result = SIGNATURE;
+      }
+      if (body.method === "getLatestBlockhash")
+        result = {
+          context: { slot: 1 },
+          value: { blockhash: BLOCKHASH, lastValidBlockHeight: 100 },
+        };
+      if (body.method === "getBlockHeight") result = 1;
+      if (body.method === "getSignaturesForAddress")
+        result = scanned
+          ? [
               {
-                confirmationStatus: "confirmed",
-                confirmations: 1,
+                signature: SIGNATURE,
+                slot: 1,
                 err: null,
+                memo: null,
+                blockTime: Math.floor(Date.now() / 1000),
+                confirmationStatus: "confirmed",
               },
-            ],
-          };
-        }
-        return route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({ jsonrpc: "2.0", id: body.id ?? 1, result }),
-        });
-      },
-    );
+            ]
+          : [];
+      if (body.method === "getTransaction")
+        result = {
+          slot: 1,
+          blockTime: Math.floor(Date.now() / 1000),
+          meta: {
+            err: null,
+            fee: 5000,
+            preBalances: [100000],
+            postBalances: [95000],
+            innerInstructions: null,
+            logMessages: [],
+            preTokenBalances: [],
+            postTokenBalances: [],
+            rewards: [],
+          },
+          transaction: {
+            signatures: [SIGNATURE],
+            message: {
+              accountKeys: [WALLET],
+              header: {
+                numRequiredSignatures: 1,
+                numReadonlySignedAccounts: 0,
+                numReadonlyUnsignedAccounts: 0,
+              },
+              instructions: [],
+              recentBlockhash: BLOCKHASH,
+            },
+          },
+        };
+      if (body.method === "getTokenAccountsByOwner")
+        result = { context: { slot: 1 }, value: [] };
+      if (body.method === "getSignatureStatuses") {
+        result = {
+          context: { slot: 1 },
+          value: [
+            {
+              confirmationStatus: "confirmed",
+              confirmations: 1,
+              err: null,
+            },
+          ],
+        };
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ jsonrpc: "2.0", id: body.id ?? 1, result }),
+      });
+    });
 
     await page.goto("/store/acme", { waitUntil: "domcontentloaded" });
     await expect(

@@ -20,6 +20,7 @@
     "settings": "Paramètres",
     "payments": "Paiements",
     "connectWallet": "Connecter un wallet",
+    "balanceUnavailable": "USDC indisponible",
     "searchProducts": "Rechercher des produits",
     "cartLabel": "Panier ({{count}} articles)",
     "closeMenu": "Fermer le menu",

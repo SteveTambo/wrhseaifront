@@ -20,6 +20,7 @@
     "settings": "Mipangilio",
     "payments": "Malipo",
     "connectWallet": "Unganisha Wallet",
+    "balanceUnavailable": "USDC haipatikani",
     "searchProducts": "Tafuta bidhaa",
     "cartLabel": "Kikapu (bidhaa {{count}})",
     "closeMenu": "Funga menyu",

@@ -20,6 +20,7 @@
     "settings": "Einstellungen",
     "payments": "Zahlungen",
     "connectWallet": "Verbinden Sie Wallet",
+    "balanceUnavailable": "USDC nicht verfügbar",
     "searchProducts": "Produkte suchen",
     "cartLabel": "Warenkorb ({{count}} Artikel)",
     "closeMenu": "Menü schließen",

@@ -1,5 +1,5 @@
-import { useCallback, useState } from "react";
-import { discoverEvmWallets } from "../../lib/evmWallet";
+import { useCallback, useEffect, useState } from "react";
+import { discoverEvmWallets, readEvmUsdcBalance } from "../../lib/evmWallet";
 import type { EvmWallet } from "../../lib/evmWallet";
 import { openExternal } from "../../lib/native";
 import { isMobileDevice } from "../../walletProviders";
@@ -8,6 +8,64 @@ import i18n from "../../i18n";
 
 export default function useNavbarMetaMask() {
   const [evmWalletAddress, setEvmWalletAddress] = useState<string | null>(null);
+  const [selectedWallet, setSelectedWallet] = useState<EvmWallet | null>(null);
+  const [evmUsdcBalance, setEvmUsdcBalance] = useState<number | null>(null);
+  const [evmUsdcBalanceLoading, setEvmUsdcBalanceLoading] = useState(false);
+
+  useEffect(() => {
+    if (!selectedWallet || !evmWalletAddress) {
+      setEvmUsdcBalance(null);
+      setEvmUsdcBalanceLoading(false);
+      return undefined;
+    }
+
+    let active = true;
+    const refreshBalance = async () => {
+      setEvmUsdcBalanceLoading(true);
+      try {
+        const balance = await readEvmUsdcBalance(
+          selectedWallet.provider,
+          evmWalletAddress,
+        );
+        if (active) setEvmUsdcBalance(balance);
+      } catch (error) {
+        console.error("Could not load MetaMask USDC balance.", error);
+        if (active) setEvmUsdcBalance(null);
+      } finally {
+        if (active) setEvmUsdcBalanceLoading(false);
+      }
+    };
+    const handleAccountsChanged = (accounts: unknown) => {
+      const address =
+        Array.isArray(accounts) &&
+        typeof accounts[0] === "string" &&
+        /^0x[0-9a-fA-F]{40}$/.test(accounts[0])
+          ? accounts[0]
+          : null;
+      if (!address) {
+        setSelectedWallet(null);
+        setEvmWalletAddress(null);
+        setEvmUsdcBalance(null);
+        setEvmUsdcBalanceLoading(false);
+        return;
+      }
+      setEvmWalletAddress(address);
+    };
+    const provider = selectedWallet.provider;
+    provider.on?.("accountsChanged", handleAccountsChanged);
+    provider.on?.("chainChanged", refreshBalance);
+    window.addEventListener("focus", refreshBalance);
+    void refreshBalance();
+
+    return () => {
+      active = false;
+      const removeListener = provider.removeListener ?? provider.off;
+      removeListener?.call(provider, "accountsChanged", handleAccountsChanged);
+      removeListener?.call(provider, "chainChanged", refreshBalance);
+      window.removeEventListener("focus", refreshBalance);
+    };
+  }, [evmWalletAddress, selectedWallet]);
+
   const connectMetaMask = useCallback(async (wallet?: EvmWallet) => {
     try {
       if (isMobileDevice()) return false;
@@ -27,7 +85,10 @@ export default function useNavbarMetaMask() {
         !/^0x[0-9a-fA-F]{40}$/.test(accounts[0])
       )
         throw new Error("MetaMask returned no EVM account.");
+      setSelectedWallet(selectedWallet);
       setEvmWalletAddress(accounts[0]);
+      setEvmUsdcBalance(null);
+      setEvmUsdcBalanceLoading(true);
       return true;
     } catch (error) {
       console.error(error);
@@ -36,5 +97,11 @@ export default function useNavbarMetaMask() {
     }
   }, []);
 
-  return { evmWalletAddress, connectMetaMask };
+  return {
+    evmWalletAddress,
+    evmWalletName: selectedWallet?.name ?? null,
+    evmUsdcBalance,
+    evmUsdcBalanceLoading,
+    connectMetaMask,
+  };
 }

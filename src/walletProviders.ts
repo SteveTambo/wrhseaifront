@@ -153,6 +153,11 @@ export function getStoredWalletId(): string | null {
   return localStore.get("walletProviderId") as string | null;
 }
 
+export function getStoredWalletName(): string | null {
+  const id = getStoredWalletId();
+  return id ? (WALLET_PROVIDERS[id as WalletId]?.name ?? null) : null;
+}
+
 // The address ties a person to an on-chain identity, so it is kept for the
 // tab only. The provider id (above) is enough to reconnect an extension
 // wallet silently in a new session. The one exception is the Android mobile

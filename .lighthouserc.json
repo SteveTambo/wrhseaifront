@@ -2,7 +2,10 @@
   "routes": [
     {
       "path": "/",
-      "marker": { "selector": ".home h1", "text": "WRHSE:" }
+      "marker": {
+        "selector": ".slider__editorPick",
+        "text": "Editor's pick"
+      }
     },
     {
       "path": "/area/cinema",

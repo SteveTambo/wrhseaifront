@@ -2,22 +2,13 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import NavbarActionControls from "./NavbarActionControls";
 
-vi.mock("./WalletButton", () => ({
-  default: function WalletButtonMock(props: {
-    onClick: () => void;
-    label: string;
-  }) {
-    return <button onClick={props.onClick}>{props.label}</button>;
-  },
-}));
 vi.mock("./AccountMenu", () => ({ default: () => null }));
 
 function makeProps() {
   return {
     handleWalletButtonClick: vi.fn(),
-    shownWalletAddress: null,
-    formatBalance: (value: number | null) => String(value),
-    usdcBalance: 5,
+    walletButtonLabel: "5 USDC",
+    connectedWalletName: "MetaMask",
     accountMenuRef: { current: null },
     accountTriggerRef: { current: null },
     isAuthenticated: false,
@@ -40,6 +31,14 @@ function makeProps() {
 }
 
 describe("NavbarActionControls", () => {
+  it("shows the connected wallet name as a badge beside the balance", () => {
+    render(<NavbarActionControls props={makeProps()} />);
+    expect(screen.getByText("MetaMask")).toHaveClass("walletBtnBadge");
+    expect(
+      screen.getByRole("button", { name: /5 USDC.*MetaMask/ }),
+    ).toBeInTheDocument();
+  });
+
   it("shows a hydration-safe cart count and toggles the drawer", () => {
     const props = makeProps();
     render(<NavbarActionControls props={props} />);

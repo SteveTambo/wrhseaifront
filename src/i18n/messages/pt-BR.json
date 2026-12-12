@@ -20,6 +20,7 @@
     "settings": "Configurações",
     "payments": "Pagamentos",
     "connectWallet": "Conectar carteira",
+    "balanceUnavailable": "USDC indisponível",
     "searchProducts": "Pesquisar produtos",
     "cartLabel": "Carrinho (itens {{count}})",
     "closeMenu": "Fechar menu",

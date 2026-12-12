@@ -25,9 +25,8 @@ interface MobileMenuProps {
   loggingOut: boolean;
   logoutPending: boolean;
   handleWalletButtonClick: () => void;
-  shownWalletAddress: string | null;
-  formatBalance: (balance: number | null) => string;
-  usdcBalance: number | null;
+  walletButtonLabel: string;
+  connectedWalletName: string | null;
   setOpen: Dispatch<SetStateAction<boolean>>;
   persistedStateReady: boolean;
   products: CartItem[];
@@ -109,9 +108,8 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
     loggingOut,
     logoutPending,
     handleWalletButtonClick,
-    shownWalletAddress,
-    formatBalance,
-    usdcBalance,
+    walletButtonLabel,
+    connectedWalletName,
     setOpen,
     persistedStateReady,
     products,
@@ -172,11 +170,8 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
         <div className="mobileMenuSection mobileMenuActions">
           <WalletButton
             onClick={handleWalletButtonClick}
-            label={
-              shownWalletAddress
-                ? `${formatBalance(usdcBalance)} USDC`
-                : t("nav.connectWallet")
-            }
+            label={walletButtonLabel}
+            walletName={connectedWalletName}
           />
           <button
             className="mobileMenuButton"

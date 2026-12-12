@@ -13,6 +13,7 @@ export {
   discoverEvmWallets,
   evmAccountOnChain,
   NothingSentError,
+  readEvmUsdcBalance,
   restoreEvmAccount,
   waitUntilWalletIdle,
 } from "./evmWalletProvider";

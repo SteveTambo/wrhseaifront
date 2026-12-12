@@ -13,11 +13,11 @@ export {
   discoverEvmWallets,
   evmAccountOnChain,
   NothingSentError,
-  readEvmUsdcBalance,
   restoreEvmAccount,
   waitUntilWalletIdle,
 } from "./evmWalletProvider";
 export type { EvmWallet } from "./evmWalletProvider";
+export { readEvmUsdcBalance } from "./evmWalletBalance";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 // How long to wait for one transfer to confirm, like followBatch's. Past it the payment is

@@ -12,14 +12,16 @@ vi.mock("./lib/mwaBridge", () => ({
   getMwaProvider: vi.fn(() => null),
 }));
 
-import { isMwaAvailable } from "./lib/mwaBridge";
+import { getMwaProvider, isMwaAvailable } from "./lib/mwaBridge";
 import {
+  getStoredWalletName,
   isMobileDevice,
   isMobileBrowser,
   metamaskBrowseUrl,
   phantomBrowseUrl,
   solflareBrowseUrl,
   listWalletProviders,
+  setStoredWalletId,
   WALLET_PROVIDERS,
   type WalletId,
 } from "./walletProviders";
@@ -76,6 +78,7 @@ const iphone = () =>
 const row = (id: WalletId) => listWalletProviders().find((w) => w.id === id);
 
 beforeEach(() => {
+  vi.clearAllMocks();
   vi.mocked(isMwaAvailable).mockReturnValue(false);
   delete injected.phantom;
   delete injected.solana;
@@ -229,5 +232,37 @@ describe("listWalletProviders on desktop", () => {
       expect(row(id)).toMatchObject({ installed: false, canOpenInApp: false });
       expect(WALLET_PROVIDERS[id].openInAppUrl?.()).toBeNull();
     }
+  });
+});
+
+describe("listWalletProviders with MWA", () => {
+  it("uses the native wallet option instead of injected wallets", () => {
+    vi.mocked(isMwaAvailable).mockReturnValue(true);
+
+    expect(listWalletProviders()).toMatchObject([
+      {
+        id: "mwa",
+        installed: false,
+        canOpenInApp: false,
+      },
+    ]);
+    expect(getMwaProvider).toHaveBeenCalledOnce();
+  });
+});
+
+describe("getStoredWalletName", () => {
+  afterEach(() => {
+    localStorage.removeItem("walletProviderId");
+  });
+
+  it("resolves supported ids and ignores unknown or missing ids", () => {
+    setStoredWalletId("phantom");
+    expect(getStoredWalletName()).toBe("Phantom");
+
+    setStoredWalletId("unknown");
+    expect(getStoredWalletName()).toBeNull();
+
+    localStorage.removeItem("walletProviderId");
+    expect(getStoredWalletName()).toBeNull();
   });
 });

@@ -59,6 +59,9 @@ describe("WalletDialog", () => {
     expect(option(/Phantom/)).toHaveTextContent("Detected");
     expect(option(/Solflare/)).toHaveTextContent("Open in Solflare");
     expect(option(/Solflare/)).toHaveTextContent("needs the app");
+    expect(
+      screen.getByText("Choose a wallet to connect to WRHSE."),
+    ).toBeVisible();
     await vi.waitFor(() =>
       expect(option(/MetaMask/)).toHaveTextContent("Detected"),
     );

@@ -15,30 +15,11 @@ export function buildSolscanTxUrl(signature: string): string {
   return url.toString();
 }
 
-export function getSolanaWsEndpoint(rpcUrl: string): string {
-  const url = new URL(rpcUrl);
-  url.protocol = "wss:";
-  // Alchemy hosts Solana JSON-RPC and PubSub separately. Switching only the
-  // scheme leaves signatureSubscribe on the HTTP hostname, which answers
-  // with JSON-RPC -32601 instead of opening the subscription stream.
-  if (url.hostname.endsWith(".g.alchemy.com")) {
-    url.hostname = url.hostname.replace(
-      /\.g\.alchemy\.com$/,
-      ".streaming.alchemy.com",
-    );
-  }
-  return url.toString();
-}
-
 export function getSolanaClusterConfig() {
   return {
     cluster: SOLANA_CLUSTER,
     label: SOLANA_CLUSTER_LABEL,
-    rpc:
-      config.solanaRpc ||
-      (SOLANA_CLUSTER === "mainnet"
-        ? "https://api.mainnet-beta.solana.com"
-        : "https://api.devnet.solana.com"),
+    rpc: config.solanaRpc,
     usdcMint:
       config.usdcMintAddress ||
       (SOLANA_CLUSTER === "mainnet"

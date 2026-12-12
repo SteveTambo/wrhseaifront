@@ -9,7 +9,7 @@ interface StoreProfileStatusNoticesProps {
   formatFeeDate: (value: string | null | undefined) => string;
   lapsedListing: boolean;
   store: { publicationLapsedAt?: string | null } | null;
-  uploadPresetConfigured: boolean;
+  uploadConfigured: boolean;
 }
 
 export default function StoreProfileStatusNotices({
@@ -25,7 +25,7 @@ export default function StoreProfileStatusNotices({
     formatFeeDate,
     lapsedListing,
     store,
-    uploadPresetConfigured,
+    uploadConfigured,
   } = props;
   return (
     <>
@@ -55,7 +55,7 @@ export default function StoreProfileStatusNotices({
           {t("merchant.storeProfileStatusNotices.usdcAnnualFeeItReturns")}
         </Alert>
       )}
-      {!uploadPresetConfigured && (
+      {!uploadConfigured && (
         <Alert severity="warning" sx={{ mb: 2 }}>
           {t("merchant.storeProfileStatusNotices.imageUploadIsnTConfigured")}
         </Alert>

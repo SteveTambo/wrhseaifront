@@ -10,8 +10,6 @@ import CinemaCancellationPanel from "./CinemaCancellationPanel";
 import ProductFormFields from "./ProductFormFields";
 import ProductFormMediaPanel from "./ProductFormMediaPanel";
 
-const UPLOAD_PRESET = config.cloudinaryUploadPreset;
-
 interface ProductFormEditorProps {
   isSubmitting: boolean;
   dirty: boolean;
@@ -106,7 +104,7 @@ export default function ProductFormEditor({
           </p>
         </div>
 
-        {!UPLOAD_PRESET && (
+        {!config.apiUrl && (
           <span className="warning">
             {t("merchant.productFormEditor.imageUploadIsnTConfigured")}
           </span>

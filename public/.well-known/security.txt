@@ -1,0 +1,4 @@
+Contact: https://www.wrhse.top/contact
+Canonical: https://www.wrhse.top/.well-known/security.txt
+Expires: 2027-11-30T23:59:59Z
+Preferred-Languages: en

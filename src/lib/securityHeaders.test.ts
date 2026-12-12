@@ -5,6 +5,19 @@ import {
 } from "./securityHeaders.js";
 
 describe("Content-Security-Policy", () => {
+  it("restricts images to first-party, inline data/blob, and Cloudinary", () => {
+    const response = applySecurityHeaders(new Response("page"));
+    const csp = response.headers.get("Content-Security-Policy") || "";
+    const imageDirective = csp
+      .split(";")
+      .map((directive) => directive.trim())
+      .find((directive) => directive.startsWith("img-src "));
+    expect(imageDirective).toBe(
+      "img-src 'self' data: blob: https://res.cloudinary.com",
+    );
+    expect(csp).toContain("style-src 'self' 'unsafe-inline'");
+  });
+
   it("allows the local Lighthouse API only when its server opts in", () => {
     const getPolicy = (allowLighthouseMockApi: boolean) => {
       const headers = new Map<string, string>();
@@ -39,6 +52,7 @@ describe("Content-Security-Policy", () => {
       .map((directive) => directive.trim())
       .find((directive) => directive.startsWith("connect-src "));
     expect(connect).toContain("https://*.g.alchemy.com");
+    expect(connect).toContain("wss://relay.walletconnect.org");
     expect(connect).toContain("wss://relay.walletconnect.org");
   });
 });

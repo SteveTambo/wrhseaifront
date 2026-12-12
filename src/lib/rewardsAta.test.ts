@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   connectionCreated: vi.fn(),
-  confirmTransaction: vi.fn(),
   createAtaInstruction: vi.fn(),
   ensureConnected: vi.fn(),
   getAccountInfo: vi.fn(),
@@ -10,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   getLatestBlockhash: vi.fn(),
   getStoredWalletId: vi.fn(),
   sendRawTransaction: vi.fn(),
+  getSignatureStatuses: vi.fn(),
   signTransaction: vi.fn(),
   tokenProgram: { value: "legacy-token-program" },
   token2022Program: { value: "token-2022-program" },
@@ -24,7 +24,6 @@ vi.mock("./solanaCluster", () => ({
     rpc: "https://solana.test",
     label: "Devnet",
   }),
-  getSolanaWsEndpoint: () => "wss://solana.test/streaming",
 }));
 vi.mock("@solana/web3.js", () => ({
   Connection: class {
@@ -34,7 +33,7 @@ vi.mock("@solana/web3.js", () => ({
     getAccountInfo = mocks.getAccountInfo;
     getLatestBlockhash = mocks.getLatestBlockhash;
     sendRawTransaction = mocks.sendRawTransaction;
-    confirmTransaction = mocks.confirmTransaction;
+    getSignatureStatuses = mocks.getSignatureStatuses;
   },
   PublicKey: class {
     value: string;
@@ -88,7 +87,9 @@ describe("createHbxTokenAccount", () => {
       async (transaction) => transaction,
     );
     mocks.sendRawTransaction.mockResolvedValue("ata-signature");
-    mocks.confirmTransaction.mockResolvedValue({ value: { err: null } });
+    mocks.getSignatureStatuses.mockResolvedValue({
+      value: [{ confirmationStatus: "confirmed", err: null }],
+    });
   });
 
   it("has the connected wallet pay for and sign its idempotent ATA creation", async () => {
@@ -102,10 +103,7 @@ describe("createHbxTokenAccount", () => {
     );
     expect(mocks.connectionCreated).toHaveBeenCalledWith(
       "https://solana.test",
-      {
-        commitment: "confirmed",
-        wsEndpoint: "wss://solana.test/streaming",
-      },
+      "confirmed",
     );
     expect(mocks.createAtaInstruction).toHaveBeenCalledWith(
       expect.objectContaining({ value: "wallet-address" }),
@@ -122,14 +120,9 @@ describe("createHbxTokenAccount", () => {
     );
     expect(mocks.signTransaction).toHaveBeenCalledTimes(1);
     expect(mocks.sendRawTransaction).toHaveBeenCalledTimes(1);
-    expect(mocks.confirmTransaction).toHaveBeenCalledWith(
-      {
-        signature: "ata-signature",
-        blockhash: "recent-blockhash",
-        lastValidBlockHeight: 77,
-      },
-      "confirmed",
-    );
+    expect(mocks.getSignatureStatuses).toHaveBeenCalledWith(["ata-signature"], {
+      searchTransactionHistory: true,
+    });
   });
 
   it("uses the mint's Token-2022 program when deriving and creating its ATA", async () => {

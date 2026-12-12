@@ -1,4 +1,4 @@
-import { getSolanaClusterConfig, getSolanaWsEndpoint } from "./solanaCluster";
+import { getSolanaClusterConfig } from "./solanaCluster";
 import i18n from "../i18n";
 import { ensureConnected, getStoredWalletId } from "../walletProviders";
 
@@ -30,10 +30,7 @@ export async function createHbxTokenAccount(
   const owner = new PublicKey(walletAddress);
   const mint = new PublicKey(mintAddress);
   const rpc = getSolanaClusterConfig().rpc;
-  const connection = new Connection(rpc, {
-    commitment: "confirmed",
-    wsEndpoint: getSolanaWsEndpoint(rpc),
-  });
+  const connection = new Connection(rpc, "confirmed");
   const mintAccount = await connection.getAccountInfo(mint, "confirmed");
   if (!mintAccount) {
     throw new Error(
@@ -69,12 +66,21 @@ export async function createHbxTokenAccount(
     skipPreflight: false,
     maxRetries: 3,
   });
-  const confirmation = await connection.confirmTransaction(
-    { signature, ...latest },
-    "confirmed",
-  );
-  if (confirmation.value.err) {
-    throw new Error(i18n.t("ui.rewardsAta.hbxTokenAccountCreationDid"));
+  for (let attempt = 0; attempt < 16; attempt += 1) {
+    const confirmation = await connection.getSignatureStatuses([signature], {
+      searchTransactionHistory: true,
+    });
+    const status = confirmation.value[0];
+    if (status?.err) {
+      throw new Error(i18n.t("ui.rewardsAta.hbxTokenAccountCreationDid"));
+    }
+    if (
+      status?.confirmationStatus === "confirmed" ||
+      status?.confirmationStatus === "finalized"
+    ) {
+      return signature;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  return signature;
+  throw new Error(i18n.t("ui.rewardsAta.hbxTokenAccountCreationDid"));
 }

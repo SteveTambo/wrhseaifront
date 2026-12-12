@@ -20,8 +20,6 @@ import useStoreProfileQrCode from "./useStoreProfileQrCode";
 import type { StoreArea } from "./storeProfileActionTypes";
 import "../../components/ReportModal/ReportModal.scss";
 
-const UPLOAD_PRESET = config.cloudinaryUploadPreset;
-
 interface StoreProfileFormProps {
   onSaved?: (store: StoreProfile) => void;
   hideIntro?: boolean;
@@ -111,7 +109,7 @@ export default function StoreProfileForm({
         paidUntil: presentation.paidUntil,
         formatFeeDate,
         lapsedListing: presentation.lapsedListing,
-        uploadPresetConfigured: Boolean(UPLOAD_PRESET),
+        uploadConfigured: Boolean(config.apiUrl),
         profileTab,
         setProfileTab,
         handleSubmit: actions.handleSubmit,

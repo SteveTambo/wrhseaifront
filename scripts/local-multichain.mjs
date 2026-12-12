@@ -198,7 +198,6 @@ try {
     VITE_PAYMENTS_API_URL: "http://localhost:1338/api",
     VITE_PUBLIC_SITE_URL: "http://localhost:5173",
     VITE_SOLANA_CLUSTER: "devnet",
-    VITE_SOLANA_RPC: "https://api.devnet.solana.com",
     VITE_SENTRY_DSN: "",
     VITE_LOCAL_EVM_WALLET: "true",
     VITE_EVM_CHECKOUT: "true",

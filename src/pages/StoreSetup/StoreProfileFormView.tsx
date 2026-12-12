@@ -28,7 +28,7 @@ interface StoreProfileFormViewProps {
   paidUntil: string | null;
   formatFeeDate: (value: string | null | undefined) => string;
   lapsedListing: boolean;
-  uploadPresetConfigured: boolean;
+  uploadConfigured: boolean;
   profileTab: "details" | "areas";
   setProfileTab: (tab: "details" | "areas") => void;
   handleSubmit: FormEventHandler<HTMLFormElement>;
@@ -113,7 +113,7 @@ export default function StoreProfileFormView({
     paidUntil,
     formatFeeDate,
     lapsedListing,
-    uploadPresetConfigured,
+    uploadConfigured,
     profileTab,
     setProfileTab,
     handleSubmit,
@@ -157,7 +157,7 @@ export default function StoreProfileFormView({
             formatFeeDate,
             lapsedListing,
             store,
-            uploadPresetConfigured,
+            uploadConfigured,
           }}
         />
 

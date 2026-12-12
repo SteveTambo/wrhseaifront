@@ -27,9 +27,25 @@ async function filesIn(directory) {
 }
 
 const files = await filesIn(assetsDir);
-const mainCss = linkedStylesheets(
-  await readFile(join(dist, "index.html"), "utf8"),
+const javascript = await Promise.all(
+  files
+    .filter((file) => file.path.endsWith(".js"))
+    .map((file) => readFile(file.path, "utf8")),
 );
+const html = await readFile(join(dist, "index.html"), "utf8");
+if (
+  [...javascript, html].some((source) =>
+    /VITE_SOLANA_RPC|solana-(?:mainnet|devnet)\.g\.alchemy\.com\/v2\//i.test(
+      source,
+    ),
+  )
+) {
+  console.error(
+    "Browser bundles must not contain Solana RPC environment values or keyed RPC endpoints.",
+  );
+  process.exit(1);
+}
+const mainCss = linkedStylesheets(html);
 const { summary, failures } = evaluateBudgets({ files, mainCss });
 
 console.log(`Bundle sizes: ${summary.join("; ")}`);

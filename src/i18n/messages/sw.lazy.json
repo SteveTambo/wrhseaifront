@@ -1368,7 +1368,7 @@
       "addProduct": "Ongeza Bidhaa",
       "updateTheDetailsBelowChanges": "Sasisha maelezo hapa chini. Mabadiliko yanaonekana mara tu unapohifadhi.",
       "addWhatShoppersNeedTo": "Weka kile wanunuzi wanachohitaji kujua. Picha ziko upande wa kulia.",
-      "imageUploadIsnTConfigured": "Upakiaji wa picha haujawekwa bado (VITE_CLOUDINARY_UPLOAD_PRESET haipo). Bado unaweza kuhifadhi bidhaa bila picha na kuziongeza baadaye.",
+      "imageUploadIsnTConfigured": "Upakiaji wa picha haujawekwa bado (upakiaji wa picha upande wa seva haujawekwa). Bado unaweza kuhifadhi bidhaa bila picha na kuziongeza baadaye.",
       "afterPublishingPriceQuantityPhotos": "Baada ya kuchapisha, unaweza kubadilisha bei, punguzo, idadi, picha, maelezo, kategoria na njia za malipo zinazokubaliwa. Unaweza pia kurekebisha wallet ya msambazaji wa bidhaa ya dhamana. Futa kisha uunde upya ili kubadilisha maelezo mengine ya tangazo.",
       "saveChanges": "Hifadhi Mabadiliko",
       "savingProduct": "Inahifadhi bidhaa…",
@@ -1568,7 +1568,7 @@
     },
     "storeProfileStatusNotices": {
       "renewNow": "Fanya upya sasa",
-      "imageUploadIsnTConfigured": "Upakiaji wa picha haujawekwa bado (VITE_CLOUDINARY_UPLOAD_PRESET haipo). Bado unaweza kubandika URL za picha moja kwa moja hapa chini.",
+      "imageUploadIsnTConfigured": "Upakiaji wa picha haujawekwa bado (upakiaji wa picha upande wa seva haujawekwa). Bado unaweza kubandika URL za picha moja kwa moja hapa chini.",
       "yourPublicListingIsPaid": "Orodha yako ya hadharani imelipiwa hadi",
       "renewForAnotherYear": ". Fanya upya kwa mwaka mwingine (",
       "usdcToStayOnThe": "USDC) ili ubaki sokoni. Baada ya tarehe hiyo duka litakuwa la faragha hadi ufanye upya.",

@@ -7,6 +7,7 @@ import NavbarOverlays from "./NavbarOverlays";
 import useNavbarController from "./useNavbarController";
 import useNavbarMetaMask from "./useNavbarMetaMask";
 import { tapFeedback } from "../../lib/native";
+import { getStoredWalletName } from "../../walletProviders";
 import "./Navbar.scss";
 
 // The mobile menu lists Contact and Analytics after the info pages; on desktop
@@ -20,7 +21,13 @@ function withSupportLinks(links: { to: string; label: string }[]) {
 }
 
 export default function Navbar() {
-  const { evmWalletAddress, connectMetaMask } = useNavbarMetaMask();
+  const {
+    evmWalletAddress,
+    evmWalletName,
+    evmUsdcBalance,
+    evmUsdcBalanceLoading,
+    connectMetaMask,
+  } = useNavbarMetaMask();
   const {
     menuOpen,
     menuTriggerRef,
@@ -68,10 +75,27 @@ export default function Navbar() {
     openSearch,
     handleAccountIconClick,
     handleLogout,
-    handleWalletButtonClick,
+    handleWalletButtonClick: handleSolanaWalletButtonClick,
     formatBalance,
     setMenuOpen,
   } = useNavbarController();
+  const walletButtonLabel = evmWalletAddress
+    ? evmUsdcBalanceLoading
+      ? `${formatBalance(null)} USDC`
+      : evmUsdcBalance !== null
+        ? `${formatBalance(evmUsdcBalance)} USDC`
+        : i18n.t("nav.balanceUnavailable")
+    : walletAddress
+      ? `${formatBalance(usdcBalance)} USDC`
+      : i18n.t("nav.connectWallet");
+  const connectedWalletName = evmWalletAddress
+    ? (evmWalletName ?? "MetaMask")
+    : walletAddress
+      ? getStoredWalletName()
+      : null;
+  const handleWalletButtonClick = evmWalletAddress
+    ? () => setWalletModalOpen(true)
+    : handleSolanaWalletButtonClick;
 
   return (
     <div className={`navbar${scrolled ? " navbarScrolled" : ""}`} ref={navRef}>
@@ -86,9 +110,8 @@ export default function Navbar() {
             loggingOut,
             logoutPending,
             handleWalletButtonClick,
-            shownWalletAddress: walletAddress,
-            formatBalance,
-            usdcBalance,
+            walletButtonLabel,
+            connectedWalletName,
             setOpen: setCartOpen,
             persistedStateReady,
             products,
@@ -121,9 +144,8 @@ export default function Navbar() {
         <NavbarActionControls
           props={{
             handleWalletButtonClick,
-            shownWalletAddress: walletAddress,
-            formatBalance,
-            usdcBalance,
+            walletButtonLabel,
+            connectedWalletName,
             accountMenuRef,
             accountTriggerRef,
             isAuthenticated,

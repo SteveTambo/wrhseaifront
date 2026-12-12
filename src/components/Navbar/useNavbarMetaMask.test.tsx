@@ -1,18 +1,25 @@
 import type { PropsWithChildren } from "react";
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAppStore } from "../../redux/store";
 import type { CartItem } from "../../redux/cartReducer";
 
-const { discoverEvmWallets, openExternal } = vi.hoisted(() => ({
-  discoverEvmWallets: vi.fn(),
-  openExternal: vi.fn(),
+const { discoverEvmWallets, openExternal, readEvmUsdcBalance } = vi.hoisted(
+  () => ({
+    discoverEvmWallets: vi.fn(),
+    openExternal: vi.fn(),
+    readEvmUsdcBalance: vi.fn(),
+  }),
+);
+vi.mock("../../lib/evmWallet", () => ({
+  discoverEvmWallets,
+  readEvmUsdcBalance,
 }));
-vi.mock("../../lib/evmWallet", () => ({ discoverEvmWallets }));
 vi.mock("../../lib/native", () => ({ openExternal }));
 
 import useNavbarMetaMask from "./useNavbarMetaMask";
+import type { EvmWallet } from "../../lib/evmWallet";
 
 const cartItem: CartItem = {
   id: 1,
@@ -41,7 +48,9 @@ function setUserAgent(userAgent: string) {
 
 afterEach(() => {
   Reflect.deleteProperty(navigator, "userAgent");
-  openExternal.mockClear();
+  discoverEvmWallets.mockReset();
+  openExternal.mockReset();
+  readEvmUsdcBalance.mockReset();
 });
 
 describe("useNavbarMetaMask", () => {
@@ -76,5 +85,47 @@ describe("useNavbarMetaMask", () => {
     });
 
     expect(openExternal).toHaveBeenCalledWith("https://metamask.io/download/");
+  });
+
+  it("loads the connected wallet's USDC balance and refreshes on network change", async () => {
+    setUserAgent(
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    );
+    const address = "0x1111111111111111111111111111111111111111";
+    const listeners: Record<string, (...args: unknown[]) => void> = {};
+    const provider = {
+      request: vi.fn(
+        async ({ method }: { method: string; params?: unknown[] }) =>
+          method === "eth_requestAccounts" ? [address] : null,
+      ),
+      on: vi.fn((event: string, handler: (...args: unknown[]) => void) => {
+        listeners[event] = handler;
+      }),
+      removeListener: vi.fn(),
+    };
+    const wallet: EvmWallet = {
+      id: "metamask",
+      name: "MetaMask",
+      brand: "metamask",
+      provider,
+    };
+    discoverEvmWallets.mockResolvedValue([wallet]);
+    readEvmUsdcBalance.mockResolvedValueOnce(12.5).mockResolvedValueOnce(13);
+
+    const { result } = renderHook(() => useNavbarMetaMask(), {
+      wrapper: makeWrapper([]),
+    });
+
+    await act(async () => {
+      expect(await result.current.connectMetaMask()).toBe(true);
+    });
+    await waitFor(() => expect(result.current.evmUsdcBalance).toBe(12.5));
+    expect(result.current.evmWalletName).toBe("MetaMask");
+
+    await act(async () => {
+      listeners.chainChanged?.();
+    });
+    await waitFor(() => expect(result.current.evmUsdcBalance).toBe(13));
+    expect(readEvmUsdcBalance).toHaveBeenCalledTimes(2);
   });
 });

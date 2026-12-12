@@ -20,10 +20,37 @@ vi.mock("ethers", async (importOriginal) => {
   return { ...real, BrowserProvider, Contract };
 });
 
-import { checkEvmFunds } from "./evmWalletProvider";
+import { checkEvmFunds, readEvmUsdcBalance } from "./evmWalletProvider";
 
 const account = "0x1111111111111111111111111111111111111111";
 const token = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+
+describe("readEvmUsdcBalance", () => {
+  it("uses the connected network's token decimals", async () => {
+    const provider = {
+      request: vi.fn(
+        async ({ method, params }: { method: string; params?: unknown[] }) => {
+          if (method === "eth_chainId") return "0x13b2";
+          const data = (params?.[0] as { data: string }).data;
+          return data === "0x313ce567" ? "0x12" : "0xde0b6b3a7640000";
+        },
+      ),
+    };
+
+    await expect(readEvmUsdcBalance(provider, account)).resolves.toBe(1);
+    expect(provider.request).toHaveBeenCalledWith({ method: "eth_chainId" });
+    expect(provider.request).toHaveBeenCalledTimes(3);
+  });
+
+  it("returns null without a contract call on unsupported networks", async () => {
+    const provider = {
+      request: vi.fn(async () => "0x539"),
+    };
+
+    await expect(readEvmUsdcBalance(provider, account)).resolves.toBeNull();
+    expect(provider.request).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe("checkEvmFunds gas copy", () => {
   beforeEach(() => {

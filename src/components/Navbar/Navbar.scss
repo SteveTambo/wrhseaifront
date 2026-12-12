@@ -12,6 +12,20 @@
   background: var(--color-nav-surface);
   border-bottom: 1px solid var(--color-nav-border);
 
+  .walletBtnBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 7px;
+    border: 1px solid var(--color-status-on-line-strong);
+    border-radius: 999px;
+    background: var(--color-status-on-button);
+    color: var(--color-paper);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
   // Fill the status-bar strip with the navbar background (edge-to-edge).
   padding-top: var(--sat);
   padding-left: var(--sal);
@@ -215,6 +229,10 @@
         flex-shrink: 0;
 
         .walletBtn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
           background-color: var(--color-ink);
           color: var(--color-paper);
           border: none;
@@ -1226,6 +1244,10 @@
       }
 
       .walletBtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
         background-color: var(--color-ink);
         color: var(--color-paper);
         border: none;
@@ -1274,6 +1296,11 @@
           font-size: 12px;
           padding: 6px 10px;
         }
+      }
+
+      .walletBtnBadge {
+        padding: 3px 5px;
+        font-size: 9px;
       }
     }
   }

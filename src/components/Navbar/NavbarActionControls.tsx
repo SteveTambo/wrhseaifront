@@ -11,9 +11,8 @@ import type { CartItem } from "../../redux/cartReducer";
 
 interface NavbarActionControlsProps {
   handleWalletButtonClick: () => void;
-  shownWalletAddress: string | null;
-  formatBalance: (balance: number | null) => string;
-  usdcBalance: number | null;
+  walletButtonLabel: string;
+  connectedWalletName: string | null;
   accountMenuRef: RefObject<HTMLDivElement | null>;
   accountTriggerRef: RefObject<HTMLButtonElement | null>;
   isAuthenticated: boolean;
@@ -44,9 +43,8 @@ export default function NavbarActionControls({
 }) {
   const {
     handleWalletButtonClick,
-    shownWalletAddress,
-    formatBalance,
-    usdcBalance,
+    walletButtonLabel,
+    connectedWalletName,
     accountMenuRef,
     accountTriggerRef,
     isAuthenticated,
@@ -73,11 +71,8 @@ export default function NavbarActionControls({
       <div className="icons">
         <WalletButton
           onClick={handleWalletButtonClick}
-          label={
-            shownWalletAddress
-              ? `${formatBalance(usdcBalance)} USDC`
-              : t("nav.connectWallet")
-          }
+          label={walletButtonLabel}
+          walletName={connectedWalletName}
         />
         <AccountMenu
           props={{

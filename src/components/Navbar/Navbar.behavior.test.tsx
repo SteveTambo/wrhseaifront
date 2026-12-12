@@ -21,6 +21,20 @@ const mocks = vi.hoisted(() => ({
   detectCountry: vi.fn(),
   logout: vi.fn(),
   showToast: vi.fn(),
+  connectWallet: vi.fn(),
+  disconnectWallet: vi.fn(),
+  clearEvmWallet: vi.fn(),
+  connectMetaMask: vi.fn(),
+  evmWalletAddress: null as string | null,
+  solanaWalletAddress: null as string | null,
+  discoverEvmWallets: vi.fn(async () => [
+    {
+      id: "metamask",
+      name: "MetaMask",
+      brand: "metamask",
+      provider: { request: vi.fn() },
+    },
+  ]),
 }));
 
 vi.mock("../../api/marketplaceApi", () => ({ fetchAreas: mocks.fetchAreas }));
@@ -30,16 +44,37 @@ vi.mock("../../lib/detectCountry", () => ({
 }));
 vi.mock("../../api/authApi", () => ({ logout: mocks.logout }));
 vi.mock("../../lib/toastStore", () => ({ showToast: mocks.showToast }));
+vi.mock("../../lib/evmWallet", () => ({
+  discoverEvmWallets: mocks.discoverEvmWallets,
+}));
 vi.mock("../../hooks/useWalletConnection", () => ({
   default: () => ({
-    walletAddress: null,
+    walletAddress: mocks.solanaWalletAddress,
     usdcBalance: null,
-    connectWallet: vi.fn(),
-    disconnectWallet: vi.fn(),
+    connectWallet: mocks.connectWallet,
+    disconnectWallet: mocks.disconnectWallet,
+  }),
+}));
+vi.mock("./useNavbarMetaMask", () => ({
+  default: () => ({
+    evmWalletAddress: mocks.evmWalletAddress,
+    evmWalletName: mocks.evmWalletAddress ? "MetaMask" : null,
+    evmUsdcBalance: null,
+    evmUsdcBalanceLoading: false,
+    connectMetaMask: mocks.connectMetaMask,
+    clearEvmWallet: mocks.clearEvmWallet,
   }),
 }));
 vi.mock("../../walletProviders", () => ({
-  listWalletProviders: () => [],
+  listWalletProviders: () => [
+    {
+      id: "phantom",
+      name: "Phantom",
+      icon: "/phantom.png",
+      installed: true,
+      canOpenInApp: false,
+    },
+  ],
   isMobileDevice: () => false,
 }));
 vi.mock("../../hooks/useBackButton", () => ({ default: () => {} }));
@@ -88,6 +123,19 @@ describe("Navbar actions", () => {
       email: "saved@example.com",
     });
     mocks.detectCountry.mockResolvedValue("ke");
+    mocks.connectWallet.mockResolvedValue(true);
+    mocks.disconnectWallet.mockResolvedValue(undefined);
+    mocks.connectMetaMask.mockResolvedValue(true);
+    mocks.evmWalletAddress = null;
+    mocks.solanaWalletAddress = null;
+    mocks.discoverEvmWallets.mockResolvedValue([
+      {
+        id: "metamask",
+        name: "MetaMask",
+        brand: "metamask",
+        provider: { request: vi.fn() },
+      },
+    ]);
   });
 
   it("opens search from the navbar", async () => {
@@ -111,6 +159,41 @@ describe("Navbar actions", () => {
     });
     fireEvent.click(buttons[0]);
     expect(await screen.findByText("Connect a wallet")).toBeVisible();
+  });
+
+  it("clears MetaMask state after connecting Phantom", async () => {
+    mocks.evmWalletAddress = "0x1111111111111111111111111111111111111111";
+    renderNavbar();
+    fireEvent.click(
+      (await screen.findAllByRole("button", { name: /MetaMask/ }))[0],
+    );
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(
+      await within(dialog).findByRole("button", { name: /Phantom/ }),
+    );
+
+    await waitFor(() => {
+      expect(mocks.connectWallet).toHaveBeenCalledWith("phantom");
+      expect(mocks.clearEvmWallet).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("disconnects the Solana wallet after connecting MetaMask", async () => {
+    mocks.evmWalletAddress = "0x1111111111111111111111111111111111111111";
+    mocks.solanaWalletAddress = "solana-address";
+    renderNavbar();
+    fireEvent.click(
+      (await screen.findAllByRole("button", { name: /MetaMask/ }))[0],
+    );
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(
+      await within(dialog).findByRole("button", { name: /MetaMask/ }),
+    );
+
+    await waitFor(() => {
+      expect(mocks.connectMetaMask).toHaveBeenCalled();
+      expect(mocks.disconnectWallet).toHaveBeenCalledOnce();
+    });
   });
 
   it("restores page scrolling and focus when Escape closes the mobile menu", async () => {

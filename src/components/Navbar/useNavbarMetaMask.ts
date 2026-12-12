@@ -12,6 +12,13 @@ export default function useNavbarMetaMask() {
   const [evmUsdcBalance, setEvmUsdcBalance] = useState<number | null>(null);
   const [evmUsdcBalanceLoading, setEvmUsdcBalanceLoading] = useState(false);
 
+  const clearEvmWallet = useCallback(() => {
+    setSelectedWallet(null);
+    setEvmWalletAddress(null);
+    setEvmUsdcBalance(null);
+    setEvmUsdcBalanceLoading(false);
+  }, []);
+
   useEffect(() => {
     if (!selectedWallet || !evmWalletAddress) {
       setEvmUsdcBalance(null);
@@ -103,5 +110,6 @@ export default function useNavbarMetaMask() {
     evmUsdcBalance,
     evmUsdcBalanceLoading,
     connectMetaMask,
+    clearEvmWallet,
   };
 }

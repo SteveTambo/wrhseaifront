@@ -160,6 +160,7 @@ export default function useNavbarController() {
     walletAddress: shownWalletAddress,
     usdcBalance,
     connectWallet,
+    disconnectWallet,
     location,
     countryCode,
     flagFailed,

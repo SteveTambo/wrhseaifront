@@ -128,4 +128,36 @@ describe("useNavbarMetaMask", () => {
     await waitFor(() => expect(result.current.evmUsdcBalance).toBe(13));
     expect(readEvmUsdcBalance).toHaveBeenCalledTimes(2);
   });
+
+  it("clears the active EVM wallet when switching to another wallet", async () => {
+    setUserAgent(
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    );
+    const address = "0x1111111111111111111111111111111111111111";
+    discoverEvmWallets.mockResolvedValue([
+      {
+        id: "metamask",
+        name: "MetaMask",
+        brand: "metamask",
+        provider: {
+          request: vi.fn(async () => [address]),
+        },
+      },
+    ]);
+    const { result } = renderHook(() => useNavbarMetaMask(), {
+      wrapper: makeWrapper([]),
+    });
+
+    await act(async () => {
+      expect(await result.current.connectMetaMask()).toBe(true);
+    });
+    expect(result.current.evmWalletAddress).toBe(address);
+
+    act(() => result.current.clearEvmWallet());
+
+    expect(result.current.evmWalletAddress).toBeNull();
+    expect(result.current.evmWalletName).toBeNull();
+    expect(result.current.evmUsdcBalance).toBeNull();
+    expect(result.current.evmUsdcBalanceLoading).toBe(false);
+  });
 });

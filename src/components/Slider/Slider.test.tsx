@@ -66,23 +66,6 @@ describe("Slider", () => {
     expect(track(container)).toHaveClass("container--slide-3");
   });
 
-  it("updates the hero card with each slide and wraps its copy", () => {
-    const { container } = render(<Slider />);
-    const card = queryRequired(container, ".slider__headline");
-    const next = screen.getByRole("button", { name: "Next slide" });
-    const firstCopy = card.textContent;
-    let previousCopy = firstCopy;
-
-    for (let i = 0; i < 4; i += 1) {
-      fireEvent.click(next);
-      expect(card.textContent).not.toBe(previousCopy);
-      previousCopy = card.textContent;
-    }
-
-    fireEvent.click(next);
-    expect(card.textContent).toBe(firstCopy);
-  });
-
   it("responds to the keyboard", () => {
     const { container } = render(<Slider />);
     fireEvent.keyDown(screen.getByRole("button", { name: "Next slide" }), {

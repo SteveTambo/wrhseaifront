@@ -358,25 +358,6 @@ describe("EVM replacement attempt recovery", () => {
     expect(mocks.post).toHaveBeenCalledTimes(2);
     expect(mocks.send).toHaveBeenCalledTimes(2);
   });
-  it("does not replace a legacy attempt that may have been sent", async () => {
-    mocks.status.mockImplementation(async () =>
-      mocks.send.mock.calls.length ? settled : pendingStatus([]),
-    );
-    saveEvmAttempt({
-      key: "legacy-attempt",
-      fingerprint: "an older cart",
-      request: {},
-      intent,
-    });
-    const { result } = renderHook(() => useEvmPaymentFlow());
-    await waitFor(() => expect(mocks.status).toHaveBeenCalled());
-    await act(async () => {});
-    await act(() => result.current.pay(props));
-    expect(result.current.completedOrder).toBeNull();
-    expect(readEvmAttempt()?.key).toBe("legacy-attempt");
-    expect(mocks.post).not.toHaveBeenCalled();
-    expect(mocks.send).not.toHaveBeenCalled();
-  });
 });
 
 it("rejects taken seats before payment and lets an edited cart start a fresh attempt", async () => {

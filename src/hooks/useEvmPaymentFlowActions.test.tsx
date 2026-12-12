@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { evmIntentSchema } from "../api/multichainApi";
-import { saveEvmAttempt } from "../lib/evmPending";
+import { readEvmAttempt, saveEvmAttempt } from "../lib/evmPending";
 
 const mocks = vi.hoisted(() => ({
   post: vi.fn(),
@@ -189,6 +189,33 @@ describe("EVM payment flow actions", () => {
     });
     expect(allowed).toBe(false);
     expect(mocks.post).not.toHaveBeenCalled();
+  });
+
+  it("does not replace a legacy attempt that may have been sent", async () => {
+    mocks.status.mockImplementation(async () =>
+      mocks.send.mock.calls.length
+        ? settled
+        : {
+            success: false,
+            status: "pending",
+            safeToReplace: false,
+            legs: [],
+          },
+    );
+    saveEvmAttempt({
+      key: "legacy-attempt",
+      fingerprint: "an older cart",
+      request: {},
+      intent,
+    });
+    const { result } = renderHook(() => useEvmPaymentFlow());
+    await waitFor(() => expect(mocks.status).toHaveBeenCalled());
+    await act(async () => {});
+    await act(() => result.current.pay(props));
+    expect(result.current.completedOrder).toBeNull();
+    expect(readEvmAttempt()?.key).toBe("legacy-attempt");
+    expect(mocks.post).not.toHaveBeenCalled();
+    expect(mocks.send).not.toHaveBeenCalled();
   });
 
   it("reset clears the visible payment error and stage", async () => {

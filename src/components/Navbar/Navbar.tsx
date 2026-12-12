@@ -10,6 +10,42 @@ import { tapFeedback } from "../../lib/native";
 import { getStoredWalletName } from "../../walletProviders";
 import "./Navbar.scss";
 
+function getWalletButtonPresentation({
+  evmWalletAddress,
+  evmWalletName,
+  evmUsdcBalance,
+  evmUsdcBalanceLoading,
+  walletAddress,
+  usdcBalance,
+  formatBalance,
+}: {
+  evmWalletAddress: string | null;
+  evmWalletName: string | null;
+  evmUsdcBalance: number | null;
+  evmUsdcBalanceLoading: boolean;
+  walletAddress: string | null;
+  usdcBalance: number | null;
+  formatBalance: (balance: number | null | undefined) => string;
+}) {
+  let walletButtonLabel = i18n.t("nav.connectWallet");
+  if (evmWalletAddress) {
+    if (evmUsdcBalanceLoading)
+      walletButtonLabel = `${formatBalance(null)} USDC`;
+    else if (evmUsdcBalance !== null)
+      walletButtonLabel = `${formatBalance(evmUsdcBalance)} USDC`;
+    else walletButtonLabel = i18n.t("nav.balanceUnavailable");
+  } else if (walletAddress) {
+    walletButtonLabel = `${formatBalance(usdcBalance)} USDC`;
+  }
+
+  const connectedWalletName = evmWalletAddress
+    ? (evmWalletName ?? "MetaMask")
+    : walletAddress
+      ? getStoredWalletName()
+      : null;
+  return { walletButtonLabel, connectedWalletName };
+}
+
 // The mobile menu lists Contact and Analytics after the info pages; on desktop
 // they are separate navbar items (DesktopNavLinks).
 function withSupportLinks(links: { to: string; label: string }[]) {
@@ -20,27 +56,26 @@ function withSupportLinks(links: { to: string; label: string }[]) {
   ];
 }
 
-export default function Navbar() {
-  const {
-    evmWalletAddress,
-    evmWalletName,
-    evmUsdcBalance,
-    evmUsdcBalanceLoading,
-    connectMetaMask,
-  } = useNavbarMetaMask();
+type NavbarController = ReturnType<typeof useNavbarController>;
+
+function NavbarContent({
+  controller,
+  evmWalletAddress,
+  walletButtonLabel,
+  connectedWalletName,
+}: {
+  controller: NavbarController;
+  evmWalletAddress: string | null;
+  walletButtonLabel: string;
+  connectedWalletName: string | null;
+}) {
   const {
     menuOpen,
     menuTriggerRef,
     accountTriggerRef,
     accountMenuRef,
     persistedStateReady,
-    cartOpen,
     setCartOpen,
-    searchOpen,
-    closeSearch,
-    walletModalOpen,
-    walletDialogLoaded,
-    setWalletModalOpen,
     accountMenuOpen,
     setAccountMenuOpen,
     areasMenuOpen,
@@ -54,9 +89,6 @@ export default function Navbar() {
     products,
     isAuthenticated,
     currentUser,
-    walletAddress,
-    usdcBalance,
-    connectWallet,
     location,
     countryCode,
     flagFailed,
@@ -65,8 +97,6 @@ export default function Navbar() {
     areasFailed,
     areasLoading,
     refetchAreas,
-    scrolled,
-    navRef,
     infoLinks,
     closeMobileMenu,
     closeAreasMenu,
@@ -75,110 +105,121 @@ export default function Navbar() {
     openSearch,
     handleAccountIconClick,
     handleLogout,
-    handleWalletButtonClick: handleSolanaWalletButtonClick,
-    formatBalance,
     setMenuOpen,
-  } = useNavbarController();
-  const walletButtonLabel = evmWalletAddress
-    ? evmUsdcBalanceLoading
-      ? `${formatBalance(null)} USDC`
-      : evmUsdcBalance !== null
-        ? `${formatBalance(evmUsdcBalance)} USDC`
-        : i18n.t("nav.balanceUnavailable")
-    : walletAddress
-      ? `${formatBalance(usdcBalance)} USDC`
-      : i18n.t("nav.connectWallet");
-  const connectedWalletName = evmWalletAddress
-    ? (evmWalletName ?? "MetaMask")
-    : walletAddress
-      ? getStoredWalletName()
-      : null;
+  } = controller;
   const handleWalletButtonClick = evmWalletAddress
-    ? () => setWalletModalOpen(true)
-    : handleSolanaWalletButtonClick;
+    ? () => controller.setWalletModalOpen(true)
+    : controller.handleWalletButtonClick;
 
   return (
-    <div className={`navbar${scrolled ? " navbarScrolled" : ""}`} ref={navRef}>
-      <div className="wrapper">
-        <MobileMenu
-          props={{
-            menuOpen,
-            closeMobileMenu,
-            isAuthenticated,
-            currentUser,
-            handleLogout,
-            loggingOut,
-            logoutPending,
-            handleWalletButtonClick,
-            walletButtonLabel,
-            connectedWalletName,
-            setOpen: setCartOpen,
-            persistedStateReady,
-            products,
-            location,
-            infoLinks: withSupportLinks(infoLinks),
-          }}
-        />
-        <DesktopNavLinks
-          props={{
-            countryCode,
-            flagFailed,
-            setFlagFailed,
-            areasMenuRef,
-            areasMenuOpen,
-            setAreasMenuOpen,
-            setInfoMenuOpen,
-            setAccountMenuOpen,
-            areas,
-            areasLoading,
-            areasFailed,
-            refetchAreas,
-            closeAreasMenu,
-            infoMenuRef,
-            infoMenuOpen,
-            infoLinks,
-            closeInfoMenu,
-          }}
-        />{" "}
-        <NavbarBrand />
-        <NavbarActionControls
-          props={{
-            handleWalletButtonClick,
-            walletButtonLabel,
-            connectedWalletName,
-            accountMenuRef,
-            accountTriggerRef,
-            isAuthenticated,
-            currentUser,
-            accountMenuOpen,
-            handleAccountIconClick,
-            loggingOut,
-            logoutPending,
-            handleLogout,
-            closeAccountMenu,
-            openSearch,
-            setOpen: setCartOpen,
-            persistedStateReady,
-            products,
-            menuOpen,
-            menuTriggerRef,
-            setMenuOpen,
-            tapFeedback,
-          }}
-        />
-      </div>
+    <div className="wrapper">
+      <MobileMenu
+        props={{
+          menuOpen,
+          closeMobileMenu,
+          isAuthenticated,
+          currentUser,
+          handleLogout,
+          loggingOut,
+          logoutPending,
+          handleWalletButtonClick,
+          walletButtonLabel,
+          connectedWalletName,
+          setOpen: setCartOpen,
+          persistedStateReady,
+          products,
+          location,
+          infoLinks: withSupportLinks(infoLinks),
+        }}
+      />
+      <DesktopNavLinks
+        props={{
+          countryCode,
+          flagFailed,
+          setFlagFailed,
+          areasMenuRef,
+          areasMenuOpen,
+          setAreasMenuOpen,
+          setInfoMenuOpen,
+          setAccountMenuOpen,
+          areas,
+          areasLoading,
+          areasFailed,
+          refetchAreas,
+          closeAreasMenu,
+          infoMenuRef,
+          infoMenuOpen,
+          infoLinks,
+          closeInfoMenu,
+        }}
+      />{" "}
+      <NavbarBrand />
+      <NavbarActionControls
+        props={{
+          handleWalletButtonClick,
+          walletButtonLabel,
+          connectedWalletName,
+          accountMenuRef,
+          accountTriggerRef,
+          isAuthenticated,
+          currentUser,
+          accountMenuOpen,
+          handleAccountIconClick,
+          loggingOut,
+          logoutPending,
+          handleLogout,
+          closeAccountMenu,
+          openSearch,
+          setOpen: setCartOpen,
+          persistedStateReady,
+          products,
+          menuOpen,
+          menuTriggerRef,
+          setMenuOpen,
+          tapFeedback,
+        }}
+      />
+    </div>
+  );
+}
+
+export default function Navbar() {
+  const evmWallet = useNavbarMetaMask();
+  const controller = useNavbarController();
+  const { walletButtonLabel, connectedWalletName } =
+    getWalletButtonPresentation({
+      evmWalletAddress: evmWallet.evmWalletAddress,
+      evmWalletName: evmWallet.evmWalletName,
+      evmUsdcBalance: evmWallet.evmUsdcBalance,
+      evmUsdcBalanceLoading: evmWallet.evmUsdcBalanceLoading,
+      walletAddress: controller.walletAddress,
+      usdcBalance: controller.usdcBalance,
+      formatBalance: controller.formatBalance,
+    });
+
+  return (
+    <div
+      className={`navbar${controller.scrolled ? " navbarScrolled" : ""}`}
+      ref={controller.navRef}
+    >
+      <NavbarContent
+        controller={controller}
+        evmWalletAddress={evmWallet.evmWalletAddress}
+        walletButtonLabel={walletButtonLabel}
+        connectedWalletName={connectedWalletName}
+      />
       <NavbarOverlays
-        cartOpen={cartOpen}
-        setCartOpen={setCartOpen}
-        searchOpen={searchOpen}
-        closeSearch={closeSearch}
-        areas={areas}
-        walletDialogLoaded={walletDialogLoaded}
-        walletModalOpen={walletModalOpen}
-        setWalletModalOpen={setWalletModalOpen}
-        connectWallet={connectWallet}
-        connectMetaMask={connectMetaMask}
-        evmWalletAddress={evmWalletAddress}
+        cartOpen={controller.cartOpen}
+        setCartOpen={controller.setCartOpen}
+        searchOpen={controller.searchOpen}
+        closeSearch={controller.closeSearch}
+        areas={controller.areas}
+        walletDialogLoaded={controller.walletDialogLoaded}
+        walletModalOpen={controller.walletModalOpen}
+        setWalletModalOpen={controller.setWalletModalOpen}
+        connectWallet={controller.connectWallet}
+        connectMetaMask={evmWallet.connectMetaMask}
+        evmWalletAddress={evmWallet.evmWalletAddress}
       />
     </div>
   );

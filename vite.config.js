@@ -28,6 +28,79 @@ function buyerAgentMockApi() {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = new URL(req.url || "/", "http://localhost");
+        if (req.method === "GET" && url.pathname === "/api/country") {
+          res.setHeader("Content-Type", "application/json; charset=utf-8");
+          res.setHeader("Cache-Control", "no-store");
+          res.statusCode = 200;
+          res.end(JSON.stringify({ country_code: "KE" }));
+          return;
+        }
+
+        if (req.method === "GET" && url.pathname === "/api/products") {
+          res.setHeader("Content-Type", "application/json; charset=utf-8");
+          res.setHeader("Cache-Control", "no-store");
+          res.statusCode = 200;
+          res.end(
+            JSON.stringify({
+              data:
+                url.searchParams.get("type") === "featured" &&
+                url.searchParams.has("buyerCountry")
+                  ? []
+                  : [
+                      {
+                        id: 1,
+                        title: "Handwoven Everyday Tote",
+                        price: 18,
+                        img: "/img/hero-1-800.webp",
+                        tenantSlug: "nia-studio",
+                        acceptedPaymentMethods: ["USDC"],
+                      },
+                      {
+                        id: 2,
+                        title: "Studio Linen Overshirt",
+                        price: 42,
+                        img: "/img/hero-2-800.webp",
+                        tenantSlug: "moyo-atelier",
+                        acceptedPaymentMethods: ["USDC"],
+                      },
+                      {
+                        id: 3,
+                        title: "Botanical Body Ritual",
+                        price: 24,
+                        img: "/img/hero-3-800.webp",
+                        tenantSlug: "kivu-beauty",
+                        acceptedPaymentMethods: ["USDC"],
+                      },
+                      {
+                        id: 4,
+                        title: "Small-Batch Roasted Coffee",
+                        price: 16,
+                        img: "/img/hero-4-800.webp",
+                        tenantSlug: "soko-roasters",
+                        acceptedPaymentMethods: ["USDC"],
+                      },
+                      {
+                        id: 5,
+                        title: "Sculpted Gold Hoops",
+                        price: 28,
+                        img: "/img/hero-5-800.webp",
+                        tenantSlug: "zuri-jewels",
+                        acceptedPaymentMethods: ["USDC"],
+                      },
+                      {
+                        id: 6,
+                        title: "Limited Edition Art Print",
+                        price: 20,
+                        img: "/img/hero-1-800.webp",
+                        tenantSlug: "nuru-works",
+                        acceptedPaymentMethods: ["USDC"],
+                      },
+                    ],
+            }),
+          );
+          return;
+        }
+
         if (!url.pathname.startsWith("/api/buyer-agent-keys")) return next();
 
         res.setHeader("Content-Type", "application/json; charset=utf-8");

@@ -65,9 +65,9 @@ export function getRouteMeta(url) {
   const normalized = pathname.replace(/\/+$/, "") || "/";
 
   const meta = {
-    title: "Marketplace & Merchant Tools on Solana · WRHSE",
+    title: "Independent brands and direct USDC payments · WRHSE",
     description:
-      "Shop independent brands and manage a WRHSE store, products and orders. Connect scoped AI agents; pay in USDC from your own Solana wallet.",
+      "Discover independent fashion, beauty, food and other products on WRHSE. Shop from independent stores and pay merchants directly with USDC.",
     canonical: "https://www.wrhse.top" + normalized,
     robots: "index,follow",
     noindex: false,

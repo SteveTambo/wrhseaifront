@@ -4,7 +4,8 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import * as reactQuery from "@tanstack/react-query";
 import type { UseQueryOptions } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import FeaturedProducts from "./FeaturedProducts";
+import FeaturedProducts, { fetchFeaturedProducts } from "./FeaturedProducts";
+import { fetchProducts } from "../../api/marketplaceApi";
 
 type QueryOptions = UseQueryOptions<
   unknown,
@@ -142,46 +143,84 @@ describe("FeaturedProducts country", () => {
     expect(later?.enabled).toBe(true);
     expect(later?.queryKey.at(-1)).toBe("US");
   });
-});
 
-describe("FeaturedProducts lazy loading", () => {
-  it("holds its request until the row nears the viewport", async () => {
-    const calls = spyOnUseQuery();
-    let notify: IntersectionObserverCallback | undefined;
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        observe() {}
-        disconnect() {}
-      },
-    );
-    vi.stubGlobal(
-      "IntersectionObserver",
-      class {
-        constructor(callback: IntersectionObserverCallback) {
-          notify = callback;
-        }
-        observe() {}
-        disconnect() {}
-      },
-    );
-    render(
-      <FeaturedProducts
-        title="Events"
-        description="Row"
-        query={{ eventStage: "any" }}
-      />,
-    );
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(calls.every((call) => call.enabled === false)).toBe(true);
+  describe("FeaturedProducts global fallback", () => {
+    it("loads the global featured feed when the country feed is empty", async () => {
+      vi.mocked(fetchProducts)
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([
+          {
+            id: 1,
+            title: "Global featured item",
+            price: 10,
+          },
+        ]);
 
-    await act(async () =>
-      notify?.(
-        [{ isIntersecting: true }] as IntersectionObserverEntry[],
-        {} as IntersectionObserver,
-      ),
-    );
-    await waitFor(() => expect(calls.at(-1)?.enabled).toBe(true));
-    vi.unstubAllGlobals();
+      const products = await fetchFeaturedProducts(
+        { type: "featured" },
+        "US",
+        true,
+      );
+
+      expect(products).toEqual([
+        {
+          id: 1,
+          title: "Global featured item",
+          price: 10,
+        },
+      ]);
+      expect(fetchProducts).toHaveBeenNthCalledWith(1, {
+        type: "featured",
+        buyerCountry: "US",
+        pageSize: 12,
+      });
+      expect(fetchProducts).toHaveBeenNthCalledWith(2, {
+        type: "featured",
+        globalOnly: "true",
+        pageSize: 12,
+      });
+    });
+  });
+
+  describe("FeaturedProducts lazy loading", () => {
+    it("holds its request until the row nears the viewport", async () => {
+      const calls = spyOnUseQuery();
+      let notify: IntersectionObserverCallback | undefined;
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          observe() {}
+          disconnect() {}
+        },
+      );
+      vi.stubGlobal(
+        "IntersectionObserver",
+        class {
+          constructor(callback: IntersectionObserverCallback) {
+            notify = callback;
+          }
+          observe() {}
+          disconnect() {}
+        },
+      );
+      render(
+        <FeaturedProducts
+          title="Events"
+          description="Row"
+          query={{ eventStage: "any" }}
+        />,
+      );
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(calls.every((call) => call.enabled === false)).toBe(true);
+
+      await act(async () =>
+        notify?.(
+          [{ isIntersecting: true }] as IntersectionObserverEntry[],
+          {} as IntersectionObserver,
+        ),
+      );
+      await waitFor(() => expect(calls.at(-1)?.enabled).toBe(true));
+      vi.unstubAllGlobals();
+    });
   });
 });

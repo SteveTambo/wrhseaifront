@@ -40,6 +40,7 @@ interface FeaturedProductsProps {
   eyebrow?: string;
   browseHref?: string;
   browseLabel?: string;
+  fallbackToGlobal?: boolean;
 }
 
 interface FeaturedProductsContentProps {
@@ -48,6 +49,21 @@ interface FeaturedProductsContentProps {
   data: FeaturedProduct[] | undefined;
   title: string;
   query: Record<string, string>;
+}
+
+export async function fetchFeaturedProducts(
+  query: Record<string, string>,
+  buyerCountry: string | undefined,
+  fallbackToGlobal: boolean,
+) {
+  const products = await fetchProducts({
+    ...query,
+    buyerCountry,
+    pageSize: 12,
+  });
+  if (fallbackToGlobal && products.length === 0 && buyerCountry !== undefined)
+    return fetchProducts({ ...query, globalOnly: "true", pageSize: 12 });
+  return products;
 }
 
 const FeaturedProductCards = ({
@@ -132,6 +148,7 @@ const FeaturedProducts = ({
   eyebrow,
   browseHref,
   browseLabel,
+  fallbackToGlobal = false,
 }: FeaturedProductsProps) => {
   const { t } = useTranslation();
   // The row only shows what this buyer's country can be sold to, as the area
@@ -174,7 +191,7 @@ const FeaturedProducts = ({
   }, [nearView]);
   const productsQuery = useQuery({
     queryKey: ["products", "featured", query, buyerCountry],
-    queryFn: () => fetchProducts({ ...query, buyerCountry, pageSize: 12 }),
+    queryFn: () => fetchFeaturedProducts(query, buyerCountry, fallbackToGlobal),
     enabled: nearView && buyerCountry !== undefined,
     retry: false,
   });

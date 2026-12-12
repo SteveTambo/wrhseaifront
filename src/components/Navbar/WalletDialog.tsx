@@ -61,11 +61,18 @@ export default function WalletDialog({
       busy={connectingId !== null}
       onClose={onClose}
       aria-labelledby="walletModalTitle"
+      aria-describedby="walletModalDescription"
       slotProps={{ paper: { className: "walletModal" } }}
     >
       <div className="walletModalHeader">
-        <span id="walletModalTitle">{t("walletDialog.title")}</span>
+        <div className="walletModalHeading">
+          <span id="walletModalTitle">{t("walletDialog.title")}</span>
+          <span className="walletModalSubtitle" id="walletModalDescription">
+            {t("walletDialog.subtitle")}
+          </span>
+        </div>
         <button
+          type="button"
           className="walletModalClose"
           onClick={() => onClose()}
           aria-label={t("walletDialog.close")}
@@ -90,11 +97,13 @@ export default function WalletDialog({
               }
             }}
           >
-            <img src={w.icon} alt={w.name} className="walletIcon" />
+            <img src={w.icon} alt="" className="walletIcon" />
             <span>
               {connectingId === w.id ? t("walletDialog.connecting") : w.name}
             </span>
-            <span className={`walletStatus ${w.installed ? "installed" : ""}`}>
+            <span
+              className={`walletStatus${w.installed ? " installed" : w.canOpenInApp ? " openInApp" : ""}`}
+            >
               {w.installed
                 ? t("walletDialog.detected")
                 : w.canOpenInApp
@@ -136,7 +145,7 @@ export default function WalletDialog({
                 : "MetaMask"}
             </span>
             <span
-              className={`walletStatus${metaMaskWallet ? " installed" : ""}`}
+              className={`walletStatus${metaMaskWallet ? " installed" : canOpenMetaMaskInApp ? " openInApp" : ""}`}
             >
               {evmWalletAddress
                 ? `${evmWalletAddress.slice(0, 6)}…${evmWalletAddress.slice(-4)}`

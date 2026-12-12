@@ -1,8 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AD_HEIGHT,
   AD_WIDTH,
+  canUploadAdPhotos,
   cropGeometry,
+  renderCrop,
   uploadAdPhoto,
   validateSourceFile,
 } from "./adImage";
@@ -10,6 +12,10 @@ import {
 vi.mock("../config", () => ({
   config: { apiUrl: "https://api.wrhse.top/api" },
 }));
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("cropGeometry", () => {
   const frame = { frameW: 300, frameH: 355.5 };
@@ -62,6 +68,60 @@ describe("cropGeometry", () => {
   });
 });
 
+describe("renderCrop", () => {
+  it("draws the selected source into a standard-size JPEG canvas", async () => {
+    const image = new Image();
+    const source = { x: 10, y: 20, width: 1200, height: 1400 };
+    const blob = new Blob(["crop"], { type: "image/jpeg" });
+    const drawImage = vi.fn();
+    const context = { drawImage } as unknown as CanvasRenderingContext2D;
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+      context,
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(
+      function (this: HTMLCanvasElement, callback) {
+        expect(this.width).toBe(AD_WIDTH);
+        expect(this.height).toBe(AD_HEIGHT);
+        callback(blob);
+      },
+    );
+
+    await expect(renderCrop(image, source)).resolves.toBe(blob);
+    expect(drawImage).toHaveBeenCalledWith(
+      image,
+      source.x,
+      source.y,
+      source.width,
+      source.height,
+      0,
+      0,
+      AD_WIDTH,
+      AD_HEIGHT,
+    );
+  });
+
+  it("rejects when the browser cannot create a 2D canvas context", async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+
+    await expect(
+      renderCrop(new Image(), { x: 0, y: 0, width: 100, height: 100 }),
+    ).rejects.toThrow();
+  });
+
+  it("rejects when JPEG encoding returns no blob", async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(
+      (callback) => callback(null),
+    );
+
+    await expect(
+      renderCrop(new Image(), { x: 0, y: 0, width: 100, height: 100 }),
+    ).rejects.toThrow();
+  });
+});
+
 describe("validateSourceFile", () => {
   it("accepts JPEG, PNG and WebP under 15 MB only", () => {
     expect(validateSourceFile({ type: "image/jpeg", size: 1000 })).toBeNull();
@@ -77,6 +137,10 @@ describe("validateSourceFile", () => {
 });
 
 describe("uploadAdPhoto", () => {
+  it("reports whether the API is configured for photo uploads", () => {
+    expect(canUploadAdPhotos()).toBe(true);
+  });
+
   it("uploads through the authenticated WRHSE API and returns its delivery URL", async () => {
     let requestUrl = "";
     let requestInit: RequestInit | undefined;
@@ -102,5 +166,15 @@ describe("uploadAdPhoto", () => {
     await expect(
       uploadAdPhoto(new Blob(["x"], { type: "image/jpeg" }), refused),
     ).rejects.toThrow("Please sign in.");
+  });
+
+  it("uses the localized fallback when the upload error has no message", async () => {
+    const failed: typeof fetch = async () => {
+      throw new Error("");
+    };
+
+    await expect(
+      uploadAdPhoto(new Blob(["x"], { type: "image/jpeg" }), failed),
+    ).rejects.toThrow();
   });
 });

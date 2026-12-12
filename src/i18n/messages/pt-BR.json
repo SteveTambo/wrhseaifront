@@ -694,6 +694,7 @@
   },
   "walletDialog": {
     "title": "Conecte uma carteira",
+    "subtitle": "Escolha uma carteira para conectar ao WRHSE.",
     "close": "Fechar",
     "connecting": "Conectando…",
     "detected": "Detectado",

@@ -694,6 +694,7 @@
   },
   "walletDialog": {
     "title": "Unganisha wallet",
+    "subtitle": "Chagua wallet ya kuunganisha na WRHSE.",
     "close": "Funga",
     "connecting": "Inaunganisha…",
     "detected": "Imepatikana",

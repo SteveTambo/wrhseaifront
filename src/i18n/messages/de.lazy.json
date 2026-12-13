@@ -2570,6 +2570,7 @@
         "DATABASE_UNAVAILABLE": "Die Marktplatzdatenbank antwortet nicht, sodass Bestellungen und Angebote möglicherweise fehlschlagen.",
         "PAYMENTS_SERVICE_UNREACHABLE": "Wir können den Zahlungsdienst nicht erreichen, daher ist der Checkout nicht möglich.",
         "PAYMENTS_SERVICE_SLOW": "Der Zahlungsdienst reagiert langsam, daher kann es zu Verzögerungen beim Bezahlen kommen.",
+        "REWARD_CLAIMS_UNAVAILABLE": "Das Einlösen von Prämien ist vorübergehend nicht verfügbar. Der Store-Checkout ist nicht betroffen.",
         "SETTLEMENT_NOT_APPLYING": "Einige bezahlte Bestellungen werden noch nicht bestätigt. Sie werden erneut versucht.",
         "CHECKOUT_HOLDS_STALLED": "Die Bereinigung nicht abgeschlossener Kassen verzögert sich, sodass einige Plätze oder Artikel möglicherweise länger reserviert bleiben.",
         "EMAIL_DELIVERY_FAILING": "Emails (Belege und Anmeldecodes) kann sich verzögern.",

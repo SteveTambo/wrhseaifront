@@ -2570,6 +2570,7 @@
         "DATABASE_UNAVAILABLE": "The marketplace database is not responding, so orders and listings may fail.",
         "PAYMENTS_SERVICE_UNREACHABLE": "We cannot reach the payments service, so checkout is unavailable.",
         "PAYMENTS_SERVICE_SLOW": "The payments service is slow to respond, so checkout may be delayed.",
+        "REWARD_CLAIMS_UNAVAILABLE": "Reward claims are temporarily unavailable. Store checkout is not affected.",
         "SETTLEMENT_NOT_APPLYING": "Some paid orders are not being confirmed yet. They will be retried.",
         "CHECKOUT_HOLDS_STALLED": "Cleanup of unfinished checkouts is delayed, so some seats or items may stay reserved longer.",
         "EMAIL_DELIVERY_FAILING": "Emails (receipts and sign-in codes) may be delayed.",

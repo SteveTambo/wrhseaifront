@@ -2570,6 +2570,7 @@
         "DATABASE_UNAVAILABLE": "La base de données de la marketplace ne répond pas ; les commandes et les annonces risquent d'échouer.",
         "PAYMENTS_SERVICE_UNREACHABLE": "Le service de paiement est inaccessible ; le checkout est indisponible.",
         "PAYMENTS_SERVICE_SLOW": "Le service de paiement répond lentement ; le checkout peut être retardé.",
+        "REWARD_CLAIMS_UNAVAILABLE": "Les demandes de récompenses sont temporairement indisponibles. Le paiement en boutique n’est pas affecté.",
         "SETTLEMENT_NOT_APPLYING": "Certaines commandes payées ne sont pas encore confirmées. Une nouvelle tentative sera effectuée.",
         "CHECKOUT_HOLDS_STALLED": "Le nettoyage des checkouts inachevés est retardé ; certains sièges ou articles peuvent rester réservés plus longtemps.",
         "EMAIL_DELIVERY_FAILING": "La réception des emails (reçus et codes de connexion) peut être retardée.",

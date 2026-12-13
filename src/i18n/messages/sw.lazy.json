@@ -2570,6 +2570,7 @@
         "DATABASE_UNAVAILABLE": "Hifadhidata ya soko haijibu, kwa hivyo oda na orodha za bidhaa zinaweza kushindwa.",
         "PAYMENTS_SERVICE_UNREACHABLE": "Hatuwezi kufikia huduma ya malipo, kwa hivyo malipo hayapatikani.",
         "PAYMENTS_SERVICE_SLOW": "Huduma ya malipo inajibu polepole, kwa hivyo malipo yanaweza kuchelewa.",
+        "REWARD_CLAIMS_UNAVAILABLE": "Dai za zawadi hazipatikani kwa muda. Malipo ya dukani hayaathiriwi.",
         "SETTLEMENT_NOT_APPLYING": "Baadhi ya oda zilizolipiwa bado hazijathibitishwa. Zitajaribiwa tena.",
         "CHECKOUT_HOLDS_STALLED": "Usafishaji wa malipo ambayo hayajakamilika umechelewa, kwa hivyo baadhi ya viti au bidhaa vinaweza kubaki vimehifadhiwa kwa muda mrefu zaidi.",
         "EMAIL_DELIVERY_FAILING": "Email (risiti na misimbo ya kuingia) zinaweza kuchelewa.",

@@ -2570,6 +2570,7 @@
         "DATABASE_UNAVAILABLE": "O banco de dados do marketplace não está respondendo, então pedidos e anúncios podem falhar.",
         "PAYMENTS_SERVICE_UNREACHABLE": "Não conseguimos acessar o serviço de pagamentos, então o checkout está indisponível.",
         "PAYMENTS_SERVICE_SLOW": "O serviço de pagamentos está demorando para responder, então o checkout pode atrasar.",
+        "REWARD_CLAIMS_UNAVAILABLE": "O resgate de recompensas está temporariamente indisponível. O checkout da loja não foi afetado.",
         "SETTLEMENT_NOT_APPLYING": "Alguns pedidos pagos ainda não foram confirmados. Vamos tentar de novo.",
         "CHECKOUT_HOLDS_STALLED": "A limpeza de checkouts não finalizados está atrasada, então alguns assentos ou itens podem ficar reservados por mais tempo.",
         "EMAIL_DELIVERY_FAILING": "Os e-mails (recibos e códigos de acesso) podem chegar com atraso.",

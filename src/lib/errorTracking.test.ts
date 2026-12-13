@@ -1,9 +1,15 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
-import { scrubUrl, scrubEvent, prepareSentryEvent } from "./errorTracking";
+import {
+  scrubUrl,
+  scrubEvent,
+  prepareSentryEvent,
+  capturePerformanceMetric,
+} from "./errorTracking";
 
 const sentryMock = vi.hoisted(() => ({
   init: vi.fn(),
   captureException: vi.fn(),
+  captureMessage: vi.fn(),
 }));
 
 vi.mock("../config", () => ({
@@ -141,6 +147,15 @@ describe("error-report scrubbing", () => {
         error,
         undefined,
       );
+    });
+
+    capturePerformanceMetric("CLS", 0.043);
+    await vi.waitFor(() => {
+      expect(sentryMock.captureMessage).toHaveBeenCalledWith("core_web_vital", {
+        level: "info",
+        tags: { metric: "CLS" },
+        extra: { value: 0.043 },
+      });
     });
   });
 });

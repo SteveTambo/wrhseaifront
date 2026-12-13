@@ -58,14 +58,14 @@ describe("evaluateBudgets", () => {
     const { failures, summary } = evaluateBudgets({
       files: [
         js("index.js", 300, 100),
-        js("vendor.js", 500, 150),
+        js("vendor.js", 500, 140),
         ...healthy.slice(2),
       ],
       mainCss: main,
       mainJs: new Set(["index.js", "vendor.js"]),
     });
     expect(failures).toEqual([]);
-    expect(summary.join("\n")).toMatch(/initial modules 250\.0 KB gzipped/);
+    expect(summary.join("\n")).toMatch(/shared modules 240\.0 KB gzipped/);
     expect(summary.join("\n")).toMatch(/main stylesheet 40\.0 KB gzipped/);
     expect(summary.join("\n")).toMatch(
       /StoreSetup-2\.css 7\.6 KB gzipped, 2 route stylesheets/,
@@ -128,19 +128,49 @@ describe("evaluateBudgets", () => {
     expect(text).toMatch(new RegExp(`JS total .* exceeds ${limitMb} MB`));
   });
 
-  it("fails when the initial module graph exceeds its compressed budget", () => {
+  it("keeps the shared initial JavaScript budget tight", () => {
     const { failures } = evaluateBudgets({
       files: [
         css("index-abc.css", 40),
         js("index.js", 400, 201),
-        js("vendor.js", 300, 80),
+        js("vendor.js", 300, 40),
       ],
       mainCss: main,
       mainJs: new Set(["index.js", "vendor.js"]),
     });
     expect(failures).toEqual([
       expect.stringMatching(
-        /initial JavaScript 281\.0 KB gzipped exceeds 280 KB/,
+        /shared JavaScript 241\.0 KB gzipped exceeds 240 KB/,
+      ),
+    ]);
+  });
+
+  it("budgets the prerendered homepage separately from shared modules", () => {
+    const files = [
+      css("index-abc.css", 40),
+      js("index.js", 400, 200),
+      js("vendor.js", 300, 26.8),
+      js("home.js", 80, 49.7),
+    ];
+
+    expect(
+      evaluateBudgets({
+        files,
+        mainCss: main,
+        mainJs: new Set(["index.js", "vendor.js"]),
+        homeJs: new Set(["index.js", "vendor.js", "home.js"]),
+      }).failures,
+    ).toEqual([]);
+    expect(
+      evaluateBudgets({
+        files: [...files, js("extra.js", 1, 4)],
+        mainCss: main,
+        mainJs: new Set(["index.js", "vendor.js"]),
+        homeJs: new Set(["index.js", "vendor.js", "home.js", "extra.js"]),
+      }).failures,
+    ).toEqual([
+      expect.stringMatching(
+        /homepage JavaScript 280\.5 KB gzipped exceeds 280 KB/,
       ),
     ]);
   });
@@ -154,6 +184,8 @@ describe("evaluateBudgets", () => {
   });
 
   it("uses the documented limits", () => {
+    expect(LIMITS.initialJsGzip).toBe(240 * KB);
+    expect(LIMITS.homeJsGzip).toBe(280 * KB);
     expect(LIMITS.cssMainGzip).toBe(50 * KB);
     expect(LIMITS.cssChunkGzip).toBe(15 * KB);
     expect("cssTotal" in LIMITS).toBe(false);

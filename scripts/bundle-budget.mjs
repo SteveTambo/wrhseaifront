@@ -70,10 +70,11 @@ export const LIMITS = {
   // aggregate to 5.64 MB; allow about 10 KB of headroom.
   jsTotal: 5.65 * KB * KB,
   largestJs: 600 * KB,
-  // The module entry and its static preloads, compressed. This graph is shared
-  // by every route; page-specific lazy chunks are measured separately.
-  // The 2026-12-13 production graph measures 276.7 KB; keep 3.3 KB of headroom.
-  initialJsGzip: 280 * KB,
+  // The module entry and shared static preloads, compressed.
+  initialJsGzip: 240 * KB,
+  // The prerendered homepage also preloads its route chunk and static imports.
+  // The 2026-12-13 production build measured 276.5 KB; keep 3.5 KB headroom.
+  homeJsGzip: 280 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.
   cssMainGzip: 50 * KB,
@@ -138,9 +139,15 @@ export function linkedModuleScripts(html) {
 }
 
 /**
- * @param {{ files: AssetFile[], mainCss: Set<string>, mainJs?: Set<string>, limits?: typeof LIMITS }} input
+ * @param {{ files: AssetFile[], mainCss: Set<string>, mainJs?: Set<string>, homeJs?: Set<string>, limits?: typeof LIMITS }} input
  */
-export function evaluateBudgets({ files, mainCss, mainJs, limits = LIMITS }) {
+export function evaluateBudgets({
+  files,
+  mainCss,
+  mainJs,
+  homeJs,
+  limits = LIMITS,
+}) {
   const js = files.filter(({ path }) => path.endsWith(".js"));
   const css = files.filter(({ path }) => path.endsWith(".css"));
   /** @param {AssetFile} file */
@@ -151,6 +158,10 @@ export function evaluateBudgets({ files, mainCss, mainJs, limits = LIMITS }) {
     ? js.filter((file) => mainJs.has(nameOf(file.path)))
     : [];
   const initialJsGzip = initialJs.reduce((sum, file) => sum + gzipOf(file), 0);
+  const homepage = homeJs
+    ? js.filter((file) => homeJs.has(nameOf(file.path)))
+    : [];
+  const homeJsGzip = homepage.reduce((sum, file) => sum + gzipOf(file), 0);
   const main = css.filter((file) => mainCss.has(nameOf(file.path)));
   const routes = css.filter((file) => !mainCss.has(nameOf(file.path)));
   const mainGzip = main.reduce((sum, file) => sum + gzipOf(file), 0);
@@ -161,7 +172,8 @@ export function evaluateBudgets({ files, mainCss, mainJs, limits = LIMITS }) {
 
   const summary = [
     `JS ${(jsTotal / KB / KB).toFixed(2)} MB total, largest chunk ${kb(largestJs)} KB`,
-    ...(mainJs ? [`JS initial modules ${kb(initialJsGzip)} KB gzipped`] : []),
+    ...(mainJs ? [`JS shared modules ${kb(initialJsGzip)} KB gzipped`] : []),
+    ...(homeJs ? [`JS homepage modules ${kb(homeJsGzip)} KB gzipped`] : []),
     `CSS main stylesheet ${kb(mainGzip)} KB gzipped (${kb(main.reduce((s, f) => s + f.size, 0))} KB raw)`,
     routes.length
       ? `CSS largest route stylesheet ${nameOf(largestRoute.path)} ${kb(gzipOf(largestRoute))} KB gzipped, ${routes.length} route stylesheets`
@@ -181,7 +193,11 @@ export function evaluateBudgets({ files, mainCss, mainJs, limits = LIMITS }) {
     failures.push("index.html links no JavaScript module entry to measure");
   if (initialJsGzip > limits.initialJsGzip)
     failures.push(
-      `initial JavaScript ${kb(initialJsGzip)} KB gzipped exceeds ${limits.initialJsGzip / KB} KB`,
+      `shared JavaScript ${kb(initialJsGzip)} KB gzipped exceeds ${limits.initialJsGzip / KB} KB`,
+    );
+  if (homeJs && homeJsGzip > limits.homeJsGzip)
+    failures.push(
+      `homepage JavaScript ${kb(homeJsGzip)} KB gzipped exceeds ${limits.homeJsGzip / KB} KB`,
     );
   if (!main.length)
     failures.push(

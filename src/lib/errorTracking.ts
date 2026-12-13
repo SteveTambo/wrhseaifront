@@ -147,9 +147,10 @@ export function capturePerformanceMetric(
 ) {
   if (!sentry) return;
   sentry.then((Sentry) => {
-    Sentry?.captureMessage(
-      `core_web_vital.${name.toLowerCase()}:${value.toFixed(name === "CLS" ? 3 : 0)}`,
-      "info",
-    );
+    Sentry?.captureMessage("core_web_vital", {
+      level: "info",
+      tags: { metric: name },
+      extra: { value },
+    });
   });
 }

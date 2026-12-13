@@ -2,6 +2,7 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import {
+  LIMITS,
   evaluateBudgets,
   linkedModuleScripts,
   linkedStylesheets,
@@ -36,6 +37,12 @@ const javascript = await Promise.all(
     .map((file) => readFile(file.path, "utf8")),
 );
 const html = await readFile(join(dist, "index.html"), "utf8");
+let entryHtml = html;
+try {
+  entryHtml = await readFile(join(dist, "ssr-template.html"), "utf8");
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
 if (
   [...javascript, html].some((source) =>
     /VITE_SOLANA_RPC|solana-(?:mainnet|devnet)\.g\.alchemy\.com\/v2\//i.test(
@@ -49,8 +56,15 @@ if (
   process.exit(1);
 }
 const mainCss = linkedStylesheets(html);
-const mainJs = linkedModuleScripts(html);
-const { summary, failures } = evaluateBudgets({ files, mainCss, mainJs });
+const mainJs = linkedModuleScripts(entryHtml);
+const homeJs = linkedModuleScripts(html);
+const { summary, failures } = evaluateBudgets({
+  files,
+  mainCss,
+  mainJs,
+  homeJs,
+  limits: LIMITS,
+});
 
 console.log(`Bundle sizes: ${summary.join("; ")}`);
 if (failures.length) {

@@ -68,3 +68,35 @@ test("explicit release environment values take precedence", () => {
     "https://release.example.test/api",
   );
 });
+
+test("clean production builds use checked-in public configuration defaults", () => {
+  root = mkdtempSync(join(tmpdir(), "wrhse-production-env-"));
+
+  assert.deepEqual(loadProductionEnv(root, {}), {
+    VITE_API_URL: "https://api.wrhse.top/api",
+    VITE_CREATE_INTENT_URL:
+      "https://api.wrhse.top/api/webthree/create-payment-intent",
+    VITE_PAYMENTS_API_URL: "https://ivanaservertenant.onrender.com/api",
+    VITE_SOLANA_CLUSTER: "devnet",
+    VITE_USDC_MINT_ADDRESS: "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+    VITE_HBX_MINT_ADDRESS: "CLcBGsHr13jCwBVPU9Pe5tzrjpR7m5axfYcuvMRKgdh8",
+    VITE_PUBLIC_SITE_URL: "https://www.wrhse.top",
+    VITE_USDC_TO_HBX_RATE: "200",
+    VITE_EVM_CHECKOUT: "true",
+    VITE_ARC_CHECKOUT: "true",
+    VITE_CINEMA_SEATING: "true",
+  });
+});
+
+test("Cloudflare build variables override defaults without importing secrets", () => {
+  root = mkdtempSync(join(tmpdir(), "wrhse-production-env-"));
+
+  const env = loadProductionEnv(root, {
+    CF_PAGES: "1",
+    VITE_API_URL: "https://cloudflare.example.test/api",
+    PRIVATE_BUILD_TOKEN: "not-for-the-client",
+  });
+
+  assert.equal(env.VITE_API_URL, "https://cloudflare.example.test/api");
+  assert.equal(env.PRIVATE_BUILD_TOKEN, undefined);
+});

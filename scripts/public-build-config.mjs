@@ -5,3 +5,20 @@ export const ARC_PAYMENT_CONTRACT =
   "0xe165E70605b75f5bBAEDE15F0Cb17287e7FDaaaB";
 export const ARC_QUOTE_AUTHORIZER =
   "0xb1B5DF820bcD61C9C351fd304291b612a45d30ff";
+
+// Public production values keep clean CI builds independent of ignored local
+// .env.production files. A checked-in production env file may override these.
+export const PRODUCTION_ENV_DEFAULTS = {
+  VITE_API_URL: "https://api.wrhse.top/api",
+  VITE_CREATE_INTENT_URL:
+    "https://api.wrhse.top/api/webthree/create-payment-intent",
+  VITE_PAYMENTS_API_URL: "https://ivanaservertenant.onrender.com/api",
+  VITE_SOLANA_CLUSTER: "devnet",
+  VITE_USDC_MINT_ADDRESS: "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+  VITE_HBX_MINT_ADDRESS: "CLcBGsHr13jCwBVPU9Pe5tzrjpR7m5axfYcuvMRKgdh8",
+  VITE_PUBLIC_SITE_URL: "https://www.wrhse.top",
+  VITE_USDC_TO_HBX_RATE: "200",
+  VITE_EVM_CHECKOUT: "true",
+  VITE_ARC_CHECKOUT: "true",
+  VITE_CINEMA_SEATING: "true",
+};

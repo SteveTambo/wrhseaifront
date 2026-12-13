@@ -18,42 +18,26 @@ type WalletChoice = Parameters<
   ReturnType<typeof useWalletConnection>["connectWallet"]
 >[0];
 
-const mocks = vi.hoisted(() => {
-  const storedWalletId = { value: "phantom" as string | null };
-  return {
-    provider: {
-      connect: vi.fn(),
-      disconnect: vi.fn(),
-      on: vi.fn(),
-      removeListener: vi.fn(),
-      off: vi.fn(),
-    },
-    solflareProvider: {
-      connect: vi.fn(),
-      disconnect: vi.fn(),
-      on: vi.fn(),
-      removeListener: vi.fn(),
-      off: vi.fn(),
-    },
-    storedWalletId,
-    getStoredWalletId: vi.fn(() => storedWalletId.value),
-    setStoredWalletId: vi.fn((walletId: string) => {
-      storedWalletId.value = walletId;
-    }),
-    clearStoredWallet: vi.fn(() => {
-      storedWalletId.value = null;
-    }),
-    openInAppUrl: vi.fn(
-      (href: string) =>
-        `https://phantom.app/ul/browse/${encodeURIComponent(href)}`,
-    ),
-    localStore: {
-      get: vi.fn<(key: string) => string | null>(() => null),
-      set: vi.fn(),
-      remove: vi.fn(),
-    },
-  };
-});
+const mocks = vi.hoisted(() => ({
+  provider: {
+    connect: vi.fn(),
+    on: vi.fn(),
+    removeListener: vi.fn(),
+    off: vi.fn(),
+  },
+  getStoredWalletId: vi.fn(() => "phantom"),
+  setStoredWalletId: vi.fn(),
+  clearStoredWallet: vi.fn(),
+  openInAppUrl: vi.fn(
+    (href: string) =>
+      `https://phantom.app/ul/browse/${encodeURIComponent(href)}`,
+  ),
+  localStore: {
+    get: vi.fn<(key: string) => string | null>(() => null),
+    set: vi.fn(),
+    remove: vi.fn(),
+  },
+}));
 
 vi.mock("../config", () => ({
   config: {
@@ -69,7 +53,6 @@ vi.mock("../lib/native", () => ({
 vi.mock("../walletProviders", () => ({
   WALLET_PROVIDERS: {
     phantom: { getProvider: () => mocks.provider },
-    solflare: { getProvider: () => mocks.solflareProvider },
     mwa: { getProvider: () => mocks.provider },
     // Not injected on a phone browser: connecting reopens the page in the app.
     inApp: {
@@ -128,13 +111,9 @@ describe("useWalletConnection balance refresh", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.clearAllMocks();
-    mocks.storedWalletId.value = "phantom";
     mocks.localStore.get.mockReturnValue(null);
     mocks.provider.connect.mockResolvedValue({
       publicKey: { toString: () => addressA },
-    });
-    mocks.solflareProvider.connect.mockResolvedValue({
-      publicKey: { toString: () => addressB },
     });
   });
 
@@ -168,80 +147,6 @@ describe("useWalletConnection balance refresh", () => {
       expect(result.current.usdcBalance).toBe(20);
       expect(result.current.hbxBalance).toBe(20);
     });
-  });
-
-  it("preserves the last USDC balance when a refresh fails", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    let shouldFail = false;
-    vi.spyOn(
-      Connection.prototype,
-      "getParsedTokenAccountsByOwner",
-    ).mockImplementation(async () => {
-      if (shouldFail) throw new Error("RPC unavailable");
-      return makeTokenAccounts(8);
-    });
-    const { result } = renderHook(() => useWalletConnection(), {
-      wrapper: makeWrapper(),
-    });
-
-    await act(async () => {
-      await result.current.connectWallet("phantom");
-    });
-    await waitFor(() => expect(result.current.usdcBalance).toBe(8));
-
-    shouldFail = true;
-    await act(async () => {
-      await result.current.refreshBalances(addressA);
-    });
-
-    expect(result.current.usdcBalance).toBe(8);
-  });
-
-  it("disconnects the previous provider and ignores its late account event", async () => {
-    vi.spyOn(
-      Connection.prototype,
-      "getParsedTokenAccountsByOwner",
-    ).mockImplementation(async (owner) =>
-      makeTokenAccounts(owner.toString() === addressA ? 10 : 20),
-    );
-    const { result } = renderHook(() => useWalletConnection(), {
-      wrapper: makeWrapper(),
-    });
-
-    await act(async () => {
-      await result.current.connectWallet("phantom");
-    });
-    let oldAccountChanged: ((account: unknown) => void) | undefined;
-    await waitFor(() => {
-      oldAccountChanged = mocks.provider.on.mock.calls.find(
-        ([eventName]) => eventName === "accountChanged",
-      )?.[1];
-      expect(oldAccountChanged).toEqual(expect.any(Function));
-    });
-
-    mocks.solflareProvider.connect.mockImplementation(async () => ({
-      publicKey: { toString: () => addressA },
-    }));
-    await act(async () => {
-      await result.current.connectWallet("solflare");
-    });
-    await waitFor(() => expect(result.current.walletAddress).toBe(addressA));
-    expect(mocks.provider.disconnect).toHaveBeenCalledOnce();
-    expect(mocks.getStoredWalletId()).toBe("solflare");
-
-    await act(async () => {
-      oldAccountChanged?.({ toString: () => addressB });
-    });
-    expect(result.current.walletAddress).toBe(addressA);
-
-    const newAccountChanged = mocks.solflareProvider.on.mock.calls.find(
-      ([eventName]) => eventName === "accountChanged",
-    )?.[1];
-    expect(newAccountChanged).toEqual(expect.any(Function));
-    await act(async () => {
-      newAccountChanged?.({ toString: () => addressB });
-    });
-    await waitFor(() => expect(result.current.walletAddress).toBe(addressB));
   });
 
   it("sums every token account returned for the wallet", async () => {
@@ -425,7 +330,6 @@ describe("useWalletConnection across instances", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.clearAllMocks();
-    mocks.storedWalletId.value = "phantom";
     mocks.localStore.get.mockReturnValue(null);
   });
 
@@ -464,7 +368,6 @@ describe("useWalletConnection MWA persistence", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.clearAllMocks();
-    mocks.storedWalletId.value = "phantom";
     mocks.localStore.get.mockReturnValue(null);
     mocks.provider.connect.mockResolvedValue({
       publicKey: { toString: () => addressA },

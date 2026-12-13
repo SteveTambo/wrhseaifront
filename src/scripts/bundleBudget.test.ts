@@ -3,6 +3,7 @@ import {
   KB,
   LIMITS,
   evaluateBudgets,
+  linkedModuleScripts,
   linkedStylesheets,
 } from "../../scripts/bundle-budget.mjs";
 
@@ -11,11 +12,24 @@ const css = (name: string, gzipKb: number, rawKb = gzipKb * 6) => ({
   size: rawKb * KB,
   gzipSize: gzipKb * KB,
 });
-const js = (name: string, kb: number) => ({
+const js = (name: string, kb: number, gzipKb = kb) => ({
   path: `dist/assets/${name}`,
   size: kb * KB,
+  gzipSize: gzipKb * KB,
 });
 const main = new Set(["index-abc.css"]);
+
+describe("linkedModuleScripts", () => {
+  it("measures the entry and local module preloads, not lazy scripts", () => {
+    const html = `
+      <script src="/early.js"></script>
+      <script type="application/ld+json" src="/structured-data.js"></script>
+      <script type="module" crossorigin src="/assets/index.js"></script>
+      <link rel="modulepreload" crossorigin href="/assets/vendor.js?build=1">
+      <link rel="modulepreload" href="https://cdn.example/vendor.js">`;
+    expect([...linkedModuleScripts(html)]).toEqual(["index.js", "vendor.js"]);
+  });
+});
 
 describe("linkedStylesheets", () => {
   it("returns our linked stylesheets and ignores third-party ones", () => {
@@ -42,10 +56,16 @@ describe("evaluateBudgets", () => {
 
   it("passes a build with a lean main stylesheet and small route stylesheets", () => {
     const { failures, summary } = evaluateBudgets({
-      files: healthy,
+      files: [
+        js("index.js", 300, 100),
+        js("vendor.js", 500, 150),
+        ...healthy.slice(2),
+      ],
       mainCss: main,
+      mainJs: new Set(["index.js", "vendor.js"]),
     });
     expect(failures).toEqual([]);
+    expect(summary.join("\n")).toMatch(/initial modules 250\.0 KB gzipped/);
     expect(summary.join("\n")).toMatch(/main stylesheet 40\.0 KB gzipped/);
     expect(summary.join("\n")).toMatch(
       /StoreSetup-2\.css 7\.6 KB gzipped, 2 route stylesheets/,
@@ -106,6 +126,23 @@ describe("evaluateBudgets", () => {
     expect(text).toMatch(/largest JS chunk 601\.0 KB exceeds 600 KB/);
     const limitMb = String(LIMITS.jsTotal / KB / KB).replace(".", "\\.");
     expect(text).toMatch(new RegExp(`JS total .* exceeds ${limitMb} MB`));
+  });
+
+  it("fails when the initial module graph exceeds its compressed budget", () => {
+    const { failures } = evaluateBudgets({
+      files: [
+        css("index-abc.css", 40),
+        js("index.js", 400, 200),
+        js("vendor.js", 300, 80),
+      ],
+      mainCss: main,
+      mainJs: new Set(["index.js", "vendor.js"]),
+    });
+    expect(failures).toEqual([
+      expect.stringMatching(
+        /initial JavaScript 280\.0 KB gzipped exceeds 275 KB/,
+      ),
+    ]);
   });
 
   it("fails loudly when the page links no stylesheet, rather than passing blind", () => {

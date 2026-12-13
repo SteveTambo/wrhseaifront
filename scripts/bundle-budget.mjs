@@ -1,15 +1,15 @@
 // The size budgets `npm run check:bundle` enforces, and the arithmetic, kept
 // apart from the command so a test can drive it.
 //
-// What a visitor pays is not the raw size of every file in dist/. The main
-// stylesheet blocks the first paint of every page and is sent compressed, and
-// each route's own stylesheet loads only on that route. So the budgets measure
-// that:
+// What a visitor pays is not the raw size of every file in dist/. The static
+// module graph and main stylesheet are shared by every route; route chunks are
+// loaded only where needed. So the budgets measure:
 //   - the stylesheet(s) index.html links, compressed, because every page waits
 //     for it;
 //   - each other stylesheet, compressed, because a route that loads it pays for
 //     it once, and one page ballooning shows here;
-//   - JavaScript, raw, as before (total, and the largest chunk).
+//   - the module entry and its static preloads, compressed;
+//   - JavaScript, raw, in total and for the largest chunk.
 // A total of raw CSS across all routes used to be the gate. It fired on
 // harmless growth in pages most visitors never open and said little about
 // speed.
@@ -65,10 +65,14 @@ export const LIMITS = {
   // profile UI, checkout logic and localized labels; preserve a small margin.
   // 2026-12-11: split buyer and merchant agent-key management adds about
   // 15 KB across route code and localized labels; keep roughly 6 KB of margin.
-  // The current production total is 5.6253 MB; keep about 10 KB of headroom
-  // for normal build variation.
-  jsTotal: 5.635 * KB * KB,
+  // 2026-12-13: route-gating navbar APIs and the homepage ad prefetch reduces
+  // the shared graph by 93 KB raw / 30 KB gzip. Split overhead nudges the
+  // aggregate to 5.64 MB; allow about 10 KB of headroom.
+  jsTotal: 5.65 * KB * KB,
   largestJs: 600 * KB,
+  // The module entry and its static preloads, compressed. This graph is shared
+  // by every route; page-specific lazy chunks are measured separately.
+  initialJsGzip: 275 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.
   cssMainGzip: 50 * KB,
@@ -103,15 +107,49 @@ export function linkedStylesheets(html) {
 }
 
 /**
- * @param {{ files: AssetFile[], mainCss: Set<string>, limits?: typeof LIMITS }} input
+ * The Vite module entry and its static preloads, excluding lazy route chunks.
+ * @param {string} html
  */
-export function evaluateBudgets({ files, mainCss, limits = LIMITS }) {
+export function linkedModuleScripts(html) {
+  /** @type {Set<string>} */
+  const names = new Set();
+  /** @param {string} url */
+  const addLocalScript = (url) => {
+    const clean = url.split(/[?#]/, 1)[0];
+    if (!clean || /^(https?:)?\/\//.test(clean) || !/\.js$/i.test(clean))
+      return;
+    names.add(nameOf(clean));
+  };
+
+  for (const match of html.matchAll(/<script\b[^>]*>/gi)) {
+    const tag = match[0];
+    if (!/\btype=["']module["']/i.test(tag)) continue;
+    const src = /\bsrc=["']([^"']+)["']/i.exec(tag)?.[1];
+    if (src) addLocalScript(src);
+  }
+  for (const match of html.matchAll(/<link\b[^>]*>/gi)) {
+    const tag = match[0];
+    if (!/\brel=["']modulepreload["']/i.test(tag)) continue;
+    const href = /\bhref=["']([^"']+)["']/i.exec(tag)?.[1];
+    if (href) addLocalScript(href);
+  }
+  return names;
+}
+
+/**
+ * @param {{ files: AssetFile[], mainCss: Set<string>, mainJs?: Set<string>, limits?: typeof LIMITS }} input
+ */
+export function evaluateBudgets({ files, mainCss, mainJs, limits = LIMITS }) {
   const js = files.filter(({ path }) => path.endsWith(".js"));
   const css = files.filter(({ path }) => path.endsWith(".css"));
   /** @param {AssetFile} file */
   const gzipOf = (file) => file.gzipSize ?? file.size;
   const jsTotal = js.reduce((sum, file) => sum + file.size, 0);
   const largestJs = Math.max(0, ...js.map((file) => file.size));
+  const initialJs = mainJs
+    ? js.filter((file) => mainJs.has(nameOf(file.path)))
+    : [];
+  const initialJsGzip = initialJs.reduce((sum, file) => sum + gzipOf(file), 0);
   const main = css.filter((file) => mainCss.has(nameOf(file.path)));
   const routes = css.filter((file) => !mainCss.has(nameOf(file.path)));
   const mainGzip = main.reduce((sum, file) => sum + gzipOf(file), 0);
@@ -122,6 +160,7 @@ export function evaluateBudgets({ files, mainCss, limits = LIMITS }) {
 
   const summary = [
     `JS ${(jsTotal / KB / KB).toFixed(2)} MB total, largest chunk ${kb(largestJs)} KB`,
+    ...(mainJs ? [`JS initial modules ${kb(initialJsGzip)} KB gzipped`] : []),
     `CSS main stylesheet ${kb(mainGzip)} KB gzipped (${kb(main.reduce((s, f) => s + f.size, 0))} KB raw)`,
     routes.length
       ? `CSS largest route stylesheet ${nameOf(largestRoute.path)} ${kb(gzipOf(largestRoute))} KB gzipped, ${routes.length} route stylesheets`
@@ -136,6 +175,12 @@ export function evaluateBudgets({ files, mainCss, limits = LIMITS }) {
   if (largestJs > limits.largestJs)
     failures.push(
       `largest JS chunk ${kb(largestJs)} KB exceeds ${limits.largestJs / KB} KB`,
+    );
+  if (mainJs && !initialJs.length)
+    failures.push("index.html links no JavaScript module entry to measure");
+  if (initialJsGzip > limits.initialJsGzip)
+    failures.push(
+      `initial JavaScript ${kb(initialJsGzip)} KB gzipped exceeds ${limits.initialJsGzip / KB} KB`,
     );
   if (!main.length)
     failures.push(

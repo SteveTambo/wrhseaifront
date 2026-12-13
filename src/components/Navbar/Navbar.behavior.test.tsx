@@ -151,6 +151,15 @@ describe("Navbar actions", () => {
     ).toBeVisible();
   });
 
+  it("loads shop areas only when the Shop menu opens", async () => {
+    renderNavbar();
+    expect(mocks.fetchAreas).not.toHaveBeenCalled();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Shop" }));
+
+    await waitFor(() => expect(mocks.fetchAreas).toHaveBeenCalledOnce());
+  });
+
   it("opens the wallet picker from the connect button", async () => {
     renderNavbar();
     expect(screen.queryByText("Connect a wallet")).not.toBeInTheDocument();

@@ -19,7 +19,6 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient, configureQueryRuntime } from "./lib/queryClient";
 import { validateConfig } from "./config";
 import "react-loading-skeleton/dist/skeleton.css";
-import { startCarouselPrefetch } from "./lib/carouselPrefetch";
 import { onRecoverableError } from "./lib/hydrationErrors";
 import i18n, { preloadSavedLanguage } from "./i18n";
 import { installPreloadErrorRecovery } from "./lib/lazyRoute";
@@ -31,7 +30,13 @@ startScriptIntegrityMonitor();
 
 // The homepage slider needs the live advertisements; ask for them now rather
 // than after React has hydrated (lib/carouselPrefetch.js).
-if (window.location.pathname === "/") startCarouselPrefetch();
+if (window.location.pathname === "/") {
+  void import("./lib/carouselPrefetch")
+    .then(({ startCarouselPrefetch }) => startCarouselPrefetch())
+    .catch((error) =>
+      console.warn("Homepage carousel prefetch skipped:", error),
+    );
+}
 
 // A saved Portuguese choice can only be applied after hydration (the server
 // and the first client render are English), so fetch its messages now rather

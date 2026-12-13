@@ -7,8 +7,6 @@ import {
   selectIsAuthenticated,
   selectSessionGeneration,
 } from "../../redux/authSlice";
-import { fetchAccount } from "../../api/accountApi";
-import { fetchAreas } from "../../api/marketplaceApi";
 import { useAccountQueryKey } from "../../lib/accountQueryScope";
 import useWalletConnection from "../../hooks/useWalletConnection";
 import useNavbarActions from "./useNavbarActions";
@@ -23,6 +21,14 @@ const INFO_LINKS = [
   { to: "/what-is-ivana", label: "What is IVANA" },
   { to: "/agentic-ai-integration", label: "Agentic AI Integration" },
 ];
+
+const fetchShopAreas = async () =>
+  (await import("../../api/marketplaceApi")).fetchAreas();
+
+const fetchNavbarAccount = async ({ signal }: { signal: AbortSignal }) => {
+  const { fetchAccount } = await import("../../api/accountApi");
+  return fetchAccount({ signal });
+};
 
 export default function useNavbarController() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -61,14 +67,14 @@ export default function useNavbarController() {
   const dispatch = useDispatch<AppDispatch>();
   const accountQuery = useQuery({
     queryKey: useAccountQueryKey(["account-profile"]),
-    queryFn: ({ signal }) => fetchAccount({ signal }),
+    queryFn: fetchNavbarAccount,
     enabled: persistedStateReady && isAuthenticated,
     retry: false,
   });
-  const currentUserId = currentUser?.id;
   const areasQuery = useQuery({
     queryKey: ["areas"],
-    queryFn: fetchAreas,
+    queryFn: fetchShopAreas,
+    enabled: areasMenuOpen,
     staleTime: 5 * 60 * 1000,
   });
   const areas: Area[] = areasQuery.data ?? [];
@@ -99,7 +105,7 @@ export default function useNavbarController() {
     setCountryCode,
     setFlagFailed,
     accountData: accountQuery.data,
-    currentUserId,
+    currentUserId: currentUser?.id,
     areasFailed: areasQuery.isError,
     areasLoading: areasQuery.isFetching,
     refetchAreas: areasQuery.refetch,

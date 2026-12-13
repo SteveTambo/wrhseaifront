@@ -1,7 +1,11 @@
 import { readFile, readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { evaluateBudgets, linkedStylesheets } from "./bundle-budget.mjs";
+import {
+  evaluateBudgets,
+  linkedModuleScripts,
+  linkedStylesheets,
+} from "./bundle-budget.mjs";
 
 // The limits and why they measure what they do live in bundle-budget.mjs.
 const dist = join(process.cwd(), "dist");
@@ -17,8 +21,7 @@ async function filesIn(directory) {
         : stat(path).then(async (info) => ({
             path,
             size: info.size,
-            // Only stylesheets are budgeted compressed.
-            gzipSize: path.endsWith(".css")
+            gzipSize: /\.(?:css|js)$/.test(path)
               ? gzipSync(await readFile(path)).length
               : undefined,
           }));
@@ -46,7 +49,8 @@ if (
   process.exit(1);
 }
 const mainCss = linkedStylesheets(html);
-const { summary, failures } = evaluateBudgets({ files, mainCss });
+const mainJs = linkedModuleScripts(html);
+const { summary, failures } = evaluateBudgets({ files, mainCss, mainJs });
 
 console.log(`Bundle sizes: ${summary.join("; ")}`);
 if (failures.length) {

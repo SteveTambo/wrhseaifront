@@ -5,7 +5,6 @@ import {
   type SetStateAction,
 } from "react";
 import i18n from "../../i18n";
-import { logout as logoutRequest } from "../../api/authApi";
 import { logout } from "../../redux/authSlice";
 import type { AppDispatch } from "../../redux/store";
 import { showToast } from "../../lib/toastStore";
@@ -65,6 +64,7 @@ export default function useNavbarActions(options: Options) {
     if (options.loggingOut || options.logoutPending) return;
     options.setLogoutPending(true);
     try {
+      const { logout: logoutRequest } = await import("../../api/authApi");
       await logoutRequest();
     } catch {
       options.setLogoutPending(false);

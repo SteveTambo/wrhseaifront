@@ -81,7 +81,6 @@ export default function useWalletConnectionBalances(
         return total;
       } catch (error) {
         if (!isNetworkFetchError(error)) console.error(error);
-        if (ownerAddress === activeAddressRef.current) setUsdcBalance(null);
         return null;
       }
     },

@@ -22,9 +22,11 @@ import {
   solflareBrowseUrl,
   listWalletProviders,
   setStoredWalletId,
+  clearStoredWallet,
   WALLET_PROVIDERS,
   type WalletId,
 } from "./walletProviders";
+import { WALLET_PROVIDER_CHANGED_EVENT } from "./lib/walletBalanceEvents";
 
 // What the wallet extensions inject; the tests set and clear these directly.
 const injected = window as unknown as {
@@ -264,5 +266,18 @@ describe("getStoredWalletName", () => {
 
     localStorage.removeItem("walletProviderId");
     expect(getStoredWalletName()).toBeNull();
+  });
+});
+
+describe("wallet provider selection events", () => {
+  it("notifies connected views when the selected wallet changes", () => {
+    const listener = vi.fn();
+    window.addEventListener(WALLET_PROVIDER_CHANGED_EVENT, listener);
+
+    setStoredWalletId("phantom");
+    clearStoredWallet();
+
+    window.removeEventListener(WALLET_PROVIDER_CHANGED_EVENT, listener);
+    expect(listener).toHaveBeenCalledTimes(2);
   });
 });

@@ -21,7 +21,9 @@ type AddressLike =
 
 type Options = {
   walletAddress: string | null;
+  walletId: WalletId | null;
   activeAddressRef: MutableRefObject<string | null>;
+  setWalletId: (walletId: WalletId | null) => void;
   setActiveAddress: (address: string | null) => void;
   refreshBalances: (address: AddressLike) => Promise<void>;
   resetBalances: () => void;
@@ -29,7 +31,9 @@ type Options = {
 
 export default function useWalletConnectionEffects({
   walletAddress,
+  walletId,
   activeAddressRef,
+  setWalletId,
   setActiveAddress,
   refreshBalances,
   resetBalances,
@@ -37,17 +41,16 @@ export default function useWalletConnectionEffects({
   const dispatch = useDispatch();
 
   useEffect(() => {
-    const savedWalletId = getStoredWalletId() as WalletId | null;
     const savedAddress = readSavedWalletAddress();
-    if (!savedWalletId) return undefined;
-    if (savedWalletId === "mwa") {
+    if (!walletId) return undefined;
+    if (walletId === "mwa") {
       if (!savedAddress) return undefined;
       activeAddressRef.current = savedAddress;
       dispatch(setWalletAddress(savedAddress));
       refreshBalances(savedAddress);
       return undefined;
     }
-    const provider = WALLET_PROVIDERS[savedWalletId]?.getProvider();
+    const provider = WALLET_PROVIDERS[walletId]?.getProvider();
     if (provider) {
       // Read, not bump: every mounted hook instance runs this, and bumping would cancel a
       // connect the buyer just started from another instance. A newer connect, disconnect
@@ -65,7 +68,7 @@ export default function useWalletConnectionEffects({
         .catch(() => {});
     }
     return undefined;
-  }, [dispatch, refreshBalances, setActiveAddress, activeAddressRef]);
+  }, [dispatch, refreshBalances, setActiveAddress, activeAddressRef, walletId]);
 
   useEffect(() => {
     if (activeAddressRef.current !== walletAddress) {
@@ -79,17 +82,18 @@ export default function useWalletConnectionEffects({
 
   useEffect(() => {
     if (!walletAddress) return undefined;
-    const walletId = getStoredWalletId() as WalletId | null;
     const provider = walletId
       ? WALLET_PROVIDERS[walletId]?.getProvider()
       : null;
     if (!provider?.on) return undefined;
 
     const handleAccountChanged = (publicKey?: PublicKey | null) => {
+      if (getStoredWalletId() !== walletId) return;
       nextWalletConnectionGeneration();
       const address = publicKey?.toString?.() || null;
       if (!address) {
         clearStoredWallet();
+        setWalletId(null);
         activeAddressRef.current = null;
         dispatch(clearWalletAddress());
         resetBalances();
@@ -107,8 +111,10 @@ export default function useWalletConnectionEffects({
     dispatch,
     refreshBalances,
     resetBalances,
+    setWalletId,
     setActiveAddress,
     walletAddress,
+    walletId,
     activeAddressRef,
   ]);
 

@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import i18n from "../i18n";
 import { useDispatch, useSelector, useStore } from "react-redux";
 import { clearWalletAddress, selectWalletAddress } from "../redux/walletSlice";
@@ -14,6 +14,7 @@ import {
   type WalletId,
 } from "../walletProviders";
 import { asApiError } from "../lib/apiErrorMessage";
+import { WALLET_PROVIDER_CHANGED_EVENT } from "../lib/walletBalanceEvents";
 import useWalletConnectionBalances from "./useWalletConnectionBalances";
 import useWalletConnectionEffects from "./useWalletConnectionEffects";
 import {
@@ -24,6 +25,9 @@ import {
 export default function useWalletConnection() {
   const dispatch = useDispatch();
   const store = useStore<RootState>();
+  const [walletId, setWalletId] = useState(
+    () => getStoredWalletId() as WalletId | null,
+  );
   const walletAddress = useSelector(selectWalletAddress);
   const balanceState = useWalletConnectionBalances(walletAddress);
   const {
@@ -37,6 +41,22 @@ export default function useWalletConnection() {
     refreshHbxBalance,
     refreshBalances,
   } = balanceState;
+
+  useEffect(() => {
+    const handleWalletProviderChanged = () => {
+      nextWalletConnectionGeneration();
+      setWalletId(getStoredWalletId() as WalletId | null);
+    };
+    window.addEventListener(
+      WALLET_PROVIDER_CHANGED_EVENT,
+      handleWalletProviderChanged,
+    );
+    return () =>
+      window.removeEventListener(
+        WALLET_PROVIDER_CHANGED_EVENT,
+        handleWalletProviderChanged,
+      );
+  }, []);
 
   const connectWallet = useCallback(
     async (walletId: WalletId) => {
@@ -70,6 +90,11 @@ export default function useWalletConnection() {
         return false;
       }
 
+      const previousWalletId = getStoredWalletId() as WalletId | null;
+      const previousProvider =
+        previousWalletId && previousWalletId !== walletId
+          ? WALLET_PROVIDERS[previousWalletId]?.getProvider()
+          : null;
       const connectionGeneration = nextWalletConnectionGeneration();
       try {
         const response = await provider.connect();
@@ -80,8 +105,16 @@ export default function useWalletConnection() {
           throw new Error(`${walletId} connected but returned no publicKey`);
         const address = publicKey.toString();
         setStoredWalletId(walletId);
+        setWalletId(walletId);
         setActiveAddress(address);
         refreshBalances(publicKey);
+        if (previousProvider && previousProvider !== provider) {
+          try {
+            await previousProvider.disconnect();
+          } catch (error) {
+            console.error(error);
+          }
+        }
         tapFeedback();
         return true;
       } catch (error) {
@@ -116,13 +149,16 @@ export default function useWalletConnection() {
       console.error(error);
     }
     clearStoredWallet();
+    setWalletId(null);
     activeAddressRef.current = null;
     dispatch(clearWalletAddress());
     resetBalances();
   }, [dispatch, activeAddressRef, resetBalances]);
   useWalletConnectionEffects({
     walletAddress,
+    walletId,
     activeAddressRef,
+    setWalletId,
     setActiveAddress,
     refreshBalances,
     resetBalances,

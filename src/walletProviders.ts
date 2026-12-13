@@ -9,6 +9,7 @@ import type {
 import i18n from "./i18n";
 import { isMwaAvailable, getMwaProvider } from "./lib/mwaBridge";
 import { localStore, sessionStore } from "./lib/safeStorage";
+import { requestWalletProviderChanged } from "./lib/walletBalanceEvents";
 
 /** The shape shared by the injected wallets (Phantom, Solflare) and the MWA bridge. */
 export interface WalletProvider {
@@ -147,6 +148,7 @@ export function listWalletProviders() {
 // Remember the chosen wallet across reloads and components.
 export function setStoredWalletId(id: string) {
   localStore.set("walletProviderId", id);
+  requestWalletProviderChanged();
 }
 
 export function getStoredWalletId(): string | null {
@@ -188,6 +190,7 @@ export function clearStoredWallet() {
   localStore.remove("walletProviderId");
   localStore.remove("walletAddress");
   sessionStore.remove("walletAddress");
+  requestWalletProviderChanged();
 }
 
 // Use this instead of window.solana. null if the saved wallet isn't

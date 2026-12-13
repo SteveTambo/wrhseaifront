@@ -129,6 +129,142 @@ describe("useNavbarMetaMask", () => {
     expect(readEvmUsdcBalance).toHaveBeenCalledTimes(2);
   });
 
+  it("preserves the last USDC balance when a network refresh fails", async () => {
+    setUserAgent(
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    );
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const address = "0x1111111111111111111111111111111111111111";
+    const listeners: Record<string, (...args: unknown[]) => void> = {};
+    const provider = {
+      request: vi.fn(async () => [address]),
+      on: vi.fn((event: string, handler: (...args: unknown[]) => void) => {
+        listeners[event] = handler;
+      }),
+      removeListener: vi.fn(),
+    };
+    const wallet: EvmWallet = {
+      id: "metamask",
+      name: "MetaMask",
+      brand: "metamask",
+      provider,
+    };
+    discoverEvmWallets.mockResolvedValue([wallet]);
+    readEvmUsdcBalance
+      .mockResolvedValueOnce(12.5)
+      .mockRejectedValueOnce(new Error("RPC unavailable"));
+    const { result } = renderHook(() => useNavbarMetaMask(), {
+      wrapper: makeWrapper([]),
+    });
+
+    await act(async () => {
+      await result.current.connectMetaMask();
+    });
+    await waitFor(() => expect(result.current.evmUsdcBalance).toBe(12.5));
+
+    await act(async () => {
+      listeners.chainChanged?.();
+    });
+    await waitFor(() =>
+      expect(result.current.evmUsdcBalanceLoading).toBe(false),
+    );
+    expect(result.current.evmUsdcBalance).toBe(12.5);
+  });
+
+  it("refreshes the USDC balance when the connected account changes", async () => {
+    setUserAgent(
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    );
+    const firstAddress = "0x1111111111111111111111111111111111111111";
+    const secondAddress = "0x2222222222222222222222222222222222222222";
+    const listeners: Record<string, (...args: unknown[]) => void> = {};
+    const provider = {
+      request: vi.fn(async () => [firstAddress]),
+      on: vi.fn((event: string, handler: (...args: unknown[]) => void) => {
+        listeners[event] = handler;
+      }),
+      removeListener: vi.fn(),
+    };
+    const wallet: EvmWallet = {
+      id: "metamask",
+      name: "MetaMask",
+      brand: "metamask",
+      provider,
+    };
+    discoverEvmWallets.mockResolvedValue([wallet]);
+    readEvmUsdcBalance.mockResolvedValueOnce(12.5).mockResolvedValueOnce(13);
+    const { result } = renderHook(() => useNavbarMetaMask(), {
+      wrapper: makeWrapper([]),
+    });
+
+    await act(async () => {
+      await result.current.connectMetaMask();
+    });
+    await waitFor(() => expect(result.current.evmUsdcBalance).toBe(12.5));
+
+    await act(async () => {
+      listeners.accountsChanged?.([secondAddress]);
+    });
+
+    await waitFor(() => expect(result.current.evmUsdcBalance).toBe(13));
+    expect(result.current.evmWalletAddress).toBe(secondAddress);
+  });
+
+  it("ignores account events from the previous EVM wallet after switching", async () => {
+    setUserAgent(
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    );
+    const firstAddress = "0x1111111111111111111111111111111111111111";
+    const secondAddress = "0x2222222222222222222222222222222222222222";
+    const staleAddress = "0x3333333333333333333333333333333333333333";
+    const oldListeners: Record<string, (...args: unknown[]) => void> = {};
+    const oldProvider = {
+      request: vi.fn(async () => [firstAddress]),
+      on: vi.fn((event: string, handler: (...args: unknown[]) => void) => {
+        oldListeners[event] = handler;
+      }),
+      removeListener: vi.fn(),
+    };
+    const newProvider = {
+      request: vi.fn(async () => [secondAddress]),
+      on: vi.fn(),
+      removeListener: vi.fn(),
+    };
+    const oldWallet: EvmWallet = {
+      id: "metamask",
+      name: "MetaMask",
+      brand: "metamask",
+      provider: oldProvider,
+    };
+    const newWallet: EvmWallet = {
+      id: "phantom-evm",
+      name: "Phantom",
+      brand: "phantom",
+      provider: newProvider,
+    };
+    readEvmUsdcBalance.mockResolvedValueOnce(12.5).mockResolvedValueOnce(13);
+    const { result } = renderHook(() => useNavbarMetaMask(), {
+      wrapper: makeWrapper([]),
+    });
+
+    await act(async () => {
+      expect(await result.current.connectMetaMask(oldWallet)).toBe(true);
+    });
+    await waitFor(() => expect(result.current.evmUsdcBalance).toBe(12.5));
+
+    await act(async () => {
+      expect(await result.current.connectMetaMask(newWallet)).toBe(true);
+    });
+    await waitFor(() => expect(result.current.evmUsdcBalance).toBe(13));
+
+    await act(async () => {
+      oldListeners.accountsChanged?.([staleAddress]);
+    });
+    expect(result.current.evmWalletAddress).toBe(secondAddress);
+    expect(result.current.evmUsdcBalance).toBe(13);
+    expect(readEvmUsdcBalance).toHaveBeenCalledTimes(2);
+  });
+
   it("clears the active EVM wallet when switching to another wallet", async () => {
     setUserAgent(
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",

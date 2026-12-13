@@ -18,6 +18,7 @@ import {
   ARC_QUOTE_AUTHORIZER,
   WALLETCONNECT_PROJECT_ID,
 } from "./scripts/public-build-config.mjs";
+import { loadProductionEnv } from "./scripts/production-env.mjs";
 
 const wishlistMockPort = process.env.WRHSE_WISHLIST_MOCK_PORT || "4178";
 const statusMockPort = process.env.WRHSE_STATUS_MOCK_PORT || "4180";
@@ -214,7 +215,30 @@ function storeManifestDev() {
 // vite-plugin-node-polyfills already provides `global` safely.
 export default defineConfig((configEnv) => {
   const isSsr = Boolean(configEnv.isSsrBuild || process.argv.includes("--ssr"));
-  const env = loadEnv(configEnv.mode, process.cwd(), "");
+  const viteEnv = loadEnv(configEnv.mode, process.cwd(), "");
+  const env = configEnv.mode === "production" ? loadProductionEnv() : viteEnv;
+  const productionDefaultKeys = new Set([
+    "VITE_RELEASE",
+    "VITE_USDC_TO_HBX_RATE",
+    "VITE_WALLETCONNECT_PROJECT_ID",
+    "VITE_ARC_CHECKOUT",
+    "VITE_ARC_PAYMENT_CONTRACT",
+    "VITE_ARC_QUOTE_AUTHORIZER",
+  ]);
+  const productionEnvDefines =
+    configEnv.mode === "production"
+      ? Object.fromEntries(
+          [...new Set([...Object.keys(viteEnv), ...Object.keys(env)])]
+            .filter(
+              (key) =>
+                key.startsWith("VITE_") && !productionDefaultKeys.has(key),
+            )
+            .map((key) => [
+              `import.meta.env.${key}`,
+              JSON.stringify(env[key] ?? ""),
+            ]),
+        )
+      : {};
   const usdcToHbxRate = env.VITE_USDC_TO_HBX_RATE || env.USDC_TO_HBX_RATE;
   let release = env.VITE_RELEASE || process.env.GITHUB_SHA || "";
   if (!release) {
@@ -273,6 +297,7 @@ export default defineConfig((configEnv) => {
       },
     },
     define: {
+      ...productionEnvDefines,
       "import.meta.env.VITE_RELEASE": JSON.stringify(release),
       "import.meta.env.VITE_USDC_TO_HBX_RATE": JSON.stringify(
         usdcToHbxRate || "",

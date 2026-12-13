@@ -853,8 +853,8 @@
   }
 }
 
-// Below 1024px even that isn't enough, so the trigger shortens to "Info"
-// (its aria-label keeps the full name).
+// Keep the desktop header from colliding when wallet extensions narrow the page.
+// The locale moves into the menu and the info trigger shortens accessibly.
 @media (min-width: 769px) and (max-width: 1023px) {
   .navbar {
     .navInfoLabel {
@@ -864,6 +864,29 @@
     .navInfoLabelShort {
       display: inline;
     }
+
+    .wrapper {
+      .left,
+      .right {
+        gap: 12px;
+      }
+
+      .right > .languageSelector {
+        display: none;
+      }
+
+      .right .walletBtn {
+        padding-right: 10px;
+        padding-left: 10px;
+        font-size: 13px;
+      }
+    }
+  }
+}
+
+@media (min-width: 769px) and (max-width: 899px) {
+  .navbar .wrapper .right .walletBtnBadge {
+    display: none;
   }
 }
 

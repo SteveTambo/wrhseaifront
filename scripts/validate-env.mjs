@@ -10,14 +10,25 @@ import {
   ARC_QUOTE_AUTHORIZER,
   WALLETCONNECT_PROJECT_ID,
 } from "./public-build-config.mjs";
+import { loadProductionEnv } from "./production-env.mjs";
 
 const mode = process.argv.includes("--mode=production")
   ? "production"
   : "development";
-// Vite's own order, highest precedence first (dotenv keeps the first value).
-const envFiles = [`.env.${mode}.local`, ".env.local", `.env.${mode}`, ".env"];
-
-config({ path: envFiles });
+if (mode === "production") {
+  const productionEnv = loadProductionEnv();
+  for (const key of Object.keys(process.env)) {
+    if (key.startsWith("VITE_") || key === "USDC_TO_HBX_RATE") {
+      delete process.env[key];
+    }
+  }
+  Object.assign(process.env, productionEnv);
+} else {
+  // Vite's own order, highest precedence first (dotenv keeps the first value).
+  config({
+    path: [`.env.${mode}.local`, ".env.local", `.env.${mode}`, ".env"],
+  });
+}
 
 // Label for messages.
 const envFile = mode === "production" ? ".env.production" : ".env";

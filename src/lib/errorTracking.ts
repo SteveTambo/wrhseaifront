@@ -1,9 +1,8 @@
 import type { Breadcrumb, ErrorEvent, EventHint } from "@sentry/core";
 import { config } from "../config";
 import { isStaleWalletConnectError } from "./walletConnectErrors";
-// Sentry error reporting, off unless VITE_SENTRY_DSN is set (a DSN is
-// public by design). The SDK loads in its own chunk after first paint, so
-// errors in the first moments aren't reported.
+// Sentry error reporting is off unless VITE_SENTRY_DSN is set (a DSN is
+// public by design). Defer its large SDK until after first paint and idle.
 //
 // Reports ErrorBoundary and RouteError crashes, plus uncaught errors and
 // unhandled rejections via the SDK defaults.
@@ -13,6 +12,26 @@ const DSN = config.sentryDsn;
 const loadSentry = () => import("@sentry/react");
 type SentryApi = Pick<typeof import("@sentry/react"), "captureException">;
 let sentry: Promise<SentryApi | null> | null = null;
+
+function afterFirstPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    const scheduleIdle = () => {
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(() => resolve(), { timeout: 2000 });
+      } else {
+        window.setTimeout(resolve, 200);
+      }
+    };
+
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(() =>
+        window.requestAnimationFrame(scheduleIdle),
+      );
+    } else {
+      window.setTimeout(scheduleIdle, 0);
+    }
+  });
+}
 
 // URLs carry credentials: ticket and collection codes, private-store
 // tokens, intent ids, Arc scan tokens, reset tokens. Redact the segment after a known
@@ -87,7 +106,8 @@ export function prepareSentryEvent(
 
 export function initErrorTracking() {
   if (!DSN || sentry) return;
-  sentry = loadSentry()
+  sentry = afterFirstPaint()
+    .then(loadSentry)
     .then((Sentry) => {
       Sentry.init({
         dsn: DSN,

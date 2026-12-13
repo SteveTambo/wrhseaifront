@@ -1,5 +1,21 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { scrubUrl, scrubEvent, prepareSentryEvent } from "./errorTracking";
+
+const sentryMock = vi.hoisted(() => ({
+  init: vi.fn(),
+  captureException: vi.fn(),
+}));
+
+vi.mock("../config", () => ({
+  config: {
+    sentryDsn: "https://example.test/1",
+    mode: "test",
+    release: "",
+  },
+}));
+vi.mock("@sentry/react", () => sentryMock);
+
+afterEach(() => vi.unstubAllGlobals());
 
 // An error report goes to a third party, so the credentials that live in
 // this app's URLs must never be in one.
@@ -91,5 +107,40 @@ describe("error-report scrubbing", () => {
         },
       ),
     ).toBeNull();
+  });
+
+  it("loads Sentry after first paint and keeps earlier errors queued", async () => {
+    const frames: FrameRequestCallback[] = [];
+    const idleCallbacks: Array<() => void> = [];
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    vi.stubGlobal("requestIdleCallback", (callback: () => void) => {
+      idleCallbacks.push(callback);
+      return idleCallbacks.length;
+    });
+
+    const { initErrorTracking, captureError } = await import("./errorTracking");
+    const error = new Error("early error");
+    initErrorTracking();
+    captureError(error);
+
+    expect(sentryMock.init).not.toHaveBeenCalled();
+    expect(frames).toHaveLength(1);
+    frames.shift()?.(0);
+    expect(frames).toHaveLength(1);
+    frames.shift()?.(16);
+    expect(idleCallbacks).toHaveLength(1);
+    expect(sentryMock.init).not.toHaveBeenCalled();
+
+    idleCallbacks.shift()?.();
+    await vi.waitFor(() => {
+      expect(sentryMock.init).toHaveBeenCalledOnce();
+      expect(sentryMock.captureException).toHaveBeenCalledWith(
+        error,
+        undefined,
+      );
+    });
   });
 });

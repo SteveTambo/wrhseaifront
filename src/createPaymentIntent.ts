@@ -75,6 +75,7 @@ export interface CreatePaymentIntentInput {
 
 const client = axios.create({
   timeout: PAYMENT_REQUEST_TIMEOUT_MS,
+  withCredentials: true,
   idempotent: true,
 });
 attachIdempotentRetry(client);

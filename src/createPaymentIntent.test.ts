@@ -75,6 +75,7 @@ describe("createPaymentIntent", () => {
   it("posts through an instance with a bounded timeout, not bare axios", () => {
     expect(create).toHaveBeenCalledWith({
       timeout: PAYMENT_REQUEST_TIMEOUT_MS,
+      withCredentials: true,
       idempotent: true,
     });
     expect(interceptorUse).toHaveBeenCalledTimes(2);

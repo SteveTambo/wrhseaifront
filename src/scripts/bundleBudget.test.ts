@@ -132,7 +132,7 @@ describe("evaluateBudgets", () => {
     const { failures } = evaluateBudgets({
       files: [
         css("index-abc.css", 40),
-        js("index.js", 400, 200),
+        js("index.js", 400, 201),
         js("vendor.js", 300, 80),
       ],
       mainCss: main,
@@ -140,7 +140,7 @@ describe("evaluateBudgets", () => {
     });
     expect(failures).toEqual([
       expect.stringMatching(
-        /initial JavaScript 280\.0 KB gzipped exceeds 275 KB/,
+        /initial JavaScript 281\.0 KB gzipped exceeds 280 KB/,
       ),
     ]);
   });

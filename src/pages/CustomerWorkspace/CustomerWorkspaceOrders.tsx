@@ -9,15 +9,11 @@ import CustomerOrderSkeleton from "./CustomerOrderSkeleton";
 import {
   errorMessage,
   PAGE_SIZE,
-  receiptItems,
   type BuyerOrder,
   type BuyerPage,
 } from "./customerOrders.helpers";
-import { buildReceiptPdf, isStaleBuildError } from "../../lib/orderPdf";
-import { savePdf } from "../../lib/savePdf";
-import { singleAmountTotals } from "../../lib/orderTotals";
-import { showToast } from "../../lib/toastStore";
 import { useBuyerOrderProductDetails } from "./useBuyerOrderProductDetails";
+import { useBuyerOrderReceipt } from "./useBuyerOrderReceipt";
 import "./CustomerPurchases.scss";
 
 export default function CustomerWorkspaceOrders() {
@@ -28,9 +24,7 @@ export default function CustomerWorkspaceOrders() {
   const [reload, setReload] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [downloadingReceiptId, setDownloadingReceiptId] = useState<
-    number | null
-  >(null);
+  const { downloadingReceiptId, downloadReceipt } = useBuyerOrderReceipt();
   const { productDetails, productDetailsError } = useBuyerOrderProductDetails(
     orders,
     reload,
@@ -67,52 +61,6 @@ export default function CustomerWorkspaceOrders() {
       controller.abort();
     };
   }, [page, reload, t]);
-
-  const downloadReceipt = async (order: BuyerOrder) => {
-    setDownloadingReceiptId(order.id);
-    try {
-      const amount = Number(order.totalAmount);
-      if (!Number.isFinite(amount) || amount <= 0)
-        throw new Error("Order amount is unavailable");
-      const isDonation = order.type === "DONATION";
-      const totals = singleAmountTotals(amount, { vat: !isDonation });
-      const { doc, filename } = await buildReceiptPdf({
-        orderId: order.id,
-        date: new Date(order.createdAt),
-        paymentMethod: order.paymentMethod || "USDC",
-        txSignature: order.txSignature || undefined,
-        paymentChain: order.paymentChain,
-        customer: {
-          address: order.deliveryLocation?.address,
-          city: order.deliveryLocation?.city,
-          province: order.deliveryLocation?.province,
-          country: order.deliveryLocation?.country,
-        },
-        items: receiptItems(order.items, t("customerWorkspace.donation")),
-        totals,
-      });
-      let result;
-      try {
-        result = await savePdf(doc, filename);
-      } catch {
-        showToast(t("ui.useCartPdf.couldNotSaveThePdf"), "error");
-        return;
-      }
-      if (result === "retry") {
-        showToast(t("ui.useCartPdf.yourFileIsReadyTap"), "info");
-      }
-    } catch (receiptError) {
-      showToast(
-        isStaleBuildError(receiptError)
-          ? t("ui.useCartPdf.wrhseWasUpdatedWhileThis")
-          : t("ui.useCartPdf.couldNotCreateThePdf"),
-        "error",
-        8000,
-      );
-    } finally {
-      setDownloadingReceiptId(null);
-    }
-  };
 
   const pageCount = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 

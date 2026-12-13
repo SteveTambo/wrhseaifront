@@ -131,10 +131,8 @@ describe("useWalletConnection balance refresh", () => {
     await act(async () => {
       await result.current.connectWallet("phantom");
     });
-    await waitFor(() => {
-      expect(result.current.usdcBalance).toBe(10);
-      expect(result.current.hbxBalance).toBe(10);
-    });
+    await waitFor(() => expect(result.current.usdcBalance).toBe(10));
+    await waitFor(() => expect(result.current.hbxBalance).toBe(10));
 
     mocks.provider.connect.mockResolvedValueOnce({
       publicKey: { toString: () => addressB },
@@ -143,10 +141,8 @@ describe("useWalletConnection balance refresh", () => {
       await result.current.connectWallet("phantom");
     });
 
-    await waitFor(() => {
-      expect(result.current.usdcBalance).toBe(20);
-      expect(result.current.hbxBalance).toBe(20);
-    });
+    await waitFor(() => expect(result.current.usdcBalance).toBe(20));
+    await waitFor(() => expect(result.current.hbxBalance).toBe(20));
   });
 
   it("sums every token account returned for the wallet", async () => {
@@ -222,6 +218,17 @@ describe("useWalletConnection balance refresh", () => {
       resolvers.get(addressB)(makeTokenAccounts(20));
     });
     await waitFor(() => expect(result.current.hbxBalance).toBe(20));
+  });
+});
+
+describe("useWalletConnection provider changes", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.clearAllMocks();
+    mocks.localStore.get.mockReturnValue(null);
+    mocks.provider.connect.mockResolvedValue({
+      publicKey: { toString: () => addressA },
+    });
   });
 
   it("refreshes when the provider changes accounts directly", async () => {

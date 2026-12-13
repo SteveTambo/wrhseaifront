@@ -128,7 +128,9 @@ describe("useNavbarMetaMask", () => {
     await waitFor(() => expect(result.current.evmUsdcBalance).toBe(13));
     expect(readEvmUsdcBalance).toHaveBeenCalledTimes(2);
   });
+});
 
+describe("useNavbarMetaMask USDC account balances", () => {
   it("preserves the last USDC balance when a network refresh fails", async () => {
     setUserAgent(
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
@@ -209,7 +211,9 @@ describe("useNavbarMetaMask", () => {
     await waitFor(() => expect(result.current.evmUsdcBalance).toBe(13));
     expect(result.current.evmWalletAddress).toBe(secondAddress);
   });
+});
 
+describe("useNavbarMetaMask wallet switching", () => {
   it("ignores account events from the previous EVM wallet after switching", async () => {
     setUserAgent(
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",

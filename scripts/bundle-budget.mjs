@@ -68,7 +68,9 @@ export const LIMITS = {
   // 2026-12-13: route-gating navbar APIs and the homepage ad prefetch reduces
   // the shared graph by 93 KB raw / 30 KB gzip. Split overhead nudges the
   // aggregate to 5.64 MB; allow about 10 KB of headroom.
-  jsTotal: 5.65 * KB * KB,
+  // Buyer orders and tickets add localized, route-only code; preserve the
+  // unchanged first-view budgets while allowing 20 KB more in aggregate.
+  jsTotal: 5.67 * KB * KB,
   largestJs: 600 * KB,
   // The module entry and shared static preloads, compressed.
   initialJsGzip: 240 * KB,

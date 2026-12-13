@@ -1,8 +1,8 @@
-import { PublicKey } from "@solana/web3.js";
 import i18n from "../../i18n";
 import "../../i18n/lazy";
 import { screeningPayload } from "../../lib/cinema";
 import { asApiError } from "../../lib/apiErrorMessage";
+import { isSolanaAddress } from "../../lib/solanaAddress";
 import type { CinemaForm } from "../../lib/cinema";
 import type { ProductDraft } from "./useProductDraft";
 
@@ -172,9 +172,7 @@ export function validateProductSubmission(options: ProductValidationContext) {
     }
   }
   if (form.isConsignment) {
-    try {
-      new PublicKey(form.supplierWallet.trim());
-    } catch {
+    if (!isSolanaAddress(form.supplierWallet.trim())) {
       fail("Enter a valid Solana supplier wallet address.", "supplierWallet");
       return { valid: false };
     }

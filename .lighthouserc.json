@@ -101,16 +101,16 @@
     }
   ],
   "assertions": {
-    "performance": { "minimum": 0.5, "level": "warning" },
-    "accessibility": { "minimum": 0.9, "level": "error" },
-    "best-practices": { "minimum": 0.9, "level": "warning" },
+    "performance": { "minimum": 0.7, "level": "warning" },
+    "accessibility": { "minimum": 0.95, "level": "error" },
+    "best-practices": { "minimum": 0.95, "level": "warning" },
     "seo": { "minimum": 0.8, "level": "warning" },
     "largest-contentful-paint": {
-      "maximum": 4000,
+      "maximum": 3000,
       "level": "warning"
     },
     "cumulative-layout-shift": {
-      "maximum": 0.25,
+      "maximum": 0.1,
       "level": "error"
     }
   }

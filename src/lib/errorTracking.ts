@@ -10,7 +10,10 @@ import { isStaleWalletConnectError } from "./walletConnectErrors";
 const DSN = config.sentryDsn;
 
 const loadSentry = () => import("@sentry/react");
-type SentryApi = Pick<typeof import("@sentry/react"), "captureException">;
+type SentryApi = Pick<
+  typeof import("@sentry/react"),
+  "captureException" | "captureMessage"
+>;
 let sentry: Promise<SentryApi | null> | null = null;
 
 function afterFirstPaint(): Promise<void> {
@@ -134,6 +137,19 @@ export function captureError(
     Sentry?.captureException(
       error,
       componentStack ? { contexts: { react: { componentStack } } } : undefined,
+    );
+  });
+}
+
+export function capturePerformanceMetric(
+  name: "LCP" | "INP" | "CLS" | "TTFB",
+  value: number,
+) {
+  if (!sentry) return;
+  sentry.then((Sentry) => {
+    Sentry?.captureMessage(
+      `core_web_vital.${name.toLowerCase()}:${value.toFixed(name === "CLS" ? 3 : 0)}`,
+      "info",
     );
   });
 }

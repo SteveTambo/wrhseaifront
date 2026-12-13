@@ -12,6 +12,7 @@ import { muiTheme } from "./lib/muiTheme";
 import { createEmotionCache } from "./lib/emotionCache";
 import { initNative, isNative } from "./lib/native";
 import { initErrorTracking } from "./lib/errorTracking";
+import { initCoreWebVitals } from "./lib/coreWebVitals";
 import { onSessionEnded } from "./lib/sessionExpiry";
 import { logout } from "./redux/authSlice";
 import { showToast } from "./lib/toastStore";
@@ -52,6 +53,7 @@ configureQueryRuntime();
 // Error reporting. A no-op unless this build has VITE_SENTRY_DSN, and
 // otherwise loads the SDK in the background; see lib/errorTracking.js.
 initErrorTracking();
+initCoreWebVitals();
 
 // Sign out locally when the API says the session ended (lib/sessionExpiry.js).
 // ProtectedRoute then sends the user to Login. The user check means a burst

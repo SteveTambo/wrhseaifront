@@ -26,12 +26,12 @@
   h1 {
     margin: 7px 0 0;
     color: var(--color-ink);
-    font-family: inherit;
+    font-family: "08 Underground", sans-serif;
     font-size: clamp(1.6rem, 2.8vw, 2rem);
-    font-weight: 780;
     letter-spacing: -0.03em;
     line-height: 1.15;
-    text-transform: none;
+    text-transform: lowercase;
+    font-weight: 400;
   }
 
   .merchantDocsEyebrow {
@@ -64,6 +64,15 @@
   width: 220px;
   flex-basis: 220px;
   border-radius: 18px;
+
+  .merchantSidebarLink,
+  .merchantSidebarLabel {
+    font-family: inherit;
+  }
+
+  .merchantSidebarLabel {
+    text-transform: lowercase;
+  }
 }
 
 .customerWorkspaceContent {
@@ -472,9 +481,16 @@
     position: static;
     width: 100%;
     max-width: 100%;
+    min-width: 0;
+    flex-basis: auto;
+    box-sizing: border-box;
     padding: 8px;
     border-radius: 16px;
     justify-self: stretch;
+
+    &.merchantSidebar::before {
+      display: none;
+    }
 
     .merchantSidebarTop {
       display: none;
@@ -482,28 +498,25 @@
   }
 
   .customerWorkspaceSidebar .merchantSidebarNav {
-    display: flex;
+    display: grid;
     width: 100%;
     max-width: 100%;
-    justify-content: space-between;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    justify-content: stretch;
     gap: 6px;
     padding: 0;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
+    overflow: visible;
   }
 
   .customerWorkspaceSidebar .merchantSidebarLink {
-    flex: 0 0 auto;
-    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    flex: initial;
+    justify-content: flex-start;
     min-height: 44px;
-    padding: 0 12px;
+    padding: 0 10px;
     border: 1px solid transparent;
-    scroll-snap-align: start;
+    white-space: normal;
 
     &::before {
       display: none;

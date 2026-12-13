@@ -13,6 +13,13 @@ export const AUTHORIZED_SCRIPTS: readonly AuthorizedScript[] = [
   },
 ];
 
+const VITE_REACT_REFRESH_PREAMBLE = [
+  'import { injectIntoGlobalHook } from "/@react-refresh";',
+  "injectIntoGlobalHook(window);",
+  "window.$RefreshReg$ = () => {};",
+  "window.$RefreshSig$ = () => (type) => type;",
+].join("\n");
+
 function authorizedExternalScript(
   script: HTMLScriptElement,
 ): AuthorizedScript | undefined {
@@ -29,7 +36,14 @@ export function isAuthorizedScript(
 ): boolean {
   if (!script.src) {
     const type = (script.type || "").trim().toLowerCase();
-    return type === "application/ld+json";
+    if (type === "application/ld+json") return true;
+
+    const source = (script.textContent || "").trim().replace(/\r\n/g, "\n");
+    return (
+      import.meta.env.DEV &&
+      type === "module" &&
+      source === VITE_REACT_REFRESH_PREAMBLE
+    );
   }
 
   let url: URL;

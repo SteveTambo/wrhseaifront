@@ -3,6 +3,8 @@ import { NavLink, Navigate, Outlet } from "react-router-dom";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
+import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
+import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import { useSelector } from "react-redux";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
@@ -28,6 +30,16 @@ const sections = [
     icon: MenuBookOutlinedIcon,
     label: "pagesText.merchantSidebar.docs",
   },
+  {
+    path: "orders",
+    icon: ShoppingBagOutlinedIcon,
+    label: "customerWorkspace.ordersTab",
+  },
+  {
+    path: "tickets",
+    icon: ConfirmationNumberOutlinedIcon,
+    label: "customerWorkspace.ticketsTab",
+  },
 ] as const;
 
 export default function CustomerWorkspace({
@@ -43,6 +55,9 @@ export default function CustomerWorkspace({
   const basePath = previewMode
     ? "/customer-workspace-preview"
     : "/account/customer";
+  const visibleSections = previewMode
+    ? sections.filter(({ path }) => path !== "orders" && path !== "tickets")
+    : sections;
 
   return (
     <main
@@ -73,7 +88,7 @@ export default function CustomerWorkspace({
             className="merchantSidebarNav"
             aria-label={t("pagesText.merchantSidebar.workspace")}
           >
-            {sections.map(({ path, icon: Icon, label }) => (
+            {visibleSections.map(({ path, icon: Icon, label }) => (
               <NavLink
                 key={path}
                 to={`${basePath}/${path}`}

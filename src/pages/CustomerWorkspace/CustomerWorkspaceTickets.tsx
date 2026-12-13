@@ -1,0 +1,254 @@
+import { useEffect, useState } from "react";
+import { Alert, Button, CircularProgress } from "@mui/material";
+import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
+import { http } from "../../api/httpClient";
+import { config } from "../../config";
+import "./CustomerPurchases.scss";
+
+type BuyerTicket = {
+  id: string;
+  code: string;
+  productTitle: string;
+  eventDate: string;
+  admissionKind: string | null;
+  seat: string | null;
+  status: "VALID" | "REDEEMED";
+};
+
+type BuyerPage<T> = {
+  data: T[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+};
+
+const PAGE_SIZE = 20;
+
+function errorMessage(error: unknown) {
+  if (typeof error !== "object" || error === null) return null;
+  const response = "response" in error ? error.response : null;
+  if (typeof response === "object" && response !== null && "data" in response) {
+    const data = response.data;
+    if (
+      typeof data === "object" &&
+      data !== null &&
+      "message" in data &&
+      typeof data.message === "string"
+    )
+      return data.message;
+  }
+  return error instanceof Error ? error.message : null;
+}
+
+function formatDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+}
+
+function BuyerTicketCard({ ticket }: { ticket: BuyerTicket }) {
+  const { t } = useTranslation();
+  const [qr, setQr] = useState<string | null>(null);
+  const [qrError, setQrError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setQr(null);
+    setQrError(false);
+    const verifyUrl = `${config.publicSiteUrl}/verify/${encodeURIComponent(ticket.code)}?date=${encodeURIComponent(ticket.eventDate)}`;
+    import("qrcode")
+      .then(({ default: QRCode }) =>
+        QRCode.toDataURL(verifyUrl, {
+          width: 240,
+          margin: 2,
+          errorCorrectionLevel: "M",
+        }),
+      )
+      .then((image) => {
+        if (active) setQr(image);
+      })
+      .catch(() => {
+        if (active) setQrError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [ticket.code, ticket.eventDate]);
+
+  return (
+    <article className="customerPurchaseCard customerTicketCard">
+      <div className="customerTicketInfo">
+        <div className="customerPurchaseCardTop">
+          <div>
+            <h2>{ticket.productTitle}</h2>
+            <p>{formatDate(ticket.eventDate)}</p>
+          </div>
+          <span
+            className={`customerTicketStatus customerTicketStatus--${ticket.status.toLowerCase()}`}
+          >
+            {ticket.status === "REDEEMED"
+              ? t("customerWorkspace.ticketRedeemed")
+              : t("customerWorkspace.ticketValid")}
+          </span>
+        </div>
+        {ticket.seat && (
+          <p className="customerTicketSeat">
+            {t("customerWorkspace.ticketSeat", { seat: ticket.seat })}
+          </p>
+        )}
+        <div>
+          <span className="customerTicketCodeLabel">
+            {t("customerWorkspace.ticketCode")}
+          </span>
+          <code className="customerTicketCode">{ticket.code}</code>
+        </div>
+      </div>
+      <div className="customerTicketQr">
+        {qr ? (
+          <img
+            src={qr}
+            alt={t("customerWorkspace.ticketQrAlt", {
+              title: ticket.productTitle,
+            })}
+          />
+        ) : qrError ? (
+          <p role="status">{t("customerWorkspace.ticketQrError")}</p>
+        ) : (
+          <div className="customerTicketQrLoading" role="status">
+            <CircularProgress size={22} />
+            <span>{t("customerWorkspace.ticketQrLoading")}</span>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
+export default function CustomerWorkspaceTickets() {
+  const { t } = useTranslation();
+  const [tickets, setTickets] = useState<BuyerTicket[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [page, setPage] = useState(1);
+  const [reload, setReload] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    setLoading(true);
+    setError(null);
+    http
+      .get<BuyerPage<BuyerTicket>>("/tickets/mine", {
+        params: { page, pageSize: PAGE_SIZE },
+        signal: controller.signal,
+      })
+      .then(({ data }) => {
+        if (!Array.isArray(data.data) || !Number.isInteger(data.totalCount))
+          throw new Error(t("customerWorkspace.ticketsLoadError"));
+        if (!active) return;
+        setTickets(data.data);
+        setTotalCount(data.totalCount);
+      })
+      .catch((requestError) => {
+        if (!active || controller.signal.aborted) return;
+        setError(
+          errorMessage(requestError) || t("customerWorkspace.ticketsLoadError"),
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [page, reload, t]);
+
+  const pageCount = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+
+  return (
+    <main
+      className="customerPurchases"
+      aria-labelledby="customer-tickets-title"
+    >
+      <header className="customerPurchasesHeader">
+        <span className="customerPurchasesIcon" aria-hidden="true">
+          <ConfirmationNumberOutlinedIcon />
+        </span>
+        <div>
+          <h1 id="customer-tickets-title">
+            {t("customerWorkspace.ticketsTitle")}
+          </h1>
+          <p>{t("customerWorkspace.ticketsIntro")}</p>
+        </div>
+      </header>
+
+      {loading && (
+        <div className="customerPurchasesLoading" role="status">
+          <CircularProgress size={24} />
+          <span>{t("customerWorkspace.ticketsLoading")}</span>
+        </div>
+      )}
+
+      {error && (
+        <Alert
+          severity="error"
+          role="alert"
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={() => setReload((value) => value + 1)}
+            >
+              {t("customerWorkspace.retry")}
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      )}
+
+      {!loading && !error && tickets.length === 0 && (
+        <div className="customerPurchasesEmpty">
+          <h2>{t("customerWorkspace.ticketsEmptyTitle")}</h2>
+          <p>{t("customerWorkspace.ticketsEmpty")}</p>
+        </div>
+      )}
+
+      {!loading && !error && tickets.length > 0 && (
+        <div className="customerPurchaseList">
+          {tickets.map((ticket) => (
+            <BuyerTicketCard key={ticket.id} ticket={ticket} />
+          ))}
+        </div>
+      )}
+
+      {!loading && !error && totalCount > PAGE_SIZE && (
+        <nav
+          className="customerPurchasePagination"
+          aria-label={t("customerWorkspace.pagination")}
+        >
+          <Button
+            variant="outlined"
+            disabled={page <= 1}
+            onClick={() => setPage((value) => Math.max(1, value - 1))}
+          >
+            {t("customerWorkspace.previousPage")}
+          </Button>
+          <span>{t("customerWorkspace.pageOf", { page, pageCount })}</span>
+          <Button
+            variant="outlined"
+            disabled={page >= pageCount}
+            onClick={() => setPage((value) => Math.min(pageCount, value + 1))}
+          >
+            {t("customerWorkspace.nextPage")}
+          </Button>
+        </nav>
+      )}
+    </main>
+  );
+}

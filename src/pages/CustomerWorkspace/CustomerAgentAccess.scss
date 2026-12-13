@@ -4,12 +4,12 @@
   .customerAgentAccessTop {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
-    align-items: stretch;
+    align-items: start;
     gap: 16px;
   }
 
   .merchantDocsHeader {
-    min-height: 214px;
+    min-height: 0;
     align-items: flex-start;
     padding: 24px;
     border: 1px solid var(--color-border-light);
@@ -77,6 +77,7 @@
 
   .merchantAgentPlanActions {
     margin-top: 10px;
+    margin-bottom: 12px;
   }
 
   .agentTierBadge {
@@ -142,14 +143,15 @@
   }
 }
 
+@media (max-width: 1050px) {
+  .customerAgentAccessPage .customerAgentAccessTop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 760px) {
   .customerAgentAccessPage {
     padding: 14px;
-
-    .customerAgentAccessTop {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 12px;
-    }
 
     .merchantDocsHeader {
       min-height: 0;

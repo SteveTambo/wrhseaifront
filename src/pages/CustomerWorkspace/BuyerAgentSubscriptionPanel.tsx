@@ -80,10 +80,7 @@ export default function BuyerAgentSubscriptionPanel({
         <span className="subscriptionPanelEyebrow">
           {t("customerWorkspace.agentPlanEyebrow")}
         </span>
-        <Typography
-          variant="h6"
-          className="subscriptionPanelTitle profileUndergroundHeading"
-        >
+        <Typography variant="h6" className="subscriptionPanelTitle">
           {t("customerWorkspace.agentPlanTitle")}
         </Typography>
         <Typography

@@ -2,6 +2,8 @@ import React from "react";
 import Skeleton from "react-loading-skeleton";
 import "./Card.scss";
 
+const earlyImageFetchPriority = { fetchpriority: "high" };
+
 // Loading placeholder that reuses Card's classes so sizes match.
 const CardSkeleton = ({
   earlyAreaProductImage = false,
@@ -16,7 +18,7 @@ const CardSkeleton = ({
           alt=""
           aria-hidden="true"
           loading="eager"
-          fetchPriority="high"
+          {...earlyImageFetchPriority}
           decoding="async"
           width={195}
           height={395}

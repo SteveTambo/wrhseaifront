@@ -31,34 +31,6 @@ describe("buildProductFields edit mode", () => {
     });
   });
 
-  it("trims private ticket links on edit", () => {
-    const fields = buildProductFields({
-      isEditMode: true,
-      isCinemaListing: false,
-      isFashionListing: false,
-      form: {
-        ...emptyProductForm,
-        title: "Listening party",
-        price: "15",
-        quantity: "10",
-        musicLink: " https://soundcloud.com/private-set ",
-        locationLink: " https://maps.example/secret-venue ",
-      },
-      loadedQuantity: 10,
-      loadedAreaId: 2,
-      storeAreas: [{ id: 2 }],
-      images: [],
-      isEventListing: true,
-      isPublicStore: true,
-      cinemaScreening: undefined,
-    });
-
-    expect(fields).toMatchObject({
-      musicLink: "https://soundcloud.com/private-set",
-      locationLink: "https://maps.example/secret-venue",
-    });
-  });
-
   it("sends description and category assignments with product edits", () => {
     const fields = buildProductFields({
       isEditMode: true,
@@ -91,39 +63,69 @@ describe("buildProductFields edit mode", () => {
       sizes: ["S", "M"],
     });
   });
+});
 
-  describe("buildProductFields sneaker sizes", () => {
-    it("sends canonical EU sizes and inventory on create, with no sizing system", () => {
-      const fields = buildProductFields({
-        isEditMode: false,
-        isCinemaListing: false,
-        isFashionListing: false,
-        isSneakerListing: true,
-        form: {
-          ...emptyProductForm,
-          title: "Runner",
-          price: "15",
-          discountPercent: 20,
-          quantity: 2,
-          sizes: ["EU 40"],
-          sizeInventory: { "EU 40": 2 },
-        },
-        loadedQuantity: null,
-        loadedAreaId: 3,
-        storeAreas: [{ id: 3 }],
-        images: [],
-        isEventListing: false,
-        isPublicStore: true,
-        cinemaScreening: undefined,
-      });
+describe("buildProductFields ticket-link edit mode", () => {
+  it("trims private ticket links on edit", () => {
+    const fields = buildProductFields({
+      isEditMode: true,
+      isCinemaListing: false,
+      isFashionListing: false,
+      form: {
+        ...emptyProductForm,
+        title: "Listening party",
+        price: "15",
+        quantity: "10",
+        musicLink: " https://soundcloud.com/private-set ",
+        locationLink: " https://maps.example/secret-venue ",
+      },
+      loadedQuantity: 10,
+      loadedAreaId: 2,
+      storeAreas: [{ id: 2 }],
+      images: [],
+      isEventListing: true,
+      isPublicStore: true,
+      cinemaScreening: undefined,
+    });
 
-      expect(fields).toMatchObject({
+    expect(fields).toMatchObject({
+      musicLink: "https://soundcloud.com/private-set",
+      locationLink: "https://maps.example/secret-venue",
+    });
+  });
+});
+
+describe("buildProductFields sneaker sizes", () => {
+  it("sends canonical EU sizes and inventory on create, with no sizing system", () => {
+    const fields = buildProductFields({
+      isEditMode: false,
+      isCinemaListing: false,
+      isFashionListing: false,
+      isSneakerListing: true,
+      form: {
+        ...emptyProductForm,
+        title: "Runner",
+        price: "15",
         discountPercent: 20,
+        quantity: 2,
         sizes: ["EU 40"],
         sizeInventory: { "EU 40": 2 },
-      });
-      expect(fields).not.toHaveProperty("shoeSizeSystem");
+      },
+      loadedQuantity: null,
+      loadedAreaId: 3,
+      storeAreas: [{ id: 3 }],
+      images: [],
+      isEventListing: false,
+      isPublicStore: true,
+      cinemaScreening: undefined,
     });
+
+    expect(fields).toMatchObject({
+      discountPercent: 20,
+      sizes: ["EU 40"],
+      sizeInventory: { "EU 40": 2 },
+    });
+    expect(fields).not.toHaveProperty("shoeSizeSystem");
   });
 
   it("preserves canonical EU shoe sizes for sneaker edits", () => {

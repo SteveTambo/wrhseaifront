@@ -37,6 +37,36 @@ interface Props {
   setChecked: SetProductChecked;
 }
 
+function ProductCreateDetailsFields({
+  form,
+  setField,
+  toggleId,
+  isEventListing,
+  categories,
+  subCategories,
+  storeAreas,
+  setChecked,
+}: Props) {
+  return (
+    <>
+      <ProductEventLinksFields
+        form={form}
+        setField={setField}
+        enabled={Boolean(isEventListing)}
+      />
+      <ProductCatalogFields
+        form={form}
+        categories={categories}
+        subCategories={subCategories}
+        storeAreas={storeAreas}
+        setField={setField}
+        toggleId={toggleId}
+      />
+      <ProductFlags form={form} setChecked={setChecked} setField={setField} />
+    </>
+  );
+}
+
 export default function ProductFormCreateFields(props: Props) {
   const { t } = useTranslation();
   const {
@@ -49,10 +79,6 @@ export default function ProductFormCreateFields(props: Props) {
     isFashionListing,
     isSneakerListing,
     isPublicStore,
-    categories,
-    subCategories,
-    storeAreas,
-    setChecked,
   } = props;
 
   return (
@@ -176,20 +202,7 @@ export default function ProductFormCreateFields(props: Props) {
           />
         </div>
       </div>
-      <ProductEventLinksFields
-        form={form}
-        setField={setField}
-        enabled={Boolean(isEventListing)}
-      />
-      <ProductCatalogFields
-        form={form}
-        categories={categories}
-        subCategories={subCategories}
-        storeAreas={storeAreas}
-        setField={setField}
-        toggleId={toggleId}
-      />
-      <ProductFlags form={form} setChecked={setChecked} setField={setField} />
+      <ProductCreateDetailsFields {...props} />
     </>
   );
 }

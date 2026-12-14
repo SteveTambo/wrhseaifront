@@ -118,9 +118,9 @@ it("shows buyer-safe order details and downloads a PDF receipt", async () => {
               province: null,
               country: "Kenya",
             },
-            status: "PLACED",
+            status: "DELIVERED",
             createdAt: "2026-03-01T10:00:00.000Z",
-            deliveredAt: null,
+            deliveredAt: "2026-03-02T10:00:00.000Z",
             tickets: [],
           },
         ],
@@ -140,6 +140,11 @@ it("shows buyer-safe order details and downloads a PDF receipt", async () => {
   );
 
   expect(await screen.findByText("Habix Market")).toBeTruthy();
+  expect(screen.getByText("customerWorkspace.orderDeliveredOn")).toBeTruthy();
+  const deliveredDate = new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+  }).format(new Date("2026-03-02T10:00:00.000Z"));
+  expect(screen.getByText(deliveredDate)).toBeTruthy();
   expect(screen.getByText("12 Market Street, Nairobi, Kenya")).toBeTruthy();
   expect(
     screen.getByRole("link", { name: signature }).getAttribute("href"),

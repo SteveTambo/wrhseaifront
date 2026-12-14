@@ -40,9 +40,10 @@ describe("customer workspace purchases", () => {
             code: "private-ticket-code",
             productTitle: "Opening night",
             eventDate: "2026-12-20T00:00:00.000Z",
+            redeemedAt: "2026-12-21T15:00:00.000Z",
             admissionKind: null,
             seat: null,
-            status: "VALID",
+            status: "REDEEMED",
           },
         ],
         page: 1,
@@ -54,6 +55,11 @@ describe("customer workspace purchases", () => {
     render(<CustomerWorkspaceTickets />);
 
     expect(await screen.findByText("Opening night")).toBeTruthy();
+    expect(screen.getByText("customerWorkspace.ticketAdmittedOn")).toBeTruthy();
+    const admittedDate = new Intl.DateTimeFormat(undefined, {
+      dateStyle: "medium",
+    }).format(new Date("2026-12-21T15:00:00.000Z"));
+    expect(screen.getByText(admittedDate)).toBeTruthy();
     expect(screen.getByText("••••••••")).toBeTruthy();
     expect(screen.queryByText("private-ticket-code")).toBeNull();
 

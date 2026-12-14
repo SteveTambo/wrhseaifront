@@ -12,6 +12,7 @@ type BuyerTicket = {
   code: string;
   productTitle: string;
   eventDate: string;
+  redeemedAt: string | null;
   admissionKind: string | null;
   seat: string | null;
   status: "VALID" | "REDEEMED";
@@ -96,6 +97,14 @@ function BuyerTicketCard({ ticket }: { ticket: BuyerTicket }) {
               : t("customerWorkspace.ticketValid")}
           </span>
         </div>
+        {ticket.status === "REDEEMED" && ticket.redeemedAt && (
+          <p className="customerTicketAdmittedAt">
+            <span>{t("customerWorkspace.ticketAdmittedOn")}</span>
+            <time dateTime={ticket.redeemedAt}>
+              {formatDate(ticket.redeemedAt)}
+            </time>
+          </p>
+        )}
         {ticket.seat && (
           <p className="customerTicketSeat">
             {t("customerWorkspace.ticketSeat", { seat: ticket.seat })}

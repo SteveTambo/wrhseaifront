@@ -21,6 +21,7 @@ export default function CustomerOrderSummary({
     storeName: string | null;
     createdAt: string;
     status: "PLACED" | "DELIVERED";
+    deliveredAt: string | null;
     tickets: Array<{ id: string }>;
     txSignature: string | null;
   };
@@ -82,8 +83,21 @@ export default function CustomerOrderSummary({
           <dd>{order.tickets.length}</dd>
         </div>
       </dl>
-      {(order.txSignature || deliveryLocation) && (
+      {(order.txSignature || deliveryLocation || order.deliveredAt) && (
         <dl className="customerOrderExtras">
+          {order.status === "DELIVERED" && order.deliveredAt && (
+            <div>
+              <dt className="customerOrderLabel">
+                <CheckCircleOutlineRoundedIcon aria-hidden="true" />
+                <span>{t("customerWorkspace.orderDeliveredOn")}</span>
+              </dt>
+              <dd>
+                <time dateTime={order.deliveredAt}>
+                  {formatDate(order.deliveredAt)}
+                </time>
+              </dd>
+            </div>
+          )}
           {order.txSignature && (
             <div className="customerOrderExtra">
               <dt className="customerOrderLabel">

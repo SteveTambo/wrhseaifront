@@ -573,6 +573,15 @@
   font-size: 0.75rem;
 }
 
+.customerTicketAdmittedAt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: -4px 0 0;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+
 .customerTicketCodeLabel {
   display: block;
   color: var(--color-ink-faint);

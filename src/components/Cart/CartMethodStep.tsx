@@ -106,6 +106,44 @@ function CheckoutHeader({ onClose }: { onClose: () => void }) {
   );
 }
 
+function NextStepButton({
+  disabled,
+  handleNext,
+}: {
+  disabled: boolean;
+  handleNext: () => void;
+}) {
+  const { t } = useTranslation();
+  const [loading, setLoading] = useState(false);
+  const onClick = async () => {
+    if (loading) return;
+    setLoading(true);
+    try {
+      await handleNext();
+    } finally {
+      setLoading(false);
+    }
+  };
+  return (
+    <Button
+      className="paymentDoneBtn"
+      disabled={loading || disabled}
+      aria-busy={loading}
+      onClick={() => void onClick()}
+    >
+      {loading && (
+        <CircularProgress
+          size={16}
+          color="inherit"
+          aria-hidden="true"
+          sx={{ mr: 1 }}
+        />
+      )}
+      {t("checkout.next")}
+    </Button>
+  );
+}
+
 function PaymentErrorAlert({
   error,
   pending,
@@ -216,21 +254,11 @@ export default function CartMethodStep({
   onCancelPendingEvmPayment,
 }: CartMethodStepProps) {
   const { t } = useTranslation();
-  const [nextLoading, setNextLoading] = useState(false);
   const subtotal = checkoutQuote?.netAmount ?? netAmount(products);
   const vat = checkoutQuote?.vatAmount ?? vatAmount(products);
   const fee = checkoutQuote?.transactionFee ?? transactionFee(products);
   const total = checkoutQuote?.total ?? totalAmount(products);
   const hbxTotal = USDC_TO_HBX_RATE > 0 ? total * USDC_TO_HBX_RATE : null;
-  const onNext = async () => {
-    if (nextLoading) return;
-    setNextLoading(true);
-    try {
-      await handleNext();
-    } finally {
-      setNextLoading(false);
-    }
-  };
   return (
     <>
       <CheckoutHeader onClose={handleClose} />
@@ -341,22 +369,10 @@ export default function CartMethodStep({
         <Button className="paymentCancelBtn" onClick={handleClose}>
           {t("checkout.cancel")}
         </Button>
-        <Button
-          className="paymentDoneBtn"
-          disabled={nextLoading || !availablePaymentMethods.length}
-          aria-busy={nextLoading}
-          onClick={() => void onNext()}
-        >
-          {nextLoading && (
-            <CircularProgress
-              size={16}
-              color="inherit"
-              aria-hidden="true"
-              sx={{ mr: 1 }}
-            />
-          )}
-          {t("checkout.next")}
-        </Button>
+        <NextStepButton
+          disabled={!availablePaymentMethods.length}
+          handleNext={handleNext}
+        />
       </DialogActions>
     </>
   );

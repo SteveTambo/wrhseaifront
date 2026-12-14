@@ -39,6 +39,89 @@ function MarketplaceInsightsSkeleton() {
   );
 }
 
+function MarketplaceInsightsPanels({
+  areas,
+}: {
+  areas: MarketplaceInsights["areas"];
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <div className="customerWhatsNewPanels">
+      <section
+        className="customerWhatsNewPanel"
+        aria-labelledby="customer-area-leaders-title"
+      >
+        <header className="customerWhatsNewPanelHeader">
+          <span className="customerWhatsNewPanelIcon" aria-hidden="true">
+            <StorefrontOutlinedIcon />
+          </span>
+          <div>
+            <h2 id="customer-area-leaders-title">
+              {t("customerWorkspace.areaLeaderboardTitle")}
+            </h2>
+            <p>{t("customerWorkspace.areaLeaderboardIntro")}</p>
+          </div>
+        </header>
+        <div className="customerWhatsNewAreaGrid">
+          {areas.map((area) => (
+            <article className="customerWhatsNewArea" key={area.name}>
+              <h3>{area.name}</h3>
+              <ul>
+                {area.leaderboard.map((storeName) => (
+                  <li key={storeName}>{storeName}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section
+        className="customerWhatsNewPanel"
+        aria-labelledby="customer-market-share-title"
+      >
+        <header className="customerWhatsNewPanelHeader">
+          <span className="customerWhatsNewPanelIcon" aria-hidden="true">
+            <InsightsOutlinedIcon />
+          </span>
+          <div>
+            <h2 id="customer-market-share-title">
+              {t("customerWorkspace.marketShareTitle")}
+            </h2>
+            <p>{t("customerWorkspace.marketShareIntro")}</p>
+          </div>
+        </header>
+        <div className="customerWhatsNewAreaGrid">
+          {areas.map((area) => (
+            <article className="customerWhatsNewArea" key={area.name}>
+              <h3>{area.name}</h3>
+              <div className="customerWhatsNewShareList">
+                {area.marketShare.map((store) => (
+                  <div className="customerWhatsNewShareRow" key={store.name}>
+                    <div className="customerWhatsNewShareLabel">
+                      <span>{store.name}</span>
+                      <span>{t(shareBandKeys[store.band])}</span>
+                    </div>
+                    <span
+                      className="customerWhatsNewShareTrack"
+                      aria-hidden="true"
+                    >
+                      <span
+                        className={`customerWhatsNewShareFill customerWhatsNewShareFill--${store.band.toLowerCase()}`}
+                      />
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export default function CustomerWorkspaceWhatsNew() {
   const { t } = useTranslation();
   const [areas, setAreas] = useState<MarketplaceInsights["areas"]>([]);
@@ -123,81 +206,7 @@ export default function CustomerWorkspaceWhatsNew() {
       )}
 
       {!loading && !error && areas.length > 0 && (
-        <div className="customerWhatsNewPanels">
-          <section
-            className="customerWhatsNewPanel"
-            aria-labelledby="customer-area-leaders-title"
-          >
-            <header className="customerWhatsNewPanelHeader">
-              <span className="customerWhatsNewPanelIcon" aria-hidden="true">
-                <StorefrontOutlinedIcon />
-              </span>
-              <div>
-                <h2 id="customer-area-leaders-title">
-                  {t("customerWorkspace.areaLeaderboardTitle")}
-                </h2>
-                <p>{t("customerWorkspace.areaLeaderboardIntro")}</p>
-              </div>
-            </header>
-            <div className="customerWhatsNewAreaGrid">
-              {areas.map((area) => (
-                <article className="customerWhatsNewArea" key={area.name}>
-                  <h3>{area.name}</h3>
-                  <ul>
-                    {area.leaderboard.map((storeName) => (
-                      <li key={storeName}>{storeName}</li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <section
-            className="customerWhatsNewPanel"
-            aria-labelledby="customer-market-share-title"
-          >
-            <header className="customerWhatsNewPanelHeader">
-              <span className="customerWhatsNewPanelIcon" aria-hidden="true">
-                <InsightsOutlinedIcon />
-              </span>
-              <div>
-                <h2 id="customer-market-share-title">
-                  {t("customerWorkspace.marketShareTitle")}
-                </h2>
-                <p>{t("customerWorkspace.marketShareIntro")}</p>
-              </div>
-            </header>
-            <div className="customerWhatsNewAreaGrid">
-              {areas.map((area) => (
-                <article className="customerWhatsNewArea" key={area.name}>
-                  <h3>{area.name}</h3>
-                  <div className="customerWhatsNewShareList">
-                    {area.marketShare.map((store) => (
-                      <div
-                        className="customerWhatsNewShareRow"
-                        key={store.name}
-                      >
-                        <div className="customerWhatsNewShareLabel">
-                          <span>{store.name}</span>
-                          <span>{t(shareBandKeys[store.band])}</span>
-                        </div>
-                        <span
-                          className="customerWhatsNewShareTrack"
-                          aria-hidden="true"
-                        >
-                          <span
-                            className={`customerWhatsNewShareFill customerWhatsNewShareFill--${store.band.toLowerCase()}`}
-                          />
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        </div>
+        <MarketplaceInsightsPanels areas={areas} />
       )}
     </main>
   );

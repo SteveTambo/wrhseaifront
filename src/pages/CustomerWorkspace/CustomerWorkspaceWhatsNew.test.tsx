@@ -12,6 +12,7 @@ vi.mock("../../api/marketplaceApi", () => ({
 }));
 
 vi.mock("../../i18n", () => ({
+  default: { t: mocks.translate },
   useTranslation: () => ({ t: mocks.translate }),
 }));
 
@@ -36,16 +37,24 @@ beforeEach(() => {
 it("shows area store leaders and qualitative share without business figures", async () => {
   const { container } = render(<CustomerWorkspaceWhatsNew />);
 
-  expect(await screen.findAllByText("Nairobi")).toHaveLength(2);
+  expect(await screen.findAllByText("Nairobi")).toHaveLength(3);
   const leaderboard = screen.getByRole("region", {
     name: "customerWorkspace.areaLeaderboardTitle",
   });
   expect(
     within(leaderboard)
-      .getAllByRole("listitem")
-      .map((item) => item.textContent),
-  ).toEqual(["Alpha Market", "Beta Store"]);
-  expect(screen.getByText("customerWorkspace.marketShareStrong")).toBeTruthy();
+      .getByText("Alpha Market")
+      .closest(".customerWhatsNewLeaderSpotlight"),
+  ).toBeTruthy();
+  expect(
+    within(leaderboard)
+      .getByText("Beta Store")
+      .closest(".customerWhatsNewStoreCloud"),
+  ).toBeTruthy();
+  expect(container.querySelector(".customerWhatsNewShareSection")).toBeTruthy();
+  expect(
+    screen.getAllByText("customerWorkspace.marketShareStrong").length,
+  ).toBeGreaterThan(0);
   expect(container.textContent).not.toMatch(/[$%]|\b\d+\b/);
   expect(mocks.fetchMarketplaceInsights).toHaveBeenCalledWith(
     expect.objectContaining({ signal: expect.any(AbortSignal) }),

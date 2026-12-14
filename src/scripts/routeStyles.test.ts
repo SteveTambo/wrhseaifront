@@ -122,6 +122,12 @@ describe("route styles", () => {
     expect(css("/account/customer/orders")).toContain(
       'href="/assets/CustomerWorkspaceOrders-x.css"',
     );
+    expect(css("/account/customer/whats-new")).toContain(
+      'href="/assets/CustomerWorkspace-x.css"',
+    );
+    expect(css("/account/customer/whats-new")).toContain(
+      'href="/assets/CustomerWorkspaceWhatsNew-x.css"',
+    );
     expect(css("/account/store")).toBe("");
   });
 

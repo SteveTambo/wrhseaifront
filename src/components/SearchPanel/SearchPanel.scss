@@ -245,6 +245,43 @@
   gap: 8px;
 }
 
+.searchPanelAreaLoading {
+  margin-top: 18px;
+}
+
+.searchPanelAreaLoadingText {
+  margin: 0 4px 10px;
+  color: var(--color-ink-muted);
+  font-size: 13px;
+}
+
+.searchPanelAreaSkeletonChip {
+  display: block;
+  width: 84px;
+  height: 36px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-soft) 0%,
+    var(--color-border-light) 50%,
+    var(--color-surface-soft) 100%
+  );
+  background-size: 200% 100%;
+  animation: searchPanelShimmer 1.2s ease-in-out infinite;
+
+  &:nth-child(2) {
+    width: 112px;
+  }
+
+  &:nth-child(3) {
+    width: 72px;
+  }
+
+  &:nth-child(4) {
+    width: 96px;
+  }
+}
+
 .searchPanelChip {
   padding: 8px 16px;
   border: 1px solid var(--color-border);
@@ -424,7 +461,8 @@
   .searchPanel,
   .searchPanelBackdrop,
   .searchPanelSkeletonThumb,
-  .searchPanelSkeletonText {
+  .searchPanelSkeletonText,
+  .searchPanelAreaSkeletonChip {
     animation: none;
   }
 }

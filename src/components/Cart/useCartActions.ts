@@ -130,9 +130,9 @@ export default function useCartActions(options: CartActionsOptions) {
       return false;
     }
     if (options.paymentMode !== "scan" && !options.walletAddress) {
-      options.paymentFlow.showError(
-        i18n.t("ui.useCartActions.pleaseConnectYourWalletFirst"),
-      );
+      const message = i18n.t("ui.useCartActions.pleaseConnectYourWalletFirst");
+      options.paymentFlow.showError(message);
+      showToast(message, "error");
       return false;
     }
     if (options.isEvm && options.paymentMode !== "scan" && !readEvmAttempt()) {

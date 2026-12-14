@@ -236,6 +236,7 @@ export default function Navbar() {
         searchOpen={controller.searchOpen}
         closeSearch={controller.closeSearch}
         areas={controller.areas}
+        areasLoading={controller.areasLoading}
         walletDialogLoaded={controller.walletDialogLoaded}
         walletModalOpen={controller.walletModalOpen}
         setWalletModalOpen={controller.setWalletModalOpen}

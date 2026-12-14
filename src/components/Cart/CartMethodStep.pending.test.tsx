@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import CartMethodStep from "./CartMethodStep";
 
@@ -39,5 +39,40 @@ describe("CartMethodStep pending EVM payment actions", () => {
       screen.queryByRole("button", { name: "Cancel unsent payment" }),
     ).toBeNull();
     expect(screen.getByText(/cannot be cancelled here/)).toBeInTheDocument();
+  });
+
+  it("allows Next to explain when a wallet is not connected", () => {
+    const handleNext = vi.fn();
+    render(
+      <CartMethodStep
+        {...props}
+        walletAddress={null}
+        handleNext={handleNext}
+      />,
+    );
+
+    const next = screen.getByRole("button", { name: "Next" });
+    expect(next).toBeEnabled();
+    fireEvent.click(next);
+    expect(handleNext).toHaveBeenCalledOnce();
+  });
+
+  it("shows progress while the next checkout step is being checked", async () => {
+    let resolveNext!: () => void;
+    const handleNext = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveNext = resolve;
+        }),
+    );
+    render(<CartMethodStep {...props} handleNext={handleNext} />);
+
+    const next = screen.getByRole("button", { name: "Next" });
+    fireEvent.click(next);
+    expect(next).toHaveAttribute("aria-busy", "true");
+    expect(next.querySelector(".MuiCircularProgress-root")).toBeInTheDocument();
+
+    await act(async () => resolveNext());
+    expect(next).toHaveAttribute("aria-busy", "false");
   });
 });

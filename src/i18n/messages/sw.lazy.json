@@ -2740,7 +2740,12 @@
     "ticketRedeemed": "Imetumika",
     "ticketSeat": "Kiti {{seat}}",
     "ticketCode": "Msimbo wa tiketi",
+    "showTicketCode": "Onyesha msimbo wa tiketi",
+    "hideTicketCode": "Ficha msimbo wa tiketi",
+    "ticketCodeHidden": "Imefichwa",
     "ticketQrAlt": "Msimbo wa QR wa {{title}}",
+    "showQr": "Onyesha QR",
+    "hideQr": "Ficha QR",
     "ticketQrError": "QR haipatikani. Onyesha msimbo wa tiketi.",
     "ticketQrLoading": "Inatayarisha msimbo wa QR...",
     "pagination": "Kurasa"

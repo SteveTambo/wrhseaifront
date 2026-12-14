@@ -24,13 +24,24 @@ const AREAS = [
   { id: 2, slug: "beauty", name: "Beauty" },
 ];
 
-function renderPanel(onClose = vi.fn()) {
+function renderPanel(
+  onClose = vi.fn(),
+  areas: typeof AREAS = AREAS,
+  areasLoading = false,
+) {
   render(
     <MemoryRouter initialEntries={["/"]}>
       <Routes>
         <Route
           path="/"
-          element={<SearchPanel open onClose={onClose} areas={AREAS} />}
+          element={
+            <SearchPanel
+              open
+              onClose={onClose}
+              areas={areas}
+              areasLoading={areasLoading}
+            />
+          }
         />
         <Route path="/product/:id" element={<p>Product page</p>} />
       </Routes>
@@ -188,6 +199,17 @@ describe("SearchPanel", () => {
     );
     fireEvent.click(screen.getByRole("link", { name: "Beauty" }));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("shows loading feedback while shop areas are being fetched", () => {
+    renderPanel(vi.fn(), [], true);
+
+    const loadingStatus = screen.getByRole("status");
+    expect(loadingStatus).toHaveAttribute("aria-busy", "true");
+    expect(loadingStatus).toHaveTextContent("Loading shop areas…");
+    expect(
+      loadingStatus.querySelectorAll(".searchPanelAreaSkeletonChip"),
+    ).toHaveLength(4);
   });
 
   it("clears the query with the clear button and brings the areas back", () => {

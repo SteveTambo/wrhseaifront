@@ -153,9 +153,14 @@ export default function DesktopNavLinks({
         {areasMenuOpen && (
           <div className="areasMenu">
             {areas.length === 0 && areasLoading && (
-              <p className="areasMenuStatus" role="status">
-                {t("nav.loadingAreas")}
-              </p>
+              <div className="areasMenuLoading" role="status" aria-busy="true">
+                <p className="areasMenuStatus">{t("nav.loadingAreas")}</p>
+                <div className="areasMenuLoadingSkeletons" aria-hidden="true">
+                  {[0, 1, 2].map((row) => (
+                    <span key={row} className="areasMenuSkeletonLine" />
+                  ))}
+                </div>
+              </div>
             )}
             {areas.length === 0 && areasFailed && (
               <p className="areasMenuStatus" role="status">

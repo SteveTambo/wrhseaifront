@@ -74,7 +74,7 @@ export default function useNavbarController() {
   const areasQuery = useQuery({
     queryKey: ["areas"],
     queryFn: fetchShopAreas,
-    enabled: areasMenuOpen,
+    enabled: areasMenuOpen || searchOpen,
     staleTime: 5 * 60 * 1000,
   });
   const areas: Area[] = areasQuery.data ?? [];

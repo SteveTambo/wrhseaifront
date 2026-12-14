@@ -16,6 +16,7 @@ type NavbarOverlaysProps = Pick<
   | "searchOpen"
   | "closeSearch"
   | "areas"
+  | "areasLoading"
   | "walletDialogLoaded"
   | "walletModalOpen"
   | "setWalletModalOpen"
@@ -29,6 +30,7 @@ export default function NavbarOverlays({
   searchOpen,
   closeSearch,
   areas,
+  areasLoading,
   walletDialogLoaded,
   walletModalOpen,
   setWalletModalOpen,
@@ -45,7 +47,12 @@ export default function NavbarOverlays({
       )}
       {searchOpen && (
         <Suspense fallback={null}>
-          <SearchPanel open onClose={closeSearch} areas={areas} />
+          <SearchPanel
+            open
+            onClose={closeSearch}
+            areas={areas}
+            areasLoading={areasLoading}
+          />
         </Suspense>
       )}
       {walletDialogLoaded && (

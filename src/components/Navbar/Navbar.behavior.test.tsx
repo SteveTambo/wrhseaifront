@@ -149,6 +149,7 @@ describe("Navbar actions", () => {
     expect(
       await screen.findByRole("dialog", { name: "Search products" }),
     ).toBeVisible();
+    await waitFor(() => expect(mocks.fetchAreas).toHaveBeenCalledOnce());
   });
 
   it("loads shop areas only when the Shop menu opens", async () => {
@@ -158,6 +159,20 @@ describe("Navbar actions", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Shop" }));
 
     await waitFor(() => expect(mocks.fetchAreas).toHaveBeenCalledOnce());
+  });
+
+  it("shows progress while shop areas are loading", async () => {
+    mocks.fetchAreas.mockReturnValue(new Promise(() => {}));
+    renderNavbar();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Shop" }));
+
+    const loadingStatus = await screen.findByRole("status");
+    expect(loadingStatus).toHaveAttribute("aria-busy", "true");
+    expect(loadingStatus).toHaveTextContent("Loading shop areas…");
+    expect(
+      loadingStatus.querySelectorAll(".areasMenuSkeletonLine"),
+    ).toHaveLength(3);
   });
 
   it("opens the wallet picker from the connect button", async () => {

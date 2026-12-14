@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   DialogContent,
   DialogActions,
   Button,
+  CircularProgress,
   Typography,
   Box,
   Alert,
@@ -215,11 +216,21 @@ export default function CartMethodStep({
   onCancelPendingEvmPayment,
 }: CartMethodStepProps) {
   const { t } = useTranslation();
+  const [nextLoading, setNextLoading] = useState(false);
   const subtotal = checkoutQuote?.netAmount ?? netAmount(products);
   const vat = checkoutQuote?.vatAmount ?? vatAmount(products);
   const fee = checkoutQuote?.transactionFee ?? transactionFee(products);
   const total = checkoutQuote?.total ?? totalAmount(products);
   const hbxTotal = USDC_TO_HBX_RATE > 0 ? total * USDC_TO_HBX_RATE : null;
+  const onNext = async () => {
+    if (nextLoading) return;
+    setNextLoading(true);
+    try {
+      await handleNext();
+    } finally {
+      setNextLoading(false);
+    }
+  };
   return (
     <>
       <CheckoutHeader onClose={handleClose} />
@@ -332,12 +343,18 @@ export default function CartMethodStep({
         </Button>
         <Button
           className="paymentDoneBtn"
-          disabled={
-            (paymentMode !== "scan" && !walletAddress) ||
-            !availablePaymentMethods.length
-          }
-          onClick={handleNext}
+          disabled={nextLoading || !availablePaymentMethods.length}
+          aria-busy={nextLoading}
+          onClick={() => void onNext()}
         >
+          {nextLoading && (
+            <CircularProgress
+              size={16}
+              color="inherit"
+              aria-hidden="true"
+              sx={{ mr: 1 }}
+            />
+          )}
           {t("checkout.next")}
         </Button>
       </DialogActions>

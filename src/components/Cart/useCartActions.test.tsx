@@ -95,6 +95,10 @@ describe("useCartActions", () => {
   it("requires a wallet before moving from methods to details", async () => {
     const options = makeOptions({ walletAddress: null });
     await useCartActions(asOptions(options)).handleNext();
+    expect(mocks.showToast).toHaveBeenCalledWith(
+      "Please connect your wallet first.",
+      "error",
+    );
     expect(options.paymentFlow.showError).toHaveBeenCalledWith(
       "Please connect your wallet first.",
     );

@@ -2740,7 +2740,12 @@
     "ticketRedeemed": "Utilisé",
     "ticketSeat": "Place {{seat}}",
     "ticketCode": "Code du billet",
+    "showTicketCode": "Afficher le code du billet",
+    "hideTicketCode": "Masquer le code du billet",
+    "ticketCodeHidden": "Masqué",
     "ticketQrAlt": "Code QR pour {{title}}",
+    "showQr": "Afficher le code QR",
+    "hideQr": "Masquer le code QR",
     "ticketQrError": "Code QR indisponible. Présentez plutôt le code du billet.",
     "ticketQrLoading": "Préparation du code QR...",
     "pagination": "Pagination"

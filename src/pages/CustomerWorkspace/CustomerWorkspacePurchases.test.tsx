@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { http } from "../../api/httpClient";
 import CustomerWorkspace from "./CustomerWorkspace";
@@ -31,7 +31,7 @@ describe("customer workspace purchases", () => {
     vi.clearAllMocks();
   });
 
-  it("shows owner ticket codes and requests the private buyer ticket endpoint", async () => {
+  it("masks ticket credentials until requested and loads private buyer tickets", async () => {
     vi.mocked(http.get).mockResolvedValue({
       data: {
         data: [
@@ -54,7 +54,36 @@ describe("customer workspace purchases", () => {
     render(<CustomerWorkspaceTickets />);
 
     expect(await screen.findByText("Opening night")).toBeTruthy();
+    expect(screen.getByText("••••••••")).toBeTruthy();
+    expect(screen.queryByText("private-ticket-code")).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "customerWorkspace.showTicketCode",
+      }),
+    );
     expect(await screen.findByText("private-ticket-code")).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "customerWorkspace.hideTicketCode",
+      }),
+    );
+    expect(screen.queryByText("private-ticket-code")).toBeNull();
+
+    await waitFor(() => {
+      expect(document.querySelector(".customerTicketQrImage")).toBeTruthy();
+    });
+    const qr = document.querySelector(".customerTicketQrImage");
+    expect(qr).toHaveAttribute("aria-hidden", "true");
+    expect(qr).toHaveClass("customerTicketQrImage--blurred");
+    fireEvent.click(
+      screen.getByRole("button", { name: "customerWorkspace.showQr" }),
+    );
+    expect(qr).toHaveAttribute("aria-hidden", "false");
+    fireEvent.click(
+      screen.getByRole("button", { name: "customerWorkspace.hideQr" }),
+    );
+    expect(qr).toHaveAttribute("aria-hidden", "true");
     expect(http.get).toHaveBeenCalledWith(
       "/tickets/mine",
       expect.objectContaining({ params: { page: 1, pageSize: 20 } }),

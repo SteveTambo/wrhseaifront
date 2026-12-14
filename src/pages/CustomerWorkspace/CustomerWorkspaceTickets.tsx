@@ -53,6 +53,8 @@ function BuyerTicketCard({ ticket }: { ticket: BuyerTicket }) {
   const { t } = useTranslation();
   const [qr, setQr] = useState<string | null>(null);
   const [qrError, setQrError] = useState(false);
+  const [showQr, setShowQr] = useState(false);
+  const [showTicketCode, setShowTicketCode] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -100,19 +102,47 @@ function BuyerTicketCard({ ticket }: { ticket: BuyerTicket }) {
           </p>
         )}
         <div>
-          <span className="customerTicketCodeLabel">
-            {t("customerWorkspace.ticketCode")}
-          </span>
-          <code className="customerTicketCode">{ticket.code}</code>
+          <div className="customerTicketCodeHeading">
+            <span className="customerTicketCodeLabel">
+              {t("customerWorkspace.ticketCode")}
+            </span>
+            <Button
+              type="button"
+              size="small"
+              className="customerTicketRevealButton"
+              aria-pressed={showTicketCode}
+              onClick={() => setShowTicketCode((visible) => !visible)}
+            >
+              {showTicketCode
+                ? t("customerWorkspace.hideTicketCode")
+                : t("customerWorkspace.showTicketCode")}
+            </Button>
+          </div>
+          <code
+            className="customerTicketCode"
+            aria-label={
+              showTicketCode
+                ? ticket.code
+                : t("customerWorkspace.ticketCodeHidden")
+            }
+          >
+            {showTicketCode ? ticket.code : "••••••••"}
+          </code>
         </div>
       </div>
       <div className="customerTicketQr">
         {qr ? (
           <img
             src={qr}
-            alt={t("customerWorkspace.ticketQrAlt", {
-              title: ticket.productTitle,
-            })}
+            className={`customerTicketQrImage${showQr ? "" : " customerTicketQrImage--blurred"}`}
+            alt={
+              showQr
+                ? t("customerWorkspace.ticketQrAlt", {
+                    title: ticket.productTitle,
+                  })
+                : ""
+            }
+            aria-hidden={!showQr}
           />
         ) : qrError ? (
           <p role="status">{t("customerWorkspace.ticketQrError")}</p>
@@ -121,6 +151,20 @@ function BuyerTicketCard({ ticket }: { ticket: BuyerTicket }) {
             <CircularProgress size={22} />
             <span>{t("customerWorkspace.ticketQrLoading")}</span>
           </div>
+        )}
+        {qr && (
+          <Button
+            type="button"
+            size="small"
+            variant={showQr ? "text" : "contained"}
+            className={`customerTicketQrToggle${showQr ? "" : " customerTicketQrToggle--overlay"}`}
+            aria-pressed={showQr}
+            onClick={() => setShowQr((visible) => !visible)}
+          >
+            {showQr
+              ? t("customerWorkspace.hideQr")
+              : t("customerWorkspace.showQr")}
+          </Button>
         )}
       </div>
     </article>
@@ -222,7 +266,10 @@ export default function CustomerWorkspaceTickets() {
       {!loading && !error && tickets.length > 0 && (
         <div className="customerPurchaseList">
           {tickets.map((ticket) => (
-            <BuyerTicketCard key={ticket.id} ticket={ticket} />
+            <BuyerTicketCard
+              key={`${ticket.id}:${ticket.code}:${ticket.eventDate}`}
+              ticket={ticket}
+            />
           ))}
         </div>
       )}

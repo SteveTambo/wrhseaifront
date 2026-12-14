@@ -751,6 +751,51 @@
     white-space: normal;
   }
 
+  .areasMenuLoadingSkeletons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 12px 10px;
+  }
+
+  .areasMenuSkeletonLine {
+    display: block;
+    width: 72%;
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(
+      90deg,
+      var(--color-surface-soft) 0%,
+      var(--color-border-light) 50%,
+      var(--color-surface-soft) 100%
+    );
+    background-size: 200% 100%;
+    animation: areasMenuShimmer 1.2s ease-in-out infinite;
+
+    &:nth-child(2) {
+      width: 88%;
+    }
+
+    &:nth-child(3) {
+      width: 62%;
+    }
+  }
+
+  @keyframes areasMenuShimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .areasMenuSkeletonLine {
+      animation: none;
+    }
+  }
+
   .areasMenuStatus .mobileMenuRetry {
     border: 0;
     padding: 0;

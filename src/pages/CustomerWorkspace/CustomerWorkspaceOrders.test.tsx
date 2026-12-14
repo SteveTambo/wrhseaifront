@@ -90,44 +90,48 @@ it("shows order-card skeletons instead of visible loading text", () => {
 
 it("shows buyer-safe order details and downloads a PDF receipt", async () => {
   const signature = "5abc123456789signature";
-  vi.mocked(http.get).mockResolvedValue({
-    data: {
-      data: [
-        {
-          id: 41,
-          type: "PURCHASE",
-          items: [
-            {
-              productId: 7,
-              title: "Ceramic cup",
-              quantity: 2,
-              unitPriceUsdc: 5,
-              productImage: "https://images.example/cup.jpg",
-              productHref: "/product/7",
+  vi.mocked(http.get)
+    .mockResolvedValueOnce({
+      data: {
+        data: [
+          {
+            id: 41,
+            type: "PURCHASE",
+            items: [
+              {
+                productId: 7,
+                title: "Ceramic cup",
+                quantity: 2,
+                unitPriceUsdc: 5,
+                productImage: "https://images.example/cup.jpg",
+                productHref: "/product/7",
+              },
+            ],
+            totalAmount: "10.00",
+            paymentMethod: "USDC",
+            paymentChain: "solana",
+            txSignature: signature,
+            storeName: "Habix Market",
+            deliveryLocation: {
+              address: "12 Market Street",
+              city: "Nairobi",
+              province: null,
+              country: "Kenya",
             },
-          ],
-          totalAmount: "10.00",
-          paymentMethod: "USDC",
-          paymentChain: "solana",
-          txSignature: signature,
-          storeName: "Habix Market",
-          deliveryLocation: {
-            address: "12 Market Street",
-            city: "Nairobi",
-            province: null,
-            country: "Kenya",
+            status: "PLACED",
+            createdAt: "2026-03-01T10:00:00.000Z",
+            deliveredAt: null,
+            tickets: [],
           },
-          status: "PLACED",
-          createdAt: "2026-03-01T10:00:00.000Z",
-          deliveredAt: null,
-          tickets: [],
-        },
-      ],
-      page: 1,
-      pageSize: 20,
-      totalCount: 1,
-    },
-  } as never);
+        ],
+        page: 1,
+        pageSize: 20,
+        totalCount: 1,
+      },
+    } as never)
+    .mockResolvedValueOnce({
+      data: { data: { collectionCode: "COL-ABC123" } },
+    } as never);
 
   render(
     <MemoryRouter>
@@ -166,12 +170,58 @@ it("shows buyer-safe order details and downloads a PDF receipt", async () => {
       orderId: 41,
       txSignature: signature,
       items: [{ title: "Ceramic cup", quantity: 2, unitPriceUsdc: 5 }],
+      collectionCode: "COL-ABC123",
       customer: expect.objectContaining({
         address: "12 Market Street",
         city: "Nairobi",
       }),
       totals: { subtotal: 10, vat: 1.6, fee: 0.16, total: 11.76 },
     }),
+  );
+});
+
+it("does not fetch or add a collection QR for ticket orders", async () => {
+  vi.mocked(http.get).mockResolvedValue({
+    data: {
+      data: [
+        {
+          id: 44,
+          type: "PURCHASE",
+          items: [{ productId: 473, title: "Midnight Reel", quantity: 1 }],
+          totalAmount: "4.70",
+          paymentMethod: "USDC",
+          paymentChain: "solana",
+          txSignature: "ticket-order-signature",
+          storeName: "Nova Cinemas Westlands",
+          deliveryLocation: null,
+          status: "PLACED",
+          createdAt: "2026-03-01T10:00:00.000Z",
+          deliveredAt: null,
+          tickets: [{ id: "ticket-1" }],
+        },
+      ],
+      page: 1,
+      pageSize: 20,
+      totalCount: 1,
+    },
+  } as never);
+
+  render(
+    <MemoryRouter>
+      <CustomerWorkspaceOrders />
+    </MemoryRouter>,
+  );
+
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: "customerWorkspace.downloadReceipt",
+    }),
+  );
+  await waitFor(() => expect(mocks.buildReceiptPdf).toHaveBeenCalledOnce());
+
+  expect(http.get).toHaveBeenCalledOnce();
+  expect(mocks.buildReceiptPdf).toHaveBeenCalledWith(
+    expect.objectContaining({ orderId: 44, collectionCode: null }),
   );
 });
 

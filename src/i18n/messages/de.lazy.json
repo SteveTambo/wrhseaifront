@@ -2740,7 +2740,12 @@
     "ticketRedeemed": "Verwendet",
     "ticketSeat": "Sitzplatz {{seat}}",
     "ticketCode": "Ticketcode",
+    "showTicketCode": "Ticketcode anzeigen",
+    "hideTicketCode": "Ticketcode ausblenden",
+    "ticketCodeHidden": "Ausgeblendet",
     "ticketQrAlt": "QR-Code für {{title}}",
+    "showQr": "QR-Code anzeigen",
+    "hideQr": "QR-Code ausblenden",
     "ticketQrError": "QR-Code nicht verfügbar. Zeige stattdessen den Ticketcode.",
     "ticketQrLoading": "QR-Code wird erstellt...",
     "pagination": "Seitennavigation"

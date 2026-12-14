@@ -17,9 +17,15 @@ interface Props {
   open: boolean;
   onClose: () => void;
   areas?: Area[];
+  areasLoading?: boolean;
 }
 
-const SearchPanel = ({ open, onClose, areas = [] }: Props) => {
+const SearchPanel = ({
+  open,
+  onClose,
+  areas = [],
+  areasLoading = false,
+}: Props) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -125,6 +131,7 @@ const SearchPanel = ({ open, onClose, areas = [] }: Props) => {
           </form>
           <SearchPanelResults
             areas={areas}
+            areasLoading={areasLoading}
             status={status}
             results={results}
             trimmed={trimmed}

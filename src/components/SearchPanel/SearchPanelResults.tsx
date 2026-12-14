@@ -8,6 +8,7 @@ import type { SearchStatus } from "./useSearchProducts";
 
 interface Props {
   areas: Area[];
+  areasLoading: boolean;
   status: SearchStatus;
   results: ProductSearchResult[];
   trimmed: string;
@@ -16,6 +17,7 @@ interface Props {
 
 export default function SearchPanelResults({
   areas,
+  areasLoading,
   status,
   results,
   trimmed,
@@ -37,6 +39,16 @@ export default function SearchPanelResults({
               >
                 {area.name}
               </Link>
+            ))}
+          </div>
+        </div>
+      )}
+      {status === "idle" && areas.length === 0 && areasLoading && (
+        <div className="searchPanelAreaLoading" role="status" aria-busy="true">
+          <p className="searchPanelAreaLoadingText">{t("nav.loadingAreas")}</p>
+          <div className="searchPanelChips" aria-hidden="true">
+            {[0, 1, 2, 3].map((chip) => (
+              <span key={chip} className="searchPanelAreaSkeletonChip" />
             ))}
           </div>
         </div>

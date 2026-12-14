@@ -7,6 +7,7 @@ import { savePdf } from "../../lib/savePdf";
 import { singleAmountTotals } from "../../lib/orderTotals";
 import { showToast } from "../../lib/toastStore";
 import { receiptItems } from "./customerOrders.helpers";
+import { http } from "../../api/httpClient";
 
 export function useBuyerOrderReceipt() {
   const { t } = useTranslation();
@@ -22,6 +23,14 @@ export function useBuyerOrderReceipt() {
         throw new Error("Order amount is unavailable");
       const isDonation = order.type === "DONATION";
       const totals = singleAmountTotals(amount, { vat: !isDonation });
+      const collectionCode =
+        order.type === "PURCHASE" && order.tickets.length === 0
+          ? (
+              await http.get<{
+                data: { collectionCode: string | null };
+              }>(`/orders/mine/${order.id}/collection-code`)
+            ).data.data.collectionCode
+          : null;
       const { doc, filename } = await buildReceiptPdf({
         orderId: order.id,
         date: new Date(order.createdAt),
@@ -36,6 +45,7 @@ export function useBuyerOrderReceipt() {
         },
         items: receiptItems(order.items, t("customerWorkspace.donation")),
         totals,
+        collectionCode,
       });
       let result;
       try {

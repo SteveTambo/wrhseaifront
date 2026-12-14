@@ -40,6 +40,7 @@ const environment = {
   VITE_PUBLIC_SITE_URL: "http://127.0.0.1:4174",
   VITE_EVM_CHECKOUT: "false",
   VITE_SENTRY_DSN: "",
+  WRHSE_PRODUCTION_CONFIG_OVERRIDES: "true",
 };
 
 const buildSteps = [
@@ -279,8 +280,28 @@ async function verifyRoute(browser, route, profile) {
     deviceScaleFactor: profile.deviceScaleFactor,
     isMobile: profile.isMobile,
   });
+  const diagnostics = [];
   try {
     const page = await context.newPage();
+    page.on("pageerror", (error) =>
+      diagnostics.push(`pageerror: ${error.message}`),
+    );
+    page.on("console", (message) => {
+      if (message.type() === "error")
+        diagnostics.push(`console: ${message.text()}`);
+    });
+    page.on("requestfailed", (request) => {
+      if (request.url().includes(`:${apiPort}/api/products`)) {
+        diagnostics.push(
+          `request failed: ${request.url()} (${request.failure()?.errorText})`,
+        );
+      }
+    });
+    page.on("response", (response) => {
+      if (response.url().includes(`:${apiPort}/api/products`)) {
+        diagnostics.push(`response: ${response.status()} ${response.url()}`);
+      }
+    });
     await page.goto(url, { waitUntil: "domcontentloaded" });
     const marker = page
       .locator(route.marker.selector)
@@ -292,8 +313,14 @@ async function verifyRoute(browser, route, profile) {
       throw new Error(`redirected to ${actualPath}`);
     }
   } catch (error) {
+    const page = context.pages()[0];
+    const bodyText = await page
+      ?.locator("body")
+      .innerText()
+      .catch(() => "");
+    const browserDetails = diagnostics?.join(" | ") || "none";
     throw new Error(
-      `Lighthouse setup check failed for ${route.path} (${profile.name}): expected visible ${route.marker.selector} containing "${route.marker.text}" at ${url}; current URL is ${context.pages()[0]?.url()}. ${error.message}`,
+      `Lighthouse setup check failed for ${route.path} (${profile.name}): expected visible ${route.marker.selector} containing "${route.marker.text}" at ${url}; current URL is ${page?.url()}. ${error.message}; page text: ${bodyText?.replace(/\s+/g, " ").slice(0, 1200)}; browser diagnostics: ${browserDetails}`,
       { cause: error },
     );
   } finally {

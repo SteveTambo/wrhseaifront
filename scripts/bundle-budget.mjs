@@ -71,7 +71,10 @@ export const LIMITS = {
   // 2026-12-13: buyer orders add product metadata fallbacks and PDF receipt
   // handling; measured output is 5.68 MB, so preserve first-view budgets and
   // leave about 15 KB of aggregate headroom.
-  jsTotal: 5.7 * KB * KB,
+  // 2026-12-14: responsive customer workspace controls bring output 0.8 KB
+  // above the previous cap without changing first-view payloads; keep a small
+  // margin for the new route code.
+  jsTotal: 5.71 * KB * KB,
   largestJs: 600 * KB,
   // The module entry and shared static preloads, compressed.
   initialJsGzip: 240 * KB,

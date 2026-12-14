@@ -111,6 +111,11 @@ function MarketPulsePhone({ area }: { area?: InsightArea }) {
             ? t(shareBandKeys[leader.band])
             : t("customerWorkspace.marketplaceInsightsPeriod")}
         </em>
+        <div className="customerWhatsNewPhoneSignal" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
       </div>
     </Phone>
   );

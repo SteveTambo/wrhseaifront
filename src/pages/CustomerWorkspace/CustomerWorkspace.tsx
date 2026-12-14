@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { NavLink, Navigate, Outlet } from "react-router-dom";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
@@ -6,6 +6,8 @@ import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
+import MenuOpenOutlinedIcon from "@mui/icons-material/MenuOpenOutlined";
+import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import { useSelector } from "react-redux";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
@@ -55,6 +57,7 @@ export default function CustomerWorkspace({
 }) {
   const { t } = useTranslation();
   const user = useSelector(selectCurrentUser);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   if (!previewMode && user?.accountMode !== "CONSUMER") {
     return <Navigate to="/account/store" replace />;
   }
@@ -70,7 +73,7 @@ export default function CustomerWorkspace({
 
   return (
     <main
-      className="customerWorkspace"
+      className={`customerWorkspace${sidebarCollapsed ? " customerWorkspace--sidebarCollapsed" : ""}`}
       aria-labelledby="customer-workspace-title"
     >
       <header className="customerWorkspaceHeader">
@@ -84,7 +87,9 @@ export default function CustomerWorkspace({
         </div>
       </header>
       <div className="customerWorkspaceBody">
-        <aside className="merchantSidebar customerWorkspaceSidebar">
+        <aside
+          className={`merchantSidebar customerWorkspaceSidebar${sidebarCollapsed ? " isCollapsed" : ""}`}
+        >
           <div className="merchantSidebarTop">
             <span className="merchantSidebarBrand">
               <span className="merchantSidebarMark" aria-hidden="true" />
@@ -92,8 +97,32 @@ export default function CustomerWorkspace({
                 {t("pagesText.merchantSidebar.workspace")}
               </span>
             </span>
+            <button
+              type="button"
+              className="merchantSidebarToggle"
+              onClick={() => setSidebarCollapsed((value) => !value)}
+              aria-label={
+                sidebarCollapsed
+                  ? t("pagesText.merchantSidebar.expandNavigation")
+                  : t("pagesText.merchantSidebar.collapseNavigation")
+              }
+              aria-expanded={!sidebarCollapsed}
+              aria-controls="customer-workspace-navigation"
+              title={
+                sidebarCollapsed
+                  ? t("pagesText.merchantSidebar.expandNavigation")
+                  : t("pagesText.merchantSidebar.collapseNavigation")
+              }
+            >
+              {sidebarCollapsed ? (
+                <MenuOutlinedIcon aria-hidden="true" />
+              ) : (
+                <MenuOpenOutlinedIcon aria-hidden="true" />
+              )}
+            </button>
           </div>
           <nav
+            id="customer-workspace-navigation"
             className="merchantSidebarNav"
             aria-label={t("pagesText.merchantSidebar.workspace")}
           >
@@ -103,6 +132,8 @@ export default function CustomerWorkspace({
                 to={`${basePath}/${path}`}
                 className="merchantSidebarLink"
                 end
+                aria-label={t(label)}
+                title={sidebarCollapsed ? t(label) : undefined}
               >
                 <Icon aria-hidden="true" />
                 <span>{t(label)}</span>

@@ -26,12 +26,11 @@
   h1 {
     margin: 7px 0 0;
     color: var(--color-ink);
-    font-family: "08 Underground", sans-serif;
-    font-size: clamp(1.6rem, 2.8vw, 2rem);
-    letter-spacing: -0.03em;
+    font-family: inherit;
+    font-size: clamp(1.5rem, 2.5vw, 1.9rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
     line-height: 1.15;
-    text-transform: lowercase;
-    font-weight: 400;
   }
 
   .merchantDocsEyebrow {
@@ -58,6 +57,16 @@
   align-items: start;
   gap: clamp(16px, 2.2vw, 26px);
   min-width: 0;
+  transition: grid-template-columns 180ms ease;
+}
+
+.customerWorkspace--sidebarCollapsed .customerWorkspaceBody {
+  grid-template-columns: 76px minmax(0, 1fr);
+}
+
+.customerWorkspace--sidebarCollapsed .customerWorkspaceSidebar {
+  width: 76px;
+  flex-basis: 76px;
 }
 
 .customerWorkspaceSidebar {
@@ -493,8 +502,27 @@
     }
 
     .merchantSidebarTop {
+      display: flex;
+      justify-content: space-between;
+      padding-bottom: 8px;
+    }
+
+    .merchantSidebarToggle {
+      display: inline-flex;
+    }
+  }
+
+  .customerWorkspaceSidebar.isCollapsed {
+    width: 100%;
+    flex-basis: auto;
+
+    .merchantSidebarNav {
       display: none;
     }
+  }
+
+  .customerWorkspace--sidebarCollapsed .customerWorkspaceBody {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .customerWorkspaceSidebar .merchantSidebarNav {
@@ -579,5 +607,12 @@
     gap: 8px;
     padding: 0 7px;
     font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customerWorkspaceBody,
+  .customerWorkspaceSidebar {
+    transition: none;
   }
 }

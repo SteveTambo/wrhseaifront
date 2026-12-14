@@ -1,5 +1,6 @@
 .customerWhatsNew {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(24px, 4vw, 48px);
   min-width: 0;
   padding: 0;
@@ -10,14 +11,18 @@
   color: var(--color-ink);
 }
 
-.customerWhatsNewHero {
+.customerWhatsNew .customerWhatsNewHero {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
   align-items: center;
   gap: clamp(20px, 5vw, 76px);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 570px;
-  padding: clamp(52px, 7vw, 100px) clamp(24px, 7vw, 104px);
+  padding: clamp(42px, 5.5vw, 72px) clamp(24px, 5vw, 76px);
+  box-sizing: border-box;
   overflow: hidden;
   border: 1px solid var(--color-marketing-border);
   border-radius: clamp(24px, 4vw, 38px);
@@ -57,10 +62,12 @@
 .customerWhatsNewHeroCopy {
   position: relative;
   z-index: 1;
+  width: 100%;
+  min-width: 0;
   max-width: 650px;
 }
 
-.customerWhatsNewEyebrow {
+.customerWhatsNew .customerWhatsNewEyebrow {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -81,7 +88,7 @@
   }
 }
 
-.customerWhatsNewTitle {
+.customerWhatsNew .customerWhatsNewTitle {
   max-width: 12ch;
   margin: 20px 0 18px;
   font-size: clamp(3rem, 6vw, 5.9rem);
@@ -97,7 +104,7 @@
   }
 }
 
-.customerWhatsNewHeroLead {
+.customerWhatsNew .customerWhatsNewHeroLead {
   max-width: 510px;
   margin-top: 20px;
 
@@ -133,17 +140,19 @@
   }
 }
 
-.customerWhatsNewHeroStage {
+.customerWhatsNew .customerWhatsNewHeroStage {
   position: relative;
   z-index: 1;
-  min-height: 400px;
+  width: 100%;
+  min-width: 0;
+  min-height: 360px;
   align-items: center;
   justify-content: center;
   perspective: 1100px;
 }
 
-.customerWhatsNewPhone {
-  width: min(300px, 72vw);
+.customerWhatsNew .customerWhatsNewPhone {
+  width: min(270px, 72vw);
   transform: rotate(4deg) translateY(4px);
   box-shadow:
     0 38px 90px color-mix(in srgb, var(--color-marketing-ink) 28%, transparent),
@@ -155,7 +164,7 @@
   }
 }
 
-.customerWhatsNewPhoneHero {
+.customerWhatsNew .customerWhatsNewPhoneHero {
   position: relative;
   display: grid;
   align-content: space-between;
@@ -264,7 +273,75 @@
 }
 
 .customerWhatsNewPhone .wiwMockBody {
+  display: grid;
+  flex: 1;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 4px;
   color: var(--color-ink);
+  padding: 12px 14px 14px;
+}
+
+.customerWhatsNewPhoneSignal {
+  position: relative;
+  display: grid;
+  min-height: 100px;
+  margin-top: 8px;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid var(--color-marketing-border);
+  border-radius: 15px;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      var(--color-accent-soft),
+      transparent 42%
+    ),
+    linear-gradient(140deg, var(--color-surface-neutral), var(--color-paper));
+
+  &::before,
+  &::after {
+    position: absolute;
+    width: 54%;
+    aspect-ratio: 1;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 46%, transparent);
+    border-radius: 50%;
+    content: "";
+  }
+
+  &::after {
+    width: 76%;
+    transform: rotateX(68deg) rotateZ(25deg);
+  }
+
+  span {
+    position: absolute;
+    width: 8px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 18px
+      color-mix(in srgb, var(--color-accent) 64%, transparent);
+    animation: customerWhatsNewPulse 2.6s ease-in-out infinite;
+
+    &:nth-child(1) {
+      top: 29%;
+      left: 28%;
+    }
+
+    &:nth-child(2) {
+      right: 24%;
+      bottom: 25%;
+      width: 6px;
+      animation-delay: 400ms;
+    }
+
+    &:nth-child(3) {
+      top: 44%;
+      right: 33%;
+      width: 5px;
+      animation-delay: 800ms;
+    }
+  }
 }
 
 .customerWhatsNewScrollHint {
@@ -289,7 +366,7 @@
   }
 }
 
-.customerWhatsNewLeadersSection {
+.customerWhatsNew .customerWhatsNewLeadersSection {
   padding: clamp(28px, 5vw, 58px) clamp(20px, 6vw, 90px) 0;
   border-bottom: 0;
 }
@@ -298,14 +375,14 @@
   margin: 0;
 }
 
-.customerWhatsNewLeaderGrid {
+.customerWhatsNew .customerWhatsNewLeaderGrid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   align-items: stretch;
   gap: 20px;
   margin-top: 32px;
 }
 
-.customerWhatsNewLeaderReveal {
+.customerWhatsNew .customerWhatsNewLeaderReveal {
   display: flex;
   min-width: 0;
   padding: 0;
@@ -453,7 +530,7 @@
   }
 }
 
-.customerWhatsNewShareSection {
+.customerWhatsNew .customerWhatsNewShareSection {
   position: relative;
   display: grid;
   gap: 28px;
@@ -493,7 +570,7 @@
   }
 }
 
-.customerWhatsNewShareHead {
+.customerWhatsNew .customerWhatsNewShareHead {
   position: relative;
   z-index: 1;
   max-width: 760px;
@@ -812,8 +889,8 @@
   }
 }
 
-@media (max-width: 900px) {
-  .customerWhatsNewHero {
+@media (max-width: 1100px) {
+  .customerWhatsNew .customerWhatsNewHero {
     grid-template-columns: minmax(0, 1fr);
     min-height: auto;
     text-align: center;
@@ -823,13 +900,13 @@
     margin: 0 auto;
   }
 
-  .customerWhatsNewTitle,
-  .customerWhatsNewHeroLead {
+  .customerWhatsNew .customerWhatsNewTitle,
+  .customerWhatsNew .customerWhatsNewHeroLead {
     margin-right: auto;
     margin-left: auto;
   }
 
-  .customerWhatsNewHeroStage {
+  .customerWhatsNew .customerWhatsNewHeroStage {
     min-height: 360px;
   }
 
@@ -841,7 +918,7 @@
     display: none;
   }
 
-  .customerWhatsNewLeaderGrid {
+  .customerWhatsNew .customerWhatsNewLeaderGrid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
   }
 }
@@ -851,30 +928,38 @@
     gap: 28px;
   }
 
-  .customerWhatsNewHero {
+  .customerWhatsNew .customerWhatsNewHero {
     gap: 8px;
-    padding: 36px 20px 28px;
+    padding: 28px 18px 22px;
     border-radius: 24px;
   }
 
-  .customerWhatsNewTitle {
-    margin-top: 18px;
-    font-size: clamp(2.8rem, 13vw, 4rem);
+  .customerWhatsNew .customerWhatsNewTitle {
+    margin: 14px 0 12px;
+    font-size: clamp(2.35rem, 10.5vw, 3.1rem);
   }
 
-  .customerWhatsNewHeroStage {
-    min-height: 320px;
+  .customerWhatsNew .customerWhatsNewHeroLead {
+    margin-top: 14px;
   }
 
-  .customerWhatsNewPhone {
-    width: min(260px, 75vw);
+  .customerWhatsNew .customerWhatsNewSignal {
+    margin-top: 16px;
   }
 
-  .customerWhatsNewLeadersSection {
+  .customerWhatsNew .customerWhatsNewHeroStage {
+    min-height: 240px;
+  }
+
+  .customerWhatsNew .customerWhatsNewPhone {
+    width: min(190px, 60vw);
+  }
+
+  .customerWhatsNew .customerWhatsNewLeadersSection {
     padding: 10px 18px 0;
   }
 
-  .customerWhatsNewLeaderGrid {
+  .customerWhatsNew .customerWhatsNewLeaderGrid {
     gap: 13px;
     margin-top: 23px;
   }
@@ -883,7 +968,7 @@
     gap: 15px;
   }
 
-  .customerWhatsNewShareSection {
+  .customerWhatsNew .customerWhatsNewShareSection {
     gap: 22px;
     margin: 0 10px 16px;
     padding: 34px 16px;
@@ -931,16 +1016,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .customerWhatsNewPhone,
-  .customerWhatsNewPhoneHero::after,
-  .customerWhatsNewScrollHint span,
-  .customerWhatsNewShareSection::before,
-  .customerWhatsNewDonut::after {
+  .customerWhatsNew .customerWhatsNewPhone,
+  .customerWhatsNew .customerWhatsNewPhoneHero::after,
+  .customerWhatsNew .customerWhatsNewPhoneSignal span,
+  .customerWhatsNew .customerWhatsNewScrollHint span,
+  .customerWhatsNew .customerWhatsNewShareSection::before,
+  .customerWhatsNew .customerWhatsNewDonut::after {
     animation: none;
   }
 
-  .customerWhatsNewLeaderReveal,
-  .customerWhatsNewPhone {
+  .customerWhatsNew .customerWhatsNewLeaderReveal,
+  .customerWhatsNew .customerWhatsNewPhone {
     transition: none;
   }
 }

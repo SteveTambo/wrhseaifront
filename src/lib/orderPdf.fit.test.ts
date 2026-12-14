@@ -205,9 +205,42 @@ describe("every PDF stays on the page", () => {
           },
         ],
       });
+
       expectFits(10);
       expectAboveBand();
     }
+  });
+
+  it("ticket links render on A5 and have clickable URL annotations", async () => {
+    reset();
+    const locationLink = "https://maps.example/secret-venue";
+    const musicLink = "https://soundcloud.com/private-set";
+    const { doc } = await buildTicketsPdf({
+      ...base,
+      customer: { name: "Ada" },
+      store: { name: "VIPWC" },
+      items: [{ title: "Gate pass", quantity: 1, unitPriceUsdc: 20 }],
+      tickets: [
+        {
+          code: "TKT-LINKS",
+          productTitle: "Gate pass",
+          locationLink,
+          musicLink,
+        },
+      ],
+    });
+    const text = lines.map((line) => line.text).join("\n");
+    const pdf = doc.output();
+
+    expect(printed.pageWidth).toBeCloseTo(148, 0);
+    expect(text).toContain("LOCATION LINK");
+    expect(text).toContain(locationLink);
+    expect(text).toContain("MUSIC LINK");
+    expect(text).toContain(musicLink);
+    expect(pdf).toContain(`/URI (${locationLink})`);
+    expect(pdf).toContain(`/URI (${musicLink})`);
+    expectFits(10);
+    expectAboveBand();
   });
 
   // Regression: a branded event ticket's last line ran into the black footer

@@ -14,6 +14,7 @@ describe("buildProductFields edit mode", () => {
         price: "15",
         quantity: "10",
         musicLink: " https://soundcloud.com/private-set ",
+        locationLink: " https://maps.example/secret-venue ",
       },
       loadedQuantity: null,
       loadedAreaId: null,
@@ -26,7 +27,35 @@ describe("buildProductFields edit mode", () => {
 
     expect(fields).toMatchObject({
       musicLink: "https://soundcloud.com/private-set",
-      locationLink: null,
+      locationLink: "https://maps.example/secret-venue",
+    });
+  });
+
+  it("trims private ticket links on edit", () => {
+    const fields = buildProductFields({
+      isEditMode: true,
+      isCinemaListing: false,
+      isFashionListing: false,
+      form: {
+        ...emptyProductForm,
+        title: "Listening party",
+        price: "15",
+        quantity: "10",
+        musicLink: " https://soundcloud.com/private-set ",
+        locationLink: " https://maps.example/secret-venue ",
+      },
+      loadedQuantity: 10,
+      loadedAreaId: 2,
+      storeAreas: [{ id: 2 }],
+      images: [],
+      isEventListing: true,
+      isPublicStore: true,
+      cinemaScreening: undefined,
+    });
+
+    expect(fields).toMatchObject({
+      musicLink: "https://soundcloud.com/private-set",
+      locationLink: "https://maps.example/secret-venue",
     });
   });
 

@@ -2,6 +2,16 @@ import { describe, expect, it } from "vitest";
 import { productDraftFromListing } from "./productFormData";
 
 describe("productDraftFromListing Fashion stock", () => {
+  it("hydrates private ticket links for editing", () => {
+    const form = productDraftFromListing({
+      musicLink: "https://soundcloud.com/private-set",
+      locationLink: "https://maps.example/secret-venue",
+    });
+
+    expect(form.musicLink).toBe("https://soundcloud.com/private-set");
+    expect(form.locationLink).toBe("https://maps.example/secret-venue");
+  });
+
   it("splits an unmigrated product's real stock across its sizes without changing the total", () => {
     const form = productDraftFromListing({
       sizes: ["S", "M"],

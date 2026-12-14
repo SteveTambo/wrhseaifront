@@ -65,6 +65,19 @@ describe("CustomerAgentAccess", () => {
     );
   });
 
+  it("shows skeletons while integrations and the subscription load", () => {
+    api.fetchBuyerAgentKeys.mockReturnValue(new Promise<never>(() => {}));
+    api.fetchBuyerAgentSubscription.mockReturnValue(
+      new Promise<never>(() => {}),
+    );
+    const { container } = renderAccess();
+
+    expect(
+      container.querySelectorAll(".merchantAgentKeyCard .MuiSkeleton-root"),
+    ).toHaveLength(6);
+    expect(container.querySelector(".subscriptionPlanSkeleton")).toBeTruthy();
+  });
+
   it("offers buyer scopes and creates buyer keys separately from merchant tools", async () => {
     api.createBuyerAgentKey.mockResolvedValue({
       id: "buyer-key",

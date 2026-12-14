@@ -11,9 +11,9 @@
 /** @typedef {{ file: string, name?: string, css?: string[], imports?: string[], isEntry?: boolean, isDynamicEntry?: boolean }} ManifestChunk */
 /** @typedef {Record<string, ManifestChunk>} BuildManifest */
 
-// Route -> the page module its lazy route loads (routesConfig.tsx). Covers the
-// prerendered pages and the ones the Worker renders at request time.
-/** @type {Array<[RegExp, string]>} */
+// Route -> the page module and any parent layout modules whose styles are
+// required for the first paint. Covers prerendered and request-time pages.
+/** @type {Array<[RegExp, string, string[]?]>} */
 export const PAGE_MODULES = [
   [/^\/$/, "src/pages/Home/Home"],
   [/^\/area\/[^/]+$/, "src/pages/Area/Area"],
@@ -33,6 +33,36 @@ export const PAGE_MODULES = [
   [/^\/signup$/, "src/pages/Signup/Signup"],
   [/^\/forgot-password$/, "src/pages/ForgotPassword/ForgotPassword"],
   [/^\/reset-password$/, "src/pages/ResetPassword/ResetPassword"],
+  [
+    /^\/account\/customer\/?$/,
+    "src/pages/CustomerWorkspace/CustomerWorkspace",
+    ["src/pages/CustomerWorkspace/CustomerAgentAccess"],
+  ],
+  [
+    /^\/account\/customer\/agents\/?$/,
+    "src/pages/CustomerWorkspace/CustomerWorkspace",
+    ["src/pages/CustomerWorkspace/CustomerAgentAccess"],
+  ],
+  [
+    /^\/account\/customer\/messages\/?$/,
+    "src/pages/CustomerWorkspace/CustomerWorkspace",
+    ["src/pages/StoreSetup/Messages"],
+  ],
+  [
+    /^\/account\/customer\/docs\/?$/,
+    "src/pages/CustomerWorkspace/CustomerWorkspace",
+    ["src/pages/CustomerWorkspace/CustomerAgentDocs"],
+  ],
+  [
+    /^\/account\/customer\/orders\/?$/,
+    "src/pages/CustomerWorkspace/CustomerWorkspace",
+    ["src/pages/CustomerWorkspace/CustomerWorkspaceOrders"],
+  ],
+  [
+    /^\/account\/customer\/tickets\/?$/,
+    "src/pages/CustomerWorkspace/CustomerWorkspace",
+    ["src/pages/CustomerWorkspace/CustomerWorkspaceTickets"],
+  ],
 ];
 
 /**
@@ -63,15 +93,11 @@ export function pageModuleKey(manifest, base) {
  * Stylesheets and chunks to link for a page module. Throws when the module is
  * missing from the manifest, so a rename can't silently bring back the flash.
  * @param {BuildManifest} manifest
- * @param {string} base source path without extension
+ * @param {string | string[]} baseOrBases source paths without extensions
  * @returns {{ css: string[], scripts: string[] }}
  */
-export function moduleAssets(manifest, base) {
-  const key = pageModuleKey(manifest, base);
-  if (!key) {
-    throw new Error(`route-styles: ${base} is not in the build manifest`);
-  }
-
+export function moduleAssets(manifest, baseOrBases) {
+  const bases = Array.isArray(baseOrBases) ? baseOrBases : [baseOrBases];
   /** @param {string} chunkKey @param {Set<string>} into */
   const collect = (chunkKey, into) => {
     const chunk = manifest[chunkKey];
@@ -86,7 +112,13 @@ export function moduleAssets(manifest, base) {
   if (entryKey) collect(entryKey, inEntry);
 
   const pageKeys = new Set();
-  collect(key, pageKeys);
+  for (const base of bases) {
+    const key = pageModuleKey(manifest, base);
+    if (!key) {
+      throw new Error(`route-styles: ${base} is not in the build manifest`);
+    }
+    collect(key, pageKeys);
+  }
 
   const css = new Set();
   const scripts = new Set();
@@ -118,8 +150,8 @@ export function headTags({ css, scripts }) {
  * @returns {Array<{ pattern: string, tags: string }>}
  */
 export function buildRouteHeadTable(manifest) {
-  return PAGE_MODULES.map(([pattern, base]) => ({
+  return PAGE_MODULES.map(([pattern, base, additionalBases = []]) => ({
     pattern: pattern.source,
-    tags: headTags(moduleAssets(manifest, base)),
+    tags: headTags(moduleAssets(manifest, [base, ...additionalBases])),
   }));
 }

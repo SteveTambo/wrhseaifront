@@ -96,6 +96,17 @@ describe("customer workspace purchases", () => {
     );
   });
 
+  it("shows ticket-card skeletons without a visible loading placeholder", () => {
+    vi.mocked(http.get).mockReturnValue(new Promise<never>(() => {}));
+
+    const { container } = render(<CustomerWorkspaceTickets />);
+
+    expect(container.querySelectorAll(".customerTicketSkeleton")).toHaveLength(
+      3,
+    );
+    expect(screen.queryByText("customerWorkspace.ticketsLoading")).toBeNull();
+  });
+
   it("shows private Orders and Tickets navigation only in the signed-in workspace", () => {
     const { unmount } = render(
       <MemoryRouter initialEntries={["/account/customer"]}>

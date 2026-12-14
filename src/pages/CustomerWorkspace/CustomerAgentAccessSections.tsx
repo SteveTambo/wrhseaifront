@@ -6,6 +6,7 @@ import {
   Chip,
   CircularProgress,
   FormControlLabel,
+  Skeleton,
   Stack,
   TextField,
   Typography,
@@ -327,7 +328,25 @@ export function BuyerAgentKeyList({
   onSelectAction: (key: BuyerAgentKey, action: PendingAction["action"]) => void;
 }) {
   const { t } = useTranslation();
-  if (loading) return <CircularProgress size={24} sx={{ mt: 2 }} />;
+  if (loading) {
+    return (
+      <Stack
+        spacing={1.5}
+        className="merchantAgentKeyList"
+        role="status"
+        aria-label={t("customerWorkspace.connectAgent")}
+        aria-busy="true"
+      >
+        {Array.from({ length: 2 }, (_, index) => (
+          <Box className="merchantAgentKeyCard" key={index} aria-hidden="true">
+            <Skeleton variant="text" width={index === 0 ? 136 : 172} />
+            <Skeleton variant="text" width="72%" />
+            <Skeleton variant="text" width="46%" />
+          </Box>
+        ))}
+      </Stack>
+    );
+  }
   if (!keys.length) {
     return (
       <Typography variant="body2" className="merchantAgentEmpty">

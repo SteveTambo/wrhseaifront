@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, CircularProgress } from "@mui/material";
+import { Alert, Button, CircularProgress, Skeleton } from "@mui/material";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
@@ -180,6 +180,48 @@ function BuyerTicketCard({ ticket }: { ticket: BuyerTicket }) {
   );
 }
 
+function CustomerTicketsSkeleton() {
+  const { t } = useTranslation();
+
+  return (
+    <div
+      className="customerPurchaseList customerTicketSkeletonList"
+      role="status"
+      aria-label={t("customerWorkspace.ticketsLoading")}
+      aria-busy="true"
+    >
+      {Array.from({ length: 3 }, (_, index) => (
+        <article
+          className="customerPurchaseCard customerTicketCard customerTicketSkeleton"
+          key={index}
+          aria-hidden="true"
+        >
+          <div className="customerTicketInfo">
+            <div className="customerPurchaseCardTop">
+              <div>
+                <Skeleton
+                  variant="text"
+                  width={index === 1 ? 152 : 184}
+                  height={26}
+                />
+                <Skeleton variant="text" width={104} height={18} />
+              </div>
+              <Skeleton variant="rounded" width={68} height={25} />
+            </div>
+            <div>
+              <Skeleton variant="text" width={94} height={16} />
+              <Skeleton variant="rounded" width={112} height={26} />
+            </div>
+          </div>
+          <div className="customerTicketQr">
+            <Skeleton variant="rounded" width="100%" height={120} />
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
 export default function CustomerWorkspaceTickets() {
   const { t } = useTranslation();
   const [tickets, setTickets] = useState<BuyerTicket[]>([]);
@@ -240,12 +282,7 @@ export default function CustomerWorkspaceTickets() {
         </div>
       </header>
 
-      {loading && (
-        <div className="customerPurchasesLoading" role="status">
-          <CircularProgress size={24} />
-          <span>{t("customerWorkspace.ticketsLoading")}</span>
-        </div>
-      )}
+      {loading && <CustomerTicketsSkeleton />}
 
       {error && (
         <Alert

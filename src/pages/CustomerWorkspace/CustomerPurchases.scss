@@ -101,6 +101,14 @@
   gap: 4px;
 }
 
+.customerTicketSkeletonList {
+  gap: 12px;
+}
+
+.customerTicketSkeleton {
+  pointer-events: none;
+}
+
 .customerPurchaseList {
   display: grid;
   gap: 12px;

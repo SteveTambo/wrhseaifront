@@ -29,7 +29,12 @@ const manifest = {
     css: ["assets/shared-c.css"],
     imports: ["_vendor-react.js"],
   },
-  ...Object.assign({}, ...PAGE_MODULES.map(([, base]) => chunk(base))),
+  ...Object.assign(
+    {},
+    ...PAGE_MODULES.flatMap(([, base, additionalBases = []]) =>
+      [base, ...additionalBases].map((moduleBase) => chunk(moduleBase)),
+    ),
+  ),
 };
 
 describe("route styles", () => {
@@ -99,6 +104,24 @@ describe("route styles", () => {
     expect(css("/verify/abc")).toContain('href="/assets/Verify-x.css"');
     expect(css("/collect/abc")).toContain('href="/assets/Verify-x.css"');
     expect(css("/login")).toContain('href="/assets/Login-x.css"');
+    expect(css("/account/customer/tickets")).toContain(
+      'href="/assets/CustomerWorkspace-x.css"',
+    );
+    expect(css("/account/customer/tickets")).toContain(
+      'href="/assets/CustomerWorkspaceTickets-x.css"',
+    );
+    expect(css("/account/customer/agents")).toContain(
+      'href="/assets/CustomerAgentAccess-x.css"',
+    );
+    expect(css("/account/customer/messages")).toContain(
+      'href="/assets/Messages-x.css"',
+    );
+    expect(css("/account/customer/docs")).toContain(
+      'href="/assets/CustomerAgentDocs-x.css"',
+    );
+    expect(css("/account/customer/orders")).toContain(
+      'href="/assets/CustomerWorkspaceOrders-x.css"',
+    );
     expect(css("/account/store")).toBe("");
   });
 

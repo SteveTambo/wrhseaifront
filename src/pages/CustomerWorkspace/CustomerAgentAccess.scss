@@ -123,6 +123,11 @@
     box-shadow: none;
   }
 
+  .subscriptionPlanSkeleton {
+    display: grid;
+    gap: 6px;
+  }
+
   .subscriptionPlanName {
     font-size: 0.8125rem;
   }

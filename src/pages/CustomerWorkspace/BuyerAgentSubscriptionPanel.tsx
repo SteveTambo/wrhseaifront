@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Typography,
-} from "@mui/material";
+import { Alert, Box, Button, Skeleton, Typography } from "@mui/material";
 import { useSelector } from "react-redux";
 import {
   activateBuyerAgentSubscription,
@@ -92,7 +86,16 @@ export default function BuyerAgentSubscriptionPanel({
         </Typography>
         {error && <Alert severity="error">{error}</Alert>}
         {loading ? (
-          <CircularProgress size={24} />
+          <Box
+            className="subscriptionPlanSkeleton"
+            role="status"
+            aria-label={t("customerWorkspace.agentPlanTitle")}
+            aria-busy="true"
+          >
+            <Skeleton variant="text" width="58%" height={22} />
+            <Skeleton variant="text" width="82%" height={20} />
+            <Skeleton variant="rounded" width="100%" height={40} />
+          </Box>
         ) : (
           <Box
             className="subscriptionPlanCard"

@@ -134,6 +134,8 @@ const LIVE_EDIT_KEYS = [
   "discountPercent",
   "img",
   "img2",
+  "locationLink",
+  "musicLink",
   "price",
   "sizes",
   "subCategories",
@@ -189,7 +191,7 @@ describe("ProductForm — event stage", () => {
 
     expect(
       screen.getByText(
-        /after publishing, price, discount, quantity, photos, description, categories, and accepted payment methods can change/i,
+        /after publishing, price, discount, quantity, photos, description, categories, accepted payment methods, and ticket links for event tickets can change/i,
       ),
     ).toBeInTheDocument();
     await screen.findByLabelText(/ticket stage/i);
@@ -366,7 +368,7 @@ describe("ProductForm — event stage", () => {
     expect(title).toHaveAttribute("readonly");
     expect(
       screen.getByText(
-        /price, discount, quantity, photos, description, categories, and accepted payment methods can change/i,
+        /price, discount, quantity, photos, description, categories, accepted payment methods, and ticket links for event tickets can change/i,
       ),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/price/i)).toBeInTheDocument();
@@ -444,6 +446,14 @@ describe("ProductForm — event stage in a store with Events and other areas", (
     await fillRequired(user);
     await user.click(screen.getByLabelText("Tickets"));
     expect(await screen.findByLabelText(/ticket stage/i)).toBeInTheDocument();
+    await user.type(
+      screen.getByLabelText(/location link/i),
+      "https://maps.example/secret-venue",
+    );
+    await user.type(
+      screen.getByLabelText(/music link/i),
+      "https://soundcloud.com/private-set",
+    );
     const eventDate = screen.getByLabelText(/event end date/i);
     await user.clear(eventDate);
     await user.type(eventDate, "2026-10-01");
@@ -451,6 +461,10 @@ describe("ProductForm — event stage in a store with Events and other areas", (
     await user.click(screen.getByRole("button", { name: /add product/i }));
     await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());
     expect(mocks.createProduct.mock.calls[0][0].eventStage).toBe("upcoming");
+    expect(mocks.createProduct.mock.calls[0][0]).toMatchObject({
+      locationLink: "https://maps.example/secret-venue",
+      musicLink: "https://soundcloud.com/private-set",
+    });
   });
 
   // Once a product is live, the store is no longer allowed to edit this
@@ -466,6 +480,8 @@ describe("ProductForm — event stage in a store with Events and other areas", (
         eventStage: "early_bird",
         areaId: EVENTS.id,
         eventDate: "2026-10-01T00:00:00.000Z",
+        musicLink: "https://soundcloud.com/private-set",
+        locationLink: "https://maps.example/secret-venue",
         categories: [],
         subCategories: [],
       },
@@ -490,6 +506,12 @@ describe("ProductForm — event stage in a store with Events and other areas", (
     );
     expect(screen.queryByLabelText(/ticket stage/i)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/event date/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/music link/i)).toHaveValue(
+      "https://soundcloud.com/private-set",
+    );
+    expect(screen.getByLabelText(/location link/i)).toHaveValue(
+      "https://maps.example/secret-venue",
+    );
 
     await act(async () => {
       queryForm().requestSubmit();
@@ -499,6 +521,8 @@ describe("ProductForm — event stage in a store with Events and other areas", (
     expect(Object.keys(sent).sort()).toEqual(LIVE_EDIT_KEYS);
     expect(sent).not.toHaveProperty("quantity");
     expect(sent.acceptedPaymentMethods).toEqual(["USDC"]);
+    expect(sent.musicLink).toBe("https://soundcloud.com/private-set");
+    expect(sent.locationLink).toBe("https://maps.example/secret-venue");
     expect(sent).not.toHaveProperty("title");
     expect(sent).not.toHaveProperty("eventStage");
     expect(sent).not.toHaveProperty("eventDate");

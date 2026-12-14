@@ -1242,6 +1242,8 @@
       "logoFailedToLoad": "logo failed to load"
     },
     "orderTicketsPdf": {
+      "locationLink": "LOCATION LINK",
+      "musicLink": "MUSIC LINK",
       "validForOneAdmissionScannable": "Valid for one admission. Scannable at the door."
     },
     "orderTotals": {},

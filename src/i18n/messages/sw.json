@@ -1242,6 +1242,8 @@
       "logoFailedToLoad": "nembo imeshindwa kupakia"
     },
     "orderTicketsPdf": {
+      "locationLink": "KIUNGO CHA ENEO",
+      "musicLink": "KIUNGO CHA MUZIKI",
       "validForOneAdmissionScannable": "Inatosha kuingia mara moja. Inachanganuliwa mlangoni."
     },
     "orderTotals": {},

@@ -17,6 +17,7 @@ import ProductPaymentMethodsField from "./ProductPaymentMethodsField";
 import ProductSizesField from "./ProductSizesField";
 import ProductStockQuantityField from "./ProductStockQuantityField";
 import ProductDiscountField from "./ProductDiscountField";
+import ProductEventLinksFields from "./ProductEventLinksFields";
 
 interface Props {
   form: ProductDraft;
@@ -211,6 +212,11 @@ export default function ProductFormEditFields({
           )}
         </div>
       </div>
+      <ProductEventLinksFields
+        form={form}
+        setField={setField}
+        enabled={wasEventListing}
+      />
       <ProductCatalogFields
         form={form}
         categories={categories}

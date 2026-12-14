@@ -15,6 +15,7 @@ vi.mock("jspdf", () => {
     options: unknown;
     pages: string[][] = [[]];
     images: Array<{ data: string; page: number }> = [];
+    links: string[] = [];
     internal = {
       pageSize: { getHeight: () => 297, getWidth: () => 105 },
     };
@@ -42,7 +43,15 @@ vi.mock("jspdf", () => {
     getTextWidth() {
       return 0;
     }
-    link() {}
+    link(
+      _x: number,
+      _y: number,
+      _width: number,
+      _height: number,
+      options: { url: string },
+    ) {
+      this.links.push(options.url);
+    }
     setFontSize() {}
     setFont() {}
     setTextColor() {}
@@ -80,6 +89,7 @@ type FakeDoc = {
   options: unknown;
   pages: string[][];
   images: Array<{ data: string; page: number }>;
+  links: string[];
   fills?: string[];
   draws?: string[];
 };
@@ -256,6 +266,32 @@ describe("buildTicketsPdf", () => {
     const { doc } = await tickets(ticketOrder());
     expect(doc.pages[0]).toContain("Ticket stage: Early bird");
     expect(doc.pages[0]).toContain("VIPWC");
+  });
+
+  it("prints styled, clickable private location and music links on an A5 ticket", async () => {
+    const locationLink = "https://maps.example/secret-venue";
+    const musicLink = "https://soundcloud.com/private-set";
+    const { doc } = await tickets(
+      ticketOrder({
+        tickets: [
+          {
+            code: "TKT-LINKS",
+            productTitle: "Gate pass",
+            locationLink,
+            musicLink,
+          },
+        ],
+      }),
+    );
+
+    expect(doc.options).toEqual({ unit: "mm", format: "a5" });
+    expect(allText(doc)).toContain("LOCATION LINK");
+    expect(allText(doc)).toContain(locationLink);
+    expect(allText(doc)).toContain("MUSIC LINK");
+    expect(allText(doc)).toContain(musicLink);
+    expect(doc.links).toEqual([locationLink, musicLink]);
+    expect(doc.fills).toContain(EVENT_PDF_COLORS.tint.join(","));
+    expect(doc.draws).toContain(EVENT_PDF_COLORS.accent.join(","));
   });
 
   it("leaves the stage out when it is unknown", async () => {

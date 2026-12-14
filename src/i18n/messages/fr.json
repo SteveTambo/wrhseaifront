@@ -1184,6 +1184,8 @@
       "logoFailedToLoad": "Impossible de charger le logo"
     },
     "orderTicketsPdf": {
+      "locationLink": "LIEN DU LIEU",
+      "musicLink": "LIEN MUSICAL",
       "validForOneAdmissionScannable": "Valable pour une entrée. Peut être scanné à l'entrée."
     },
     "paymentScan": {

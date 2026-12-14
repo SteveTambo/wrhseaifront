@@ -19,6 +19,8 @@ const form: ProductDraft = {
   type: "normal",
   eventStage: "upcoming",
   eventDate: "",
+  musicLink: "",
+  locationLink: "",
   vendor: "",
   isNew: false,
   isConsignment: false,
@@ -54,12 +56,15 @@ describe("ProductFormFields store area while editing", () => {
     renderEdit(false);
     expect(screen.getByRole("option", { name: "Fashion" })).toBeEnabled();
     expect(screen.getByRole("option", { name: "Events" })).toBeDisabled();
+    expect(screen.queryByLabelText(/location link/i)).not.toBeInTheDocument();
   });
 
   it("keeps an event listing in the Events area", () => {
     renderEdit(true);
     expect(screen.getByRole("option", { name: "Fashion" })).toBeDisabled();
     expect(screen.getByRole("option", { name: "Events" })).toBeEnabled();
+    expect(screen.getByLabelText(/location link/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/music link/i)).toBeInTheDocument();
   });
 
   it("shows description, categories, and sub-categories while editing", () => {

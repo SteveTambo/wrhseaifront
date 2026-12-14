@@ -15,6 +15,8 @@ export interface ProductListing {
   type?: string | null;
   eventStage?: string | null;
   eventDate?: string | Date | null;
+  musicLink?: string | null;
+  locationLink?: string | null;
   vendor?: string | null;
   isNew?: boolean | null;
   isConsignment?: boolean | null;
@@ -68,6 +70,8 @@ export function productDraftFromListing(product: ProductListing) {
     type: product.type || "normal",
     eventStage: product.eventStage || "upcoming",
     eventDate: dateInputValue(product.eventDate),
+    musicLink: product.musicLink || "",
+    locationLink: product.locationLink || "",
     vendor: product.vendor || "",
     isNew: !!product.isNew,
     isConsignment: !!product.isConsignment,

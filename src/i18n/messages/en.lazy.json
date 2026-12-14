@@ -1325,6 +1325,14 @@
       "trending": "Trending",
       "eventEndDate": "Event end date"
     },
+    "productEventLinksFields": {
+      "links": "Ticket links",
+      "onlyTicketBuyersCanAccess": "Only buyers who purchase a ticket can access these private links.",
+      "locationLink": "Location link",
+      "locationHint": "Share a private address or meeting-point link with ticket holders.",
+      "musicLink": "Music link",
+      "musicHint": "Share a private SoundCloud or other listening link with ticket holders."
+    },
     "productFlags": {
       "flagsConsignment": "Flags & consignment",
       "extraListingDetails": "Extra listing details",
@@ -1349,7 +1357,7 @@
     },
     "productFormEditFields": {
       "updateProduct": "Update product",
-      "youCanChangeThePrice": "You can change the price, discount, quantity, photos, description, categories, and accepted payment methods.",
+      "youCanChangeThePrice": "You can change the price, discount, quantity, photos, description, categories, accepted payment methods, and ticket links for event tickets.",
       "eGOversizedLogoHoodie": "e.g. Oversized Logo Hoodie",
       "availablePlacesManagedAutomatically": "Available places (managed automatically)",
       "quantityInStock": "Quantity in stock",
@@ -1369,7 +1377,7 @@
       "updateTheDetailsBelowChanges": "Update the details below. Changes go live as soon as you save.",
       "addWhatShoppersNeedTo": "Add what shoppers need to know. Photos go on the right.",
       "imageUploadIsnTConfigured": "Image upload isn't configured yet (server-side image uploads are not configured). You can still save a product without photos and add them later.",
-      "afterPublishingPriceQuantityPhotos": "After publishing, price, discount, quantity, photos, description, categories, and accepted payment methods can change. You can also correct a consignment supplier wallet. Delete and recreate to change other listing details.",
+      "afterPublishingPriceQuantityPhotos": "After publishing, price, discount, quantity, photos, description, categories, accepted payment methods, and ticket links for event tickets can change. You can also correct a consignment supplier wallet. Delete and recreate to change other listing details.",
       "saveChanges": "Save Changes",
       "savingProduct": "Saving product…",
       "addingProduct": "Adding product…",

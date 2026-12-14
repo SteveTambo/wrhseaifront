@@ -1325,6 +1325,14 @@
       "trending": "Maarufu",
       "eventEndDate": "Tarehe ya kuisha kwa tukio"
     },
+    "productEventLinksFields": {
+      "links": "Viungo vya tiketi",
+      "onlyTicketBuyersCanAccess": "Wanunuzi wa tiketi pekee wanaweza kufikia viungo hivi vya faragha.",
+      "locationLink": "Kiungo cha eneo",
+      "locationHint": "Shiriki anwani ya faragha au kiungo cha mahali pa kukutania na wenye tiketi.",
+      "musicLink": "Kiungo cha muziki",
+      "musicHint": "Shiriki kiungo cha faragha cha SoundCloud au kiungo kingine cha kusikiliza."
+    },
     "productFlags": {
       "flagsConsignment": "Alama na bidhaa za dhamana",
       "extraListingDetails": "Maelezo ya ziada ya tangazo",
@@ -1349,7 +1357,7 @@
     },
     "productFormEditFields": {
       "updateProduct": "Sasisha bidhaa",
-      "youCanChangeThePrice": "Unaweza kubadilisha bei, punguzo, idadi, picha, maelezo, kategoria na njia za malipo zinazokubaliwa.",
+      "youCanChangeThePrice": "Unaweza kubadilisha bei, punguzo, idadi, picha, maelezo, kategoria, njia za malipo zinazokubaliwa na viungo vya tiketi za matukio.",
       "eGOversizedLogoHoodie": "mf. Hudi kubwa yenye nembo",
       "availablePlacesManagedAutomatically": "Nafasi zilizopo (zinasimamiwa kiotomatiki)",
       "quantityInStock": "Idadi iliyopo dukani",

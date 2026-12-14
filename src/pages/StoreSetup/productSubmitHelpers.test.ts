@@ -3,6 +3,33 @@ import { buildProductFields } from "./productSubmitHelpers";
 import { emptyProductForm } from "./useProductDraft";
 
 describe("buildProductFields edit mode", () => {
+  it("trims event links and clears blank links on create", () => {
+    const fields = buildProductFields({
+      isEditMode: false,
+      isCinemaListing: false,
+      isFashionListing: false,
+      form: {
+        ...emptyProductForm,
+        title: "Listening party",
+        price: "15",
+        quantity: "10",
+        musicLink: " https://soundcloud.com/private-set ",
+      },
+      loadedQuantity: null,
+      loadedAreaId: null,
+      storeAreas: [],
+      images: [],
+      isEventListing: true,
+      isPublicStore: true,
+      cinemaScreening: undefined,
+    });
+
+    expect(fields).toMatchObject({
+      musicLink: "https://soundcloud.com/private-set",
+      locationLink: null,
+    });
+  });
+
   it("sends description and category assignments with product edits", () => {
     const fields = buildProductFields({
       isEditMode: true,

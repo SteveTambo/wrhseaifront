@@ -11,6 +11,8 @@ export const emptyProductForm = {
   type: "normal",
   eventStage: "upcoming",
   eventDate: "",
+  musicLink: "",
+  locationLink: "",
   vendor: "",
   isNew: false,
   isConsignment: false,

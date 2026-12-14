@@ -1242,6 +1242,8 @@
       "logoFailedToLoad": "logotipo não foi carregado"
     },
     "orderTicketsPdf": {
+      "locationLink": "LINK DO LOCAL",
+      "musicLink": "LINK DE MÚSICA",
       "validForOneAdmissionScannable": "Válido para uma entrada. Digitalizável na porta."
     },
     "orderTotals": {},

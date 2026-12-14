@@ -231,6 +231,8 @@ export function buildProductFields(options: ProductFieldsContext) {
         ...sizeInventoryFields,
         acceptedPaymentMethods: form.acceptedPaymentMethods,
         description: form.description,
+        musicLink: form.musicLink.trim() || null,
+        locationLink: form.locationLink.trim() || null,
         img: images[0] || null,
         img2: images[1] || null,
         categories: form.categoryIds.map(Number),
@@ -260,6 +262,8 @@ export function buildProductFields(options: ProductFieldsContext) {
             : "normal",
         eventStage: isEventListing ? form.eventStage : null,
         eventDate: isEventListing ? form.eventDate : null,
+        musicLink: isEventListing ? form.musicLink.trim() || null : null,
+        locationLink: isEventListing ? form.locationLink.trim() || null : null,
         ...(isCinemaListing
           ? { admissionKind: "CINEMA", cinemaScreening }
           : {}),

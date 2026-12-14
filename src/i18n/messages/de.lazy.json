@@ -1325,6 +1325,14 @@
       "trending": "Im Trend",
       "eventEndDate": "Enddatum der Veranstaltung"
     },
+    "productEventLinksFields": {
+      "links": "Ticket-Links",
+      "onlyTicketBuyersCanAccess": "Nur Käufer eines Tickets können auf diese privaten Links zugreifen.",
+      "locationLink": "Veranstaltungsort-Link",
+      "locationHint": "Teilen Sie eine private Adresse oder einen Treffpunkt-Link mit Ticketinhabern.",
+      "musicLink": "Musik-Link",
+      "musicHint": "Teilen Sie einen privaten SoundCloud- oder anderen Hörlink mit Ticketinhabern."
+    },
     "productFlags": {
       "flagsConsignment": "Flaggen und Sendungen",
       "extraListingDetails": "Zusätzliche Auflistungsdetails",
@@ -1349,7 +1357,7 @@
     },
     "productFormEditFields": {
       "updateProduct": "Produkt aktualisieren",
-      "youCanChangeThePrice": "Sie können Preis, Rabatt, Menge, Fotos, Beschreibung, Kategorien und akzeptierte Zahlungsmethoden ändern.",
+      "youCanChangeThePrice": "Sie können Preis, Rabatt, Menge, Fotos, Beschreibung, Kategorien, akzeptierte Zahlungsmethoden und Ticketlinks für Events ändern.",
       "eGOversizedLogoHoodie": "z.B. Übergroßer Logo-Hoodie",
       "availablePlacesManagedAutomatically": "Verfügbare Plätze (automatisch verwaltet)",
       "quantityInStock": "Menge auf Lager",

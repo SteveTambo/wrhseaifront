@@ -5,6 +5,7 @@ import ProductCatalogFields from "./ProductCatalogFields";
 import { IconTag } from "./ProductFormIcons";
 import ProductPaymentMethodsField from "./ProductPaymentMethodsField";
 import ProductEventListingFields from "./ProductEventListingFields";
+import ProductEventLinksFields from "./ProductEventLinksFields";
 import ProductSizesField from "./ProductSizesField";
 import ProductStockQuantityField from "./ProductStockQuantityField";
 import ProductDiscountField from "./ProductDiscountField";
@@ -175,6 +176,11 @@ export default function ProductFormCreateFields(props: Props) {
           />
         </div>
       </div>
+      <ProductEventLinksFields
+        form={form}
+        setField={setField}
+        enabled={Boolean(isEventListing)}
+      />
       <ProductCatalogFields
         form={form}
         categories={categories}

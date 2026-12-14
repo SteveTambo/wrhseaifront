@@ -32,6 +32,8 @@ export interface ProductCreateInput {
   };
   eventStage?: EventStage | null;
   eventDate?: string | null;
+  musicLink?: string | null;
+  locationLink?: string | null;
   vendor?: string | null;
   supplierWallet?: string | null;
   isConsignment?: boolean | null;
@@ -53,6 +55,8 @@ export type ProductUpdateInput = Pick<
   | "supplierWallet"
   | "areaId"
   | "description"
+  | "musicLink"
+  | "locationLink"
   | "categories"
   | "subCategories"
   | "sizes"

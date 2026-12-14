@@ -35,6 +35,8 @@ interface PdfTicket {
   productTitle: string;
   eventStage?: string | null;
   eventDate?: string | null;
+  musicLink?: string | null;
+  locationLink?: string | null;
   admissionKind?: string | null;
   cinema?: unknown;
   seat?: string | null;
@@ -51,6 +53,49 @@ type PdfColorSet = Record<
   "black" | "accent" | "light" | "deep" | "tint",
   PdfColor
 >;
+
+function ticketLinks(ticket: PdfTicket) {
+  return [
+    {
+      label: i18n.t("ui.orderTicketsPdf.locationLink"),
+      url: ticket.locationLink,
+    },
+    { label: i18n.t("ui.orderTicketsPdf.musicLink"), url: ticket.musicLink },
+  ].filter(
+    (link): link is { label: string; url: string } =>
+      typeof link.url === "string" &&
+      link.url.length <= 500 &&
+      /^https?:\/\/\S+$/i.test(link.url),
+  );
+}
+
+function drawTicketLinks(
+  doc: jsPDF,
+  links: ReturnType<typeof ticketLinks>,
+  width: number,
+  top: number,
+  colors: PdfColorSet,
+) {
+  let cursor = top;
+  for (const link of links) {
+    const urlLines = doc.splitTextToSize(link.url, width - 24) as string[];
+    const boxHeight = 7 + urlLines.length * 3;
+    doc.setFillColor(...colors.tint);
+    doc.setDrawColor(...colors.accent);
+    doc.setLineWidth(0.35);
+    doc.roundedRect(8, cursor, width - 16, boxHeight, 1.5, 1.5, "FD");
+    doc.setFontSize(6.5);
+    doc.setTextColor(...colors.deep);
+    doc.text(link.label, 10, cursor + 3);
+    doc.setFontSize(6);
+    doc.setTextColor(45, 45, 45);
+    doc.text(urlLines, 10, cursor + 6);
+    doc.link(9, cursor, width - 18, boxHeight, { url: link.url });
+    cursor += boxHeight + 2;
+  }
+  doc.setTextColor(0, 0, 0);
+  return cursor;
+}
 
 export const CINEMA_PDF_COLORS: PdfColorSet = {
   black: [11, 7, 19],
@@ -191,7 +236,12 @@ export async function buildTicketsPdf(
 
   const doc = new jsPDF({
     unit: "mm",
-    format: tickets.some((t) => t.admissionKind === "CINEMA") ? "a5" : "a6",
+    format: tickets.some(
+      (ticket) =>
+        ticket.admissionKind === "CINEMA" || ticketLinks(ticket).length > 0,
+    )
+      ? "a5"
+      : "a6",
   });
   const W = doc.internal.pageSize.getWidth();
 
@@ -267,10 +317,20 @@ export async function buildTicketsPdf(
       doc.text(lines, 10, start);
       cinemaBottom = start + lines.length * 4 + 8;
     }
+    const linkItems = ticketLinks(t);
+    const linksBottom = linkItems.length
+      ? drawTicketLinks(
+          doc,
+          linkItems,
+          W,
+          Math.max(cinemaBottom, lastInfoY + 8),
+          C,
+        )
+      : 0;
     // The QR takes what room is left above the three lines under it, which
     // must clear the footer band: sized the other way, the last line ran into
     // the band and was cut off.
-    const qrTop = Math.max(cinemaBottom, lastInfoY + 6);
+    const qrTop = Math.max(cinemaBottom, lastInfoY + 6, linksBottom + 2);
     const bandTop = doc.internal.pageSize.getHeight() - 8;
     const UNDER_QR = 17;
     const qrSize = Math.max(20, Math.min(46, bandTop - 3 - UNDER_QR - qrTop));

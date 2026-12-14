@@ -1242,6 +1242,8 @@
       "logoFailedToLoad": "Logo konnte nicht geladen werden"
     },
     "orderTicketsPdf": {
+      "locationLink": "ORTS-LINK",
+      "musicLink": "MUSIK-LINK",
       "validForOneAdmissionScannable": "Gültig für einen Eintritt. Kann an der Tür gescannt werden."
     },
     "orderTotals": {},

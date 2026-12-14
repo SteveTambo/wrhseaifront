@@ -8,6 +8,8 @@ export const merchantProductSchema = z.looseObject({
   id: catalogIdentifierSchema,
   title: z.optional(z.string()),
   description: z.optional(z.nullable(z.string())),
+  musicLink: z.optional(z.nullable(z.string())),
+  locationLink: z.optional(z.nullable(z.string())),
   price: z.optional(catalogNumberSchema),
   discountPercent: z.optional(catalogNumberSchema),
   quantity: z.optional(z.nullable(catalogNumberSchema)),

@@ -134,6 +134,32 @@ export const productSearchResultSchema = z.looseObject({
 
 export type ProductSearchResult = z.infer<typeof productSearchResultSchema>;
 
+export const marketplaceInsightsSchema = z.object({
+  areas: z.array(
+    z.object({
+      name: z.string(),
+      leaderboard: z.array(z.string()),
+      marketShare: z.array(
+        z.object({
+          name: z.string(),
+          band: z.enum(["LEADER", "STRONG", "PRESENT", "EMERGING"]),
+        }),
+      ),
+    }),
+  ),
+});
+
+export type MarketplaceInsights = z.infer<typeof marketplaceInsightsSchema>;
+
+export async function fetchMarketplaceInsights({
+  signal,
+}: { signal?: AbortSignal } = {}): Promise<MarketplaceInsights> {
+  const { data } = await makeRequest.get("/analytics/marketplace-insights", {
+    signal,
+  });
+  return payload(data.data, marketplaceInsightsSchema);
+}
+
 // The navbar search box: fuzzy matches across approved public stores.
 // buyerCountry (ISO2) leaves out LOCAL stores in other countries.
 export async function searchProducts(

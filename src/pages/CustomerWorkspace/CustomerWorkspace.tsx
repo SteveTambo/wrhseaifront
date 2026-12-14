@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { NavLink, Navigate, Outlet } from "react-router-dom";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
+import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
@@ -31,6 +32,11 @@ const sections = [
     label: "pagesText.merchantSidebar.docs",
   },
   {
+    path: "whats-new",
+    icon: AutoAwesomeOutlinedIcon,
+    label: "customerWorkspace.whatsNewTab",
+  },
+  {
     path: "orders",
     icon: ShoppingBagOutlinedIcon,
     label: "customerWorkspace.ordersTab",
@@ -56,7 +62,10 @@ export default function CustomerWorkspace({
     ? "/customer-workspace-preview"
     : "/account/customer";
   const visibleSections = previewMode
-    ? sections.filter(({ path }) => path !== "orders" && path !== "tickets")
+    ? sections.filter(
+        ({ path }) =>
+          path !== "orders" && path !== "tickets" && path !== "whats-new",
+      )
     : sections;
 
   return (

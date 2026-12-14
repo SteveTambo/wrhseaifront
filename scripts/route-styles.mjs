@@ -54,6 +54,11 @@ export const PAGE_MODULES = [
     ["src/pages/CustomerWorkspace/CustomerAgentDocs"],
   ],
   [
+    /^\/account\/customer\/whats-new\/?$/,
+    "src/pages/CustomerWorkspace/CustomerWorkspace",
+    ["src/pages/CustomerWorkspace/CustomerWorkspaceWhatsNew"],
+  ],
+  [
     /^\/account\/customer\/orders\/?$/,
     "src/pages/CustomerWorkspace/CustomerWorkspace",
     ["src/pages/CustomerWorkspace/CustomerWorkspaceOrders"],

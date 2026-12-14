@@ -10,6 +10,7 @@ vi.mock("../makeRequest", () => ({
 
 import {
   fetchAreas,
+  fetchMarketplaceInsights,
   fetchProduct,
   fetchProducts,
   fetchStore,
@@ -63,10 +64,41 @@ describe("marketplaceApi response contracts", () => {
         data: [{ id: 3, title: "Product", price: "12.50", quantity: "4" }],
       },
     });
-
     await expect(fetchProducts()).resolves.toEqual([
       expect.objectContaining({ price: 12.5, quantity: 4 }),
     ]);
+  });
+
+  it("validates the privacy-limited marketplace insights response", async () => {
+    mocks.get.mockResolvedValue({
+      data: {
+        data: {
+          areas: [
+            {
+              name: "Nairobi",
+              leaderboard: ["Alpha Market"],
+              marketShare: [{ name: "Alpha Market", band: "LEADER" }],
+            },
+          ],
+        },
+      },
+    });
+    const controller = new AbortController();
+
+    await expect(
+      fetchMarketplaceInsights({ signal: controller.signal }),
+    ).resolves.toEqual({
+      areas: [
+        {
+          name: "Nairobi",
+          leaderboard: ["Alpha Market"],
+          marketShare: [{ name: "Alpha Market", band: "LEADER" }],
+        },
+      ],
+    });
+    expect(mocks.get).toHaveBeenCalledWith("/analytics/marketplace-insights", {
+      signal: controller.signal,
+    });
   });
 
   it("supports nullable store responses and validates product details", async () => {

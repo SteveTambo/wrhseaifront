@@ -161,6 +161,18 @@ export interface components {
         }>;
       };
     };
+    MarketplaceInsightsResponse: {
+      data: {
+        areas: Array<{
+          name: string;
+          leaderboard: Array<string>;
+          marketShare: Array<{
+            name: string;
+            band: "LEADER" | "STRONG" | "PRESENT" | "EMERGING";
+          }>;
+        }>;
+      };
+    };
   };
 }
 
@@ -235,6 +247,30 @@ export interface paths {
         };
         "413": {
           description: "The range contains more than 10,000 rows in a source dataset.";
+        };
+      };
+    };
+  };
+  "/api/analytics/marketplace-insights": {
+    get: {
+      responses: {
+        "200": {
+          description: "Marketplace leaders without numeric sales figures.";
+          content: {
+            "application/json": components["schemas"]["MarketplaceInsightsResponse"];
+          };
+        };
+        "400": {
+          description: "Invalid request.";
+        };
+        "401": {
+          description: "Authentication required.";
+        };
+        "403": {
+          description: "Customer account required.";
+        };
+        "413": {
+          description: "The recent sales range is too large.";
         };
       };
     };

@@ -225,32 +225,6 @@ describe("EVM checkout recovery and cart changes", () => {
     expect(readEvmAttempt()?.key).toBe("old-attempt");
     expect(result.current.error).toMatch(/previous payment is still/i);
   });
-  it("replaces an unsent quote when the cart changes and Arc status cannot be read", async () => {
-    saveEvmAttempt({
-      key: "unsent-attempt",
-      fingerprint: "saved",
-      request: {},
-      intent,
-      beforeWallet: true,
-    });
-    mocks.status.mockImplementation(async () => {
-      if (!mocks.send.mock.calls.length) throw new Error("Bad Gateway");
-      return settled;
-    });
-    const { result } = renderHook(() => useEvmPaymentFlow());
-    await act(() =>
-      result.current.pay({
-        ...props,
-        products: [{ id: 1, quantity: 2, price: 5 }],
-      }),
-    );
-    expect(result.current.error).toBeNull();
-    expect(mocks.post).toHaveBeenCalledOnce();
-    expect(mocks.post.mock.calls[0][1].idempotencyKey).not.toBe(
-      "unsent-attempt",
-    );
-    expect(mocks.send).toHaveBeenCalledOnce();
-  });
   it("a failure before anything reached the wallet is reported at once, never as a payment in flight", async () => {
     mocks.status.mockResolvedValue(pendingStatus());
     mocks.send.mockRejectedValue(

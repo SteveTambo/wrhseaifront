@@ -22,9 +22,9 @@ For the Crypto World's Fair submission, see the [dated development disclosure](H
 
 ## Product capabilities
 
-- Public storefronts and product catalogs across Fashion, Sneakers, Events, Cinema, Food, Beauty, Books & Comics, Accessories, Merchandise, and Wholesale & Supplies. Availability can be deployment-gated; Cinema sales, for example, require the API migration and feature configuration described in [`docs/CINEMA.md`](docs/CINEMA.md).
+- Public storefronts and product catalogs across Fashion, Sneakers, Events, Cinema, Food, Beauty, Books & Comics, Accessories, Merchandise, and Wholesale & Supplies. Cinema sales stay off until the API cinema migration and feature flag are enabled.
 - Merchant workspace for store setup, products and categories, orders, messages, tickets, analytics, team and payment setup.
-- Event and cinema ticket checkout with admission QR codes, plus separate seller-collection QR flows. Cinema capacity and published schedules follow the rules in [`docs/CINEMA.md`](docs/CINEMA.md).
+- Event and cinema ticket checkout with admission QR codes, plus separate seller-collection QR flows. Cinema capacity and published schedules are enforced by the API.
 - Buyer accounts with saved products and stores, wishlist groups, and merchant-set product discounts. The API recalculates discounted prices at checkout.
 - Merchant AI-agent access through scoped MCP keys. Free access can read and draft privately; Pro access can publish and manage live catalog content for 5 USDC per 30-day period. Key permissions and area-specific catalog rules are documented by the API in [`MERCHANT-MCP.md`](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/MERCHANT-MCP.md).
 - Interface translations for English, Brazilian Portuguese, Swahili, French and German. English is bundled; other language resources load as needed.
@@ -35,7 +35,7 @@ For the Crypto World's Fair submission, see the [dated development disclosure](H
 - **Arc:** The current WRHSE EVM design is Arc Testnet and USDC only. It is feature-gated by `VITE_EVM_CHECKOUT` and `VITE_ARC_CHECKOUT`, uses MetaMask with one EIP-5792 atomic batch for exact approval and quote-bound payment, and does not offer new Arc scan-to-pay checkouts. An already-issued Arc scan session can still be resumed.
 - **Base and Polygon:** Compatibility code for other integrations; they are not current WRHSE buyer-facing checkout options or Arc fallbacks.
 
-Checkout recovery, wallet rules and implementation boundaries are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/CODE-SPEC.md`](docs/CODE-SPEC.md) and [`docs/MULTICHAIN-ROLLOUT.md`](docs/MULTICHAIN-ROLLOUT.md). The stack-wide payment and data ownership model is in the [API architecture](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/ARCHITECTURE.md).
+Checkout recovery and wallet rules live in this repository's checkout code. The stack-wide payment and data ownership model is in the [API architecture](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/ARCHITECTURE.md).
 
 ## Repository layout
 
@@ -46,8 +46,9 @@ src/hooks/ and src/lib/          page, checkout, wallet and shared logic
 src/entry-server.jsx             SSR entry used by the Worker and Express server
 worker/index.js                  Cloudflare Worker request handling
 scripts/                         build, prerender, sitemap and validation tools
-docs/                            architecture, workflows and product specifications
 ```
+
+Public notes in this repository are this README, [`SECURITY.md`](SECURITY.md), and the [dated development disclosure](HACKATHON-2026-DEVELOPMENT.md). Internal architecture, workflow, and product specifications are not published here. API contracts stay in the [WRHSE API repository](https://github.com/SteveTambo/wrhseaiback).
 
 Business documents, production environment files, and Android signing/build materials are not part of the public source repository. `BusinessDocs/`, `android/`, and `.env.production` are intentionally ignored. Android packaging requires a separately maintained local Android project; signing keys must never be committed. Supply environment configuration through the appropriate local or deployment configuration, and do not put secrets in Vite-exposed variables.
 
@@ -85,7 +86,11 @@ npm run serve
 | `npm run build`                  | Build client and SSR bundles, sitemap and prerendered pages    |
 | `npm run deploy`                 | Run the release checks and publish with Wrangler               |
 
-Storefront deployment is manual from an authenticated checkout. A push to `main` or a passing GitHub check does not confirm a production deployment. See the [API operations runbook](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/OPERATIONS.md) for the stack's deployment, rollback and recovery sequence.
+The storefront Worker deploys on pushes to `main`. Use the authenticated local
+`npm run deploy` release only as a fallback when GitHub is unavailable (for
+example, during a GitHub outage). Verify deployments in Cloudflare Workers →
+`wrhseaifront` → Deployments. See the [API operations runbook](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/OPERATIONS.md)
+for the stack's deployment, rollback and recovery sequence.
 
 ## Security
 

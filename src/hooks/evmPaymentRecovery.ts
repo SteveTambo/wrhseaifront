@@ -68,6 +68,33 @@ export const quoteHasNoPayment = async (attempt: EvmAttempt) => {
   }
 };
 
+/**
+ * The buyer asked to drop a saved attempt. Allow it when this browser never
+ * handed the quote to a wallet, including when Arc status is rate-limited.
+ * A chain that already shows money paid still blocks the clear.
+ */
+export async function canClearUnsentEvmAttempt(attempt: EvmAttempt) {
+  if (!locallyUnsentEvmAttempt(attempt)) return false;
+  if (!attempt.intent) return true;
+  try {
+    const progress = await getEvmCheckoutStatus(attempt.intent, undefined, {
+      idempotent: false,
+    });
+    if (progress.deferred === true) return true;
+    if (
+      progress.success === true ||
+      progress.status === "completed" ||
+      progress.status === "confirming" ||
+      progress.status === "underpaid" ||
+      progress.legs?.some((leg) => leg.paid)
+    )
+      return false;
+    return true;
+  } catch {
+    return true;
+  }
+}
+
 export const isNeverOfferedEvmAttempt = async (attempt: EvmAttempt) => {
   if (
     !attempt.intent ||

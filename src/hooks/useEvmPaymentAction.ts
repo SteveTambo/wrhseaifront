@@ -85,6 +85,16 @@ async function prepareEvmAttempt(
       clearEvmAttempt();
       options.setQuote(null);
       attempt = null;
+    } else if (
+      locallyUnsentEvmAttempt(attempt) &&
+      attempt.fingerprint !== fingerprint
+    ) {
+      // Nothing was handed to a wallet, so a failed Arc status check must not
+      // stop a changed cart from starting a new quote.
+      replaces = attempt.key;
+      clearEvmAttempt();
+      options.setQuote(null);
+      attempt = null;
     } else if (attempt.fingerprint !== fingerprint) {
       options.setError(
         i18n.t("ui.useEvmPaymentAction.yourPreviousPaymentIsStill"),

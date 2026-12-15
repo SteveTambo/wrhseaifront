@@ -81,11 +81,9 @@ describe("usePendingPaymentRecovery", () => {
     mocks.recover.mockResolvedValue("expired");
     const { options, checkBeforePaying } = setup();
 
-    await expect(checkBeforePaying()).resolves.toBe(false);
+    await expect(checkBeforePaying()).resolves.toBe(true);
     expect(options.onDiscard).toHaveBeenCalled();
-    expect(options.showError).toHaveBeenCalledWith(
-      "The previous transaction did not complete. You can try paying again.",
-    );
+    expect(options.showError).not.toHaveBeenCalled();
   });
 
   it("asks the buyer to wait while the earlier payment is unresolved", async () => {

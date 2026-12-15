@@ -92,6 +92,28 @@ it("offers recovery or safe cancellation when the wallet was never offered a pay
   expect(result.current.error).toBeNull();
 });
 
+it("clears a stuck unsent attempt when Arc status cannot be read", async () => {
+  saveEvmAttempt({
+    key: "rate-limited",
+    fingerprint: "current-cart",
+    request: {},
+    intent,
+    beforeWallet: true,
+  });
+  mocks.status.mockRejectedValue(new Error("Bad Gateway"));
+  const { result } = renderHook(() => useEvmPaymentFlow());
+  await act(async () => {
+    expect(result.current.canCancelPendingPayment).toBe(true);
+  });
+  let cancelled = false;
+  await act(async () => {
+    cancelled = await result.current.cancelUnsentPendingPayment();
+  });
+  expect(cancelled).toBe(true);
+  expect(readEvmAttempt()).toBeNull();
+  expect(result.current.pendingPaymentActions).toBe(false);
+});
+
 it("does not clear an attempt without complete unpaid transfer status", async () => {
   saveEvmAttempt({
     key: "unverified-payment",

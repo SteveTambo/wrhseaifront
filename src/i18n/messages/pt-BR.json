@@ -1116,6 +1116,8 @@
     "useEvmPaymentFlow": {
       "thePreviousPaymentIsStill": "O pagamento anterior ainda está ativo. Tente novamente ou aguarde a expiração confirmada antes de alterar as correntes.",
       "recoverPendingPayment": "Recuperar pagamento",
+      "clearStuckPayment": "Limpar pagamento travado",
+      "stuckPaymentSaved": "Um pagamento anterior ainda está salvo neste navegador e está bloqueando o checkout.",
       "cancelUnsentPayment": "Cancelar pagamento não enviado",
       "unsentAttemptNote": "Nenhuma transação da carteira foi enviada. Isso limpa a tentativa salva; a cotação do servidor pode continuar aberta até expirar.",
       "cannotCancelSubmitted": "Uma transação da carteira pode já ter sido enviada e não pode ser cancelada aqui."

@@ -26,7 +26,7 @@ describe("CartMethodStep pending EVM payment actions", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Recover payment" }));
     fireEvent.click(
-      screen.getByRole("button", { name: "Cancel unsent payment" }),
+      screen.getByRole("button", { name: "Clear stuck payment" }),
     );
     expect(props.onRecoverPendingEvmPayment).toHaveBeenCalledOnce();
     expect(props.onCancelPendingEvmPayment).toHaveBeenCalledOnce();
@@ -36,9 +36,24 @@ describe("CartMethodStep pending EVM payment actions", () => {
 
     rerender(<CartMethodStep {...props} canCancelPendingEvmPayment={false} />);
     expect(
-      screen.queryByRole("button", { name: "Cancel unsent payment" }),
+      screen.queryByRole("button", { name: "Clear stuck payment" }),
     ).toBeNull();
     expect(screen.getByText(/cannot be cancelled here/)).toBeInTheDocument();
+  });
+
+  it("shows the clear button when a stuck attempt is saved and checkout has no other error", () => {
+    render(
+      <CartMethodStep
+        {...props}
+        error={null}
+        pendingEvmPaymentActions
+        canCancelPendingEvmPayment
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: "Clear stuck payment" }),
+    ).toBeEnabled();
+    expect(screen.getByText(/blocking checkout/)).toBeInTheDocument();
   });
 
   it("allows Next to explain when a wallet is not connected", () => {

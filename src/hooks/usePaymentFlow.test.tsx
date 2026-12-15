@@ -917,12 +917,8 @@ describe("usePaymentFlow", () => {
 
     await act(async () => result.current.pay(payArgs()));
 
-    expect(result.current.error).toMatch(/did not complete/i);
+    expect(result.current.error).toBeNull();
     expect(sessionStorage.getItem("wrhse.pending-payment.checkout")).toBeNull();
-    expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
-
-    await act(async () => result.current.pay(payArgs()));
-
     expect(mocks.createPaymentIntent).toHaveBeenCalledOnce();
     expect(mocks.connection.sendRawTransaction).toHaveBeenCalledOnce();
   });

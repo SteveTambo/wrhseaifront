@@ -144,7 +144,7 @@ function NextStepButton({
   );
 }
 
-function PaymentErrorAlert({
+export function StuckEvmPaymentActions({
   error,
   pending,
   canCancel,
@@ -160,53 +160,41 @@ function PaymentErrorAlert({
   onCancel?: () => Promise<boolean>;
 }) {
   const { t } = useTranslation();
-  if (!error) return null;
+  if (!error && !pending) return null;
   return (
-    <Alert severity="error" sx={{ mb: 2 }}>
-      <div>{error}</div>
+    <section
+      className={`stuckPayment${error ? " stuckPayment--error" : ""}`}
+      role="status"
+    >
+      <p className="stuckPaymentText">
+        {error || t("ui.useEvmPaymentFlow.stuckPaymentSaved")}
+      </p>
       {pending && (
-        <Box
-          sx={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 1,
-            alignItems: "center",
-            mt: 1,
-          }}
-        >
+        <div className="stuckPaymentActions">
           <Button
-            size="small"
-            variant="contained"
+            className="paymentDoneBtn"
             disabled={loading}
             onClick={onRecover}
           >
             {t("ui.useEvmPaymentFlow.recoverPendingPayment")}
           </Button>
           {canCancel ? (
-            <>
-              <Button
-                size="small"
-                disabled={loading}
-                onClick={() => void onCancel?.()}
-              >
-                {t("ui.useEvmPaymentFlow.cancelUnsentPayment")}
-              </Button>
-              <Typography
-                component="p"
-                variant="caption"
-                sx={{ m: 0, flexBasis: "100%" }}
-              >
-                {t("ui.useEvmPaymentFlow.unsentAttemptNote")}
-              </Typography>
-            </>
-          ) : (
-            <Typography component="p" variant="caption" sx={{ m: 0 }}>
-              {t("ui.useEvmPaymentFlow.cannotCancelSubmitted")}
-            </Typography>
-          )}
-        </Box>
+            <Button
+              className="paymentCancelBtn"
+              disabled={loading}
+              onClick={() => void onCancel?.()}
+            >
+              {t("ui.useEvmPaymentFlow.clearStuckPayment")}
+            </Button>
+          ) : null}
+          <p className="stuckPaymentNote">
+            {canCancel
+              ? t("ui.useEvmPaymentFlow.unsentAttemptNote")
+              : t("ui.useEvmPaymentFlow.cannotCancelSubmitted")}
+          </p>
+        </div>
       )}
-    </Alert>
+    </section>
   );
 }
 
@@ -275,7 +263,7 @@ export default function CartMethodStep({
           paymentMode={paymentMode}
         />
 
-        <PaymentErrorAlert
+        <StuckEvmPaymentActions
           error={error}
           pending={pendingEvmPaymentActions}
           canCancel={canCancelPendingEvmPayment}

@@ -64,6 +64,9 @@ export default function usePendingPaymentRecovery(
       }
       if (state === "expired" || state === "failed") {
         onDiscard();
+        // Checkout continues on this same attempt. Donations and fee payments
+        // still stop and explain, because those screens have no second step.
+        if (optionsRef.current.flow === "checkout") return true;
         report(failedMessage());
         return false;
       }

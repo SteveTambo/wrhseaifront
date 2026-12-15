@@ -1099,6 +1099,8 @@
     "useEvmPaymentFlow": {
       "thePreviousPaymentIsStill": "Le paiement précédent est toujours actif. Réessayez ou attendez la confirmation de son expiration avant de changer de chaîne.",
       "recoverPendingPayment": "Récupérer le paiement",
+      "clearStuckPayment": "Effacer le paiement bloqué",
+      "stuckPaymentSaved": "Un paiement précédent est encore enregistré dans ce navigateur et bloque le paiement.",
       "cancelUnsentPayment": "Annuler le paiement non envoyé",
       "unsentAttemptNote": "Aucune transaction du portefeuille n'a été envoyée. Cela efface la tentative enregistrée ; le devis du serveur peut rester ouvert jusqu'à son expiration.",
       "cannotCancelSubmitted": "Une transaction de portefeuille a peut-être déjà été soumise et ne peut pas être annulée ici."

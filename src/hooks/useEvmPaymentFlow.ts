@@ -18,7 +18,7 @@ import type { EvmIntent } from "../api/multichainApi";
 import { recoverEvmPayment } from "./evmPaymentRecovery";
 import useEvmPaymentAction from "./useEvmPaymentAction";
 import {
-  isNeverOfferedEvmAttempt,
+  canClearUnsentEvmAttempt,
   quoteHasNoPayment,
 } from "./evmPaymentRecovery";
 import { startEvmRecoveryPolling } from "./evmRecoveryPolling";
@@ -71,7 +71,7 @@ async function checkBeforeSwitch(options: EvmFlowControls) {
     if (state === "pending") {
       options.setPendingPaymentActions(true);
       options.setCanCancelPendingPayment(
-        await isNeverOfferedEvmAttempt(attempt),
+        locallyUnsentEvmAttempt(readEvmAttempt()),
       );
       options.setError(
         i18n.t("ui.useEvmPaymentFlow.thePreviousPaymentIsStill"),
@@ -106,7 +106,7 @@ async function cancelUnsentEvmPayment(options: EvmFlowControls) {
   options.busy.current = true;
   options.setLoading(true);
   try {
-    const confirmedUnsent = await isNeverOfferedEvmAttempt(attempt);
+    const confirmedUnsent = await canClearUnsentEvmAttempt(attempt);
     const currentAttempt = readEvmAttempt();
     const stillUnsent = Boolean(
       currentAttempt &&
@@ -183,6 +183,12 @@ export default function useEvmPaymentFlow() {
     setCanCancelPendingPayment,
     clearPendingPaymentPrompt,
   };
+  useEffect(() => {
+    if (!locallyUnsentEvmAttempt(readEvmAttempt())) return;
+    setPendingPaymentActions(true);
+    setCanCancelPendingPayment(true);
+  }, [error]);
+
   const checkPendingBeforeSwitch = () => checkBeforeSwitch(flowControls);
   const cancelUnsentPendingPayment = () => cancelUnsentEvmPayment(flowControls);
 

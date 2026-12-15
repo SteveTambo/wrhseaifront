@@ -1116,6 +1116,8 @@
     "useEvmPaymentFlow": {
       "thePreviousPaymentIsStill": "Die vorherige Zahlung ist noch aktiv. Versuchen Sie es erneut oder warten Sie auf den bestätigten Ablauf, bevor Sie die Ketten ändern.",
       "recoverPendingPayment": "Zahlung wiederherstellen",
+      "clearStuckPayment": "Hängengebliebene Zahlung löschen",
+      "stuckPaymentSaved": "Eine frühere Zahlung ist in diesem Browser noch gespeichert und blockiert die Kasse.",
       "cancelUnsentPayment": "Nicht gesendete Zahlung abbrechen",
       "unsentAttemptNote": "Es wurde keine Wallet-Transaktion gesendet. Dadurch wird der gespeicherte Versuch gelöscht; das Serverangebot kann bis zum Ablauf offen bleiben.",
       "cannotCancelSubmitted": "Eine Wallet-Transaktion wurde möglicherweise bereits übermittelt und kann hier nicht abgebrochen werden."

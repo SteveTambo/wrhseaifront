@@ -25,6 +25,7 @@ import {
 } from "../../lib/deliveryLocations";
 import { Trans } from "react-i18next";
 import { useTranslation } from "../../i18n";
+import { StuckEvmPaymentActions } from "./CartMethodStep";
 
 interface CartDetailsStepProps {
   customer: CartCustomer;
@@ -43,6 +44,10 @@ interface CartDetailsStepProps {
   handleBack: () => void;
   handlePayment: () => void;
   error: string | null;
+  pendingEvmPaymentActions?: boolean;
+  canCancelPendingEvmPayment?: boolean;
+  onRecoverPendingEvmPayment?: () => void;
+  onCancelPendingEvmPayment?: () => Promise<boolean>;
   eligibilityStatus: string | null;
   paymentStage?: string | null;
   scanMode?: boolean;
@@ -57,6 +62,10 @@ interface CartDetailsContentProps extends Pick<
   | "summary"
   | "paymentStage"
   | "error"
+  | "pendingEvmPaymentActions"
+  | "canCancelPendingEvmPayment"
+  | "onRecoverPendingEvmPayment"
+  | "onCancelPendingEvmPayment"
   | "eligibilityStatus"
   | "countryEligible"
   | "locationsFailed"
@@ -80,6 +89,10 @@ function CartDetailsContent({
   summary,
   paymentStage,
   error,
+  pendingEvmPaymentActions = false,
+  canCancelPendingEvmPayment = false,
+  onRecoverPendingEvmPayment,
+  onCancelPendingEvmPayment,
   eligibilityStatus,
   countryEligible,
   locationsFailed,
@@ -109,10 +122,21 @@ function CartDetailsContent({
           {paymentStage}
         </Alert>
       )}
-      {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
+      {pendingEvmPaymentActions ? (
+        <StuckEvmPaymentActions
+          error={error}
+          pending={pendingEvmPaymentActions}
+          canCancel={canCancelPendingEvmPayment}
+          loading={loading}
+          onRecover={onRecoverPendingEvmPayment}
+          onCancel={onCancelPendingEvmPayment}
+        />
+      ) : (
+        error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+        )
       )}
       {eligibilityStatus === "not_eligible" && (
         <Alert severity="warning" sx={{ mb: 2 }}>
@@ -226,6 +250,10 @@ export default function CartDetailsStep({
   handleBack,
   handlePayment,
   error,
+  pendingEvmPaymentActions = false,
+  canCancelPendingEvmPayment = false,
+  onRecoverPendingEvmPayment,
+  onCancelPendingEvmPayment,
   eligibilityStatus,
   scanMode = false,
   paymentStage,
@@ -261,6 +289,10 @@ export default function CartDetailsStep({
         summary={summary}
         paymentStage={paymentStage}
         error={error}
+        pendingEvmPaymentActions={pendingEvmPaymentActions}
+        canCancelPendingEvmPayment={canCancelPendingEvmPayment}
+        onRecoverPendingEvmPayment={onRecoverPendingEvmPayment}
+        onCancelPendingEvmPayment={onCancelPendingEvmPayment}
         eligibilityStatus={eligibilityStatus}
         countryEligible={countryEligible}
         locationsFailed={locationsFailed}

@@ -359,6 +359,10 @@ export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
           handleBack={props.setStepMethod}
           handlePayment={handlePayment}
           error={error}
+          pendingEvmPaymentActions={props.pendingEvmPaymentActions}
+          canCancelPendingEvmPayment={props.canCancelPendingEvmPayment}
+          onRecoverPendingEvmPayment={props.recoverPendingEvmPayment}
+          onCancelPendingEvmPayment={props.cancelUnsentPendingEvmPayment}
           paymentStage={paymentFlow.stage}
           eligibilityStatus={eligibilityStatus}
           scanMode={props.paymentMode === "scan"}

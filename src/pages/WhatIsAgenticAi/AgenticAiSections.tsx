@@ -308,7 +308,7 @@ function ProductPhotoSkillSection() {
           <h3>{t("pagesText.agenticAiSections.addTheSkillToCodex")}</h3>
           <p>{t("pagesText.agenticAiSections.runThisInATerminal")}</p>
           <pre className="waiSkillCommand">
-            <code>npx --yes wrhse-product-photo-styler@latest --codex</code>
+            <code>npx --yes wrhse-product-photo-styler@latest</code>
           </pre>
           <p className="waiSkillUpdate">
             {t("pagesText.agenticAiSections.ifItIsAlreadyInstalled")}{" "}

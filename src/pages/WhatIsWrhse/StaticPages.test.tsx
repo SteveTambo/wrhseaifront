@@ -40,14 +40,14 @@ describe("static pages", () => {
         name: /Give product photos the WRHSE look/,
       }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/currently a Codex-only skill/i),
-    ).toBeInTheDocument();
+    expect(screen.getAllByText(/Codex and Grok Build/i).length).toBeGreaterThan(
+      1,
+    );
     expect(
       screen.getByText(/does not give it access to this photo skill/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/npx --yes wrhse-product-photo-styler@latest --codex/),
+      screen.getByText(/npx --yes wrhse-product-photo-styler@latest/),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "npm package" })).toHaveAttribute(
       "href",

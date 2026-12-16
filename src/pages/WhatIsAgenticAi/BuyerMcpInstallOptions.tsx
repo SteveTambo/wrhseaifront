@@ -1,3 +1,5 @@
+import "./BuyerMcpInstallOptions.scss";
+
 export default function BuyerMcpInstallOptions() {
   return (
     <>
@@ -18,11 +20,15 @@ export default function BuyerMcpInstallOptions() {
           </small>
           <small>Codex</small>
           <pre className="waiSkillCommand waiBuyerMcpCommand">
-            <code>npx --yes wrhse-buyer-mcp@0.4.0 setup codex</code>
+            <code>npx --yes wrhse-buyer-mcp@0.4.1 setup codex</code>
           </pre>
           <small>GitHub Copilot CLI</small>
           <pre className="waiSkillCommand waiBuyerMcpCommand">
-            <code>npx --yes wrhse-buyer-mcp@0.4.0 setup copilot</code>
+            <code>npx --yes wrhse-buyer-mcp@0.4.1 setup copilot</code>
+          </pre>
+          <small>Grok Build</small>
+          <pre className="waiSkillCommand waiBuyerMcpCommand">
+            <code>npx --yes wrhse-buyer-mcp@0.4.1 setup grok</code>
           </pre>
           <a
             href="https://github.com/SteveTambo/wrhsebuyermcp#readme"

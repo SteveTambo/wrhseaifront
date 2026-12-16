@@ -641,6 +641,10 @@
 .merchantDocsAgentInstructions {
   padding: 19px;
 
+  > .merchantDocsAgentCode + .merchantDocsAgentCode {
+    margin-top: 10px;
+  }
+
   > ol {
     display: grid;
     gap: 9px;

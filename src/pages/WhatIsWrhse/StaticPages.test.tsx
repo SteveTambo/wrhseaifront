@@ -95,7 +95,7 @@ describe("static pages", () => {
     expect(section).toHaveTextContent(/WRHSE_ARC_BUYER_AGENT_KEY/);
     expect(section).toHaveTextContent(/WRHSE_ARC_BUYER_PRIVATE_KEY/);
     expect(section).toHaveTextContent(
-      /npx --yes wrhse-buyer-mcp@0\.4\.0 setup codex[\s\S]*npx --yes wrhse-buyer-mcp@0\.4\.0 setup copilot/,
+      /npx --yes wrhse-buyer-mcp@0\.4\.1 setup codex[\s\S]*npx --yes wrhse-buyer-mcp@0\.4\.1 setup copilot[\s\S]*npx --yes wrhse-buyer-mcp@0\.4\.1 setup grok/,
     );
     expect(section).toHaveTextContent(
       /npx --yes wrhse-arc-buyer-mcp@0\.4\.0 setup codex[\s\S]*npx --yes wrhse-arc-buyer-mcp@0\.4\.0 setup copilot/,

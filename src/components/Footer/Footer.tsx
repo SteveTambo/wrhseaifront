@@ -64,7 +64,10 @@ const Footer = () => {
             loading="lazy"
             decoding="async"
           />
-          <span className="copyright">{t("footer.copyright")}</span>
+          <div className="footerIdentity">
+            <span className="copyright">{t("footer.copyright")}</span>
+            <span className="companyName">{t("footer.companyName")}</span>
+          </div>
         </div>
         <div className="right">
           <span className="poweredBy">{t("footer.poweredBy")}</span>

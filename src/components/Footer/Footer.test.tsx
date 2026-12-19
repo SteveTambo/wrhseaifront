@@ -44,6 +44,11 @@ describe("Footer app download", () => {
     expect(apkLink()).toBeNull();
   });
 
+  it("shows the reserved business name in the footer", () => {
+    renderFooter();
+    expect(screen.getByText("MIRVKI TECHNOLOGIES")).toBeInTheDocument();
+  });
+
   it("hides the Get the app section inside the Android app", () => {
     mocks.isNative.mockReturnValue(true);
     mocks.useInstallPlatform.mockReturnValue({ ios: false });

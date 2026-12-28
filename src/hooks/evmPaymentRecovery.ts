@@ -56,6 +56,7 @@ export const quoteHasNoPayment = async (attempt: EvmAttempt) => {
       !Array.isArray(progress.legs) ||
       progress.legs.length !== attempt.intent.transfers.length ||
       progress.status === "completed" ||
+      progress.status === "funded" ||
       progress.status === "confirming" ||
       progress.status === "underpaid" ||
       (progress.status === "expired" && !progress.safeToReplace) ||
@@ -84,6 +85,7 @@ export async function canClearUnsentEvmAttempt(attempt: EvmAttempt) {
     if (
       progress.success === true ||
       progress.status === "completed" ||
+      progress.status === "funded" ||
       progress.status === "confirming" ||
       progress.status === "underpaid" ||
       progress.legs?.some((leg) => leg.paid)
@@ -210,7 +212,8 @@ export const recoverEvmPayment = async (
   const result = await readCheckoutProgress(attempt, intent);
   if (
     result.success === true &&
-    result.status === "completed" &&
+    (result.status === "completed" ||
+      (intent.paymentMode === "arc-escrow" && result.status === "funded")) &&
     result.signature
   ) {
     setRecordingOrder(true);

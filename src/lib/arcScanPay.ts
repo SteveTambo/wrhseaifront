@@ -79,7 +79,12 @@ export async function settleArcIntent(
     rpc,
   );
   const status = await getEvmCheckoutStatus(intent, signature);
-  if (!(status.success && status.status === "completed" && status.signature))
+  if (!(
+    status.success &&
+    (status.status === "completed" ||
+      (intent.paymentMode === "arc-escrow" && status.status === "funded")) &&
+    status.signature
+  ))
     throw new Error("This payment is still confirming.");
   return recordOrder({
     checkoutToken: intent.checkoutToken,

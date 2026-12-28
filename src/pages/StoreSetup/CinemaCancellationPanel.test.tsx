@@ -24,6 +24,29 @@ beforeEach(() => {
 });
 
 describe("CinemaCancellationPanel", () => {
+  it("queues an escrow refund without asking for a transaction signature", async () => {
+    vi.mocked(cancelCinemaScreening).mockResolvedValue([
+      { ...order, settlementMode: "escrow" },
+    ]);
+    vi.mocked(recordCinemaRefund).mockResolvedValue(undefined);
+    render(<CinemaCancellationPanel productId="12" />);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Cancel screening" }),
+    );
+    await userEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Cancel screening",
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Request escrow refund" }),
+    );
+    expect(recordCinemaRefund).toHaveBeenCalledWith(7, "");
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Escrow refund queued",
+    );
+  });
+
   it("asks in a dialog first, and cancels nothing if the merchant keeps the screening", async () => {
     render(<CinemaCancellationPanel productId="12" />);
     await userEvent.click(

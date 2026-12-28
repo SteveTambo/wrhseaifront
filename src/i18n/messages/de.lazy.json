@@ -1030,6 +1030,10 @@
       "durationMinutes": "Dauer (Minuten)"
     },
     "cinemaCancellationPanel": {
+      "escrowRefundPending": "Treuhand-Erstattung vorgemerkt",
+      "requestEscrowRefund": "Treuhand-Erstattung anfordern",
+      "cancelExplanation": "Ticketverkauf und Einlass werden gestoppt. Käufer werden per E-Mail informiert. Die Erstattungsoptionen erscheinen je Bestellung.",
+      "cancelConfirm": "Vorstellung absagen? Verkauf und Einlass werden gestoppt und Käufer per E-Mail informiert. Dies ist endgültig.",
       "couldNotCancelScreening": "Das Screening konnte nicht abgebrochen werden.",
       "couldNotRecordRefund": "Rückerstattung konnte nicht erfasst werden.",
       "screeningCancellation": "Absage der Vorführung",
@@ -1286,6 +1290,13 @@
       "noteOptional": "Hinweis (optional)"
     },
     "ordersTable": {
+      "escrowHeld": "Treuhandbetrag gehalten",
+      "escrowReleasedAmount": "Ausgezahlter Betrag",
+      "escrowPending": "Auszahlung ausstehend",
+      "escrowPartial": "Teilweise ausgezahlt",
+      "escrowReleased": "Auszahlung erfolgt",
+      "escrowRefunded": "Treuhandbetrag erstattet",
+      "escrowTimedOut": "Treuhandfrist abgelaufen",
       "oversoldRefunded": "Überverkauft · Rückerstattung",
       "oversoldFulfilled": "Überverkauft · erfüllt",
       "notProvided": "Nicht bereitgestellt",

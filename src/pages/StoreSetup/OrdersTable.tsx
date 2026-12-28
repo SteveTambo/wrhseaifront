@@ -5,6 +5,7 @@ import { buildPaymentExplorerUrl } from "../../lib/paymentExplorer";
 import { formatUsdc } from "../../lib/money";
 import {
   deliveryAddressOf,
+  escrowUsdc,
   itemsSummaryOf,
   oversoldSummaryOf,
 } from "./ordersListUtils";
@@ -29,6 +30,20 @@ function OrderRow(props: {
 }) {
   const { t } = useTranslation();
   const { order, teamAccess, showScannedBy, onResolve } = props;
+  const escrowLabel =
+    order.settlementMode !== "escrow"
+      ? null
+      : order.escrowStatus === "release_pending"
+        ? t("merchant.ordersTable.escrowPending")
+        : order.escrowStatus === "partially_released"
+          ? t("merchant.ordersTable.escrowPartial")
+          : order.escrowStatus === "released"
+            ? t("merchant.ordersTable.escrowReleased")
+            : order.escrowStatus === "refunded"
+              ? t("merchant.ordersTable.escrowRefunded")
+              : order.escrowStatus === "timed_out"
+                ? t("merchant.ordersTable.escrowTimedOut")
+                : t("merchant.ordersTable.escrowHeld");
   return (
     <tr key={order.id}>
       <td
@@ -126,6 +141,21 @@ function OrderRow(props: {
         {order.totalAmount != null
           ? `$${formatUsdc(order.totalAmount)}`
           : "N/A"}
+        {escrowLabel && (
+          <div className="storeSetupOrderMeta">{escrowLabel}</div>
+        )}
+        {escrowLabel && escrowUsdc(order.escrowHeldUnits) && (
+          <div className="storeSetupOrderMeta">
+            {t("merchant.ordersTable.escrowHeld")} ·{" "}
+            {escrowUsdc(order.escrowHeldUnits)}
+          </div>
+        )}
+        {escrowLabel && escrowUsdc(order.escrowReleasedUnits) && (
+          <div className="storeSetupOrderMeta">
+            {t("merchant.ordersTable.escrowReleasedAmount")} ·{" "}
+            {escrowUsdc(order.escrowReleasedUnits)}
+          </div>
+        )}
       </td>
       <td className="storeSetupTypeCol" data-label="">
         <span

@@ -224,6 +224,8 @@ export default defineConfig((configEnv) => {
     "VITE_ARC_CHECKOUT",
     "VITE_ARC_PAYMENT_CONTRACT",
     "VITE_ARC_QUOTE_AUTHORIZER",
+    "VITE_ARC_ESCROW_CONTRACT",
+    "VITE_ARC_ESCROW_QUOTE_AUTHORIZER",
   ]);
   const productionEnvDefines =
     configEnv.mode === "production"
@@ -317,6 +319,12 @@ export default defineConfig((configEnv) => {
       "import.meta.env.VITE_ARC_QUOTE_AUTHORIZER": JSON.stringify(
         env.VITE_ARC_QUOTE_AUTHORIZER ||
           (configEnv.mode === "production" ? ARC_QUOTE_AUTHORIZER : ""),
+      ),
+      "import.meta.env.VITE_ARC_ESCROW_CONTRACT": JSON.stringify(
+        env.VITE_ARC_ESCROW_CONTRACT || "",
+      ),
+      "import.meta.env.VITE_ARC_ESCROW_QUOTE_AUTHORIZER": JSON.stringify(
+        env.VITE_ARC_ESCROW_QUOTE_AUTHORIZER || "",
       ),
     },
     // react-router-dom and react-router have separate contexts in SSR. Point

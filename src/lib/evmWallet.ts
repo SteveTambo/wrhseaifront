@@ -3,6 +3,12 @@ import { config } from "../config";
 import i18n from "../i18n";
 import { checkEvmFunds, injected, NothingSentError } from "./evmWalletProvider";
 import type { InjectedProvider } from "./evmWalletProvider";
+import {
+  BATCH_UNSUPPORTED,
+  codeOf,
+  canExecuteAtomicBatch,
+} from "./evmWalletBatchCapabilities";
+export { canExecuteAtomicBatch } from "./evmWalletBatchCapabilities";
 
 export {
   SUPPORTED_EVM_CHAIN_IDS,
@@ -23,29 +29,8 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 // left to the recovery poll, which finishes it from the chain.
 export const CONFIRM_DEADLINE_MS = 180000;
 type Rpc = Pick<InjectedProvider, "request">;
-// EIP-5792 errors raised before anything is submitted, where the right response is to
-// fall back to separate transfers.
-const BATCH_UNSUPPORTED = [4200, -32601, 5700, 5710, 5740, 5750, 5760];
-const codeOf = (error: unknown) => (error as { code?: number })?.code;
-
-export async function canExecuteAtomicBatch(
-  rpc: Rpc,
-  account: string,
-  chainId: number,
-): Promise<boolean> {
-  const rpcChainId = `0x${chainId.toString(16)}`;
-  try {
-    const capabilities = (await rpc.request({
-      method: "wallet_getCapabilities",
-      params: [account, [rpcChainId]],
-    })) as Record<string, { atomic?: { status?: string } }> | null;
-    const status = capabilities?.[rpcChainId]?.atomic?.status;
-    return status === "supported" || status === "ready";
-  } catch (error) {
-    if (BATCH_UNSUPPORTED.includes(codeOf(error) ?? 0)) return false;
-    throw error;
-  }
-}
+const requiresAtomicContract = (intent: EvmIntent) =>
+  intent.paymentMode === "arc-router" || intent.paymentMode === "arc-escrow";
 
 /**
  * One atomic batch of every transfer, using EIP-5792 `wallet_sendCalls`, so the buyer
@@ -73,27 +58,40 @@ export async function sendAtomicBatch(
   try {
     atomicSupported = await canExecuteAtomicBatch(rpc, account, intent.chainId);
   } catch (error) {
-    if (intent.paymentMode === "arc-router") throw error;
+    if (requiresAtomicContract(intent)) throw error;
     return null;
   }
   // `atomicRequired` lets a "ready" wallet request approval to upgrade before submitting.
   if (!atomicSupported) {
-    if (intent.paymentMode === "arc-router")
+    if (requiresAtomicContract(intent))
       throw new NothingSentError(i18n.t("ui.evmWallet.arcNeedsAtomicWallet"));
     return null;
   }
   let calls: Array<{ to: string; value: string; data: string }>;
-  if (intent.paymentMode === "arc-router") {
-    if (!intent.paymentContract || !intent.routerCallData)
+  if (requiresAtomicContract(intent)) {
+    const callData =
+      intent.paymentMode === "arc-escrow"
+        ? intent.escrowCallData
+        : intent.routerCallData;
+    if (!intent.paymentContract || !callData)
       throw new NothingSentError(
         i18n.t("ui.evmWallet.walletNetworkOrPaymentTerms"),
       );
-    const { validateArcQuote } = await import("./arcQuote");
-    validateArcQuote(intent, {
-      routerAddress: config.arcPaymentContract,
-      authorizerAddress: config.arcQuoteAuthorizer,
-      payer: account,
-    });
+    if (intent.paymentMode === "arc-escrow") {
+      const { validateArcEscrowQuote } = await import("./arcEscrowQuote");
+      validateArcEscrowQuote(intent, {
+        contract: config.arcEscrowContract,
+        authorizer: config.arcEscrowQuoteAuthorizer,
+        payer: account,
+      });
+    } else {
+      const { validateArcQuote } = await import("./arcQuote");
+      validateArcQuote(intent, {
+        routerAddress: config.arcPaymentContract,
+        authorizerAddress: config.arcQuoteAuthorizer,
+        payer: account,
+      });
+    }
     const erc20 = new Interface([
       "function approve(address,uint256) returns (bool)",
     ]);
@@ -106,7 +104,7 @@ export async function sendAtomicBatch(
           BigInt(intent.amountUnits),
         ]),
       },
-      { to: intent.paymentContract, value: "0x0", data: intent.routerCallData },
+      { to: intent.paymentContract, value: "0x0", data: callData },
     ];
   } else {
     const transfer = new Interface(["function transfer(address,uint256)"]);
@@ -141,7 +139,7 @@ export async function sendAtomicBatch(
     if (BATCH_UNSUPPORTED.includes(code) || code === 4001)
       batch?.save(undefined);
     if (BATCH_UNSUPPORTED.includes(code)) {
-      if (intent.paymentMode === "arc-router")
+      if (requiresAtomicContract(intent))
         throw new NothingSentError(i18n.t("ui.evmWallet.arcNeedsAtomicWallet"));
       return null;
     }
@@ -262,6 +260,19 @@ export async function sendEvmTransfers(
   rpc: Rpc = injected(),
   beforeSend?: () => void,
 ) {
+  if (
+    intent.paymentMode &&
+    !["arc-router", "arc-escrow", "erc20-transfers"].includes(
+      intent.paymentMode,
+    )
+  )
+    throw new NothingSentError(
+      i18n.t("ui.evmWallet.walletNetworkOrPaymentTerms"),
+    );
+  if (intent.chainId === 5042002 && !requiresAtomicContract(intent))
+    throw new NothingSentError(
+      i18n.t("ui.evmWallet.walletNetworkOrPaymentTerms"),
+    );
   const { BrowserProvider, Contract, parseUnits } = await import("ethers");
   const provider = new BrowserProvider(rpc);
   const signer = await provider.getSigner(intent.payer);
@@ -302,7 +313,7 @@ export async function sendEvmTransfers(
   await checkEvmFunds(
     { chainId: intent.chainId, tokenIdentifier: intent.tokenIdentifier },
     account,
-    intent.paymentMode === "arc-router"
+    requiresAtomicContract(intent)
       ? total
       : legs.reduce(
           (sum, index) => sum + BigInt(intent.transfers[index].amountUnits),
@@ -310,7 +321,7 @@ export async function sendEvmTransfers(
         ),
     rpc,
   );
-  if (intent.paymentMode === "arc-router") {
+  if (requiresAtomicContract(intent)) {
     if (legs.length !== intent.transfers.length)
       throw new NothingSentError(
         i18n.t("ui.evmWallet.walletNetworkOrPaymentTerms"),

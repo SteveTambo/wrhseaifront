@@ -11,6 +11,9 @@ const env = {
   VITE_WALLETCONNECT_PROJECT_ID: import.meta.env.VITE_WALLETCONNECT_PROJECT_ID,
   VITE_ARC_PAYMENT_CONTRACT: import.meta.env.VITE_ARC_PAYMENT_CONTRACT,
   VITE_ARC_QUOTE_AUTHORIZER: import.meta.env.VITE_ARC_QUOTE_AUTHORIZER,
+  VITE_ARC_ESCROW_CONTRACT: import.meta.env.VITE_ARC_ESCROW_CONTRACT,
+  VITE_ARC_ESCROW_QUOTE_AUTHORIZER: import.meta.env
+    .VITE_ARC_ESCROW_QUOTE_AUTHORIZER,
   VITE_USDC_TO_HBX_RATE: import.meta.env.VITE_USDC_TO_HBX_RATE,
   VITE_SENTRY_DSN: import.meta.env.VITE_SENTRY_DSN,
   VITE_RELEASE: import.meta.env.VITE_RELEASE,
@@ -51,6 +54,8 @@ export const config = Object.freeze({
   walletConnectProjectId: env.VITE_WALLETCONNECT_PROJECT_ID || "",
   arcPaymentContract: env.VITE_ARC_PAYMENT_CONTRACT || "",
   arcQuoteAuthorizer: env.VITE_ARC_QUOTE_AUTHORIZER || "",
+  arcEscrowContract: env.VITE_ARC_ESCROW_CONTRACT || "",
+  arcEscrowQuoteAuthorizer: env.VITE_ARC_ESCROW_QUOTE_AUTHORIZER || "",
   usdcToHbxRate: env.VITE_USDC_TO_HBX_RATE || "",
   sentryDsn: env.VITE_SENTRY_DSN || "",
   release: env.VITE_RELEASE || "",

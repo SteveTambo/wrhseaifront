@@ -5,6 +5,8 @@ export type CinemaRefundOrder = {
   customerName?: string;
   netAmountUsdc: number;
   refunded: boolean;
+  settlementMode?: string;
+  refundPending?: boolean;
 };
 export async function cancelCinemaScreening(productId: string) {
   const { data } = await writeClient.post<{

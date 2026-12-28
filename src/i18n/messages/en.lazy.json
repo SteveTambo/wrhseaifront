@@ -1030,6 +1030,10 @@
       "durationMinutes": "Duration (minutes)"
     },
     "cinemaCancellationPanel": {
+      "escrowRefundPending": "Escrow refund queued",
+      "requestEscrowRefund": "Request escrow refund",
+      "cancelExplanation": "Ticket sales and admission stop, and paid buyers are emailed. Refund options appear for each order.",
+      "cancelConfirm": "Cancel this screening? Sales and admission stop and paid buyers are emailed. This can't be undone.",
       "couldNotCancelScreening": "Could not cancel screening.",
       "couldNotRecordRefund": "Could not record refund.",
       "screeningCancellation": "Screening cancellation",
@@ -1286,6 +1290,13 @@
       "noteOptional": "Note (optional)"
     },
     "ordersTable": {
+      "escrowHeld": "Escrow held",
+      "escrowReleasedAmount": "Released amount",
+      "escrowPending": "Payout pending",
+      "escrowPartial": "Partially released",
+      "escrowReleased": "Payout released",
+      "escrowRefunded": "Escrow refunded",
+      "escrowTimedOut": "Escrow timed out",
       "oversoldRefunded": "Oversold · refunded",
       "oversoldFulfilled": "Oversold · fulfilled",
       "notProvided": "Not provided",

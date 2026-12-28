@@ -181,7 +181,11 @@ async function settleEvmTransfers(
       i18n.t("ui.useEvmPaymentAction.stillCheckingPreviousPayment"),
     );
   }
-  if (progress.status === "completed" || progress.status === "confirming") {
+  if (
+    progress.status === "completed" ||
+    progress.status === "funded" ||
+    progress.status === "confirming"
+  ) {
     await options.recover(attempt);
     return;
   }

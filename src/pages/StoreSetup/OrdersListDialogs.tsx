@@ -72,25 +72,46 @@ export default function OrdersListDialogs(props: Props) {
       <ConfirmDialog
         open={Boolean(resolving)}
         title={resolution ? resolutionCopy[resolution].title : ""}
-        message={resolution ? resolutionCopy[resolution].message : ""}
-        confirmLabel={resolution ? resolutionCopy[resolution].confirm : ""}
+        message={
+          resolution === "REFUNDED" &&
+          resolving?.order.settlementMode === "escrow"
+            ? t("merchant.cinemaCancellationPanel.requestEscrowRefund")
+            : resolution
+              ? resolutionCopy[resolution].message
+              : ""
+        }
+        confirmLabel={
+          resolution === "REFUNDED" &&
+          resolving?.order.settlementMode === "escrow"
+            ? t("merchant.cinemaCancellationPanel.requestEscrowRefund")
+            : resolution
+              ? resolutionCopy[resolution].confirm
+              : ""
+        }
         confirmColor="primary"
         busy={resolveBusy}
         onConfirm={onResolve}
         onClose={onCloseResolve}
       >
-        <label className="storeSetupOversoldNoteField">
-          {resolution === "REFUNDED"
-            ? t("merchant.ordersListDialogs.refundTransactionSignatureOptional")
-            : t("merchant.ordersListDialogs.noteOptional")}
-          <input
-            value={resolveNote}
-            onChange={(event) => setResolveNote(event.target.value)}
-            maxLength={500}
-            autoComplete="off"
-            spellCheck="false"
-          />
-        </label>
+        {!(
+          resolution === "REFUNDED" &&
+          resolving?.order.settlementMode === "escrow"
+        ) && (
+          <label className="storeSetupOversoldNoteField">
+            {resolution === "REFUNDED"
+              ? t(
+                  "merchant.ordersListDialogs.refundTransactionSignatureOptional",
+                )
+              : t("merchant.ordersListDialogs.noteOptional")}
+            <input
+              value={resolveNote}
+              onChange={(event) => setResolveNote(event.target.value)}
+              maxLength={500}
+              autoComplete="off"
+              spellCheck="false"
+            />
+          </label>
+        )}
       </ConfirmDialog>
     </>
   );

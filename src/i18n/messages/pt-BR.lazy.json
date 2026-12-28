@@ -1030,6 +1030,10 @@
       "durationMinutes": "Duração (minutos)"
     },
     "cinemaCancellationPanel": {
+      "escrowRefundPending": "Reembolso em custódia na fila",
+      "requestEscrowRefund": "Solicitar reembolso em custódia",
+      "cancelExplanation": "As vendas e entradas são interrompidas e os compradores recebem um e-mail. As opções de reembolso aparecem em cada pedido.",
+      "cancelConfirm": "Cancelar esta sessão? As vendas e entradas serão interrompidas e os compradores receberão um e-mail. Isso não pode ser desfeito.",
       "couldNotCancelScreening": "Não foi possível cancelar a exibição.",
       "couldNotRecordRefund": "Não foi possível registrar o reembolso.",
       "screeningCancellation": "Cancelamento de triagem",
@@ -1286,6 +1290,13 @@
       "noteOptional": "Nota (opcional)"
     },
     "ordersTable": {
+      "escrowHeld": "Valor em custódia",
+      "escrowReleasedAmount": "Valor repassado",
+      "escrowPending": "Repasse pendente",
+      "escrowPartial": "Repasse parcial",
+      "escrowReleased": "Repasse efetuado",
+      "escrowRefunded": "Valor reembolsado",
+      "escrowTimedOut": "Prazo de custódia encerrado",
       "oversoldRefunded": "Vendido em excesso · reembolsado",
       "oversoldFulfilled": "Vendido em excesso · cumprido",
       "notProvided": "Não fornecido",

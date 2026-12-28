@@ -1030,6 +1030,10 @@
       "durationMinutes": "Durée (minutes)"
     },
     "cinemaCancellationPanel": {
+      "escrowRefundPending": "Remboursement sous séquestre en attente",
+      "requestEscrowRefund": "Demander le remboursement sous séquestre",
+      "cancelExplanation": "La vente et l’admission s’arrêtent et les acheteurs sont informés par e-mail. Les options de remboursement figurent sur chaque commande.",
+      "cancelConfirm": "Annuler cette séance ? La vente et l’admission cessent et les acheteurs sont informés par e-mail. Cette action est irréversible.",
       "couldNotCancelScreening": "Impossible d'annuler la séance.",
       "couldNotRecordRefund": "Impossible d'enregistrer le remboursement.",
       "screeningCancellation": "Annulation de la séance",
@@ -1286,6 +1290,13 @@
       "noteOptional": "Note (facultatif)"
     },
     "ordersTable": {
+      "escrowHeld": "Fonds sous séquestre",
+      "escrowReleasedAmount": "Montant versé",
+      "escrowPending": "Versement en attente",
+      "escrowPartial": "Versement partiel",
+      "escrowReleased": "Versement effectué",
+      "escrowRefunded": "Fonds remboursés",
+      "escrowTimedOut": "Délai de séquestre dépassé",
       "oversoldRefunded": "Survente · remboursée",
       "oversoldFulfilled": "Survente · exécutée",
       "notProvided": "Non renseigné",

@@ -35,6 +35,7 @@ export const evmIntentSchema = z.looseObject({
   tokenIdentifier: z.string(),
   paymentContract: z.optional(z.string()),
   routerCallData: z.optional(z.string()),
+  escrowCallData: z.optional(z.string()),
   paymentMode: z.optional(z.string()),
   confirmationPolicy: z.string(),
   transfers: z

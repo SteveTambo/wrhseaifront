@@ -1030,6 +1030,10 @@
       "durationMinutes": "Muda (dakika)"
     },
     "cinemaCancellationPanel": {
+      "escrowRefundPending": "Rejesho la escrow linasubiri",
+      "requestEscrowRefund": "Omba rejesho la escrow",
+      "cancelExplanation": "Uuzaji wa tiketi na kuingia vitakoma na wanunuzi watapokea barua pepe. Chaguo za kurejesha pesa zitaonekana kwa kila agizo.",
+      "cancelConfirm": "Ghairi onyesho hili? Uuzaji na kuingia vitakoma na wanunuzi watapokea barua pepe. Hatua hii haiwezi kutenduliwa.",
       "couldNotCancelScreening": "Imeshindwa kughairi onyesho.",
       "couldNotRecordRefund": "Imeshindwa kurekodi marejesho.",
       "screeningCancellation": "Kughairi onyesho",
@@ -1286,6 +1290,13 @@
       "noteOptional": "Maelezo (si lazima)"
     },
     "ordersTable": {
+      "escrowHeld": "Fedha zinashikiliwa",
+      "escrowReleasedAmount": "Kiasi kilichotolewa",
+      "escrowPending": "Malipo yanasubiri",
+      "escrowPartial": "Sehemu ya malipo imetolewa",
+      "escrowReleased": "Malipo yametolewa",
+      "escrowRefunded": "Fedha zimerejeshwa",
+      "escrowTimedOut": "Muda wa kushikilia umeisha",
       "oversoldRefunded": "Imeuzwa kupita kiasi · imerejeshewa",
       "oversoldFulfilled": "Imeuzwa kupita kiasi · imekamilishwa",
       "notProvided": "Haijatolewa",

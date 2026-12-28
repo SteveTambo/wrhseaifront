@@ -48,6 +48,19 @@ function CinemaRefundRows({
                 "merchant.cinemaCancellationPanel.merchantConfirmedRefundRecorded",
               )}
             </span>
+          ) : order.refundPending ? (
+            <span role="status">
+              {t("merchant.cinemaCancellationPanel.escrowRefundPending")}
+            </span>
+          ) : order.settlementMode === "escrow" ? (
+            <button
+              type="button"
+              className="cinemaRefundButton"
+              disabled={busy}
+              onClick={() => refund(order)}
+            >
+              {t("merchant.cinemaCancellationPanel.requestEscrowRefund")}
+            </button>
           ) : (
             <>
               <label htmlFor={`cinema-refund-${order.id}`}>
@@ -119,7 +132,13 @@ export default function CinemaCancellationPanel({
       setOrders(
         (current) =>
           current?.map((row) =>
-            row.id === order.id ? { ...row, refunded: true } : row,
+            row.id === order.id
+              ? {
+                  ...row,
+                  refunded: row.settlementMode !== "escrow",
+                  refundPending: row.settlementMode === "escrow",
+                }
+              : row,
           ) || null,
       );
     } catch (error) {
@@ -166,7 +185,7 @@ export default function CinemaCancellationPanel({
       <ConfirmDialog
         open={asking}
         title={t("merchant.cinemaCancellationPanel.cancelThisScreening")}
-        message="Ticket sales and admission stop now and every paid buyer is emailed. This can't be undone. You will refund buyers yourself from your own wallet."
+        message={t("merchant.cinemaCancellationPanel.cancelConfirm")}
         confirmLabel={t("merchant.cinemaCancellationPanel.cancelScreening")}
         cancelLabel={t("merchant.cinemaCancellationPanel.keepScreening")}
         busy={busy}
@@ -176,9 +195,7 @@ export default function CinemaCancellationPanel({
       {orders && (
         <div className="cinemaRefunds">
           <p className="cinemaCancelNote">
-            {t(
-              "merchant.cinemaCancellationPanel.screeningCancelledPaymentsStillIn",
-            )}
+            {t("merchant.cinemaCancellationPanel.cancelExplanation")}
           </p>
           {orders.length === 0 && (
             <p className="cinemaCancelNote">

@@ -54,11 +54,20 @@ function completedIfCurrent(
   return flow === "checkout" || clearIfCurrent(flow, payment, owner);
 }
 
-async function intentStatus(intentId: string): Promise<string | undefined> {
+async function intentStatus(
+  intentId: string,
+  flow: PaymentFlow,
+): Promise<string | undefined> {
   try {
     const response = await makePaymentsRequest.get(
       `/webthree/payment-intents/${encodeURIComponent(intentId)}`,
     );
+    if (
+      flow === "checkout" &&
+      response.data?.settlementMode === "escrow" &&
+      response.data?.status === "funded"
+    )
+      return "completed";
     return response.data?.status;
   } catch (error) {
     // The provider hides an expired unpaid intent with 404. Its chain
@@ -90,7 +99,7 @@ export async function recoverPendingPayment(
   }
 
   try {
-    const serviceStatus = await intentStatus(payment.intentId);
+    const serviceStatus = await intentStatus(payment.intentId, flow);
     if (serviceStatus === "completed") {
       return completedIfCurrent(flow, payment, owner) ? "completed" : "pending";
     }
@@ -153,7 +162,7 @@ export async function recoverPendingPayment(
       searchTransactionHistory: true,
     });
     if (latestStatus.value[0]) return "pending";
-    const latestServiceStatus = await intentStatus(payment.intentId);
+    const latestServiceStatus = await intentStatus(payment.intentId, flow);
     if (latestServiceStatus === "completed") {
       return completedIfCurrent(flow, payment, owner) ? "completed" : "pending";
     }

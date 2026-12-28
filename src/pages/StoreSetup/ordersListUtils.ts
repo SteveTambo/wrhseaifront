@@ -41,10 +41,23 @@ export interface MerchantOrder {
   oversoldNote?: string | null;
   txSignature?: string | null;
   paymentChain?: string;
+  settlementMode?: string;
+  escrowStatus?: string | null;
+  escrowHeldUnits?: string | null;
+  escrowReleasedUnits?: string | null;
   totalAmount?: number | string | null;
   status?: string;
   type?: string;
   scannedBy?: string | null;
+}
+
+export function escrowUsdc(units: string | null | undefined) {
+  if (!units || !/^[0-9]+$/.test(units)) return null;
+  const value = BigInt(units);
+  const fraction = String(value % 1000000n)
+    .padStart(6, "0")
+    .replace(/0+$/, "");
+  return `${value / 1000000n}${fraction ? `.${fraction}` : ""} USDC`;
 }
 
 // Scan result colours, shared with TicketsList: green collected, amber

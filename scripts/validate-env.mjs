@@ -78,7 +78,19 @@ const OPTIONAL_VARS = [
   "VITE_WALLETCONNECT_PROJECT_ID",
   "VITE_ARC_PAYMENT_CONTRACT",
   "VITE_ARC_QUOTE_AUTHORIZER",
+  "VITE_SOLANA_ESCROW_CHECKOUT",
+  "VITE_SOLANA_ESCROW_PROGRAM_ID",
 ];
+
+if (process.env.VITE_SOLANA_ESCROW_CHECKOUT === "true") {
+  REQUIRED_VARS.push("VITE_SOLANA_ESCROW_PROGRAM_ID");
+  if (String(process.env.VITE_SOLANA_CLUSTER).toLowerCase() !== "devnet") {
+    console.error(
+      `env validation (${envFile}): Solana escrow checkout is currently restricted to VITE_SOLANA_CLUSTER=devnet.`,
+    );
+    process.exit(1);
+  }
+}
 
 function isSet(key) {
   const value = process.env[key];

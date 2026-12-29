@@ -14,6 +14,8 @@ const env = {
   VITE_ARC_ESCROW_CONTRACT: import.meta.env.VITE_ARC_ESCROW_CONTRACT,
   VITE_ARC_ESCROW_QUOTE_AUTHORIZER: import.meta.env
     .VITE_ARC_ESCROW_QUOTE_AUTHORIZER,
+  VITE_SOLANA_ESCROW_CHECKOUT: import.meta.env.VITE_SOLANA_ESCROW_CHECKOUT,
+  VITE_SOLANA_ESCROW_PROGRAM_ID: import.meta.env.VITE_SOLANA_ESCROW_PROGRAM_ID,
   VITE_USDC_TO_HBX_RATE: import.meta.env.VITE_USDC_TO_HBX_RATE,
   VITE_SENTRY_DSN: import.meta.env.VITE_SENTRY_DSN,
   VITE_RELEASE: import.meta.env.VITE_RELEASE,
@@ -37,6 +39,8 @@ if (env.VITE_EVM_CHECKOUT === "true" && env.VITE_ARC_CHECKOUT === "true")
     "VITE_ARC_PAYMENT_CONTRACT",
     "VITE_ARC_QUOTE_AUTHORIZER",
   );
+if (env.VITE_SOLANA_ESCROW_CHECKOUT === "true")
+  requiredNames.push("VITE_SOLANA_ESCROW_PROGRAM_ID");
 
 export const config = Object.freeze({
   apiUrl: env.VITE_API_URL || "",
@@ -56,6 +60,8 @@ export const config = Object.freeze({
   arcQuoteAuthorizer: env.VITE_ARC_QUOTE_AUTHORIZER || "",
   arcEscrowContract: env.VITE_ARC_ESCROW_CONTRACT || "",
   arcEscrowQuoteAuthorizer: env.VITE_ARC_ESCROW_QUOTE_AUTHORIZER || "",
+  solanaEscrowCheckout: env.VITE_SOLANA_ESCROW_CHECKOUT === "true",
+  solanaEscrowProgramId: env.VITE_SOLANA_ESCROW_PROGRAM_ID || "",
   usdcToHbxRate: env.VITE_USDC_TO_HBX_RATE || "",
   sentryDsn: env.VITE_SENTRY_DSN || "",
   release: env.VITE_RELEASE || "",

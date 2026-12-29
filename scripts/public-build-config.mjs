@@ -5,8 +5,7 @@ export const ARC_PAYMENT_CONTRACT =
   "0xe165E70605b75f5bBAEDE15F0Cb17287e7FDaaaB";
 export const ARC_QUOTE_AUTHORIZER =
   "0xb1B5DF820bcD61C9C351fd304291b612a45d30ff";
-export const ARC_ESCROW_CONTRACT =
-  "0xA7bD812105C5E883814237cDD6792E82D1Df647d";
+export const ARC_ESCROW_CONTRACT = "0xA7bD812105C5E883814237cDD6792E82D1Df647d";
 export const ARC_ESCROW_QUOTE_AUTHORIZER =
   "0xb1B5DF820bcD61C9C351fd304291b612a45d30ff";
 
@@ -18,6 +17,7 @@ export const PRODUCTION_ENV_DEFAULTS = {
     "https://api.wrhse.top/api/webthree/create-payment-intent",
   VITE_PAYMENTS_API_URL: "https://ivanaservertenant.onrender.com/api",
   VITE_SOLANA_CLUSTER: "devnet",
+  VITE_SOLANA_ESCROW_CHECKOUT: "false",
   VITE_USDC_MINT_ADDRESS: "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
   VITE_HBX_MINT_ADDRESS: "CLcBGsHr13jCwBVPU9Pe5tzrjpR7m5axfYcuvMRKgdh8",
   VITE_PUBLIC_SITE_URL: "https://www.wrhse.top",

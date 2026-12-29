@@ -24,6 +24,7 @@ coverage
 .DS_Store
 .env
 .env.*
+!.env.example
 yarn.lock
 *.suo
 *.ntvs*

@@ -3,7 +3,7 @@ import i18n from "./i18n";
 import { z } from "zod/mini";
 import { attachApiErrorNormalizer } from "./lib/apiError";
 import { attachIdempotentRetry } from "./lib/httpRetry";
-import { getCreateIntentUrl } from "./config";
+import { config, getCreateIntentUrl } from "./config";
 import { isCartSize } from "./lib/shoeSizes";
 import { PAYMENT_REQUEST_TIMEOUT_MS } from "./lib/paymentRequestTimeout";
 
@@ -59,6 +59,8 @@ export const paymentIntentResponseSchema = z.looseObject({
   builtTransaction: z.optional(builtTransactionSchema),
   breakdown: z.optional(breakdownSchema),
   catalogItems: z.optional(z.array(catalogItemSchema)),
+  paymentMode: z.optional(z.string()),
+  escrowProgramId: z.optional(z.string()),
 });
 
 export type PaymentIntentResponse = z.infer<typeof paymentIntentResponseSchema>;
@@ -118,6 +120,19 @@ export async function createPaymentIntent({
       detail = `${path} was not a finite number`;
     }
     throw new Error(`Payment intent response was malformed: ${detail}.`);
+  }
+
+  if (result.data.paymentMode === "solana-escrow") {
+    if (
+      !config.solanaEscrowCheckout ||
+      config.solanaCluster !== "devnet" ||
+      !config.solanaEscrowProgramId ||
+      result.data.escrowProgramId !== config.solanaEscrowProgramId
+    ) {
+      throw new Error(
+        "Solana escrow checkout is not enabled for this verified program.",
+      );
+    }
   }
 
   return result.data;

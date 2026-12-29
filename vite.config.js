@@ -16,6 +16,8 @@ import {
 import {
   ARC_PAYMENT_CONTRACT,
   ARC_QUOTE_AUTHORIZER,
+  ARC_ESCROW_CONTRACT,
+  ARC_ESCROW_QUOTE_AUTHORIZER,
   WALLETCONNECT_PROJECT_ID,
 } from "./scripts/public-build-config.mjs";
 import { loadProductionEnv } from "./scripts/production-env.mjs";
@@ -321,10 +323,12 @@ export default defineConfig((configEnv) => {
           (configEnv.mode === "production" ? ARC_QUOTE_AUTHORIZER : ""),
       ),
       "import.meta.env.VITE_ARC_ESCROW_CONTRACT": JSON.stringify(
-        env.VITE_ARC_ESCROW_CONTRACT || "",
+        env.VITE_ARC_ESCROW_CONTRACT ||
+          (configEnv.mode === "production" ? ARC_ESCROW_CONTRACT : ""),
       ),
       "import.meta.env.VITE_ARC_ESCROW_QUOTE_AUTHORIZER": JSON.stringify(
-        env.VITE_ARC_ESCROW_QUOTE_AUTHORIZER || "",
+        env.VITE_ARC_ESCROW_QUOTE_AUTHORIZER ||
+          (configEnv.mode === "production" ? ARC_ESCROW_QUOTE_AUTHORIZER : ""),
       ),
     },
     // react-router-dom and react-router have separate contexts in SSR. Point

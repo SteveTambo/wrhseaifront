@@ -8,6 +8,8 @@ import { config } from "dotenv";
 import {
   ARC_PAYMENT_CONTRACT,
   ARC_QUOTE_AUTHORIZER,
+  ARC_ESCROW_CONTRACT,
+  ARC_ESCROW_QUOTE_AUTHORIZER,
   WALLETCONNECT_PROJECT_ID,
 } from "./public-build-config.mjs";
 import { loadProductionEnv } from "./production-env.mjs";
@@ -37,6 +39,8 @@ if (mode === "production") {
   process.env.VITE_ARC_CHECKOUT ||= "true";
   process.env.VITE_ARC_PAYMENT_CONTRACT ||= ARC_PAYMENT_CONTRACT;
   process.env.VITE_ARC_QUOTE_AUTHORIZER ||= ARC_QUOTE_AUTHORIZER;
+  process.env.VITE_ARC_ESCROW_CONTRACT ||= ARC_ESCROW_CONTRACT;
+  process.env.VITE_ARC_ESCROW_QUOTE_AUTHORIZER ||= ARC_ESCROW_QUOTE_AUTHORIZER;
 }
 
 const REQUIRED_VARS = [

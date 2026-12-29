@@ -74,7 +74,11 @@ export const LIMITS = {
   // 2026-12-14: responsive customer workspace controls bring output 0.8 KB
   // above the previous cap without changing first-view payloads; keep a small
   // margin for the new route code.
-  jsTotal: 5.71 * KB * KB,
+  // 2026-12-29: Arc escrow funding and settlement views add route-only
+  // checkout, merchant-order, and lazy locale code. The 2026-12-28 production
+  // build measured 5.72 MB; keep about 10 KB of aggregate headroom. Shared
+  // and homepage gzip budgets stay unchanged.
+  jsTotal: 5.73 * KB * KB,
   largestJs: 600 * KB,
   // The module entry and shared static preloads, compressed.
   initialJsGzip: 240 * KB,

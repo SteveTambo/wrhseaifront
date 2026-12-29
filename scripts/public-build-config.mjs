@@ -5,6 +5,10 @@ export const ARC_PAYMENT_CONTRACT =
   "0xe165E70605b75f5bBAEDE15F0Cb17287e7FDaaaB";
 export const ARC_QUOTE_AUTHORIZER =
   "0xb1B5DF820bcD61C9C351fd304291b612a45d30ff";
+export const ARC_ESCROW_CONTRACT =
+  "0xA7bD812105C5E883814237cDD6792E82D1Df647d";
+export const ARC_ESCROW_QUOTE_AUTHORIZER =
+  "0xb1B5DF820bcD61C9C351fd304291b612a45d30ff";
 
 // Public production values keep clean CI builds independent of ignored local
 // .env.production files. A checked-in production env file may override these.
@@ -20,5 +24,7 @@ export const PRODUCTION_ENV_DEFAULTS = {
   VITE_USDC_TO_HBX_RATE: "200",
   VITE_EVM_CHECKOUT: "true",
   VITE_ARC_CHECKOUT: "true",
+  VITE_ARC_ESCROW_CONTRACT: ARC_ESCROW_CONTRACT,
+  VITE_ARC_ESCROW_QUOTE_AUTHORIZER: ARC_ESCROW_QUOTE_AUTHORIZER,
   VITE_CINEMA_SEATING: "true",
 };

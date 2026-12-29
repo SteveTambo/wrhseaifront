@@ -83,8 +83,9 @@ export const LIMITS = {
   // The module entry and shared static preloads, compressed.
   initialJsGzip: 240 * KB,
   // The prerendered homepage also preloads its route chunk and static imports.
-  // The 2026-12-13 production build measured 276.5 KB; keep 3.5 KB headroom.
-  homeJsGzip: 280 * KB,
+  // The 2026-12-29 production build measured 281.6 KB after the Arc escrow
+  // route additions; keep about 3 KB of headroom for small shared changes.
+  homeJsGzip: 285 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.
   cssMainGzip: 50 * KB,

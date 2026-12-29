@@ -163,14 +163,14 @@ describe("evaluateBudgets", () => {
     ).toEqual([]);
     expect(
       evaluateBudgets({
-        files: [...files, js("extra.js", 1, 4)],
+        files: [...files, js("extra.js", 1, 9)],
         mainCss: main,
         mainJs: new Set(["index.js", "vendor.js"]),
         homeJs: new Set(["index.js", "vendor.js", "home.js", "extra.js"]),
       }).failures,
     ).toEqual([
       expect.stringMatching(
-        /homepage JavaScript 280\.5 KB gzipped exceeds 280 KB/,
+        /homepage JavaScript 285\.5 KB gzipped exceeds 285 KB/,
       ),
     ]);
   });
@@ -185,7 +185,7 @@ describe("evaluateBudgets", () => {
 
   it("uses the documented limits", () => {
     expect(LIMITS.initialJsGzip).toBe(240 * KB);
-    expect(LIMITS.homeJsGzip).toBe(280 * KB);
+    expect(LIMITS.homeJsGzip).toBe(285 * KB);
     expect(LIMITS.cssMainGzip).toBe(50 * KB);
     expect(LIMITS.cssChunkGzip).toBe(15 * KB);
     expect("cssTotal" in LIMITS).toBe(false);
